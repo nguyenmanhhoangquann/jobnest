@@ -516,6 +516,7 @@ export default function Companies() {
   const [companyTab, setCompanyTab] = useState('overview');
   const [selectedDept, setSelectedDept] = useState(null);
   const [techPillar, setTechPillar] = useState('ENGINEERING');
+  const [isInlineVideoPlaying, setIsInlineVideoPlaying] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
   const [galleryPhotoIndex, setGalleryPhotoIndex] = useState(0);
@@ -551,6 +552,10 @@ export default function Companies() {
   useEffect(() => {
     setSearchInput(filters.keyword);
   }, [filters.keyword]);
+
+  useEffect(() => {
+    setIsInlineVideoPlaying(false);
+  }, [selectedCompanyId]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -1445,23 +1450,77 @@ export default function Companies() {
               {/* 2. Khối Media & Văn hóa: Video văn hóa (nếu có) + Thẻ thương hiệu + Bộ sưu tập ảnh chuẩn */}
               {companyVideo ? (
                 <div className="mccain-media-row" id="company-media-section">
-                  {/* Bên trái: Video văn hóa doanh nghiệp có thật trên YouTube */}
+                  {/* Bên trái: Video văn hóa doanh nghiệp phát TRỰC TIẾP TẠI ĐÂY */}
                   <div
                     className="mccain-video-box"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => setIsVideoModalOpen(true)}
+                    style={{
+                      position: 'relative',
+                      background: '#0F172A',
+                      overflow: 'hidden',
+                    }}
                   >
-                    <img
-                      src={companyVideo.thumb}
-                      alt={companyVideo.title}
-                      className="mccain-video-img"
-                    />
-                    <div
-                      className="mccain-play-btn"
-                      title={companyVideo.title}
-                    >
-                      <FaPlay size={18} />
-                    </div>
+                    {isInlineVideoPlaying ? (
+                      <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                        <iframe
+                          title={companyVideo.title}
+                          src={companyVideo.youtubeUrl}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            border: 0,
+                            display: 'block',
+                          }}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsInlineVideoPlaying(false);
+                          }}
+                          style={{
+                            position: 'absolute',
+                            top: '8px',
+                            right: '8px',
+                            zIndex: 10,
+                            background: 'rgba(15, 23, 42, 0.85)',
+                            color: '#FFFFFF',
+                            border: '1px solid rgba(255, 255, 255, 0.3)',
+                            borderRadius: '4px',
+                            padding: '4px 10px',
+                            fontSize: '11.5px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
+                          }}
+                          title="Đóng video thu nhỏ về ảnh bìa"
+                        >
+                          ✕ Thu nhỏ
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        style={{ position: 'relative', width: '100%', height: '100%', cursor: 'pointer' }}
+                        onClick={() => setIsInlineVideoPlaying(true)}
+                        title={`Phát trực tiếp: ${companyVideo.title}`}
+                      >
+                        <img
+                          src={companyVideo.thumb}
+                          alt={companyVideo.title}
+                          className="mccain-video-img"
+                        />
+                        <div
+                          className="mccain-play-btn"
+                          title={companyVideo.title}
+                        >
+                          <FaPlay size={18} />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Bên phải: Xếp dọc Thẻ thương hiệu & Xem bộ sưu tập 3 ảnh */}
