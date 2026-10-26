@@ -1142,7 +1142,7 @@ export default function Companies() {
             title: 'Tòa nhà MB Grand Tower (Trụ sở chính HQ)',
             tag: 'Trụ sở chính HQ',
             address: 'Số 63 Lê Văn Lương, P. Trung Hòa, Q. Cầu Giấy, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/mb-1.jpg',
             meta: 'Tòa tháp biểu tượng 25 tầng nổi, 4 tầng hầm • 45.000m² sàn • 2.500 CBNV',
             features: 'Trung tâm dữ liệu Tier 3+, Digital Banking Innovation Lab, Canteen & Lounge hạng sang',
           },
@@ -1151,7 +1151,7 @@ export default function Companies() {
             title: 'Tòa nhà MB Sunny Tower (Chi nhánh Miền Nam)',
             tag: 'Chi nhánh Miền Nam',
             address: 'Số 259 Trần Hưng Đạo, P. Cô Giang, Quận 1, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/mb-3.jpg',
             meta: 'Cao ốc tài chính hạng A 22 tầng • Trung tâm kinh doanh trọng điểm phía Nam',
             features: 'Phòng giao dịch khách hàng VIP (MB Private), Không gian làm việc Agile hiện đại',
           },
@@ -1160,7 +1160,7 @@ export default function Companies() {
             title: 'Trung tâm Công nghệ số MB Digital Hub (Ba Đình)',
             tag: 'Digital Banking Hub',
             address: 'Số 21 Liễu Giai, P. Liễu Giai, Q. Ba Đình, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/mb-2.jpg',
             meta: 'Trung tâm nghiên cứu giải pháp App MBBank & Hệ sinh thái tài chính số 4.0',
             features: 'Phòng Lab AI & Big Data, Không gian sáng tạo Open-space, Co-working phong cách Silicon Valley',
           },
@@ -1169,7 +1169,7 @@ export default function Companies() {
             title: 'Tòa nhà MB Bank Đà Nẵng (Chi nhánh Miền Trung)',
             tag: 'Chi nhánh Miền Trung',
             address: 'Số 150-152 Nguyễn Văn Linh, P. Vĩnh Trung, Q. Thanh Khê, TP. Đà Nẵng',
-            image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/mb-1.jpg',
             meta: 'Tòa nhà văn phòng 12 tầng tại trục tài chính huyết mạch miền Trung',
             features: 'Trung tâm công nghệ dự phòng thảm họa (Disaster Recovery), Khu vực giao dịch số tự động SmartBank',
           },
@@ -1181,7 +1181,7 @@ export default function Companies() {
             title: 'Keangnam Hanoi Landmark Tower (Trụ sở TSDV)',
             tag: 'Trụ sở chính HQ',
             address: 'Tầng 16, Tòa nhà Keangnam Landmark 72, Đường Phạm Hùng, Q. Nam Từ Liêm, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/toshiba-1.jpg',
             meta: 'Tổ hợp công nghệ phần mềm nhúng chuẩn Nhật Bản • 1.000 kỹ sư công nghệ',
             features: 'Phòng Lab kiểm thử phần cứng nhúng, IoT Automotive Lab, Không gian đào tạo tiếng Nhật',
           },
@@ -1190,7 +1190,7 @@ export default function Companies() {
             title: 'Chi nhánh R&D TP.HCM (Tòa nhà Etown)',
             tag: 'Chi nhánh R&D',
             address: 'Số 364 Cộng Hòa, P. 13, Q. Tân Bình, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/toshiba-1.jpg',
             meta: 'Trung tâm phát triển phần mềm nhúng và ứng dụng viễn thông thông minh',
             features: 'Hạ tầng mạng bảo mật tiêu chuẩn tập đoàn Toshiba, Phòng họp trực tuyến kết nối Tokyo',
           },
@@ -1202,7 +1202,7 @@ export default function Companies() {
             title: 'Tòa nhà Trụ sở Tập đoàn Viettel (Cầu Giấy, Hà Nội)',
             tag: 'Trụ sở chính HQ',
             address: 'Lô D26, Khu đô thị mới Cầu Giấy, P. Yên Hòa, Q. Cầu Giấy, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/viettel-1.jpg',
             meta: 'Tòa tháp biểu tượng hình Oval đạt chuẩn xanh quốc tế • 3.500 chuyên gia',
             features: 'Trung tâm điều hành mạng lưới toàn cầu (NOC), Viện nghiên cứu công nghệ cao Viettel High Tech',
           },
@@ -1211,7 +1211,7 @@ export default function Companies() {
             title: 'Tòa nhà Viettel Complex (Quận 10, TP.HCM)',
             tag: 'Chi nhánh Miền Nam',
             address: 'Số 285 Cách Mạng Tháng 8, Phường 12, Quận 10, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/viettel-2.jpg',
             meta: 'Tổ hợp cao ốc văn phòng hạng A 28 tầng • Trụ sở Viettel TP.HCM',
             features: 'Trung tâm dữ liệu Cloud IDC Tier 3, Trung tâm trải nghiệm công nghệ 5G và IoT',
           },
@@ -1223,7 +1223,7 @@ export default function Companies() {
             title: 'Tòa nhà Vinamilk Tower (Trụ sở chính)',
             tag: 'Trụ sở chính HQ',
             address: 'Số 10 Tân Trào, P. Tân Phú, Quận 7, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/vinamilk-1.jpg',
             meta: 'Tòa tháp sinh thái hiện đại tại khu đô thị Phú Mỹ Hưng • 1.500 nhân sự',
             features: 'Hệ thống tự động hóa tòa nhà BMS, Căn tin dinh dưỡng chuẩn quốc tế, Khu vực nghiên cứu sản phẩm R&D',
           },
@@ -1232,7 +1232,7 @@ export default function Companies() {
             title: 'Chi nhánh Hà Nội (Tòa nhà Charmvit Tower)',
             tag: 'Văn phòng Hà Nội',
             address: 'Số 117 Trần Duy Hưng, P. Trung Hòa, Q. Cầu Giấy, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/vinamilk-2.jpg',
             meta: 'Văn phòng điều hành kinh doanh và phân phối toàn khu vực miền Bắc',
             features: 'Trung tâm quản lý chuỗi cung ứng SAP ERP, Phòng họp hội thảo trực tuyến đa điểm',
           },
@@ -1244,7 +1244,7 @@ export default function Companies() {
             title: 'Trụ sở chính: Tòa nhà FPT Tower, Cầu Giấy, Hà Nội',
             tag: 'Trụ sở chính',
             address: 'Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/fpt-1.jpg',
             meta: 'Tổ hợp văn phòng 22 tầng • 100.000m² sàn • 9.000 CBNV',
             features: 'Viện nghiên cứu AI, Trung tâm An ninh mạng (SOC), Canteen 5 sao sức chứa 2.000 người',
           },
@@ -1253,7 +1253,7 @@ export default function Companies() {
             title: 'Cơ sở phía Nam: F-Town Campus, Khu công nghệ cao TP.HCM',
             tag: 'Campus phía Nam',
             address: 'Đường D1, Khu Công Nghệ Cao, TP. Thủ Đức, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/fpt-2.jpg',
             meta: 'Tổ hợp Campus 3 phân khu chuẩn LEED Silver • 10.000 kỹ sư',
             features: 'Phòng Lab IoT, Không gian làm việc xanh ngoài trời, Sân bóng đá & Gym thể thao',
           },
@@ -1262,7 +1262,7 @@ export default function Companies() {
             title: 'Cơ sở miền Trung: FPT Complex, Khu đô thị FPT City, Đà Nẵng',
             tag: 'Campus miền Trung',
             address: 'Đường Nam Kỳ Khởi Nghĩa, P. Hòa Hải, Q. Ngũ Hành Sơn, Đà Nẵng',
-            image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=800&q=80',
+            image: '/images/companies/photos/fpt-3.jpg',
             meta: 'Công trình kiến trúc xanh thông minh hình trống đồng • 10.000 nhân sự',
             features: 'Tự cấp 30% năng lượng mặt trời, Bể bơi vô cực, Công viên cây xanh nội khu',
           },
@@ -2529,15 +2529,9 @@ export default function Companies() {
                       to={`/companies?id=${comp.id}`}
                       className="top-employer-item text-decoration-none position-relative"
                     >
-                      {/* Authentic Cover Banner photo matching company identity */}
+                      {/* Background ripple vector */}
                       <div className="top-employer-bg-pattern">
-                        <img
-                          src={compBranding.coverPhoto}
-                          alt=""
-                          aria-hidden="true"
-                          loading="lazy"
-                        />
-                        <div className="top-employer-bg-gradient" />
+                        <img src="/images/bg-top-emp.svg" alt="" aria-hidden="true" />
                       </div>
 
                       {/* Nút Quan tâm công ty góc trên phải */}
