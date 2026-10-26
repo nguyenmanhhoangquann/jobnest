@@ -202,7 +202,11 @@ function UserMenu({ user, onLogout }) {
         ) : (
           <>
             <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaFileAlt size={14} className="text-muted" /> Việc đã ứng tuyển
+              <FaCheckCircle className="text-secondary" /> Việc làm đã ứng tuyển
+            </Dropdown.Item>
+
+            <Dropdown.Item as={Link} to="/candidate/resumes" className="d-flex align-items-center gap-2 py-2">
+              <FaFileAlt className="text-secondary" /> Kho CV ứng tuyển (1-Click)
             </Dropdown.Item>
             <Dropdown.Item as={Link} to="/candidate/saved-jobs" className="d-flex align-items-center gap-2 py-2">
               <FaBookmark size={14} className="text-muted" /> Công việc đã lưu
@@ -482,7 +486,10 @@ export default function Navbar() {
                 ) : (
                   <>
                     <Link to="/candidate/applied-jobs" className="btn btn-light text-start py-2">
-                      <FaFileAlt className="me-2" /> Việc đã ứng tuyển
+                      <FaCheckCircle className="me-2 text-secondary" /> Việc làm đã ứng tuyển
+                    </Link>
+                    <Link to="/candidate/resumes" className="btn btn-light text-start py-2">
+                      <FaFileAlt className="me-2 text-secondary" /> Kho CV ứng tuyển (1-Click)
                     </Link>
                     <Link to="/candidate/saved-jobs" className="btn btn-light text-start py-2">
                       <FaBookmark className="me-2" /> Công việc đã lưu

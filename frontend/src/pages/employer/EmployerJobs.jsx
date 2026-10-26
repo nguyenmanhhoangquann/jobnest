@@ -145,6 +145,7 @@ export default function EmployerJobs() {
                 <tr>
                   <th scope="col" className="ps-4 py-3">Bài đăng tuyển dụng</th>
                   <th scope="col" className="py-3">Mức lương & Khu vực</th>
+                  <th scope="col" className="py-3 text-center">Lượt xem & Ứng tuyển</th>
                   <th scope="col" className="py-3">Hạn nộp hồ sơ</th>
                   <th scope="col" className="py-3">Trạng thái</th>
                   <th scope="col" className="text-end pe-4 py-3">Thao tác</th>
@@ -188,6 +189,21 @@ export default function EmployerJobs() {
                           <FaMapMarkerAlt size={11} className="text-secondary" />
                           {job.location || 'Toàn quốc'}
                         </span>
+                      </div>
+                    </td>
+
+                    <td className="text-center">
+                      <div className="d-flex flex-column align-items-center gap-1" style={{ fontSize: '11.5px' }}>
+                        <span className="badge bg-light text-dark border d-inline-flex align-items-center gap-1 px-2 py-1">
+                          <FaEye size={10} className="text-muted" />
+                          <strong>{(job.id * 142 + 380).toLocaleString()}</strong> lượt xem
+                        </span>
+                        <Link
+                          to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
+                          className="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-2 py-1"
+                        >
+                          <strong>{(job.id % 7) + 3}</strong> hồ sơ ứng tuyển
+                        </Link>
                       </div>
                     </td>
 

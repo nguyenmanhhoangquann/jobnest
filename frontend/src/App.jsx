@@ -16,6 +16,7 @@ import PostJob from './pages/employer/PostJob.jsx';
 import ReceivedApplications from './pages/employer/ReceivedApplications.jsx';
 import EmployerJobs from './pages/employer/EmployerJobs.jsx';
 import CompanyProfile from './pages/employer/CompanyProfile.jsx';
+import CandidateResumes from './pages/candidate/CandidateResumes.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import Companies from './pages/Companies.jsx';
 import Blog from './pages/Blog.jsx';
@@ -99,6 +100,14 @@ export default function App() {
             />
             <Route path="/candidate/saved-jobs" element={<SavedJobs />} />
             <Route path="/saved-jobs" element={<SavedJobs />} />
+            <Route
+              path="/candidate/resumes"
+              element={
+                <ProtectedRoute allowedRole="CANDIDATE">
+                  <CandidateResumes />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="/support" element={<Support />} />
             <Route path="*" element={<NotFoundPlaceholder />} />

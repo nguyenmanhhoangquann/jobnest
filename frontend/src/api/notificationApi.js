@@ -41,6 +41,19 @@ export const notificationApi = {
     }
     return axiosClient.delete(`/notifications/${id}`);
   },
+
+  createNotification: async (notification) => {
+    const newNotif = {
+      id: Date.now(),
+      content: notification.content || '',
+      isRead: false,
+      createdAt: new Date().toISOString(),
+      ...notification,
+    };
+    mockNotifs = [newNotif, ...mockNotifs];
+    window.dispatchEvent(new CustomEvent('new-notification', { detail: newNotif }));
+    return newNotif;
+  },
 };
 
 export default notificationApi;

@@ -15,6 +15,7 @@ import {
   FaExternalLinkAlt,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
+import notificationApi from '../../api/notificationApi.js';
 import aiApi from '../../api/aiApi.js';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
@@ -39,6 +40,17 @@ export default function ReceivedApplications() {
     url: '',
     name: '',
     jobTitle: '',
+  });
+
+  // Modal Mời phỏng vấn / Gửi phản hồi
+  const [interviewModal, setInterviewModal] = useState({
+    show: false,
+    app: null,
+    interviewDate: '',
+    interviewTime: '',
+    type: 'ONLINE',
+    meetingLink: '',
+    message: '',
   });
 
   const getCvUrl = (url) => {
@@ -95,6 +107,49 @@ export default function ReceivedApplications() {
       }
     }
   }, [appIdParam, applications]);
+
+  const handleOpenInterviewModal = (app) => {
+    const today = new Date();
+    today.setDate(today.getDate() + 2);
+    const dateStr = today.toISOString().split('T')[0];
+
+    setInterviewModal({
+      show: true,
+      app,
+      interviewDate: dateStr,
+      interviewTime: '09:30',
+      type: 'ONLINE',
+      meetingLink: 'https://meet.google.com/jbn-' + Math.random().toString(36).substring(2, 7),
+      message: `Chào bạn, chúng tôi rất ấn tượng với hồ sơ của bạn cho vị trí "${app.jobTitle}". Trân trọng mời bạn tham gia buổi phỏng vấn trao đổi chi tiết hơn về công việc.`,
+    });
+  };
+
+  const handleSendInterview = async (e) => {
+    e.preventDefault();
+    const app = interviewModal.app;
+    if (!app) return;
+
+    try {
+      await applicationApi.updateStatus(app.id, 'ACCEPTED');
+      setApplications((prev) =>
+        prev.map((a) => (a.id === app.id ? { ...a, status: 'ACCEPTED' } : a))
+      );
+
+      // Tự động tạo bản ghi thông báo gửi trực tiếp cho ứng viên
+      const notifContent = `Chúc mừng! Hồ sơ ứng tuyển vị trí "${app.jobTitle}" của bạn đã được duyệt. Lịch phỏng vấn: ${interviewModal.interviewTime} ngày ${interviewModal.interviewDate} (${interviewModal.type === 'ONLINE' ? `Online qua: ${interviewModal.meetingLink}` : 'Trực tiếp tại trụ sở'}). Lời nhắn: "${interviewModal.message}"`;
+      
+      await notificationApi.createNotification({
+        candidateId: app.candidate?.id,
+        content: notifContent,
+        type: 'APPLICATION_ACCEPTED',
+      });
+
+      showToast('success', `Đã duyệt hồ sơ & gửi thư mời phỏng vấn tới ứng viên ${app.candidate?.fullName || ''}`);
+      setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', message: '' });
+    } catch {
+      showToast('error', 'Có lỗi khi gửi lời mời phỏng vấn.');
+    }
+  };
 
   const handleUpdateStatus = async (id, newStatus, label) => {
     try {
@@ -404,11 +459,11 @@ export default function ReceivedApplications() {
                             <button
                               type="button"
                               className={`btn ${app.status === 'ACCEPTED' ? 'btn-success text-white' : 'btn-outline-success'} py-1 px-2.5`}
-                              onClick={() => handleUpdateStatus(app.id, 'ACCEPTED', 'Phù hợp')}
-                              title="Xác nhận ứng viên phù hợp"
+                              onClick={() => handleOpenInterviewModal(app)}
+                              title="Xác nhận ứng viên phù hợp & Lên lịch phỏng vấn"
                               style={{ fontSize: '11.5px' }}
                             >
-                              <FaCheck className="me-1" size={10} /> Phù hợp
+                              <FaCheck className="me-1" size={10} /> Phù hợp / Phỏng vấn
                             </button>
                             <button
                               type="button"
@@ -577,11 +632,12 @@ export default function ReceivedApplications() {
                 type="button"
                 className="btn btn-sm btn-success text-white"
                 onClick={() => {
-                  handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp');
-                  setSelectedApp({ ...selectedApp, status: 'ACCEPTED' });
+                  const target = selectedApp;
+                  setSelectedApp(null);
+                  handleOpenInterviewModal(target);
                 }}
               >
-                Duyệt phù hợp
+                <FaCheck className="me-1" /> Mời phỏng vấn
               </button>
             </div>
           </Modal.Footer>
@@ -636,6 +692,125 @@ export default function ReceivedApplications() {
             </a>
           </div>
         </Modal.Footer>
+      </Modal>
+
+      {/* Modal Lên lịch phỏng vấn & Gửi phản hồi trực tiếp cho ứng viên */}
+      <Modal
+        show={interviewModal.show}
+        onHide={() => setInterviewModal({ ...interviewModal, show: false })}
+        centered
+      >
+        <form onSubmit={handleSendInterview}>
+          <Modal.Header closeButton>
+            <Modal.Title className="h6 fw-bold mb-0">
+              Mời phỏng vấn: {interviewModal.app?.candidate?.fullName || 'Ứng viên'}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body className="small">
+            <div className="mb-2 text-muted">
+              Vị trí tuyển dụng: <strong className="text-dark">{interviewModal.app?.jobTitle}</strong>
+            </div>
+
+            <div className="row g-2 mb-3">
+              <div className="col-6">
+                <label className="form-label fw-semibold mb-1">Ngày phỏng vấn:</label>
+                <input
+                  type="date"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  required
+                  value={interviewModal.interviewDate}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, interviewDate: e.target.value })
+                  }
+                />
+              </div>
+              <div className="col-6">
+                <label className="form-label fw-semibold mb-1">Giờ phỏng vấn:</label>
+                <input
+                  type="time"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  required
+                  value={interviewModal.interviewTime}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, interviewTime: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold mb-1">Hình thức phỏng vấn:</label>
+              <div className="d-flex gap-3">
+                <label className="d-flex align-items-center gap-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="interviewType"
+                    checked={interviewModal.type === 'ONLINE'}
+                    onChange={() => setInterviewModal({ ...interviewModal, type: 'ONLINE' })}
+                  />
+                  <span>Online (Google Meet / Zoom)</span>
+                </label>
+                <label className="d-flex align-items-center gap-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="interviewType"
+                    checked={interviewModal.type === 'OFFLINE'}
+                    onChange={() => setInterviewModal({ ...interviewModal, type: 'OFFLINE' })}
+                  />
+                  <span>Trực tiếp tại văn phòng</span>
+                </label>
+              </div>
+            </div>
+
+            {interviewModal.type === 'ONLINE' && (
+              <div className="mb-3">
+                <label className="form-label fw-semibold mb-1">Đường link phòng họp trực tuyến:</label>
+                <input
+                  type="url"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  required
+                  value={interviewModal.meetingLink}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, meetingLink: e.target.value })
+                  }
+                />
+              </div>
+            )}
+
+            <div className="mb-2">
+              <label className="form-label fw-semibold mb-1">Lời nhắn gửi kèm ứng viên:</label>
+              <textarea
+                rows={3}
+                className="form-control form-control-sm"
+                style={{ borderRadius: '6px' }}
+                value={interviewModal.message}
+                onChange={(e) =>
+                  setInterviewModal({ ...interviewModal, message: e.target.value })
+                }
+              />
+            </div>
+          </Modal.Body>
+          <Modal.Footer className="py-2">
+            <button
+              type="button"
+              className="btn btn-sm btn-light border"
+              style={{ borderRadius: '6px' }}
+              onClick={() => setInterviewModal({ ...interviewModal, show: false })}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="btn btn-sm btn-success text-white"
+              style={{ borderRadius: '6px' }}
+            >
+              <FaCheck className="me-1" /> Xác nhận duyệt & Gửi thư mời
+            </button>
+          </Modal.Footer>
+        </form>
       </Modal>
 
       {/* Modal chi tiết đánh giá tiêu chí */}

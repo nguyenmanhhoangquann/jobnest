@@ -11,6 +11,38 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
   const { user } = useAuth();
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState('');
+  const [savedResumes, setSavedResumes] = useState([]);
+  const [selectedResumeId, setSelectedResumeId] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('jn_candidate_resumes') || '[]');
+      setSavedResumes(saved);
+      const defaultCv = saved.find((c) => c.isDefault) || saved[0];
+      if (defaultCv) {
+        setSelectedResumeId(defaultCv.id);
+        // Giả lập file object từ kho hồ sơ 1-Click
+        const mockFile = new File(['mock content'], defaultCv.fileName, { type: 'application/pdf' });
+        setSelectedFile(mockFile);
+      }
+    } catch {
+      setSavedResumes([]);
+    }
+  }, [show]);
+
+  const handleSelectSavedResume = (id) => {
+    setSelectedResumeId(id);
+    if (!id) {
+      setSelectedFile(null);
+      return;
+    }
+    const cv = savedResumes.find((c) => c.id === id);
+    if (cv) {
+      const mockFile = new File(['mock content'], cv.fileName, { type: 'application/pdf' });
+      setSelectedFile(mockFile);
+      setFileError('');
+    }
+  };
   const [submitting, setSubmitting] = useState(false);
 
   const {
@@ -138,6 +170,29 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
             />
             {errors.email && <div className="invalid-feedback">{errors.email.message}</div>}
           </div>
+
+          {/* Chọn CV từ kho lưu sẵn (1-Click) */}
+          {savedResumes.length > 0 && (
+            <div className="mb-3 p-2.5 bg-light rounded border">
+              <label className="form-label small fw-semibold text-primary d-flex align-items-center justify-content-between mb-1">
+                <span>⚡ Chọn nhanh CV từ Kho hồ sơ (1-Click):</span>
+                <span className="badge bg-primary-subtle text-primary">{savedResumes.length} bản lưu</span>
+              </label>
+              <select
+                className="form-select form-select-sm"
+                style={{ borderRadius: '6px' }}
+                value={selectedResumeId}
+                onChange={(e) => handleSelectSavedResume(e.target.value)}
+              >
+                <option value="">-- Tải lên file mới từ máy tính --</option>
+                {savedResumes.map((cv) => (
+                  <option key={cv.id} value={cv.id}>
+                    {cv.name} ({cv.fileName}) {cv.isDefault ? '★ Mặc định' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Vùng upload file CV */}
           <div className="mb-3">
