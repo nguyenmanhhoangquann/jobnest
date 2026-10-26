@@ -669,14 +669,6 @@ export default function Companies() {
   }, [selectedCompanyId]);
 
   useEffect(() => {
-    companyApi.getCompanies().then((res) => {
-      if (Array.isArray(res) && res.length > 0) {
-        setCompaniesList(res);
-      }
-    });
-  }, []);
-
-  useEffect(() => {
     if (!selectedCompanyId) return;
     try {
       const saved = JSON.parse(localStorage.getItem('jn_followed_companies') || '[]');
