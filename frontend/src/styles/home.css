@@ -3753,6 +3753,24 @@
   line-height: 1.65;
 }
 
+.mccain-page-root .himalayas-job-card:hover {
+  border-color: var(--custom-hex, #0056B3);
+}
+
+.mccain-page-root .himalayas-job-card:hover .himalayas-card__title a {
+  color: var(--custom-hex, #0056B3);
+}
+
+.mccain-page-root .btn-outline-primary {
+  color: var(--custom-hex, #0056B3);
+  border-color: var(--custom-hex, #0056B3);
+}
+
+.mccain-page-root .btn-outline-primary:hover {
+  background: var(--custom-hex, #0056B3);
+  color: #FFFFFF;
+}
+
 /* ==========================================================================
    Built In Authentic Breadcrumb Navigation Bar
    ========================================================================== */
@@ -4301,13 +4319,13 @@
 }
 
 .mccain-industry-pill {
-  background: #FFF7ED;
-  border: 1px solid #FED7AA;
+  background: rgba(var(--custom-rgb, 234, 88, 12), 0.08);
+  border: 1px solid rgba(var(--custom-rgb, 234, 88, 12), 0.25);
   border-radius: 6px;
   padding: 4px 12px;
   font-size: 12.5px;
   font-weight: 700;
-  color: #C2410C;
+  color: var(--custom-hex, #C2410C);
 }
 
 .mccain-main-headline {
@@ -4600,12 +4618,12 @@
 
 .mccain-flexible-pill {
   display: inline-block;
-  background: #FFF7ED;
-  border: 1px solid #FED7AA;
+  background: rgba(var(--custom-rgb, 234, 88, 12), 0.08);
+  border: 1px solid rgba(var(--custom-rgb, 234, 88, 12), 0.25);
   border-radius: 9999px;
   padding: 4px 16px;
   font-size: 13px;
-  color: #C2410C;
+  color: var(--custom-hex, #C2410C);
 }
 
 .mccain-flexible-pill strong {
@@ -4709,12 +4727,12 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1.5px solid #EA580C;
+  border: 1.5px solid var(--custom-hex, #EA580C);
   background: transparent;
 }
 
 .mccain-dot--active {
-  background: #EA580C;
+  background: var(--custom-hex, #EA580C);
 }
 
 .mccain-dept-item--active {
