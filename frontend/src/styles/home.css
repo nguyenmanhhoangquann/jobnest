@@ -3834,6 +3834,7 @@
 .mccain-sidebar-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
+  border-top: 3px solid var(--custom-hex, #EA580C);
   border-radius: 6px;
   padding: 20px 18px 16px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
@@ -4454,10 +4455,10 @@
 
 .mccain-sec-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   padding-bottom: 14px;
-  border-bottom: 2px solid #EA580C;
+  border-bottom: 2px solid var(--custom-hex, #EA580C);
   margin-bottom: 20px;
 }
 
@@ -4830,12 +4831,12 @@
 }
 
 .builtin-tech-tab-btn:hover {
-  color: #0F172A;
+  color: var(--custom-hex, #0F172A);
 }
 
 .builtin-tech-tab-btn--active {
-  color: #0F172A;
-  border-bottom-color: #0F172A;
+  color: var(--custom-hex, #0F172A);
+  border-bottom-color: var(--custom-hex, #0F172A);
   font-weight: 800;
 }
 

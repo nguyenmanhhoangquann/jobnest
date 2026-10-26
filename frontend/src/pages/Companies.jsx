@@ -1734,8 +1734,8 @@ export default function Companies() {
                     {selectedDept && (
                       <button
                         type="button"
-                        className="btn btn-link text-primary p-0 text-decoration-none small"
-                        style={{ fontSize: '12px' }}
+                        className="btn btn-link p-0 text-decoration-none small"
+                        style={{ fontSize: '12px', color: companyTheme.customHex }}
                         onClick={() => setSelectedDept(null)}
                       >
                         ✕ Bỏ lọc
@@ -1964,7 +1964,10 @@ export default function Companies() {
                     </h2>
                     {selectedDept && (
                       <div className="d-flex align-items-center gap-2 mt-2">
-                        <span className="badge bg-primary px-3 py-1 rounded-pill fw-semibold">
+                        <span
+                          className="badge px-3 py-1 rounded-pill fw-semibold text-white"
+                          style={{ background: companyTheme.customHex }}
+                        >
                           Đang lọc: {selectedDept.name} ({displayedJobs.length} việc làm)
                         </span>
                         <button
@@ -2028,7 +2031,7 @@ export default function Companies() {
                 {/* Hộp thông tin Mô hình làm việc Hybrid / Flexible Workspace */}
                 <div className="mccain-hybrid-box">
                   <div className="mccain-hybrid-header">
-                    <FaBuilding className="text-primary" size={18} />
+                    <FaBuilding style={{ color: companyTheme.customHex }} size={18} />
                     <h3 className="mccain-hybrid-title">Mô hình không gian làm việc</h3>
                   </div>
                   <div className="mccain-hybrid-sub">
