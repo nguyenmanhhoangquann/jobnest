@@ -231,7 +231,34 @@ public class CompanyController {
         if (c == null) return ResponseEntity.notFound().build();
 
         if (payload.containsKey("name") && payload.get("name") != null) c.setName(String.valueOf(payload.get("name")));
-        if (payload.containsKey("logo") && payload.get("logo") != null) c.setLogoUrl(String.valueOf(payload.get("logo")));
+        if (payload.containsKey("logo") && payload.get("logo") != null) {
+            String logoValue = String.valueOf(payload.get("logo"));
+            if (logoValue.startsWith("data:image/")) {
+                try {
+                    int comma = logoValue.indexOf(',');
+                    if (comma < 0) return ResponseEntity.badRequest().build();
+                    String metadata = logoValue.substring(0, comma).toLowerCase(Locale.ROOT);
+                    String extension = metadata.contains("image/png") ? ".png"
+                            : metadata.contains("image/webp") ? ".webp"
+                            : (metadata.contains("image/jpeg") || metadata.contains("image/jpg")) ? ".jpg" : null;
+                    if (extension == null) return ResponseEntity.badRequest().build();
+                    byte[] bytes = Base64.getDecoder().decode(logoValue.substring(comma + 1));
+                    if (bytes.length > 5 * 1024 * 1024) return ResponseEntity.status(413).build();
+                    Path directory = Paths.get(uploadDir, "company-logos").toAbsolutePath().normalize();
+                    Files.createDirectories(directory);
+                    String filename = "company-" + id + "-" + UUID.randomUUID() + extension;
+                    Files.write(directory.resolve(filename), bytes);
+                    c.setLogoUrl("/files/company-logos/" + filename);
+                } catch (IllegalArgumentException | java.io.IOException ex) {
+                    return ResponseEntity.badRequest().build();
+                }
+            } else if (logoValue.startsWith("/files/") || logoValue.startsWith("/images/")
+                    || logoValue.startsWith("https://") || logoValue.startsWith("http://")) {
+                c.setLogoUrl(logoValue);
+            } else {
+                return ResponseEntity.badRequest().build();
+            }
+        }
         if (payload.containsKey("location") && payload.get("location") != null) c.setLocation(String.valueOf(payload.get("location")));
         if (payload.containsKey("description") && payload.get("description") != null) c.setDescription(String.valueOf(payload.get("description")));
         if (payload.containsKey("website") && payload.get("website") != null) c.setWebsite(String.valueOf(payload.get("website")));
