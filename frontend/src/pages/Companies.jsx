@@ -516,7 +516,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-orange.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(255, 247, 237, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
-      coverPhoto: '/images/companies/photos/fpt-tower-real.jpg',
+      coverPhoto: '/images/companies/photos/fpt-fountain-logo.jpg',
       badgeBorder: '#FED7AA',
       accentColor: '#EA580C',
     };
@@ -965,27 +965,27 @@ export default function Companies() {
     if (isFpt) {
       companyVideo = {
         youtubeUrl: 'https://www.youtube.com/embed/YsWfS73uAqQ',
-        thumb: '/images/companies/photos/fpt-tower-real.jpg',
+        thumb: '/images/companies/photos/fpt-fountain-logo.jpg',
         title: 'FPT Software - Hành trình vươn tầm thế giới',
       };
       galleryPhotos = [
         {
-          url: '/images/companies/photos/fpt-tower-real.jpg',
-          title: 'Tòa nhà FPT Tower - 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội',
-          desc: 'Tổ hợp công nghệ hiện đại 21 tầng quy mô hơn 9.000 kỹ sư phần mềm với kiến trúc đường cong bo góc biểu tượng',
+          url: '/images/companies/photos/fpt-fountain-logo.jpg',
+          title: 'Tòa nhà FPT Tower - Trụ sở chính Tập đoàn FPT tại Cầu Giấy, Hà Nội',
+          desc: 'Tổ hợp công nghệ hiện đại với biểu tượng chữ FPT ba màu nổi bật bên đài phun nước',
           category: 'Trụ sở chính',
+        },
+        {
+          url: '/images/companies/photos/fpt-tower-real.jpg',
+          title: 'Kiến trúc tháp cong biểu tượng FPT Tower (Phạm Văn Bạch)',
+          desc: 'Tòa tháp đôi 21 tầng quy mô hơn 9.000 kỹ sư phần mềm công nghệ cao',
+          category: 'Campus Hà Nội',
         },
         {
           url: '/images/companies/photos/fpt-2.jpg',
           title: 'Khuôn viên công nghệ & Quảng trường FPT Tower',
           desc: 'Không gian mở kết hợp cảnh quan xanh và trung tâm dữ liệu hiện đại',
-          category: 'Campus Hà Nội',
-        },
-        {
-          url: '/images/companies/photos/fpt-3.jpg',
-          title: 'Không gian làm việc & Nghiên cứu AI, Cloud',
-          desc: 'Cơ sở hạ tầng đạt chuẩn quốc tế dành cho chuyên gia phần mềm',
-          category: 'Văn phòng làm việc',
+          category: 'Quảng trường FPT',
         },
       ];
     } else if (isMb) {
@@ -1313,9 +1313,9 @@ export default function Companies() {
           {
             id: 1,
             title: 'Trụ sở chính: Tòa nhà FPT Tower, Cầu Giấy, Hà Nội',
-            tag: 'Trụ sở chính',
+            tag: 'Trụ sở chính HQ',
             address: 'Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội',
-            image: '/images/companies/photos/fpt-tower-real.jpg',
+            image: '/images/companies/photos/fpt-fountain-logo.jpg',
             meta: 'Tổ hợp văn phòng 22 tầng • 100.000m² sàn • 9.000 CBNV',
             features: 'Viện nghiên cứu AI, Trung tâm An ninh mạng (SOC), Canteen 5 sao sức chứa 2.000 người',
           },

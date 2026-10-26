@@ -70,7 +70,7 @@ export const mockCompanies = [
     "slug": "fpt-corporation",
     "industry": "IT - Phần mềm / Viễn thông",
     "logo": "/images/companies/fpt.png",
-    "cover": "/images/companies/photos/fpt-tower-real.jpg",
+    "cover": "/images/companies/photos/fpt-fountain-logo.jpg",
     "location": "Hà Nội, Đà Nẵng, TP.HCM",
     "size": "10.000+ nhân viên",
     "website": "https://fpt.com.vn",
