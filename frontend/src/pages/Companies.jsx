@@ -467,42 +467,62 @@ const getJobSkills = (job, industry) => {
 };
 
 const COMPANY_TECH_STACK = [
-  { name: 'React', category: 'LIBRARIES', pillar: 'ENGINEERING' },
-  { name: 'Spring Boot', category: 'FRAMEWORKS', pillar: 'ENGINEERING' },
-  { name: 'Java', category: 'LANGUAGES', pillar: 'ENGINEERING' },
-  { name: 'JavaScript', category: 'LANGUAGES', pillar: 'ENGINEERING' },
-  { name: 'TypeScript', category: 'LANGUAGES', pillar: 'ENGINEERING' },
-  { name: 'Docker', category: 'DEVOPS', pillar: 'ENGINEERING' },
-  { name: 'Kubernetes', category: 'DEVOPS', pillar: 'ENGINEERING' },
-  { name: 'MySQL', category: 'DATABASE', pillar: 'ENGINEERING' },
-  { name: 'Redis', category: 'DATABASE', pillar: 'ENGINEERING' },
-  { name: 'Figma', category: 'DESIGN', pillar: 'PRODUCT' },
-  { name: 'Jira', category: 'PROJECT MANAGEMENT', pillar: 'PRODUCT' },
-  { name: 'Miro', category: 'COLLABORATION', pillar: 'PRODUCT' },
-  { name: 'Confluence', category: 'DOCUMENTATION', pillar: 'PRODUCT' },
-  { name: 'Git & GitHub', category: 'VERSION CONTROL', pillar: 'ENGINEERING' },
-  { name: 'Slack', category: 'COLLABORATION', pillar: 'OPS' },
-  { name: 'Microsoft Teams', category: 'COLLABORATION', pillar: 'OPS' },
+  // 1. ENGINEERING (CÔNG NGHỆ & KỸ THUẬT PHẦN MỀM)
+  { name: 'Java', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
+  { name: 'C#', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg' },
+  { name: 'Python', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
+  { name: 'JavaScript', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg' },
+  { name: 'TypeScript', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg' },
+  { name: 'SQL', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
+  { name: 'React', category: 'LIBRARIES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
+  { name: 'Spring Boot', category: 'FRAMEWORKS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg' },
+  { name: 'jQuery', category: 'LIBRARIES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jquery/jquery-original.svg' },
+  { name: 'Bootstrap', category: 'FRAMEWORKS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg' },
+  { name: 'Docker', category: 'DEVOPS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
+  { name: 'Kubernetes', category: 'DEVOPS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg' },
+  { name: 'Microsoft Azure', category: 'SERVICES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg' },
+  { name: 'AWS Cloud', category: 'SERVICES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'MySQL', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
+  { name: 'PostgreSQL', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
+  { name: 'Redis', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg' },
+  { name: 'Apache Spark', category: 'FRAMEWORKS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apache/apache-original.svg' },
+  { name: 'Apache Hadoop', category: 'FRAMEWORKS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hadoop/hadoop-original.svg' },
+  { name: 'Git & GitHub', category: 'VERSION CONTROL', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' },
+
+  // 2. PRODUCT (SẢN PHẨM & THIẾT KẾ)
+  { name: 'Figma', category: 'DESIGN', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg' },
+  { name: 'Jira Software', category: 'PROJECT MANAGEMENT', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jira/jira-original.svg' },
+  { name: 'Confluence', category: 'DOCUMENTATION', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/confluence/confluence-original.svg' },
+  { name: 'Trello', category: 'PROJECT MANAGEMENT', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/trello/trello-plain.svg' },
+  { name: 'Miro Board', category: 'COLLABORATION', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/canva/canva-original.svg' },
+  { name: 'Google Analytics', category: 'ANALYTICS', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg' },
+
+  // 3. SALES & MARKETING (KINH DOANH & TRUYỀN THÔNG)
+  { name: 'Salesforce', category: 'CRM', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/salesforce/salesforce-original.svg' },
+  { name: 'HubSpot', category: 'CRM & MARKETING', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hubspot/hubspot-original.svg' },
+  { name: 'Slack', category: 'COLLABORATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/slack/slack-original.svg' },
+  { name: 'Microsoft Teams', category: 'COLLABORATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' },
+  { name: 'WordPress', category: 'CMS', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/wordpress/wordpress-plain.svg' },
+  { name: 'Mailchimp', category: 'MARKETING AUTOMATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mailchimp/mailchimp-original.svg' },
 ];
 
 export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
-  const [companiesList, setCompaniesList] = useState(mockCompanies);
+  const [companiesList] = useState(mockCompanies);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
   const [expandedFaq, setExpandedFaq] = useState(0);
   const [officeSlide, setOfficeSlide] = useState(0);
   const [selectedDept, setSelectedDept] = useState(null);
-  const [techPillar, setTechPillar] = useState('ALL');
+  const [techPillar, setTechPillar] = useState('ENGINEERING');
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
   const [galleryPhotoIndex, setGalleryPhotoIndex] = useState(0);
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
 
   const filteredTechStack = useMemo(() => {
-    if (techPillar === 'ALL') return COMPANY_TECH_STACK;
     return COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar);
   }, [techPillar]);
 
@@ -1364,29 +1384,50 @@ export default function Companies() {
                 </span>
               </div>
 
-              <div className="builtin-tech-filter-bar">
+              {/* Thanh Tabs chuẩn Built In (Alliant Credit Union): ENGINEERING, PRODUCT, SALES & MARKETING */}
+              <div className="builtin-tech-tabs-nav">
                 {[
-                  { key: 'ALL', label: 'TẤT CẢ' },
-                  { key: 'ENGINEERING', label: 'KỸ THUẬT (ENGINEERING)' },
-                  { key: 'PRODUCT', label: 'SẢN PHẨM & THIẾT KẾ' },
-                  { key: 'OPS', label: 'QUẢN TRỊ & CỘNG TÁC' },
-                ].map((p) => (
+                  { key: 'ENGINEERING', label: 'ENGINEERING' },
+                  { key: 'PRODUCT', label: 'PRODUCT' },
+                  { key: 'MARKETING', label: 'SALES & MARKETING' },
+                ].map((tab) => (
                   <button
-                    key={p.key}
+                    key={tab.key}
                     type="button"
-                    className={`builtin-tech-filter-pill ${techPillar === p.key ? 'builtin-tech-filter-pill--active' : ''}`}
-                    onClick={() => setTechPillar(p.key)}
+                    className={`builtin-tech-tab-btn ${techPillar === tab.key ? 'builtin-tech-tab-btn--active' : ''}`}
+                    onClick={() => setTechPillar(tab.key)}
                   >
-                    {p.label}
+                    {tab.label}
                   </button>
                 ))}
               </div>
 
+              {/* Lưới Tech Stack Card với Logo chính hãng và phân loại */}
               <div className="builtin-tech-grid">
                 {filteredTechStack.map((tech, tIdx) => (
                   <div key={tIdx} className="builtin-tech-card">
-                    <div className="builtin-tech-name">{tech.name}</div>
-                    <div className="builtin-tech-category">{tech.category}</div>
+                    <div className="builtin-tech-logo-wrap">
+                      <img
+                        src={tech.logo}
+                        alt={tech.name}
+                        className="builtin-tech-logo-img"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          if (e.currentTarget.nextElementSibling) {
+                            e.currentTarget.nextElementSibling.style.display = 'flex';
+                          }
+                        }}
+                      />
+                      <div className="builtin-tech-fallback-icon">
+                        {tech.name.charAt(0)}
+                      </div>
+                    </div>
+                    <div className="builtin-tech-info">
+                      <div className="builtin-tech-name" title={tech.name}>
+                        {tech.name}
+                      </div>
+                      <div className="builtin-tech-category">{tech.category}</div>
+                    </div>
                   </div>
                 ))}
               </div>

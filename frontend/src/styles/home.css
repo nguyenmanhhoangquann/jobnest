@@ -4617,55 +4617,62 @@
   flex-shrink: 0;
 }
 
-/* Built In Technology We Use */
-.builtin-tech-filter-bar {
+/* Built In Technology We Use (Alliant Credit Union Style) */
+.builtin-tech-tabs-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid #E2E8F0;
+  margin-bottom: 24px;
 }
 
-.builtin-tech-filter-pill {
-  border: 1px solid #E2E8F0;
-  background: #F8FAFC;
-  color: #475569;
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  font-family: var(--font-condensed), var(--font-main);
-  letter-spacing: 0.04em;
+.builtin-tech-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 22px;
+  margin-bottom: -2px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #64748B;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: var(--font-main);
 }
 
-.builtin-tech-filter-pill:hover {
-  background: #F1F5F9;
+.builtin-tech-tab-btn:hover {
   color: #0F172A;
 }
 
-.builtin-tech-filter-pill--active {
-  background: #0F172A;
-  border-color: #0F172A;
-  color: #FFFFFF;
+.builtin-tech-tab-btn--active {
+  color: #0F172A;
+  border-bottom-color: #0F172A;
+  font-weight: 800;
 }
 
 .builtin-tech-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1200px) {
   .builtin-tech-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 768px) {
   .builtin-tech-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .builtin-tech-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -4675,27 +4682,71 @@
   background: #FFFFFF;
   padding: 14px 16px;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 86px;
-  transition: all 0.18s ease;
+  align-items: center;
+  gap: 14px;
+  min-height: 74px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .builtin-tech-card:hover {
   border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
   transform: translateY(-2px);
 }
 
+.builtin-tech-logo-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 6px;
+}
+
+.builtin-tech-logo-img {
+  max-width: 30px;
+  max-height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+.builtin-tech-fallback-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: #EA580C;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.builtin-tech-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex-grow: 1;
+}
+
 .builtin-tech-name {
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #0F172A;
-  margin: 0 0 6px;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-main);
 }
 
 .builtin-tech-category {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #64748B;
   letter-spacing: 0.06em;
