@@ -14,6 +14,7 @@ export default function CompanyProfile() {
 
   // Default to company id 1 (or matched by name/user id)
   const [companyId, setCompanyId] = useState(1);
+  const [allCompanies, setAllCompanies] = useState([]);
   const [formData, setFormData] = useState({
     name: '',
     shortName: '',
@@ -32,6 +33,7 @@ export default function CompanyProfile() {
     async function loadProfile() {
       setLoading(true);
       const companies = await companyApi.getCompanies();
+      setAllCompanies(companies);
       // Match employer's company by name or fallback to company 1 (FPT / Tech)
       const userCompName = (user?.companyName || '').toLowerCase();
       const matched = companies.find((c) => 
@@ -40,25 +42,42 @@ export default function CompanyProfile() {
       ) || companies[0];
 
       if (matched) {
-        setCompanyId(matched.id);
-        setFormData({
-          name: matched.name || '',
-          shortName: matched.shortName || '',
-          industry: matched.industry || 'IT - Phần mềm / Viễn thông',
-          size: matched.size || '1.000 - 5.000 nhân viên',
-          location: matched.location || 'Hà Nội & TP. Hồ Chí Minh',
-          website: matched.website || 'https://jobnest.vn',
-          description: matched.description || '',
-          logo: matched.logo || '',
-          cover: matched.cover || '',
-          workModel: matched.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
-          techStack: matched.techStack || (matched.skills ? matched.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
-        });
+        selectCompany(matched);
       }
       setLoading(false);
     }
     loadProfile();
   }, [user]);
+
+  const normalizeCompanySize = (rawSize) => {
+    if (!rawSize) return '1.000+ nhân sự';
+    const s = String(rawSize).toLowerCase();
+    if (s.includes('10 - 50') || s.includes('1 - 50') || s.includes('dưới 50')) return '1 - 50 nhân sự';
+    if (s.includes('50 - 200') || s.includes('100 - 200')) return '50 - 200 nhân sự';
+    if (s.includes('200 - 500') || s.includes('300 - 500')) return '200 - 500 nhân sự';
+    if (s.includes('500 - 1.000') || s.includes('500 - 1000')) return '500 - 1.000 nhân sự';
+    if (s.includes('1.000') || s.includes('1000') || s.includes('3.000') || s.includes('5.000') || s.includes('10.000') || s.includes('15.000') || s.includes('20.000') || s.includes('50.000')) {
+      return '10.000+ nhân sự';
+    }
+    return '1.000+ nhân sự';
+  };
+
+  const selectCompany = (c) => {
+    setCompanyId(c.id);
+    setFormData({
+      name: c.name || '',
+      shortName: c.shortName || '',
+      industry: c.industry || 'IT - Phần mềm / Viễn thông',
+      size: normalizeCompanySize(c.size),
+      location: c.location || 'Hà Nội & TP. Hồ Chí Minh',
+      website: c.website || 'https://jobnest.vn',
+      description: c.description || '',
+      logo: c.logo || '',
+      cover: c.cover || '',
+      workModel: c.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
+      techStack: c.techStack || (c.skills ? c.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
+    });
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -140,14 +159,41 @@ export default function CompanyProfile() {
           </p>
         </div>
         <Link
-          to={`/companies`}
+          to={`/companies?id=${companyId}`}
           target="_blank"
           className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
           style={{ borderRadius: '6px' }}
         >
-          <span>Xem trang công ty</span>
+          <span>Xem trang công ty #{companyId}</span>
           <FaExternalLinkAlt size={12} />
         </Link>
+      </div>
+
+      {/* Bộ chọn Doanh nghiệp nếu quản lý nhiều công ty */}
+      <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px' }}>
+        <div className="card-body p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+          <div className="d-flex align-items-center gap-2">
+            <span className="fw-semibold small text-muted">Đang quản trị hồ sơ:</span>
+            <select
+              className="form-select form-select-sm fw-bold text-primary"
+              style={{ minWidth: '260px', borderRadius: '6px' }}
+              value={companyId}
+              onChange={(e) => {
+                const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
+                if (target) selectCompany(target);
+              }}
+            >
+              {allCompanies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  #{c.id} - {c.shortName || c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <span className="badge bg-light text-muted border" style={{ fontSize: '11px' }}>
+            ID Doanh nghiệp: {companyId}
+          </span>
+        </div>
       </div>
 
       {savedSuccess && (
@@ -293,7 +339,8 @@ export default function CompanyProfile() {
                   <option value="50 - 200 nhân sự">50 - 200 nhân sự</option>
                   <option value="200 - 500 nhân sự">200 - 500 nhân sự</option>
                   <option value="500 - 1.000 nhân sự">500 - 1.000 nhân sự</option>
-                  <option value="1.000+ nhân sự">1.000+ nhân sự</option>
+                  <option value="1.000 - 5.000 nhân sự">1.000 - 5.000 nhân sự</option>
+                  <option value="10.000+ nhân sự">10.000+ nhân sự</option>
                 </select>
               </div>
               <div className="col-md-4">

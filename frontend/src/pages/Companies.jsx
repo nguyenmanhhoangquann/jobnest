@@ -438,17 +438,18 @@ const matchSize = (compSize, filterSize) => {
   if (filterSize === '500-1000') {
     return (s.includes('500 - 1.000') || s.includes('500 - 1000') || s.includes('500-1000')) && !s.includes('1.000+');
   }
-  if (filterSize === '1000+') {
+  if (filterSize === '1000-5000') {
+    return s.includes('1.000 - 5.000') || s.includes('1000 - 5000') || s.includes('2.000') || s.includes('3.000') || s.includes('5.000');
+  }
+  if (filterSize === '10000+' || filterSize === '1000+') {
     return (
-      s.includes('1.000+') ||
-      s.includes('1000+') ||
-      s.includes('1.000 - 5.000') ||
-      s.includes('3.000') ||
-      s.includes('5.000') ||
-      s.includes('10.000') ||
+      s.includes('10.000+') ||
+      s.includes('10000+') ||
       s.includes('15.000') ||
       s.includes('20.000') ||
-      s.includes('50.000')
+      s.includes('30.000') ||
+      s.includes('50.000') ||
+      s.includes('1.000+')
     );
   }
   return true;
@@ -732,18 +733,20 @@ export default function Companies() {
   }, [companiesList, selectedCompanyId]);
 
   const filteredTechStack = useMemo(() => {
-    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills mặc định)
-    const customStackStr = selectedCompany?.techStack || (Array.isArray(selectedCompany?.skills) ? selectedCompany.skills.join(', ') : (selectedCompany?.skills || ''));
+    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills suy luận)
+    const customStackStr =
+      selectedCompany?.techStack ||
+      (selectedCompany ? getCompanySkills(selectedCompany).join(', ') : '');
     
     if (customStackStr && customStackStr.trim().length > 0) {
       const selectedNames = customStackStr.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
       
       // Lọc các công nghệ khớp với danh mục kho có sẵn theo tab
       const matchedFromCatalog = COMPANY_TECH_STACK.filter(
-        (t) => selectedNames.some((n) => n === t.name.toLowerCase()) && t.pillar === techPillar
+        (t) => selectedNames.some((n) => n === t.name.toLowerCase() || t.name.toLowerCase().includes(n) || n.includes(t.name.toLowerCase())) && t.pillar === techPillar
       );
 
-      // Nếu ở tab ENGINEERING, gom thêm cả các công nghệ gõ tay bổ sung ngoài kho
+      // Nếu ở tab hiện tại không có công nghệ catalog nào nhưng có danh sách tùy chỉnh gõ tay
       if (techPillar === 'ENGINEERING') {
         const extraNames = customStackStr
           .split(',')
@@ -753,15 +756,16 @@ export default function Companies() {
 
         const extraTechs = extraNames.map((name) => ({
           name,
-          category: 'CUSTOM / OTHER',
+          category: 'CHUYÊN MÔN / BỔ SUNG',
           pillar: 'ENGINEERING',
           logo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0033A0&color=fff&size=64&bold=true`,
         }));
 
-        return [...matchedFromCatalog, ...extraTechs];
+        const combined = [...matchedFromCatalog, ...extraTechs];
+        if (combined.length > 0) return combined;
+      } else if (matchedFromCatalog.length > 0) {
+        return matchedFromCatalog;
       }
-
-      return matchedFromCatalog;
     }
 
     // 2. Mặc định fallback nếu công ty chưa cấu hình riêng
@@ -918,7 +922,9 @@ export default function Companies() {
         '50-200': '50 - 200 nhân sự',
         '200-500': '200 - 500 nhân sự',
         '500-1000': '500 - 1.000 nhân sự',
-        '1000+': '1.000+ nhân sự'
+        '1000-5000': '1.000 - 5.000 nhân sự',
+        '10000+': '10.000+ nhân sự',
+        '1000+': '10.000+ nhân sự'
       };
       list.push({
         key: 'size',
@@ -1719,7 +1725,7 @@ export default function Companies() {
                       <span className="mccain-meta-icon"><FaUsers /></span>
                       <div className="mccain-meta-text">
                         <span className="mccain-meta-label">Quy mô nhân sự:</span>
-                        <span className="mccain-meta-val">{extras.size || selectedCompany.size || '10.000+ nhân viên'}</span>
+                        <span className="mccain-meta-val">{companyTheme.size || selectedCompany.size || extras.size || '10.000+ nhân sự'}</span>
                       </div>
                     </div>
 
@@ -2491,7 +2497,8 @@ export default function Companies() {
                 <option value="50-200">50 - 200 nhân sự</option>
                 <option value="200-500">200 - 500 nhân sự</option>
                 <option value="500-1000">500 - 1.000 nhân sự</option>
-                <option value="1000+">1.000+ nhân sự</option>
+                <option value="1000-5000">1.000 - 5.000 nhân sự</option>
+                <option value="10000+">10.000+ nhân sự</option>
               </select>
               <span className="builtin-pill-caret">▼</span>
             </div>
@@ -2736,7 +2743,8 @@ export default function Companies() {
                 { value: '50-200', label: '50 - 200 nhân sự' },
                 { value: '200-500', label: '200 - 500 nhân sự' },
                 { value: '500-1000', label: '500 - 1.000 nhân sự' },
-                { value: '1000+', label: '1.000+ nhân sự' },
+                { value: '1000-5000', label: '1.000 - 5.000 nhân sự' },
+                { value: '10000+', label: '10.000+ nhân sự' },
               ].map((opt) => (
                 <label
                   key={opt.value}
