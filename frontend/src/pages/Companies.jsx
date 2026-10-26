@@ -588,9 +588,18 @@ export default function Companies() {
 
   useEffect(() => {
     async function fetchDynamicCompanies() {
-      const dynamicList = await companyApi.getCompanies();
-      if (dynamicList && dynamicList.length > 0) {
-        setCompaniesList(dynamicList);
+      try {
+        const dynamicList = await companyApi.getCompanies();
+        if (dynamicList && dynamicList.length > 0) {
+          // Keep the visible list deterministic; only enrich matching company records.
+          const dynamicByName = new Map(dynamicList.map((c) => [String(c.name || '').trim().toLowerCase(), c]));
+          setCompaniesList((current) => current.map((company) => {
+            const updated = dynamicByName.get(String(company.name || '').trim().toLowerCase());
+            return updated ? { ...company, ...updated } : company;
+          }));
+        }
+      } catch {
+        // Keep mock list when API is unavailable.
       }
     }
     fetchDynamicCompanies();
