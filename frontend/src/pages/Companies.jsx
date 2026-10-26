@@ -994,11 +994,19 @@ export default function Companies() {
     const isToshiba = compNameLower.includes('toshiba');
     const isFpt = compNameLower.includes('fpt');
 
-    // Video YouTube & Bộ 3 ảnh thực tế 100% chuẩn xác của từng doanh nghiệp
+    // Video YouTube & Bộ ảnh thực tế 100% chuẩn xác của từng doanh nghiệp
     let companyVideo = null;
     let galleryPhotos = [];
 
-    if (isFpt) {
+    // Nếu NTD đã tải lên bộ sưu tập ảnh riêng (custom photos) -> Ưu tiên hiển thị
+    if (Array.isArray(selectedCompany.photos) && selectedCompany.photos.length > 0) {
+      galleryPhotos = selectedCompany.photos.map((pUrl, pIdx) => ({
+        url: pUrl,
+        title: `Không gian làm việc & Hoạt động tại ${selectedCompany.shortName || selectedCompany.name} (Ảnh ${pIdx + 1})`,
+        desc: `Hình ảnh thực tế cơ sở vật chất và văn hóa do ${selectedCompany.shortName || selectedCompany.name} chia sẻ`,
+        category: pIdx === 0 ? 'Trụ sở chính' : 'Văn hóa & Tiện ích',
+      }));
+    } else if (isFpt) {
       companyVideo = {
         youtubeUrl: 'https://www.youtube.com/embed/YsWfS73uAqQ',
         thumb: '/images/companies/photos/fpt-logo-banner.jpg',

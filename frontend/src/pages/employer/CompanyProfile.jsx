@@ -27,6 +27,7 @@ export default function CompanyProfile() {
     description: '',
     logo: '',
     cover: '',
+    photos: [],
     workModel: 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
     techStack: 'Java, Spring Boot, React, TypeScript, MySQL, Docker',
   });
@@ -78,6 +79,7 @@ export default function CompanyProfile() {
       description: c.description || '',
       logo: c.logo || '',
       cover: c.cover || '',
+      photos: Array.isArray(c.photos) ? c.photos : [],
       workModel: c.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
       techStack: c.techStack || (c.skills ? c.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
     });
@@ -99,6 +101,27 @@ export default function CompanyProfile() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleAddPhoto = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          photos: [...(prev.photos || []), reader.result],
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemovePhoto = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      photos: (prev.photos || []).filter((_, i) => i !== index),
+    }));
   };
 
   const handleToggleTech = (techName) => {
@@ -251,7 +274,7 @@ export default function CompanyProfile() {
             </div>
 
             {/* Logo Preview & URL */}
-            <div className="d-flex align-items-center gap-4 flex-wrap">
+            <div className="d-flex align-items-center gap-4 flex-wrap mb-4">
               <div
                 className="bg-white border rounded d-flex align-items-center justify-content-center p-2"
                 style={{ width: '96px', height: '96px', borderRadius: '8px' }}
@@ -287,6 +310,73 @@ export default function CompanyProfile() {
                     onChange={handleChange}
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* BỘ SƯU TẬP ẢNH DOANH NGHIỆP (3 - 5 ảnh văn phòng, sảnh, sự kiện) */}
+            <div className="pt-3 border-top">
+              <div className="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                  <label className="form-label fw-semibold small mb-0 text-dark">
+                    Bộ sưu tập ảnh môi trường &amp; văn phòng (Campus Gallery):
+                  </label>
+                  <span className="text-muted d-block" style={{ fontSize: '11px' }}>
+                    Tải lên ảnh thực tế không gian làm việc, phòng họp, sự kiện nội bộ để hiển thị tại trang /companies
+                  </span>
+                </div>
+                <label
+                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+                  style={{ borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+                >
+                  <FaCamera size={12} /> Thêm ảnh vào bộ sưu tập
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={handleAddPhoto}
+                  />
+                </label>
+              </div>
+
+              {/* Danh sách ảnh trong bộ sưu tập */}
+              <div className="d-flex flex-wrap gap-3 mt-3">
+                {(formData.photos || []).map((imgUrl, idx) => (
+                  <div
+                    key={idx}
+                    className="position-relative border rounded shadow-sm overflow-hidden"
+                    style={{ width: '130px', height: '90px', background: '#f8fafc' }}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`Gallery ${idx + 1}`}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex align-items-center justify-content-center"
+                      style={{ width: '22px', height: '22px', borderRadius: '50%', fontSize: '11px' }}
+                      onClick={() => handleRemovePhoto(idx)}
+                      title="Xóa ảnh này"
+                    >
+                      ×
+                    </button>
+                    <span
+                      className="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1.5 py-0.5"
+                      style={{ fontSize: '9px' }}
+                    >
+                      Ảnh {idx + 1}
+                    </span>
+                  </div>
+                ))}
+
+                {(!formData.photos || formData.photos.length === 0) && (
+                  <div
+                    className="border border-dashed rounded p-3 text-center text-muted w-100"
+                    style={{ background: '#F8FAFC', fontSize: '12px', borderColor: '#CBD5E1' }}
+                  >
+                    Chưa có ảnh nào trong bộ sưu tập riêng. Hệ thống đang hiển thị bộ ảnh nhận diện mặc định của doanh nghiệp.
+                  </div>
+                )}
               </div>
             </div>
           </div>
