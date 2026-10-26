@@ -353,12 +353,28 @@ export default function Navbar() {
                 as={NavLink}
                 to={item.to}
                 end={item.to === '/'}
-                className={`app-nav-link ${item.to === '/jobs' ? 'app-nav-link--hot' : ''}`}
+                className={`app-nav-link ${item.to === '/jobs' ? 'app-nav-link--hot' : ''} ${item.isGame ? 'app-nav-link--game' : ''}`}
+                style={item.isGame ? {
+                  color: '#EA580C',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px'
+                } : undefined}
               >
+                {item.isGame && <span style={{ fontSize: '14px' }}>🎮</span>}
                 {item.label}
                 {item.to === '/jobs' && (
                   <span className="nav-hot-badge" title="Đang tuyển nhiều">
                     HOT
+                  </span>
+                )}
+                {item.isGame && (
+                  <span
+                    className="badge bg-danger text-white ms-1 px-1.5 py-0.5"
+                    style={{ fontSize: '9px', fontWeight: 800, borderRadius: '4px', letterSpacing: '0.04em' }}
+                  >
+                    1.000.000đ
                   </span>
                 )}
               </Nav.Link>

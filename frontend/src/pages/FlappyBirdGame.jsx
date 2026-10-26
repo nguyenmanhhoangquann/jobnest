@@ -21,8 +21,8 @@ export default function FlappyBirdGame() {
     let animId;
     let birdY = 220;
     let velocity = 0;
-    const gravity = 0.40;
-    const jump = -7.0;
+    const gravity = 0.35;
+    const jump = -6.2;
 
     let pipes = [];
     let frame = 0;
@@ -30,9 +30,9 @@ export default function FlappyBirdGame() {
     let isRunning = gameState === 'PLAYING';
 
     const spawnPipe = () => {
-      // Unbeatable progression: gap shrinks from 115px down to 54px
-      const minGap = Math.max(52, 115 - currentScore * 4.2);
-      const topHeight = Math.floor(Math.random() * (canvas.height - minGap - 100)) + 40;
+      // Dễ chơi lúc đầu (khoảng trống rộng 135px, sau đó thu hẹp dần dần về 75px)
+      const minGap = Math.max(75, 135 - currentScore * 2.2);
+      const topHeight = Math.floor(Math.random() * (canvas.height - minGap - 120)) + 40;
       pipes.push({
         x: canvas.width,
         top: topHeight,
@@ -87,9 +87,9 @@ export default function FlappyBirdGame() {
       ctx.fillRect(0, canvas.height - 40, canvas.width, 8);
 
       if (isRunning) {
-        // Unbeatable pipe acceleration
-        const pipeSpeed = 2.8 + Math.min(4.0, currentScore * 0.32);
-        const spawnInterval = Math.max(60, Math.floor(95 - currentScore * 2.8));
+        // Tốc độ khởi điểm vừa phải 2.0 (tăng dần nhẹ nhàng theo điểm)
+        const pipeSpeed = 2.0 + Math.min(2.5, currentScore * 0.15);
+        const spawnInterval = Math.max(75, Math.floor(110 - currentScore * 1.5));
 
         if (frame % spawnInterval === 0) {
           spawnPipe();
@@ -100,7 +100,7 @@ export default function FlappyBirdGame() {
         birdY += velocity;
 
         const birdX = 80;
-        const birdRadius = 14;
+        const birdRadius = 11; // Hitbox vừa vặn, không bị chạm oan
 
         // Pipe collision & render
         for (let i = pipes.length - 1; i >= 0; i--) {

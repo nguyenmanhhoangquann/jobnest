@@ -31,6 +31,7 @@ export const NAV_ITEMS = [
   { label: 'Công ty', to: '/companies' },
   { label: 'Bài viết', to: '/blog' },
   { label: 'Về chúng tôi', to: '/about' },
+  { label: 'Mini Game 1 Triệu', to: '/flappy-bird', isGame: true },
 ];
 
 export const JOB_TYPES = {

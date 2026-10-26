@@ -1563,11 +1563,19 @@ export default function Companies() {
           },
         ];
 
+    const hexToRgbStr = (hex) => {
+      if (!hex || !hex.startsWith('#')) return '0, 86, 179';
+      const c = hex.replace('#', '');
+      const num = parseInt(c.length === 3 ? c.split('').map(x => x + x).join('') : c, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    };
+
     return (
       <div
         className="mccain-page-root"
         style={{
           '--custom-hex': companyTheme.customHex,
+          '--custom-rgb': hexToRgbStr(companyTheme.customHex),
           background: companyTheme.bgImage
             ? `${companyTheme.pageBgGradient}, ${companyTheme.bgImage}`
             : undefined,
@@ -2058,8 +2066,14 @@ export default function Companies() {
                         )}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
-                        style={{ fontSize: '12px', borderRadius: '6px' }}
+                        className="btn btn-sm d-inline-flex align-items-center gap-1"
+                        style={{
+                          fontSize: '12px',
+                          borderRadius: '6px',
+                          color: companyTheme.customHex,
+                          borderColor: companyTheme.customHex,
+                          background: '#FFFFFF',
+                        }}
                       >
                         <span>Mở Google Maps</span>
                         <span>↗</span>
