@@ -55,15 +55,15 @@ export default function FeaturedJobs() {
         setLoading(false);
       })
       .catch(() => {
-        // Dự phòng dữ liệu mẫu nếu API backend chưa bật
-        import('../../mock/jobs.js')
-          .then(({ mockJobs }) => {
-            const filtered = mockJobs.filter((j) => {
-              const matchType = activeTab === 'ALL' || j.jobType === activeTab;
-              const matchArea = selectedLocation === 'Tất cả' || j.area === selectedLocation || j.region === selectedLocation || j.location.includes(selectedLocation);
-              return matchType && matchArea;
-            });
-            setJobs((filtered.length > 0 ? filtered : mockJobs).slice(0, 6));
+        // Dự phòng dữ liệu từ jobApi nếu request backend gặp sự cố
+        jobApi
+          .getJobs({
+            size: 6,
+            jobType: activeTab === 'ALL' ? 'all' : activeTab,
+            area: selectedLocation === 'Tất cả' ? 'all' : selectedLocation,
+          })
+          .then((res) => {
+            setJobs(res.content || []);
             setLoading(false);
           })
           .catch(() => {

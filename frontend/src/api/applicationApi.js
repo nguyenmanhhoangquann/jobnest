@@ -25,6 +25,14 @@ export const applicationApi = {
       const candidateEmail = (formData.get ? formData.get('email') : formData.email) || 'hung.nguyen@gmail.com';
       const candidatePhone = (formData.get ? formData.get('phone') : formData.phone) || '0987654321';
 
+      const cvFile = formData.get ? formData.get('cvFile') : formData.cvFile;
+      let finalCvUrl = '/files/cv_sample.pdf';
+      if (cvFile && cvFile.name) {
+        finalCvUrl = `/files/${cvFile.name}`;
+      } else if (typeof cvFile === 'string' && cvFile.length > 0) {
+        finalCvUrl = cvFile;
+      }
+
       const newApp = {
         id: Date.now(),
         jobId: Number(formData.get ? formData.get('jobId') : formData.jobId),
@@ -37,7 +45,7 @@ export const applicationApi = {
         },
         appliedAt: new Date().toISOString(),
         status: 'PENDING',
-        cvUrl: '/files/cv_sample.pdf',
+        cvUrl: finalCvUrl,
         coverLetter: formData.get ? formData.get('coverLetter') : formData.coverLetter,
         aiScore: null,
       };

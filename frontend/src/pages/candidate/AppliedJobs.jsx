@@ -79,7 +79,7 @@ export default function AppliedJobs() {
                       </td>
                       <td>
                         <a
-                          href={app.cvUrl || '#'}
+                          href={app.cvUrl || '/files/cv_sample.pdf'}
                           target="_blank"
                           rel="noreferrer"
                           className="badge bg-light text-primary border text-decoration-none d-inline-flex align-items-center gap-1 py-1 px-2"

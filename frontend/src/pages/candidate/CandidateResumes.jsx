@@ -48,10 +48,13 @@ export default function CandidateResumes() {
       return;
     }
 
+    const objectUrl = URL.createObjectURL(file);
+
     const newCv = {
       id: `cv-${Date.now()}`,
       name: file.name.replace(/\.[^/.]+$/, ''),
       fileName: file.name,
+      fileUrl: objectUrl,
       size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
       updatedAt: new Date().toLocaleDateString('vi-VN'),
       isDefault: resumes.length === 0,
@@ -137,6 +140,16 @@ export default function CandidateResumes() {
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
+                  <a
+                    href={cv.fileUrl || '/files/cv_sample.pdf'}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                    style={{ borderRadius: '6px' }}
+                    title="Xem nội dung CV"
+                  >
+                    <FaFilePdf size={11} /> Xem CV
+                  </a>
                   {!cv.isDefault && (
                     <button
                       type="button"

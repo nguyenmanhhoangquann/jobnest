@@ -2,11 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaChevronRight } from 'react-icons/fa';
 import categoryApi from '../../api/categoryApi.js';
-import { mockCategories } from '../../mock/categories.js';
 
 export default function CategorySidebar({ activeCategory, onHoverCategory }) {
-  const [categories, setCategories] = useState(() => mockCategories.slice(0, 8));
+  const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    categoryApi.getCategories({ top: 8 }).then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setCategories(data);
+        if (onHoverCategory) onHoverCategory(data[0]);
+      }
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!activeCategory && onHoverCategory && categories.length > 0) {

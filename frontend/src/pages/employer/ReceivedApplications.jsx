@@ -10,7 +10,6 @@ import {
   FaEnvelope,
   FaSearch,
   FaCheckCircle,
-  FaTrash,
   FaDownload,
   FaExternalLinkAlt,
 } from 'react-icons/fa';
@@ -54,7 +53,7 @@ export default function ReceivedApplications() {
   });
 
   const getCvUrl = (url) => {
-    if (!url) return '';
+    if (!url) return '/files/cv_sample.pdf';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return url.startsWith('/') ? url : `/${url}`;
   };
@@ -66,22 +65,6 @@ export default function ReceivedApplications() {
       name: name || 'Ứng viên',
       jobTitle: jobTitle || '',
     });
-  };
-
-  const handleDeleteApplication = async (appId, candidateName) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn gỡ bỏ hồ sơ của ứng viên "${candidateName || 'này'}" khỏi danh sách?`)) {
-      return;
-    }
-    try {
-      await applicationApi.deleteApplication(appId);
-      setApplications((prev) => prev.filter((a) => a.id !== appId));
-      showToast('success', `Đã gỡ hồ sơ của ứng viên "${candidateName || ''}" thành công.`);
-      if (selectedApp && selectedApp.id === appId) {
-        setSelectedApp(null);
-      }
-    } catch {
-      showToast('error', 'Không thể gỡ hồ sơ lúc này. Vui lòng thử lại!');
-    }
   };
 
   useEffect(() => {
@@ -483,15 +466,6 @@ export default function ReceivedApplications() {
                             >
                               <FaEye size={10} />
                             </button>
-                            <button
-                              type="button"
-                              className="btn btn-outline-danger py-1 px-2"
-                              onClick={() => handleDeleteApplication(app.id, candidate.fullName)}
-                              title="Gỡ bỏ hồ sơ này khỏi danh sách"
-                              style={{ fontSize: '11.5px' }}
-                            >
-                              <FaTrash size={10} />
-                            </button>
                           </div>
                         </td>
                       </tr>
@@ -607,14 +581,6 @@ export default function ReceivedApplications() {
                 onClick={() => setSelectedApp(null)}
               >
                 Đóng
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
-                onClick={() => handleDeleteApplication(selectedApp.id, selectedApp.candidate?.fullName)}
-                title="Gỡ hồ sơ khỏi danh sách"
-              >
-                <FaTrash size={11} /> Gỡ hồ sơ
               </button>
             </div>
             <div className="d-flex gap-2">

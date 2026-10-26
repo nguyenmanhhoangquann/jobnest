@@ -1,3 +1,6 @@
+import axiosClient from './axiosClient.js';
+
+const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 const STORAGE_KEY = 'jn_reports';
 
 const INITIAL_REPORTS = [
@@ -65,6 +68,12 @@ const INITIAL_REPORTS = [
 
 export const reportApi = {
   getReports: async () => {
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get('/reports');
+        if (res) return Array.isArray(res) ? res : res.content || [];
+      } catch {}
+    }
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
@@ -78,6 +87,12 @@ export const reportApi = {
   },
 
   createReport: async (reportData) => {
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.post('/reports', reportData);
+        if (res) return res;
+      } catch {}
+    }
     const list = await reportApi.getReports();
     const newReport = {
       id: Date.now(),
@@ -100,6 +115,12 @@ export const reportApi = {
   },
 
   updateStatus: async (reportId, newStatus, adminNote = '') => {
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.patch(`/reports/${reportId}/status`, { status: newStatus, adminNote });
+        if (res) return res;
+      } catch {}
+    }
     const list = await reportApi.getReports();
     const updated = list.map((r) =>
       r.id === reportId ? { ...r, status: newStatus, adminNote: adminNote || r.adminNote } : r

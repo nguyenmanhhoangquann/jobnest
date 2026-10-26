@@ -1,8 +1,18 @@
 import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
+const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
+
 const companyApi = {
   getCompanies: async (params) => {
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get('/companies', { params });
+        if (res && (Array.isArray(res) || res.content)) {
+          return Array.isArray(res) ? res : res.content;
+        }
+      } catch {}
+    }
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       return mockCompanies.map((c) => (custom[c.id] ? { ...c, ...custom[c.id] } : c));
@@ -12,6 +22,12 @@ const companyApi = {
   },
 
   getCompanyDetail: async (id) => {
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get(`/companies/${id}`);
+        if (res) return res;
+      } catch {}
+    }
     const list = await companyApi.getCompanies();
     return list.find((c) => String(c.id) === String(id)) || null;
   },
