@@ -466,6 +466,68 @@ const getJobSkills = (job, industry) => {
   return [industry || 'Chuyên môn', 'Chế độ tốt'];
 };
 
+const COMPANY_PERKS = [
+  {
+    category: 'Chăm sóc Gia đình & Con cái (Family & Childcare)',
+    icon: <FaUserFriends />,
+    items: [
+      'Chế độ nghỉ thai sản mở rộng dành cho cả cha và mẹ (Parental Leave)',
+      'Phòng chăm sóc Mẹ & Bé chuyên biệt tiện nghi tại văn phòng',
+      'Hỗ trợ viện phí và gói bảo hiểm y tế cho người phụ thuộc trong gia đình',
+      'Học bổng và quà tặng khen thưởng khuyến học con em nhân sự định kỳ',
+    ],
+  },
+  {
+    category: 'Sức khỏe & Thể chất (Health & Wellness)',
+    icon: <FaHeartbeat />,
+    items: [
+      'Gói bảo hiểm sức khỏe quốc tế cao cấp toàn diện (ngoại trú & nha khoa)',
+      'Khám sức khỏe tổng quát định kỳ hàng năm tại bệnh viện quốc tế hàng đầu',
+      'Khu vực gym, yoga và các câu lạc bộ thể thao nội bộ rèn luyện sức khỏe',
+      'Chương trình hỗ trợ tư vấn tâm lý và sức khỏe tinh thần trực tuyến 24/7',
+    ],
+  },
+  {
+    category: 'Tài chính & Đãi ngộ (Financial & Retirement)',
+    icon: <FaMoneyBillWave />,
+    items: [
+      'Lương tháng 13 đảm bảo cùng quỹ thưởng hiệu quả kinh doanh & dự án',
+      'Chính sách quyền chọn mua cổ phiếu thưởng (ESOP) cho thành viên gắn bó',
+      'Trợ cấp thiết bị công nghệ cao và gói cước viễn thông hàng tháng',
+      'Ngân sách tài trợ học tập và thi chứng chỉ chuyên môn quốc tế (AWS, PMP...)',
+    ],
+  },
+  {
+    category: 'Nghỉ phép & Đời sống (Vacation & Time Off)',
+    icon: <FaUmbrellaBeach />,
+    items: [
+      '15 - 20 ngày nghỉ phép năm hưởng nguyên lương theo cấp bậc',
+      'Chính sách ngày nghỉ phép linh hoạt cho ngày sinh nhật và hoạt động thiện nguyện',
+      'Kỳ nghỉ hè thường niên (Company Trip) tại các resort tiêu chuẩn 5 sao',
+      'Quầy pantry cà phê hạt, trà thảo mộc và snack bar miễn phí mỗi ngày',
+    ],
+  },
+];
+
+const COMPANY_TECH_STACK = [
+  { name: 'React', category: 'LIBRARIES', pillar: 'ENGINEERING' },
+  { name: 'Spring Boot', category: 'FRAMEWORKS', pillar: 'ENGINEERING' },
+  { name: 'Java', category: 'LANGUAGES', pillar: 'ENGINEERING' },
+  { name: 'JavaScript', category: 'LANGUAGES', pillar: 'ENGINEERING' },
+  { name: 'TypeScript', category: 'LANGUAGES', pillar: 'ENGINEERING' },
+  { name: 'Docker', category: 'DEVOPS', pillar: 'ENGINEERING' },
+  { name: 'Kubernetes', category: 'DEVOPS', pillar: 'ENGINEERING' },
+  { name: 'MySQL', category: 'DATABASE', pillar: 'ENGINEERING' },
+  { name: 'Redis', category: 'DATABASE', pillar: 'ENGINEERING' },
+  { name: 'Figma', category: 'DESIGN', pillar: 'PRODUCT' },
+  { name: 'Jira', category: 'PROJECT MANAGEMENT', pillar: 'PRODUCT' },
+  { name: 'Miro', category: 'COLLABORATION', pillar: 'PRODUCT' },
+  { name: 'Confluence', category: 'DOCUMENTATION', pillar: 'PRODUCT' },
+  { name: 'Git & GitHub', category: 'VERSION CONTROL', pillar: 'ENGINEERING' },
+  { name: 'Slack', category: 'COLLABORATION', pillar: 'OPS' },
+  { name: 'Microsoft Teams', category: 'COLLABORATION', pillar: 'OPS' },
+];
+
 export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
@@ -476,10 +538,16 @@ export default function Companies() {
   const [expandedFaq, setExpandedFaq] = useState(0);
   const [officeSlide, setOfficeSlide] = useState(0);
   const [selectedDept, setSelectedDept] = useState(null);
+  const [techPillar, setTechPillar] = useState('ALL');
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
   const [galleryPhotoIndex, setGalleryPhotoIndex] = useState(0);
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
+
+  const filteredTechStack = useMemo(() => {
+    if (techPillar === 'ALL') return COMPANY_TECH_STACK;
+    return COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar);
+  }, [techPillar]);
 
   const handleScrollToSection = (tabKey, elementId) => {
     setCompanyTab(tabKey);
@@ -1090,21 +1158,21 @@ export default function Companies() {
                     className={`mccain-subnav-tab ${companyTab === 'offices' ? 'mccain-subnav-tab--active' : ''}`}
                     onClick={() => handleScrollToSection('offices', 'company-offices-section')}
                   >
-                    Cơ sở &amp; Văn phòng
+                    Cơ sở &amp; Hybrid
                   </button>
                   <button
                     type="button"
                     className={`mccain-subnav-tab ${companyTab === 'perks' ? 'mccain-subnav-tab--active' : ''}`}
-                    onClick={() => handleScrollToSection('perks', 'company-media-section')}
+                    onClick={() => handleScrollToSection('perks', 'company-perks-section')}
                   >
-                    Văn hóa &amp; Đãi ngộ
+                    Chế độ đãi ngộ
                   </button>
                   <button
                     type="button"
-                    className="mccain-subnav-tab"
-                    onClick={() => handleScrollToSection('insights', 'company-offices-section')}
+                    className={`mccain-subnav-tab ${companyTab === 'tech' ? 'mccain-subnav-tab--active' : ''}`}
+                    onClick={() => handleScrollToSection('tech', 'company-tech-section')}
                   >
-                    Góc nhìn doanh nghiệp ∨
+                    Công nghệ sử dụng
                   </button>
                 </div>
 
@@ -1326,6 +1394,71 @@ export default function Companies() {
                     ))}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* 4. CHẾ ĐỘ ĐÃI NGỘ & PHÚC LỢI (BUILT IN PERKS & BENEFITS) */}
+            <div className="mccain-section-card" id="company-perks-section">
+              <div className="mccain-sec-header">
+                <h3 className="mccain-sec-title">Chế độ đãi ngộ &amp; Phúc lợi (Perks + Benefits)</h3>
+                <span className="badge bg-light text-dark border px-3 py-2 fw-bold" style={{ fontSize: '12px' }}>
+                  4 Nhóm phúc lợi chính
+                </span>
+              </div>
+              <div className="builtin-perks-grid">
+                {COMPANY_PERKS.map((cat, cIdx) => (
+                  <div key={cIdx} className="builtin-perk-category-card">
+                    <div className="builtin-perk-cat-header">
+                      <div className="builtin-perk-cat-icon">{cat.icon}</div>
+                      <h4 className="builtin-perk-cat-title">{cat.category}</h4>
+                    </div>
+                    <ul className="builtin-perk-list">
+                      {cat.items.map((item, iIdx) => (
+                        <li key={iIdx} className="builtin-perk-item">
+                          <FaCheckCircle className="builtin-perk-bullet" size={14} />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 5. CÔNG NGHỆ VÀ CÔNG CỤ SỬ DỤNG (BUILT IN TECH STACK) */}
+            <div className="mccain-section-card" id="company-tech-section">
+              <div className="mccain-sec-header">
+                <h3 className="mccain-sec-title">Công nghệ chúng tôi sử dụng (Technology We Use)</h3>
+                <span className="badge bg-light text-dark border px-3 py-2 fw-bold" style={{ fontSize: '12px' }}>
+                  {filteredTechStack.length} Công nghệ
+                </span>
+              </div>
+
+              <div className="builtin-tech-filter-bar">
+                {[
+                  { key: 'ALL', label: 'TẤT CẢ' },
+                  { key: 'ENGINEERING', label: 'KỸ THUẬT (ENGINEERING)' },
+                  { key: 'PRODUCT', label: 'SẢN PHẨM & THIẾT KẾ' },
+                  { key: 'OPS', label: 'QUẢN TRỊ & CỘNG TÁC' },
+                ].map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    className={`builtin-tech-filter-pill ${techPillar === p.key ? 'builtin-tech-filter-pill--active' : ''}`}
+                    onClick={() => setTechPillar(p.key)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="builtin-tech-grid">
+                {filteredTechStack.map((tech, tIdx) => (
+                  <div key={tIdx} className="builtin-tech-card">
+                    <div className="builtin-tech-name">{tech.name}</div>
+                    <div className="builtin-tech-category">{tech.category}</div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
