@@ -323,10 +323,49 @@ export default function JobDetail() {
   const reqBullets = formatBulletPoints(job.requirements);
   const benBullets = formatBulletPoints(job.benefits);
 
+  const compNameLower = (companyName || '').toLowerCase();
+  const isViettel = compNameLower.includes('viettel');
+  const isMb = compNameLower.includes('mb') || compNameLower.includes('quân đội');
+  const isVinamilk = compNameLower.includes('vinamilk');
+  const isToshiba = compNameLower.includes('toshiba');
+  const isFpt = compNameLower.includes('fpt');
+
+  const brandHeroStyle = isMb
+    ? {
+        background:
+          'radial-gradient(circle 600px at 90% 10%, rgba(0, 51, 160, 0.22) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(0, 163, 224, 0.25) 0%, transparent 60%), linear-gradient(180deg, #EBF5FF 0%, #DCEEFF 45%, #F0F7FF 85%, #FAF5FF 100%)',
+        borderBottom: '1.5px solid #BAE6FD',
+      }
+    : isViettel
+    ? {
+        background:
+          'radial-gradient(circle 600px at 90% 10%, rgba(238, 0, 51, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(255, 51, 102, 0.2) 0%, transparent 60%), linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 45%, #FFF1F2 85%, #FAF5FF 100%)',
+        borderBottom: '1.5px solid #FECDD3',
+      }
+    : isVinamilk
+    ? {
+        background:
+          'radial-gradient(circle 600px at 90% 10%, rgba(0, 56, 130, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(0, 91, 187, 0.22) 0%, transparent 60%), linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 45%, #F0F9FF 85%, #FAF5FF 100%)',
+        borderBottom: '1.5px solid #BAE6FD',
+      }
+    : isToshiba
+    ? {
+        background:
+          'radial-gradient(circle 600px at 90% 10%, rgba(227, 25, 55, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(255, 77, 77, 0.2) 0%, transparent 60%), linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 45%, #FEF2F2 85%, #FAF5FF 100%)',
+        borderBottom: '1.5px solid #FECACA',
+      }
+    : isFpt
+    ? {
+        background:
+          'radial-gradient(circle 600px at 90% 10%, rgba(10, 67, 166, 0.2) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(26, 115, 232, 0.22) 0%, transparent 60%), linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 45%, #EFF6FF 85%, #FAF5FF 100%)',
+        borderBottom: '1.5px solid #BFDBFE',
+      }
+    : null;
+
   return (
     <div className="job-detail-page">
       {/* 1. HERO BANNER - CHỈN CHU, SÁNG RÕ, PHONG CÁCH EXECUTIVE */}
-      <section className="job-hero-section">
+      <section className="job-hero-section" style={brandHeroStyle || undefined}>
         <div className="container" style={{ maxWidth: '1240px' }}>
           {/* Breadcrumbs Navigation */}
           <div className="job-breadcrumbs">

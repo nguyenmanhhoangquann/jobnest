@@ -807,27 +807,48 @@ export default function Companies() {
 
     const companyTheme = isViettel
       ? {
+          pageBg:
+            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(238, 0, 51, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
           heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
           badgeBorder: '#FFFFFF',
           badgeBg: '#000000',
+          accentColor: '#EE0033',
         }
       : isMb
       ? {
+          pageBg:
+            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(0, 51, 160, 0.09) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
           heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
           badgeBorder: '#00A3E0',
           badgeBg: '#000000',
+          accentColor: '#0033A0',
         }
       : isVinamilk
       ? {
+          pageBg:
+            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(0, 56, 130, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
           heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
           badgeBorder: '#FFFFFF',
           badgeBg: '#000000',
+          accentColor: '#003882',
+        }
+      : isToshiba
+      ? {
+          pageBg:
+            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(227, 25, 55, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+          heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
+          badgeBorder: '#FFFFFF',
+          badgeBg: '#000000',
+          accentColor: '#D71920',
         }
       : {
           // FPT & Tech Enterprises: Royal Blue Built In gradient + Neon gold border
+          pageBg:
+            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(10, 67, 166, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
           heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
           badgeBorder: '#FFD100',
           badgeBg: '#000000',
+          accentColor: '#0056B3',
         };
 
     // Bộ ảnh thực tế văn phòng & không gian làm việc
@@ -1036,7 +1057,14 @@ export default function Companies() {
         ];
 
     return (
-      <div className="mccain-page-root">
+      <div
+        className="mccain-page-root"
+        style={{
+          background: companyTheme.pageBg,
+          minHeight: '100vh',
+          transition: 'background 0.3s ease',
+        }}
+      >
         <div className="container" style={{ maxWidth: '1280px' }}>
           {/* Breadcrumb & Nút chia sẻ */}
           <div className="d-flex align-items-center justify-content-between mb-3 text-muted small flex-wrap gap-2">
@@ -1199,7 +1227,11 @@ export default function Companies() {
               <div className="mccain-hero-banner-card" id="company-overview-section">
                 <div
                   className="mccain-hero-banner-visual"
-                  style={{ background: companyTheme.heroGradient }}
+                  style={{
+                    background: companyTheme.heroGradient,
+                    backgroundImage: `${companyTheme.heroGradient}, radial-gradient(circle, rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px)`,
+                    backgroundSize: 'auto, 18px 18px',
+                  }}
                 >
                   {/* Khối logo thương hiệu bên trái (Viền vàng Built In) */}
                   <div
