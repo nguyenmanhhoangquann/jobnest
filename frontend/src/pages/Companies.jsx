@@ -733,30 +733,47 @@ export default function Companies() {
   }, [companiesList, selectedCompanyId]);
 
   const filteredTechStack = useMemo(() => {
-    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills suy luận)
-    const customStackStr =
-      selectedCompany?.techStack ||
-      (selectedCompany ? getCompanySkills(selectedCompany).join(', ') : '');
-    
+    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills khai báo trong mock/companies.js)
+    const rawSkills = selectedCompany?.skills || [];
+    const skillsList = Array.isArray(rawSkills)
+      ? rawSkills
+      : String(rawSkills).split(',').map((s) => s.trim()).filter(Boolean);
+
+    const customStackStr = selectedCompany?.techStack || skillsList.join(', ');
+
     if (customStackStr && customStackStr.trim().length > 0) {
-      const selectedNames = customStackStr.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-      
+      const selectedNames = customStackStr
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+
       // Lọc các công nghệ khớp với danh mục kho có sẵn theo tab
       const matchedFromCatalog = COMPANY_TECH_STACK.filter(
-        (t) => selectedNames.some((n) => n === t.name.toLowerCase() || t.name.toLowerCase().includes(n) || n.includes(t.name.toLowerCase())) && t.pillar === techPillar
+        (t) =>
+          selectedNames.some(
+            (n) =>
+              n === t.name.toLowerCase() ||
+              t.name.toLowerCase().includes(n) ||
+              n.includes(t.name.toLowerCase())
+          ) && t.pillar === techPillar
       );
 
-      // Nếu ở tab hiện tại không có công nghệ catalog nào nhưng có danh sách tùy chỉnh gõ tay
+      // Nếu ở tab ENGINEERING, bổ sung thêm các kỹ năng chuyên môn khác chưa có trong catalog
       if (techPillar === 'ENGINEERING') {
         const extraNames = customStackStr
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean)
-          .filter((name) => !COMPANY_TECH_STACK.some((cat) => cat.name.toLowerCase() === name.toLowerCase()));
+          .filter(
+            (name) =>
+              !COMPANY_TECH_STACK.some(
+                (cat) => cat.name.toLowerCase() === name.toLowerCase()
+              )
+          );
 
         const extraTechs = extraNames.map((name) => ({
           name,
-          category: 'CHUYÊN MÔN / BỔ SUNG',
+          category: 'KỸ NĂNG & CHUYÊN MÔN',
           pillar: 'ENGINEERING',
           logo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0033A0&color=fff&size=64&bold=true`,
         }));
@@ -1648,7 +1665,7 @@ export default function Companies() {
                   onClick={() => setSearchParams({})}
                   title="Quay lại danh sách công ty"
                 >
-                  Companies
+                  Công ty
                 </button>
                 <FaChevronRight size={10} className="builtin-breadcrumb-sep" />
                 <button
@@ -1664,12 +1681,12 @@ export default function Companies() {
                 <FaChevronRight size={10} className="builtin-breadcrumb-sep" />
                 <span className="builtin-breadcrumb-active">
                   {companyTab === 'jobs'
-                    ? 'Jobs'
+                    ? 'Việc làm'
                     : companyTab === 'offices'
-                    ? 'Offices'
+                    ? 'Cơ sở & Văn phòng'
                     : companyTab === 'tech'
-                    ? 'Technology'
-                    : 'Overview'}
+                    ? 'Công nghệ sử dụng'
+                    : 'Tổng quan'}
                 </span>
               </nav>
 
