@@ -514,7 +514,7 @@ export const COMPANY_TECH_STACK = [
   { name: 'Docker', category: 'DEVOPS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
   { name: 'Kubernetes', category: 'DEVOPS', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg' },
   { name: 'Microsoft Azure', category: 'SERVICES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg' },
-  { name: 'AWS Cloud', category: 'SERVICES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'AWS Cloud', category: 'SERVICES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/amazonaws.svg' },
   { name: 'MySQL', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg' },
   { name: 'PostgreSQL', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
   { name: 'Redis', category: 'DATABASES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg' },
@@ -531,12 +531,12 @@ export const COMPANY_TECH_STACK = [
   { name: 'Google Analytics', category: 'ANALYTICS', pillar: 'PRODUCT', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/google/google-original.svg' },
 
   // 3. SALES & MARKETING (KINH DOANH & TRUYỀN THÔNG)
-  { name: 'Salesforce', category: 'CRM', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/salesforce/salesforce-original.svg' },
-  { name: 'HubSpot', category: 'CRM & MARKETING', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/hubspot/hubspot-original.svg' },
+  { name: 'Salesforce', category: 'CRM', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/salesforce.svg' },
+  { name: 'HubSpot', category: 'CRM & MARKETING', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/hubspot.svg' },
   { name: 'Slack', category: 'COLLABORATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/slack/slack-original.svg' },
-  { name: 'Microsoft Teams', category: 'COLLABORATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' },
+  { name: 'Microsoft Teams', category: 'COLLABORATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/microsoftteams.svg' },
   { name: 'WordPress', category: 'CMS', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/wordpress/wordpress-plain.svg' },
-  { name: 'Mailchimp', category: 'MARKETING AUTOMATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mailchimp/mailchimp-original.svg' },
+  { name: 'Mailchimp', category: 'MARKETING AUTOMATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/mailchimp.svg' },
 ];
 
 export const getCompanyBranding = (comp) => {
@@ -733,21 +733,18 @@ export default function Companies() {
   }, [companiesList, selectedCompanyId]);
 
   const filteredTechStack = useMemo(() => {
-    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills khai báo trong mock/companies.js)
-    const rawSkills = selectedCompany?.skills || [];
-    const skillsList = Array.isArray(rawSkills)
-      ? rawSkills
-      : String(rawSkills).split(',').map((s) => s.trim()).filter(Boolean);
-
-    const customStackStr = selectedCompany?.techStack || skillsList.join(', ');
-
-    if (customStackStr && customStackStr.trim().length > 0) {
+    // 1. Nếu NTD đã cấu hình techStack (kể cả cấu hình rỗng: techStack === '')
+    if (selectedCompany && selectedCompany.techStack !== undefined) {
+      const customStackStr = (selectedCompany.techStack || '').trim();
+      if (!customStackStr) {
+        // NTD đã hủy/xóa hết -> không hiển thị công nghệ nào
+        return [];
+      }
       const selectedNames = customStackStr
         .split(',')
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
 
-      // Lọc các công nghệ khớp với danh mục kho có sẵn theo tab
       const matchedFromCatalog = COMPANY_TECH_STACK.filter(
         (t) =>
           selectedNames.some(
@@ -758,7 +755,6 @@ export default function Companies() {
           ) && t.pillar === techPillar
       );
 
-      // Nếu ở tab ENGINEERING, bổ sung thêm các kỹ năng chuyên môn khác chưa có trong catalog
       if (techPillar === 'ENGINEERING') {
         const extraNames = customStackStr
           .split(',')
@@ -778,14 +774,52 @@ export default function Companies() {
           logo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0033A0&color=fff&size=64&bold=true`,
         }));
 
-        const combined = [...matchedFromCatalog, ...extraTechs];
+        return [...matchedFromCatalog, ...extraTechs];
+      }
+
+      return matchedFromCatalog;
+    }
+
+    // 2. Nếu công ty có mảng skills ban đầu
+    const rawSkills = selectedCompany?.skills || [];
+    const skillsList = Array.isArray(rawSkills)
+      ? rawSkills
+      : String(rawSkills).split(',').map((s) => s.trim()).filter(Boolean);
+
+    if (skillsList.length > 0) {
+      const selectedNames = skillsList.map((s) => s.toLowerCase());
+      const matched = COMPANY_TECH_STACK.filter(
+        (t) =>
+          selectedNames.some(
+            (n) =>
+              n === t.name.toLowerCase() ||
+              t.name.toLowerCase().includes(n) ||
+              n.includes(t.name.toLowerCase())
+          ) && t.pillar === techPillar
+      );
+
+      if (techPillar === 'ENGINEERING') {
+        const extra = skillsList
+          .filter(
+            (name) =>
+              !COMPANY_TECH_STACK.some(
+                (cat) => cat.name.toLowerCase() === name.toLowerCase()
+              )
+          )
+          .map((name) => ({
+            name,
+            category: 'KỸ NĂNG & CHUYÊN MÔN',
+            pillar: 'ENGINEERING',
+            logo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0033A0&color=fff&size=64&bold=true`,
+          }));
+        const combined = [...matched, ...extra];
         if (combined.length > 0) return combined;
-      } else if (matchedFromCatalog.length > 0) {
-        return matchedFromCatalog;
+      } else if (matched.length > 0) {
+        return matched;
       }
     }
 
-    // 2. Mặc định fallback nếu công ty chưa cấu hình riêng
+    // 3. Fallback mặc định cho các công ty chưa từng cấu hình
     return COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar);
   }, [techPillar, selectedCompany]);
 

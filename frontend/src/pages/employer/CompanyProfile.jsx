@@ -99,9 +99,8 @@ export default function CompanyProfile() {
 
   const handleToggleTech = (techName) => {
     const currentList = formData.techStack
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
+      ? formData.techStack.split(',').map((s) => s.trim()).filter(Boolean)
+      : [];
 
     let nextList;
     const exists = currentList.some((t) => t.toLowerCase() === techName.toLowerCase());
@@ -111,6 +110,10 @@ export default function CompanyProfile() {
       nextList = [...currentList, techName];
     }
     setFormData((prev) => ({ ...prev, techStack: nextList.join(', ') }));
+  };
+
+  const handleClearAllTech = () => {
+    setFormData((prev) => ({ ...prev, techStack: '' }));
   };
 
   const handleSubmit = async (e) => {
@@ -397,7 +400,17 @@ export default function CompanyProfile() {
               <div className="col-12">
                 <label className="form-label fw-semibold small d-flex align-items-center justify-content-between mb-2">
                   <span>Kho công nghệ &amp; Kỹ năng (Chọn nhanh theo phân loại):</span>
-                  <span className="text-muted" style={{ fontSize: '11px' }}>Click icon để chọn/bỏ chọn</span>
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-link btn-sm text-danger text-decoration-none p-0"
+                      style={{ fontSize: '11px' }}
+                      onClick={handleClearAllTech}
+                    >
+                      Bỏ chọn tất cả (Xóa rỗng)
+                    </button>
+                    <span className="text-muted" style={{ fontSize: '11px' }}>• Click icon để chọn/bỏ</span>
+                  </div>
                 </label>
 
                 {/* 3 Tabs phân loại chuẩn Built In: ENGINEERING, PRODUCT, SALES & MARKETING */}
