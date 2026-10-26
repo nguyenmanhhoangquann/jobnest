@@ -734,7 +734,21 @@ export default function Companies() {
 
   const selectedCompany = useMemo(() => {
     if (!selectedCompanyId) return null;
-    return companiesList.find((c) => String(c.id) === String(selectedCompanyId));
+    const found =
+      companiesList.find((c) => String(c.id) === String(selectedCompanyId)) ||
+      mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
+    if (!found) return null;
+
+    const mockSource = mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
+    const finalJobs = found.jobs && found.jobs.length > 0
+      ? found.jobs
+      : (mockSource?.jobs || []);
+
+    return {
+      ...mockSource,
+      ...found,
+      jobs: finalJobs,
+    };
   }, [companiesList, selectedCompanyId]);
 
   const handleShare = () => {
@@ -855,7 +869,14 @@ export default function Companies() {
     // Danh sách phòng ban tuyển dụng tính toán trực tiếp từ jobsList thực tế 100%
     const deptCounts = {};
     jobsList.forEach((j) => {
-      const dName = j.department || 'Kỹ thuật & Phát triển phần mềm';
+      const dName = j.department || (
+        (j.title || '').toLowerCase().includes('qa') || (j.title || '').toLowerCase().includes('test')
+          ? 'Kiểm thử & Đảm bảo chất lượng'
+          : (j.title || '').toLowerCase().includes('brse') || (j.title || '').toLowerCase().includes('quản lý')
+          ? 'Quản lý dự án & Cầu nối'
+          : 'Kỹ thuật & Phát triển phần mềm'
+      );
+      j.department = dName;
       deptCounts[dName] = (deptCounts[dName] || 0) + 1;
     });
     const departmentsList = Object.entries(deptCounts).map(([name, count]) => ({

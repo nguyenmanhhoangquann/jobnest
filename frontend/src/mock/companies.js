@@ -28,6 +28,37 @@ export const mockCompanies = [
         "location": "Cầu Giấy, Hà Nội",
         "jobType": "FULL_TIME",
         "experience": "2-5",
+        "department": "Kỹ thuật & Phát triển phần mềm",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 102,
+        "title": "Embedded C/C++ Developer (Automotive & IoT Systems)",
+        "salaryText": "18 - 35 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "1-2",
+        "department": "Kỹ thuật & Phát triển phần mềm",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 103,
+        "title": "QA / QC Automation Test Engineer (Embedded & Software Testing)",
+        "salaryText": "16 - 28 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "1-2",
+        "department": "Kiểm thử & Đảm bảo chất lượng",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 104,
+        "title": "Bridge Software Engineer (BrSE Japanese N2 / N1)",
+        "salaryText": "30 - 55 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Quản lý dự án & Cầu nối",
         "deadline": "31/12/2026"
       }
     ]
