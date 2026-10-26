@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { FaMagic, FaCheckCircle, FaArrowLeft } from 'react-icons/fa';
+import { FaMagic, FaCheckCircle, FaArrowLeft, FaCheck } from 'react-icons/fa';
+import { COMPANY_TECH_STACK } from '../Companies.jsx';
 import jobApi from '../../api/jobApi.js';
 import aiApi from '../../api/aiApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -225,10 +226,63 @@ export default function PostJob() {
             </div>
 
             <div className="col-12 col-md-7">
-              <label className="form-label small fw-semibold">Kỹ năng &amp; Ngôn ngữ công nghệ (phân cách bằng dấu phẩy) *</label>
+              <label className="form-label small fw-semibold d-flex justify-content-between align-items-center mb-1">
+                <span>Kỹ năng &amp; Ngôn ngữ công nghệ *</span>
+                <span className="text-muted" style={{ fontSize: '11px' }}>Click icon bên dưới để chọn nhanh</span>
+              </label>
+
+              {/* Grid icon công nghệ nổi bật click để toggle */}
+              <div
+                className="p-2 bg-light rounded border mb-2"
+                style={{ maxHeight: '160px', overflowY: 'auto' }}
+              >
+                <div className="row g-1">
+                  {COMPANY_TECH_STACK.slice(0, 16).map((tech) => {
+                    const currentVal = watch('skillsText') || '';
+                    const isSelected = currentVal
+                      .toLowerCase()
+                      .includes(tech.name.toLowerCase());
+                    return (
+                      <div key={tech.name} className="col-6 col-sm-3">
+                        <button
+                          type="button"
+                          className={`btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-1.5 ${
+                            isSelected ? 'btn-primary text-white shadow-sm' : 'bg-white border text-dark'
+                          }`}
+                          style={{ fontSize: '11px', borderRadius: '4px' }}
+                          onClick={() => {
+                            const list = currentVal
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean);
+                            let next;
+                            if (isSelected) {
+                              next = list.filter((s) => s.toLowerCase() !== tech.name.toLowerCase());
+                            } else {
+                              next = [...list, tech.name];
+                            }
+                            setValue('skillsText', next.join(', '), { shouldValidate: true });
+                          }}
+                        >
+                          <div className="d-flex align-items-center gap-1.5 text-truncate">
+                            <img
+                              src={tech.logo}
+                              alt={tech.name}
+                              style={{ width: '14px', height: '14px', objectFit: 'contain' }}
+                            />
+                            <span className="text-truncate">{tech.name}</span>
+                          </div>
+                          {isSelected && <FaCheck size={8} />}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <input
                 type="text"
-                className="form-control"
+                className="form-control form-control-sm"
                 placeholder="Ví dụ: Java, Spring Boot, ReactJS, Docker, MySQL"
                 {...register('skillsText', { required: true })}
               />

@@ -475,7 +475,7 @@ const getJobSkills = (job, industry) => {
   return [industry || 'Chuyên môn', 'Chế độ tốt'];
 };
 
-const COMPANY_TECH_STACK = [
+export const COMPANY_TECH_STACK = [
   // 1. ENGINEERING (CÔNG NGHỆ & KỸ THUẬT PHẦN MỀM)
   { name: 'Java', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg' },
   { name: 'C#', category: 'LANGUAGES', pillar: 'ENGINEERING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg' },

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
-import { FaBuilding, FaGlobe, FaMapMarkerAlt, FaUsers, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt } from 'react-icons/fa';
+import { COMPANY_TECH_STACK } from '../Companies.jsx';
+import { FaBuilding, FaGlobe, FaMapMarkerAlt, FaUsers, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 export default function CompanyProfile() {
@@ -70,6 +71,22 @@ export default function CompanyProfile() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleToggleTech = (techName) => {
+    const currentList = formData.techStack
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    let nextList;
+    const exists = currentList.some((t) => t.toLowerCase() === techName.toLowerCase());
+    if (exists) {
+      nextList = currentList.filter((t) => t.toLowerCase() !== techName.toLowerCase());
+    } else {
+      nextList = [...currentList, techName];
+    }
+    setFormData((prev) => ({ ...prev, techStack: nextList.join(', ') }));
   };
 
   const handleSubmit = async (e) => {
@@ -306,13 +323,55 @@ export default function CompanyProfile() {
               </div>
 
               <div className="col-12">
-                <label className="form-label fw-semibold small">Công nghệ sử dụng (Tech Stack - Ngăn cách bởi dấu phẩy):</label>
+                <label className="form-label fw-semibold small d-flex align-items-center justify-content-between mb-2">
+                  <span>Công nghệ sử dụng (Click icon để chọn/bỏ chọn nhanh):</span>
+                  <span className="text-muted" style={{ fontSize: '11px' }}>Tự động gán vào Technology We Use</span>
+                </label>
+
+                {/* Grid 20 icon công nghệ tiêu biểu */}
+                <div
+                  className="p-3 bg-light rounded border mb-2"
+                  style={{ maxHeight: '260px', overflowY: 'auto' }}
+                >
+                  <div className="row g-2">
+                    {COMPANY_TECH_STACK.map((tech) => {
+                      const selected = formData.techStack
+                        .toLowerCase()
+                        .includes(tech.name.toLowerCase());
+                      return (
+                        <div key={tech.name} className="col-6 col-sm-4 col-md-3">
+                          <button
+                            type="button"
+                            className={`btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-2 transition-all ${
+                              selected
+                                ? 'btn-primary text-white shadow-sm'
+                                : 'btn-white bg-white border text-dark'
+                            }`}
+                            style={{ borderRadius: '6px', fontSize: '12px' }}
+                            onClick={() => handleToggleTech(tech.name)}
+                          >
+                            <div className="d-flex align-items-center gap-2 text-truncate">
+                              <img
+                                src={tech.logo}
+                                alt={tech.name}
+                                style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+                              />
+                              <span className="text-truncate fw-medium">{tech.name}</span>
+                            </div>
+                            {selected && <FaCheck size={10} className="shrink-0 ms-1" />}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <input
                   type="text"
                   name="techStack"
                   className="form-control form-control-sm"
                   style={{ borderRadius: '6px' }}
-                  placeholder="Java, Spring Boot, React, TypeScript, Docker, Kubernetes..."
+                  placeholder="Danh sách công nghệ đã chọn..."
                   value={formData.techStack}
                   onChange={handleChange}
                 />
