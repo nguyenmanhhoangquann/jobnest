@@ -516,7 +516,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-orange.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(255, 247, 237, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
-      coverPhoto: '/images/companies/photos/fpt-fountain-logo.jpg',
+      coverPhoto: '/images/companies/photos/fpt-logo-banner.jpg',
       badgeBorder: '#FED7AA',
       accentColor: '#EA580C',
     };
@@ -965,12 +965,12 @@ export default function Companies() {
     if (isFpt) {
       companyVideo = {
         youtubeUrl: 'https://www.youtube.com/embed/YsWfS73uAqQ',
-        thumb: '/images/companies/photos/fpt-fountain-logo.jpg',
+        thumb: '/images/companies/photos/fpt-logo-banner.jpg',
         title: 'FPT Software - Hành trình vươn tầm thế giới',
       };
       galleryPhotos = [
         {
-          url: '/images/companies/photos/fpt-fountain-logo.jpg',
+          url: '/images/companies/photos/fpt-logo-banner.jpg',
           title: 'Tòa nhà FPT Tower - Trụ sở chính Tập đoàn FPT tại Cầu Giấy, Hà Nội',
           desc: 'Tổ hợp công nghệ hiện đại với biểu tượng chữ FPT ba màu nổi bật bên đài phun nước',
           category: 'Trụ sở chính',
@@ -1160,7 +1160,7 @@ export default function Companies() {
     // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
     const companyCoverImage = companyTheme.coverPhoto || (
       isFpt
-        ? '/images/companies/photos/fpt-fountain-logo.jpg'
+        ? '/images/companies/photos/fpt-logo-banner.jpg'
         : isMb
         ? '/images/companies/photos/mb-1.jpg'
         : isViettel
@@ -1171,7 +1171,7 @@ export default function Companies() {
         ? '/images/companies/photos/toshiba-cover.jpg'
         : selectedCompany.coverImage ||
           selectedCompany.cover ||
-          '/images/companies/photos/fpt-fountain-logo.jpg'
+          '/images/companies/photos/fpt-logo-banner.jpg'
     );
 
     // Danh sách ngành nghề thực tế
@@ -1315,7 +1315,7 @@ export default function Companies() {
             title: 'Trụ sở chính: Tòa nhà FPT Tower, Cầu Giấy, Hà Nội',
             tag: 'Trụ sở chính HQ',
             address: 'Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội',
-            image: '/images/companies/photos/fpt-fountain-logo.jpg',
+            image: '/images/companies/photos/fpt-logo-banner.jpg',
             meta: 'Tổ hợp văn phòng 22 tầng • 100.000m² sàn • 9.000 CBNV',
             features: 'Viện nghiên cứu AI, Trung tâm An ninh mạng (SOC), Canteen 5 sao sức chứa 2.000 người',
           },

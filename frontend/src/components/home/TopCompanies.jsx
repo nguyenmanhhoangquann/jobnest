@@ -29,7 +29,7 @@ const MOCK_PRO_COMPANIES = [
     tagline: 'Tiên phong chuyển đổi số và phát triển giải pháp trí tuệ nhân tạo (AI)',
     statusTag: 'Tăng trưởng nhanh',
     logo: '/images/companies/fpt.svg',
-    cover: '/images/companies/photos/fpt-fountain-logo.jpg',
+    cover: '/images/companies/photos/fpt-logo-banner.jpg',
     openJobs: 5,
     verified: true,
   },
