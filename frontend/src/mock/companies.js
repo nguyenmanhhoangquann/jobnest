@@ -6,7 +6,7 @@ export const mockCompanies = [
     "slug": "toshiba-software-development-viet-nam-co-ltd",
     "industry": "IT - Phần mềm",
     "logo": "/images/companies/toshiba.svg",
-    "cover": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80",
+    "cover": "/images/companies/photos/toshiba-cover.jpg",
     "location": "Hà Nội",
     "size": "500 - 1.000 nhân viên",
     "website": "https://toshiba.com.vn",

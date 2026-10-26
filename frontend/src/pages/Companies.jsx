@@ -564,7 +564,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-red.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
-      coverPhoto: '/images/companies/photos/toshiba-1.jpg',
+      coverPhoto: '/images/companies/photos/toshiba-cover.jpg',
       badgeBorder: '#FFFFFF',
       accentColor: '#D71920',
     };
@@ -1066,12 +1066,78 @@ export default function Companies() {
           category: 'Văn phòng làm việc',
         },
       ];
+    } else if (isToshiba) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/photos/toshiba-cover.jpg',
+          title: 'Đội ngũ kỹ sư phần mềm Toshiba Software Development Vietnam',
+          desc: 'Môi trường làm việc chuẩn Nhật Bản, năng động, chuyên nghiệp và đổi mới sáng tạo',
+          category: 'Đội ngũ TSDV',
+        },
+        {
+          url: '/images/companies/photos/toshiba-banner.jpg',
+          title: 'Không gian hội thảo chiến lược & Nghiên cứu công nghệ cao',
+          desc: 'Cơ sở hạ tầng hiện đại phục vụ các dự án phát triển hệ thống nhúng toàn cầu',
+          category: 'Phòng hội thảo',
+        },
+        {
+          url: '/images/companies/photos/toshiba-1.jpg',
+          title: 'Keangnam Hanoi Landmark 72 - Trụ sở chính TSDV',
+          desc: 'Tòa nhà cao bậc nhất Việt Nam, nơi đặt trung tâm R&D phần mềm của Toshiba',
+          category: 'Trụ sở chính HQ',
+        },
+      ];
+    } else if (compNameLower.includes('misa')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/photos/misa-1.jpg',
+          title: 'Tòa nhà văn phòng MISA - Trụ sở làm việc công nghệ cao',
+          desc: 'Không gian làm việc năng động của hàng ngàn kỹ sư phần mềm SaaS',
+          category: 'Trụ sở MISA',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Không gian sáng tạo & Co-working MISA',
+          desc: 'Môi trường mở chuẩn mực cho các đội ngũ phát triển sản phẩm',
+          category: 'Văn phòng mở',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Khu vực tiện ích & Tái tạo năng lượng nhân sự MISA',
+          desc: 'Văn hóa doanh nghiệp cởi mở, khuyến khích sáng tạo không giới hạn',
+          category: 'Tiện ích',
+        },
+      ];
+    } else if (compNameLower.includes('vib')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/photos/vib-1.jpg',
+          title: 'Tòa nhà Sailing Tower - Trung tâm điều hành VIB',
+          desc: 'Cao ốc văn phòng hạng B+ biểu tượng cánh buồm tại Quận 1, TP.HCM',
+          category: 'Trụ sở VIB',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Không gian ngân hàng số & Digital Banking Hub',
+          desc: 'Môi trường làm việc trẻ trung, tiên phong dịch vụ số hóa',
+          category: 'Digital Hub',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Khu vực làm việc chuyên viên tài chính VIB',
+          desc: 'Cơ sở hạ tầng đồng bộ đạt chuẩn quốc tế',
+          category: 'Không gian làm việc',
+        },
+      ];
     } else {
       // Các công ty khác: Không có video YouTube chính thức thì companyVideo = null
       companyVideo = null;
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          url: companyTheme.coverPhoto || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
           title: `Văn phòng làm việc tại ${selectedCompany.name}`,
           desc: 'Không gian làm việc chuyên nghiệp, trang bị cơ sở vật chất đồng bộ',
           category: 'Văn phòng chính',
@@ -1092,16 +1158,21 @@ export default function Companies() {
     }
 
     // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
-    const companyCoverImage = isFpt
-      ? '/images/companies/photos/fpt-1.jpg'
-      : isMb
-      ? '/images/companies/photos/mb-1.jpg'
-      : isViettel
-      ? '/images/companies/photos/viettel-1.jpg'
-      : isVinamilk
-      ? '/images/companies/photos/vinamilk-1.jpg'
-      : selectedCompany.coverImage ||
-        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80';
+    const companyCoverImage = companyTheme.coverPhoto || (
+      isFpt
+        ? '/images/companies/photos/fpt-1.jpg'
+        : isMb
+        ? '/images/companies/photos/mb-1.jpg'
+        : isViettel
+        ? '/images/companies/photos/viettel-1.jpg'
+        : isVinamilk
+        ? '/images/companies/photos/vinamilk-1.jpg'
+        : isToshiba
+        ? '/images/companies/photos/toshiba-cover.jpg'
+        : selectedCompany.coverImage ||
+          selectedCompany.cover ||
+          '/images/companies/photos/fpt-1.jpg'
+    );
 
     // Danh sách ngành nghề thực tế
     const industryTags = [
