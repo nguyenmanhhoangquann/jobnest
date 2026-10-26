@@ -53,23 +53,25 @@
 }
 
 .job-company-logo-frame {
-  width: 96px;
-  height: 96px;
-  border-radius: 20px;
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
   background: #FFFFFF;
-  border: 1.5px solid #FED7AA;
+  border: 1.5px solid #E2E8F0;
   padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 18px rgba(234, 88, 12, 0.1);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
   flex-shrink: 0;
   overflow: hidden;
 }
 
 .job-company-logo-img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
   display: block;
 }
