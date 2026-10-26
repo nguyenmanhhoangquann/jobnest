@@ -466,49 +466,6 @@ const getJobSkills = (job, industry) => {
   return [industry || 'Chuyên môn', 'Chế độ tốt'];
 };
 
-const COMPANY_PERKS = [
-  {
-    category: 'Chăm sóc Gia đình & Con cái (Family & Childcare)',
-    icon: <FaUserFriends />,
-    items: [
-      'Chế độ nghỉ thai sản mở rộng dành cho cả cha và mẹ (Parental Leave)',
-      'Phòng chăm sóc Mẹ & Bé chuyên biệt tiện nghi tại văn phòng',
-      'Hỗ trợ viện phí và gói bảo hiểm y tế cho người phụ thuộc trong gia đình',
-      'Học bổng và quà tặng khen thưởng khuyến học con em nhân sự định kỳ',
-    ],
-  },
-  {
-    category: 'Sức khỏe & Thể chất (Health & Wellness)',
-    icon: <FaHeartbeat />,
-    items: [
-      'Gói bảo hiểm sức khỏe quốc tế cao cấp toàn diện (ngoại trú & nha khoa)',
-      'Khám sức khỏe tổng quát định kỳ hàng năm tại bệnh viện quốc tế hàng đầu',
-      'Khu vực gym, yoga và các câu lạc bộ thể thao nội bộ rèn luyện sức khỏe',
-      'Chương trình hỗ trợ tư vấn tâm lý và sức khỏe tinh thần trực tuyến 24/7',
-    ],
-  },
-  {
-    category: 'Tài chính & Đãi ngộ (Financial & Retirement)',
-    icon: <FaMoneyBillWave />,
-    items: [
-      'Lương tháng 13 đảm bảo cùng quỹ thưởng hiệu quả kinh doanh & dự án',
-      'Chính sách quyền chọn mua cổ phiếu thưởng (ESOP) cho thành viên gắn bó',
-      'Trợ cấp thiết bị công nghệ cao và gói cước viễn thông hàng tháng',
-      'Ngân sách tài trợ học tập và thi chứng chỉ chuyên môn quốc tế (AWS, PMP...)',
-    ],
-  },
-  {
-    category: 'Nghỉ phép & Đời sống (Vacation & Time Off)',
-    icon: <FaUmbrellaBeach />,
-    items: [
-      '15 - 20 ngày nghỉ phép năm hưởng nguyên lương theo cấp bậc',
-      'Chính sách ngày nghỉ phép linh hoạt cho ngày sinh nhật và hoạt động thiện nguyện',
-      'Kỳ nghỉ hè thường niên (Company Trip) tại các resort tiêu chuẩn 5 sao',
-      'Quầy pantry cà phê hạt, trà thảo mộc và snack bar miễn phí mỗi ngày',
-    ],
-  },
-];
-
 const COMPANY_TECH_STACK = [
   { name: 'React', category: 'LIBRARIES', pillar: 'ENGINEERING' },
   { name: 'Spring Boot', category: 'FRAMEWORKS', pillar: 'ENGINEERING' },
@@ -977,7 +934,7 @@ export default function Companies() {
                   <div className="mccain-sidebar-logo-wrap">
                     <div className="mccain-sidebar-logo-box">
                       <img
-                        src={selectedCompany.logo}
+                        src={resolveCompanyLogo(selectedCompany)}
                         alt={selectedCompany.name}
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
@@ -1159,13 +1116,6 @@ export default function Companies() {
                     onClick={() => handleScrollToSection('offices', 'company-offices-section')}
                   >
                     Cơ sở &amp; Hybrid
-                  </button>
-                  <button
-                    type="button"
-                    className={`mccain-subnav-tab ${companyTab === 'perks' ? 'mccain-subnav-tab--active' : ''}`}
-                    onClick={() => handleScrollToSection('perks', 'company-perks-section')}
-                  >
-                    Chế độ đãi ngộ
                   </button>
                   <button
                     type="button"
@@ -1397,35 +1347,7 @@ export default function Companies() {
               </div>
             </div>
 
-            {/* 4. CHẾ ĐỘ ĐÃI NGỘ & PHÚC LỢI (BUILT IN PERKS & BENEFITS) */}
-            <div className="mccain-section-card" id="company-perks-section">
-              <div className="mccain-sec-header">
-                <h3 className="mccain-sec-title">Chế độ đãi ngộ &amp; Phúc lợi (Perks + Benefits)</h3>
-                <span className="badge bg-light text-dark border px-3 py-2 fw-bold" style={{ fontSize: '12px' }}>
-                  4 Nhóm phúc lợi chính
-                </span>
-              </div>
-              <div className="builtin-perks-grid">
-                {COMPANY_PERKS.map((cat, cIdx) => (
-                  <div key={cIdx} className="builtin-perk-category-card">
-                    <div className="builtin-perk-cat-header">
-                      <div className="builtin-perk-cat-icon">{cat.icon}</div>
-                      <h4 className="builtin-perk-cat-title">{cat.category}</h4>
-                    </div>
-                    <ul className="builtin-perk-list">
-                      {cat.items.map((item, iIdx) => (
-                        <li key={iIdx} className="builtin-perk-item">
-                          <FaCheckCircle className="builtin-perk-bullet" size={14} />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 5. CÔNG NGHỆ VÀ CÔNG CỤ SỬ DỤNG (BUILT IN TECH STACK) */}
+            {/* 4. CÔNG NGHỆ VÀ CÔNG CỤ SỬ DỤNG (BUILT IN TECH STACK) */}
             <div className="mccain-section-card" id="company-tech-section">
               <div className="mccain-sec-header">
                 <h3 className="mccain-sec-title">Công nghệ chúng tôi sử dụng (Technology We Use)</h3>
