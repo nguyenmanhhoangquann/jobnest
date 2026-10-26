@@ -995,6 +995,18 @@ export default function Companies() {
       ];
     }
 
+    // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
+    const companyCoverImage = isFpt
+      ? '/images/companies/photos/fpt-1.jpg'
+      : isMb
+      ? '/images/companies/photos/mb-1.jpg'
+      : isViettel
+      ? '/images/companies/photos/viettel-1.jpg'
+      : isVinamilk
+      ? '/images/companies/photos/vinamilk-1.jpg'
+      : selectedCompany.coverImage ||
+        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80';
+
     // Danh sách ngành nghề thực tế
     const industryTags = [
       selectedCompany.industry || 'IT - Phần mềm',
@@ -1329,69 +1341,14 @@ export default function Companies() {
 
             {/* CỘT PHẢI (~72%): Khối nội dung chính */}
             <div className="col-12 col-lg-8 col-xl-9">
-              {/* 1. Thẻ Cover Banner với nền nhận diện thương hiệu */}
+              {/* 1. Thẻ Cover Banner ảnh thực tế toàn cảnh của doanh nghiệp */}
               <div className="mccain-hero-banner-card" id="company-overview-section">
-                <div
-                  className="mccain-hero-banner-visual"
-                  style={{
-                    background: companyTheme.heroGradient,
-                  }}
-                >
-                  {/* Subtle geometric wireframe overlay (PEAK6 / World-Class style) */}
-                  <div className="mccain-banner-mesh-bg" />
-
-                  {/* Khối logo thương hiệu bên trái (Glassmorphic Luxury Badge) */}
-                  <div className="mccain-banner-logo-badge">
-                    <div className="mccain-banner-emblem-wrap">
-                      <img
-                        src={resolveCompanyLogo(selectedCompany)}
-                        alt={selectedCompany.name}
-                        className="mccain-banner-mini-logo"
-                      />
-                    </div>
-                    <div className="d-flex flex-column">
-                      <div className="d-flex align-items-center gap-1.5">
-                        <span className="mccain-banner-logo-text">
-                          {selectedCompany.shortName || selectedCompany.name}
-                        </span>
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" title="Doanh nghiệp xác thực">
-                          <path
-                            d="M12 2L14.4 4.8L18.1 4.5L19.2 8L22.6 9.6L21.7 13.3L23.4 16.7L20 18.4L19.4 22.1L15.7 22.3L13.7 25.4L12 23L10.3 25.4L8.3 22.3L4.6 22.1L4 18.4L0.6 16.7L2.3 13.3L1.4 9.6L4.8 8L5.9 4.5L9.6 4.8L12 2Z"
-                            fill="#38BDF8"
-                          />
-                          <path
-                            d="M9 12L11 14L15 9"
-                            stroke="#001F5C"
-                            strokeWidth="2.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                      <span className="mccain-banner-verified-tag">
-                        Doanh nghiệp uy tín hàng đầu
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Cụm đội ngũ nhân sự chuyên nghiệp & Chip cam kết */}
-                  <div className="mccain-photos-cluster">
-                    <div className="mccain-cluster-avatars-row">
-                      <div className="mccain-cluster-avatar">
-                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80" alt="Nhân sự" />
-                      </div>
-                      <div className="mccain-cluster-avatar">
-                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=300&q=80" alt="Nhân sự" />
-                      </div>
-                      <div className="mccain-cluster-avatar">
-                        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80" alt="Nhân sự" />
-                      </div>
-                    </div>
-                    <div className="mccain-banner-kpi-chip">
-                      <span className="mccain-kpi-chip-dot" />
-                      <span>{extras.size || selectedCompany.size || '10.000+ nhân sự'} • Đang mở tuyển</span>
-                    </div>
-                  </div>
+                <div className="mccain-hero-banner-visual mccain-hero-banner-visual--cover">
+                  <img
+                    src={companyCoverImage}
+                    alt={`${selectedCompany.name} cover`}
+                    className="mccain-banner-cover-photo"
+                  />
                 </div>
 
                 {/* Thanh Sub-Nav gắn liền dưới mép banner */}

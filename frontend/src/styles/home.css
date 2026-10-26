@@ -4013,12 +4013,34 @@
   overflow: hidden;
 }
 
+.mccain-hero-banner-visual--cover {
+  position: relative;
+  height: 240px;
+  min-height: 240px;
+  width: 100%;
+  overflow: hidden;
+  background: #0F172A;
+  padding: 0 !important;
+  display: block !important;
+}
+
+.mccain-banner-cover-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.mccain-banner-cover-photo:hover {
+  transform: scale(1.02);
+}
+
 @media (max-width: 991px) {
-  .mccain-hero-banner-visual {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 24px 20px;
+  .mccain-hero-banner-visual--cover {
+    height: 170px;
+    min-height: 170px;
   }
 }
 
