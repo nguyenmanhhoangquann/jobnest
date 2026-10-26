@@ -344,10 +344,10 @@ export default function JobDetail() {
           'linear-gradient(180deg, rgba(224, 242, 254, 0.75) 0%, rgba(255, 255, 255, 0.92) 100%), url("/images/bg-brand-blue.jpg") top center / cover no-repeat',
         borderBottom: '1.5px solid #BAE6FD',
       }
-    : isToshiba
+    : isToshiba || compNameLower.includes('viettel')
     ? {
         background:
-          'radial-gradient(circle 600px at 90% 10%, rgba(227, 25, 55, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(255, 77, 77, 0.2) 0%, transparent 60%), linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 45%, #FEF2F2 85%, #FAF5FF 100%)',
+          'linear-gradient(180deg, rgba(254, 226, 226, 0.75) 0%, rgba(255, 255, 255, 0.92) 100%), url("/images/bg-brand-red.jpg") top center / cover no-repeat',
         borderBottom: '1.5px solid #FECACA',
       }
     : null;

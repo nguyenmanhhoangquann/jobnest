@@ -819,6 +819,7 @@ export default function Companies() {
       : isViettel
       ? {
           customHex: '#EE0033',
+          bgImage: "url('/images/bg-brand-red.jpg')",
           heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
           badgeBorder: '#FFFFFF',
           accentColor: '#EE0033',
@@ -842,6 +843,7 @@ export default function Companies() {
       : isToshiba
       ? {
           customHex: '#D71920',
+          bgImage: "url('/images/bg-brand-red.jpg')",
           heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
           badgeBorder: '#FFFFFF',
           accentColor: '#D71920',
