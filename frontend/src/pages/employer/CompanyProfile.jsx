@@ -160,12 +160,19 @@ export default function CompanyProfile() {
       skills: skillsArray,
     };
 
-    const res = await companyApi.updateCompanyProfile(companyId, updatePayload);
-    setSaving(false);
-    if (res.success) {
-      setSavedSuccess(true);
-      showToast('success', 'Đã lưu và cập nhật công nghệ thời gian thực sang trang /companies!');
-      setTimeout(() => setSavedSuccess(false), 4000);
+    try {
+      const res = await companyApi.updateCompanyProfile(companyId, updatePayload);
+      if (res.success) {
+        setSavedSuccess(true);
+        showToast('success', 'Đã lưu và cập nhật hồ sơ công ty.');
+        setTimeout(() => setSavedSuccess(false), 4000);
+      } else {
+        showToast('error', res.error || 'Không thể lưu hồ sơ công ty.');
+      }
+    } catch (error) {
+      showToast('error', error?.message || 'Không thể lưu hồ sơ công ty.');
+    } finally {
+      setSaving(false);
     }
   };
 

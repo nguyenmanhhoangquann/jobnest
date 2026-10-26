@@ -6,12 +6,8 @@ const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_US
 const companyApi = {
   getCompanies: async (params) => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/companies', { params });
-        if (res && (Array.isArray(res) || res.content)) {
-          return Array.isArray(res) ? res : res.content;
-        }
-      } catch {}
+      const res = await axiosClient.get('/companies', { params });
+      return Array.isArray(res) ? res : (res?.content || []);
     }
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
@@ -33,15 +29,12 @@ const companyApi = {
   },
 
   updateCompanyProfile: async (id, data) => {
+    if (!USE_MOCK) {
+      await axiosClient.put(`/companies/${id}`, data);
+      window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data } }));
+      return { success: true, company: { id, ...data } };
+    }
     try {
-      // 1. Đồng bộ lên Backend REST API nếu backend đang chạy
-      try {
-        await axiosClient.put(`/companies/${id}`, data);
-      } catch {
-        // Fallback local storage nếu offline/backend chưa bật
-      }
-
-      // 2. Lưu vào local storage để đồng bộ tức thì trên Frontend client
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       custom[id] = { ...(custom[id] || {}), ...data };
       localStorage.setItem('jn_custom_companies', JSON.stringify(custom));
