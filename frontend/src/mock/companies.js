@@ -300,12 +300,43 @@ export const mockCompanies = [
     "description": "Tập đoàn công nghệ - viễn thông lớn nhất Việt Nam, hoạt động đa quốc gia trên 11 thị trường tại Châu Á, Châu Phi và Châu Mỹ.",
     "jobs": [
       {
-        "id": 3,
+        "id": 2041,
         "title": "Kỹ sư Nghiên cứu và Phát triển Hệ thống 5G / IoT (Embedded & Cloud)",
         "salaryText": "30 - 55 triệu",
         "location": "Hòa Lạc, Hà Nội",
         "jobType": "FULL_TIME",
         "experience": "2-5",
+        "department": "Kỹ thuật & Viễn thông công nghệ cao",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2042,
+        "title": "Chuyên viên An ninh mạng & Giám sát SOC (Cyber Security Engineer)",
+        "salaryText": "25 - 45 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "An toàn thông tin & An ninh mạng",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2043,
+        "title": "Cloud Solutions Architect (Viettel Cloud Platform)",
+        "salaryText": "35 - 60 triệu",
+        "location": "Quận 10, TP.HCM",
+        "jobType": "FULL_TIME",
+        "experience": "3-5",
+        "department": "Hạ tầng Cloud & DevOps",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2044,
+        "title": "Senior AI / Deep Learning Specialist (Viettel AI Lab)",
+        "salaryText": "30 - 52 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Trí tuệ nhân tạo (AI & Data)",
         "deadline": "31/12/2026"
       }
     ]
@@ -325,12 +356,43 @@ export const mockCompanies = [
     "description": "Thương hiệu sữa quốc dân hàng đầu Việt Nam, top 40 công ty sữa lớn nhất thế giới với hệ thống trang trại chuẩn quốc tế.",
     "jobs": [
       {
-        "id": 4,
+        "id": 2061,
         "title": "Giám sát Bán hàng Khu vực (Area Sales Supervisor - FMCG)",
         "salaryText": "20 - 35 triệu",
         "location": "Quận 7, TP. Hồ Chí Minh",
         "jobType": "FULL_TIME",
         "experience": "2-5",
+        "department": "Kinh doanh & Phát triển thị trường",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2062,
+        "title": "Chuyên viên Quản trị Chuỗi cung ứng SAP ERP (Supply Chain Specialist)",
+        "salaryText": "22 - 38 triệu",
+        "location": "Quận 7, TP. Hồ Chí Minh",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Chuỗi cung ứng & Vận hành",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2063,
+        "title": "Kỹ sư Tự động hóa Nhà máy Chế biến (Automation Engineer)",
+        "salaryText": "18 - 30 triệu",
+        "location": "Bình Dương",
+        "jobType": "FULL_TIME",
+        "experience": "1-2",
+        "department": "Sản xuất & Kỹ thuật nhà máy",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2064,
+        "title": "Brand Marketing Specialist (Ngành hàng Sữa tươi & Dinh dưỡng)",
+        "salaryText": "18 - 32 triệu",
+        "location": "Quận 7, TP. Hồ Chí Minh",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Marketing & Quản trị thương hiệu",
         "deadline": "31/12/2026"
       }
     ]
