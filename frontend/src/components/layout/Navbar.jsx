@@ -16,6 +16,7 @@ import {
   FaChartBar,
   FaBuilding,
   FaCheckDouble,
+  FaCheckCircle,
 } from 'react-icons/fa';
 import { NAV_ITEMS } from '../../constants.js';
 import { useAuth } from '../../context/AuthContext.jsx';

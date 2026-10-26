@@ -1865,7 +1865,7 @@ export const mockJobs = [
     "company": {
       "id": 59,
       "name": "NGÂN HÀNG TMCP HÀNG HẢI VIỆT NAM",
-      "logoUrl": "/images/companies/msb.svg",
+      "logoUrl": "/images/companies/msb-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
@@ -1933,7 +1933,7 @@ export const mockJobs = [
     "company": {
       "id": 61,
       "name": "CÔNG TY CỔ PHẦN XHOME QUẢNG NINH",
-      "logoUrl": "/images/companies/xhome.svg",
+      "logoUrl": "/images/companies/xhome-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2511,7 +2511,7 @@ export const mockJobs = [
     "company": {
       "id": 75,
       "name": "CÔNG TY TNHH NHÂN HÒA VINA",
-      "logoUrl": "/images/companies/nhan-hoa.svg",
+      "logoUrl": "/images/companies/nhanhoa-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2919,7 +2919,7 @@ export const mockJobs = [
     "company": {
       "id": 87,
       "name": "CHI NHÁNH CÔNG TY TNHH SMC CORPORATION ( VIỆT NAM ) TẠI BẮC NINH",
-      "logoUrl": "/images/companies/smc.svg",
+      "logoUrl": "/images/companies/smc-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,

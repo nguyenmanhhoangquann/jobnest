@@ -2,7 +2,19 @@ import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
 const companyApi = {
-  getCompanies: async () => {
+  getCompanies: async (params) => {
+    try {
+      // 1. Thử gọi REST API từ Backend Spring Boot (/api/companies)
+      const res = await axiosClient.get('/companies', { params });
+      if (Array.isArray(res) && res.length > 0) {
+        // Hợp nhất dữ liệu tuỳ chỉnh client-side nếu có
+        const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
+        return res.map((c) => (custom[c.id] ? { ...c, ...custom[c.id] } : c));
+      }
+    } catch {
+      // Fallback về mockCompanies nếu server backend offline/chưa khởi động
+    }
+
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       return mockCompanies.map((c) => (custom[c.id] ? { ...c, ...custom[c.id] } : c));
@@ -12,6 +24,17 @@ const companyApi = {
   },
 
   getCompanyDetail: async (id) => {
+    try {
+      // 1. Thử gọi backend /api/companies/{id}
+      const res = await axiosClient.get(`/companies/${id}`);
+      if (res && res.id) {
+        const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
+        return custom[id] ? { ...res, ...custom[id] } : res;
+      }
+    } catch {
+      // Fallback
+    }
+
     const list = await companyApi.getCompanies();
     return list.find((c) => String(c.id) === String(id)) || null;
   },
