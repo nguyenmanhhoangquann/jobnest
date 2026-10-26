@@ -132,6 +132,7 @@ export default function CompanyProfile() {
 
     const updatePayload = {
       ...formData,
+      description: formData.subHeadline || formData.description,
       techStack: formData.techStack,
       skills: skillsArray,
     };
@@ -516,23 +517,11 @@ export default function CompanyProfile() {
                 </label>
                 <textarea
                   name="subHeadline"
-                  rows={2}
+                  rows={3}
                   className="form-control form-control-sm"
                   style={{ borderRadius: '6px' }}
                   placeholder="Ví dụ: Chúng tôi luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ..."
                   value={formData.subHeadline}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label fw-semibold small">Giới thiệu văn hóa & Sứ mệnh doanh nghiệp:</label>
-                <textarea
-                  name="description"
-                  rows={4}
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.description}
                   onChange={handleChange}
                 />
               </div>

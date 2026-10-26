@@ -37,6 +37,7 @@ import {
   FaChevronLeft,
 } from 'react-icons/fa';
 import mockCompanies from '../mock/companies.js';
+import { COMPANY_BRAND_PALETTES } from '../mock/companyThemes.js';
 import { mockBlogs } from '../mock/blogs.js';
 import companyApi from '../api/companyApi.js';
 import JobCard from '../components/job/JobCard.jsx';
@@ -1908,15 +1909,17 @@ export default function Companies() {
 
                 {/* Phần thân dưới banner: Tiêu đề sứ mệnh & Giới thiệu (đã bỏ dải pill theo yêu cầu) */}
                 <div className="mccain-banner-body">
-                  <h2 className="mccain-main-headline">
-                    "{selectedCompany.headline || extras.tagline || `Tại ${selectedCompany.name}, chúng tôi hiểu rõ tầm quan trọng của công nghệ và sự đổi mới trong đời sống xã hội.`}"
-                  </h2>
+                  {selectedCompany.headline || extras.tagline ? (
+                    <h2 className="mccain-main-headline">
+                      "{selectedCompany.headline || extras.tagline}"
+                    </h2>
+                  ) : null}
 
-                  <p className="mccain-main-lead">
-                    {selectedCompany.subHeadline ||
-                      selectedCompany.description ||
-                      `${selectedCompany.name} luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ, đối tác và cộng đồng sẽ tạo ra bước phát triển bền vững và thay đổi tích cực cho hôm nay và các thế hệ mai sau. Với năng lực công nghệ và đội ngũ nhân sự tận tâm, chúng tôi kiến tạo các giải pháp hàng đầu vươn tầm thế giới.`}
-                  </p>
+                  {selectedCompany.subHeadline || selectedCompany.description ? (
+                    <p className="mccain-main-lead">
+                      {selectedCompany.subHeadline || selectedCompany.description}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
