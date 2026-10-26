@@ -712,6 +712,25 @@ export default function Companies() {
   const [galleryPhotoIndex, setGalleryPhotoIndex] = useState(0);
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
 
+  const selectedCompany = useMemo(() => {
+    if (!selectedCompanyId) return null;
+    const found =
+      companiesList.find((c) => String(c.id) === String(selectedCompanyId)) ||
+      mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
+    if (!found) return null;
+
+    const mockSource = mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
+    const finalJobs = found.jobs && found.jobs.length > 0
+      ? found.jobs
+      : (mockSource?.jobs || []);
+
+    return {
+      ...mockSource,
+      ...found,
+      jobs: finalJobs,
+    };
+  }, [companiesList, selectedCompanyId]);
+
   const filteredTechStack = useMemo(() => {
     // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills mặc định)
     const customStackStr = selectedCompany?.techStack || (Array.isArray(selectedCompany?.skills) ? selectedCompany.skills.join(', ') : (selectedCompany?.skills || ''));
@@ -976,25 +995,6 @@ export default function Companies() {
     const el = document.getElementById('companies-list-section');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const selectedCompany = useMemo(() => {
-    if (!selectedCompanyId) return null;
-    const found =
-      companiesList.find((c) => String(c.id) === String(selectedCompanyId)) ||
-      mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
-    if (!found) return null;
-
-    const mockSource = mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
-    const finalJobs = found.jobs && found.jobs.length > 0
-      ? found.jobs
-      : (mockSource?.jobs || []);
-
-    return {
-      ...mockSource,
-      ...found,
-      jobs: finalJobs,
-    };
-  }, [companiesList, selectedCompanyId]);
 
   const handleShare = () => {
     navigator.clipboard?.writeText(window.location.href);
