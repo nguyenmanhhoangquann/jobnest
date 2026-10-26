@@ -507,6 +507,152 @@ const COMPANY_TECH_STACK = [
   { name: 'Mailchimp', category: 'MARKETING AUTOMATION', pillar: 'MARKETING', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mailchimp/mailchimp-original.svg' },
 ];
 
+export const getCompanyBranding = (comp) => {
+  const name = (comp?.shortName || comp?.name || '').toLowerCase();
+
+  if (name.includes('fpt')) {
+    return {
+      customHex: '#EA580C',
+      bgImage: "url('/images/bg-brand-orange.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(255, 247, 237, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
+      coverPhoto: '/images/companies/photos/fpt-1.jpg',
+      badgeBorder: '#FED7AA',
+      accentColor: '#EA580C',
+    };
+  }
+
+  if (name.includes('mb') || name.includes('quân đội')) {
+    return {
+      customHex: '#0033A0',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
+      coverPhoto: '/images/companies/photos/mb-1.jpg',
+      badgeBorder: '#00A3E0',
+      accentColor: '#0033A0',
+    };
+  }
+
+  if (name.includes('viettel')) {
+    return {
+      customHex: '#EE0033',
+      bgImage: "url('/images/bg-brand-red.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
+      coverPhoto: '/images/companies/photos/viettel-1.jpg',
+      badgeBorder: '#FFFFFF',
+      accentColor: '#EE0033',
+    };
+  }
+
+  if (name.includes('vinamilk')) {
+    return {
+      customHex: '#003882',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
+      coverPhoto: '/images/companies/photos/vinamilk-1.jpg',
+      badgeBorder: '#FFFFFF',
+      accentColor: '#003882',
+    };
+  }
+
+  if (name.includes('toshiba')) {
+    return {
+      customHex: '#D71920',
+      bgImage: "url('/images/bg-brand-red.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
+      coverPhoto: '/images/companies/photos/toshiba-1.jpg',
+      badgeBorder: '#FFFFFF',
+      accentColor: '#D71920',
+    };
+  }
+
+  if (name.includes('misa')) {
+    return {
+      customHex: '#0052CC',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #003366 0%, #0052CC 60%, #00C853 100%)',
+      coverPhoto: '/images/companies/photos/misa-1.jpg',
+      badgeBorder: '#00C853',
+      accentColor: '#0052CC',
+    };
+  }
+
+  if (name.includes('vib')) {
+    return {
+      customHex: '#004A99',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #002B66 0%, #004A99 60%, #FF6600 100%)',
+      coverPhoto: '/images/companies/photos/vib-1.jpg',
+      badgeBorder: '#FF6600',
+      accentColor: '#004A99',
+    };
+  }
+
+  if (name.includes('vinhomes') || name.includes('vingroup')) {
+    return {
+      customHex: '#0A2540',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 60%, #F59E0B 100%)',
+      coverPhoto: comp?.cover || '/images/companies/photos/mb-1.jpg',
+      badgeBorder: '#F59E0B',
+      accentColor: '#1E3A8A',
+    };
+  }
+
+  if (name.includes('hòa phát') || name.includes('hoa phat')) {
+    return {
+      customHex: '#004B87',
+      bgImage: "url('/images/bg-brand-blue.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #002B52 0%, #004B87 60%, #0284C7 100%)',
+      coverPhoto: comp?.cover || '/images/companies/photos/mb-1.jpg',
+      badgeBorder: '#0284C7',
+      accentColor: '#004B87',
+    };
+  }
+
+  if (name.includes('ssi')) {
+    return {
+      customHex: '#C8102E',
+      bgImage: "url('/images/bg-brand-red.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #7A0014 0%, #C8102E 60%, #EAB308 100%)',
+      coverPhoto: comp?.cover || '/images/companies/photos/toshiba-1.jpg',
+      badgeBorder: '#EAB308',
+      accentColor: '#C8102E',
+    };
+  }
+
+  if (name.includes('sunhouse') || name.includes('shopee') || name.includes('sapo') || name.includes('h2t')) {
+    return {
+      customHex: '#EA580C',
+      bgImage: "url('/images/bg-brand-orange.jpg')",
+      pageBgGradient: 'linear-gradient(180deg, rgba(255, 247, 237, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+      heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
+      coverPhoto: comp?.cover || '/images/companies/photos/fpt-1.jpg',
+      badgeBorder: '#FED7AA',
+      accentColor: '#EA580C',
+    };
+  }
+
+  return {
+    customHex: '#1d365f',
+    bgImage: "url('/images/bg-brand-blue.jpg')",
+    pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
+    heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
+    coverPhoto: comp?.cover || '/images/companies/photos/fpt-1.jpg',
+    badgeBorder: '#FFD100',
+    accentColor: '#0056B3',
+  };
+};
+
 export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
@@ -803,64 +949,14 @@ export default function Companies() {
     const jobsList = selectedCompany.jobs || [];
     const companyWebsite = extras.website || selectedCompany.website;
 
-    // Màu sắc nhận diện phù hợp từng công ty (Built In Archetype)
+    // Màu sắc nhận diện và hình nền phù hợp từng công ty (100% Brand-Aligned)
+    const companyTheme = getCompanyBranding(selectedCompany);
     const compNameLower = (selectedCompany.name || '').toLowerCase();
     const isViettel = compNameLower.includes('viettel');
     const isMb = compNameLower.includes('mb') || compNameLower.includes('quân đội');
     const isVinamilk = compNameLower.includes('vinamilk');
     const isToshiba = compNameLower.includes('toshiba');
     const isFpt = compNameLower.includes('fpt');
-    const isSunhouse = compNameLower.includes('sunhouse');
-    const isOrangeBrand = isFpt || isSunhouse || compNameLower.includes('shopee') || compNameLower.includes('h2t') || compNameLower.includes('sapo');
-
-    const companyTheme = isOrangeBrand
-      ? {
-          customHex: '#EA580C',
-          bgImage: "url('/images/bg-brand-orange.jpg')",
-          heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
-          badgeBorder: '#FED7AA',
-          accentColor: '#EA580C',
-        }
-      : isViettel
-      ? {
-          customHex: '#EE0033',
-          bgImage: "url('/images/bg-brand-red.jpg')",
-          heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
-          badgeBorder: '#FFFFFF',
-          accentColor: '#EE0033',
-        }
-      : isMb
-      ? {
-          customHex: '#0033A0',
-          bgImage: "url('/images/bg-brand-blue.jpg')",
-          heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
-          badgeBorder: '#00A3E0',
-          accentColor: '#0033A0',
-        }
-      : isVinamilk
-      ? {
-          customHex: '#003882',
-          bgImage: "url('/images/bg-brand-blue.jpg')",
-          heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
-          badgeBorder: '#FFFFFF',
-          accentColor: '#003882',
-        }
-      : isToshiba
-      ? {
-          customHex: '#D71920',
-          bgImage: "url('/images/bg-brand-red.jpg')",
-          heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
-          badgeBorder: '#FFFFFF',
-          accentColor: '#D71920',
-        }
-      : {
-          // PEAK6 & Tech Enterprises: Built In brand navy hex
-          customHex: '#1d365f',
-          bgImage: "url('/images/bg-brand-blue.jpg')",
-          heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
-          badgeBorder: '#FFD100',
-          accentColor: '#0056B3',
-        };
 
     // Video YouTube & Bộ 3 ảnh thực tế 100% chuẩn xác của từng doanh nghiệp
     let companyVideo = null;
@@ -1179,7 +1275,7 @@ export default function Companies() {
           '--custom-hex': companyTheme.customHex,
           '--background-texture': companyTheme.bgImage || "url('/images/background-texture.svg')",
           background: companyTheme.bgImage
-            ? `linear-gradient(180deg, rgba(255, 247, 237, 0.4) 0%, rgba(255, 255, 255, 0.75) 300px, #FFFFFF 650px), ${companyTheme.bgImage} top center / cover no-repeat fixed`
+            ? `${companyTheme.pageBgGradient}, ${companyTheme.bgImage} top center / cover no-repeat fixed`
             : undefined,
         }}
       >
@@ -2425,6 +2521,7 @@ export default function Companies() {
                 const compSkills = getCompanySkills(comp);
                 const jobsCount = comp.jobs?.length || 0;
                 const locationText = getCompanyLocation(comp);
+                const compBranding = getCompanyBranding(comp);
 
                 return (
                   <div key={comp.id} className="col-12 col-md-6 col-xl-4">
@@ -2432,9 +2529,15 @@ export default function Companies() {
                       to={`/companies?id=${comp.id}`}
                       className="top-employer-item text-decoration-none position-relative"
                     >
-                      {/* Background ripple vector */}
+                      {/* Authentic Cover Banner photo matching company identity */}
                       <div className="top-employer-bg-pattern">
-                        <img src="/images/bg-top-emp.svg" alt="" aria-hidden="true" />
+                        <img
+                          src={compBranding.coverPhoto}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                        />
+                        <div className="top-employer-bg-gradient" />
                       </div>
 
                       {/* Nút Quan tâm công ty góc trên phải */}
