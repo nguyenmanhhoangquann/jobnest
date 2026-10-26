@@ -50,7 +50,23 @@ public class CompanyController {
         private String website;
         private boolean verified;
         private String description;
+        private String headline;
+        private String subHeadline;
+        private String workModel;
+        private String techStack;
+        private List<String> skills;
+        private List<String> photos;
         private List<Map<String, Object>> jobs;
+    }
+
+    private List<String> parsePhotos(String value) {
+        if (value == null || value.isBlank()) return Collections.emptyList();
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(value,
+                    new com.fasterxml.jackson.core.type.TypeReference<List<String>>() {});
+        } catch (Exception ignored) {
+            return Collections.emptyList();
+        }
     }
 
     private CompanyResponse mapToResponse(Company c, List<Job> cJobs) {
@@ -189,6 +205,13 @@ public class CompanyController {
                 .website(websiteUrl)
                 .verified(true)
                 .description(descStr)
+                .headline(c.getHeadline())
+                .subHeadline(c.getSubHeadline())
+                .workModel(c.getWorkModel())
+                .techStack(c.getTechStack())
+                .skills(c.getSkills() == null || c.getSkills().isBlank() ? Collections.emptyList()
+                        : Arrays.stream(c.getSkills().split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList()))
+                .photos(parsePhotos(c.getPhotos()))
                 .jobs(jobsList)
                 .build();
     }
@@ -231,6 +254,25 @@ public class CompanyController {
         if (c == null) return ResponseEntity.notFound().build();
 
         if (payload.containsKey("name") && payload.get("name") != null) c.setName(String.valueOf(payload.get("name")));
+        if (payload.containsKey("industry") && payload.get("industry") != null) c.setIndustry(String.valueOf(payload.get("industry")));
+        if (payload.containsKey("size") && payload.get("size") != null) c.setSize(String.valueOf(payload.get("size")));
+        if (payload.containsKey("headline") && payload.get("headline") != null) c.setHeadline(String.valueOf(payload.get("headline")));
+        if (payload.containsKey("subHeadline") && payload.get("subHeadline") != null) c.setSubHeadline(String.valueOf(payload.get("subHeadline")));
+        if (payload.containsKey("workModel") && payload.get("workModel") != null) c.setWorkModel(String.valueOf(payload.get("workModel")));
+        if (payload.containsKey("techStack") && payload.get("techStack") != null) c.setTechStack(String.valueOf(payload.get("techStack")));
+        if (payload.containsKey("skills") && payload.get("skills") != null) {
+            Object skillsValue = payload.get("skills");
+            c.setSkills(skillsValue instanceof List<?> list
+                    ? list.stream().map(String::valueOf).collect(Collectors.joining(", "))
+                    : String.valueOf(skillsValue));
+        }
+        if (payload.containsKey("photos") && payload.get("photos") != null) {
+            try {
+                c.setPhotos(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(payload.get("photos")));
+            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                return ResponseEntity.badRequest().build();
+            }
+        }
         if (payload.containsKey("logo") && payload.get("logo") != null) {
             String logoValue = String.valueOf(payload.get("logo"));
             if (logoValue.startsWith("data:image/")) {
@@ -273,7 +315,7 @@ public class CompanyController {
                             : (meta.contains("image/jpeg") || meta.contains("image/jpg")) ? ".jpg" : null;
                     if (ext == null) return ResponseEntity.badRequest().build();
                     byte[] bytes = Base64.getDecoder().decode(value.substring(comma + 1));
-                    if (bytes.length > 10 * 1024 * 1024) return ResponseEntity.status(413).build();
+                    if (bytes.length > 5 * 1024 * 1024) return ResponseEntity.status(413).build();
                     Path dir = Paths.get(uploadDir, "company-covers").toAbsolutePath().normalize();
                     Files.createDirectories(dir);
                     String filename = "company-" + id + "-" + UUID.randomUUID() + ext;

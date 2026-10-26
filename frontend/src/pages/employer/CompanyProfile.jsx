@@ -100,8 +100,8 @@ export default function CompanyProfile() {
       e.target.value = '';
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      showToast('error', 'Ảnh bìa không được vượt quá 10 MB.');
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('error', `${field === 'logo' ? 'Logo' : 'Ảnh bìa'} không được vượt quá 5 MB.`);
       e.target.value = '';
       return;
     }

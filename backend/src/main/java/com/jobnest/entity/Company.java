@@ -33,4 +33,28 @@ public class Company {
 
     @Column(name = "cover_url", length = 1000)
     private String coverUrl;
+
+    @Column(length = 255)
+    private String industry;
+
+    @Column(length = 100)
+    private String size;
+
+    @Column(columnDefinition = "TEXT")
+    private String headline;
+
+    @Column(columnDefinition = "TEXT")
+    private String subHeadline;
+
+    @Column(columnDefinition = "TEXT")
+    private String workModel;
+
+    @Column(columnDefinition = "TEXT")
+    private String techStack;
+
+    @Column(columnDefinition = "TEXT")
+    private String skills;
+
+    @Column(columnDefinition = "LONGTEXT")
+    private String photos;
 }
