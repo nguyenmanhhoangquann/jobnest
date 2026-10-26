@@ -307,7 +307,7 @@ export const mockJobs = [
     "company": {
       "id": 9,
       "name": "CÔNG TY CHỨNG KHOÁN SSI",
-      "logoUrl": "/images/companies/ssi.svg",
+      "logoUrl": "/images/companies/ssi-real.jpg",
       "size": "2.000+ nhân viên"
     },
     "isHot": true,
@@ -2783,7 +2783,7 @@ export const mockJobs = [
     "company": {
       "id": 83,
       "name": "CÔNG TY TNHH DU LỊCH CROSSING VIỆT NAM",
-      "logoUrl": "/images/companies/ssi.svg",
+      "logoUrl": "/images/companies/crossing-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
