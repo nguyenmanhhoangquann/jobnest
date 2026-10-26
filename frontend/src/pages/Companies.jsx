@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { mockCompanies } from '../mock/companies.js';
 import {
   FaSearch,
   FaBuilding,
@@ -583,7 +584,7 @@ export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
-  const [companiesList, setCompaniesList] = useState([]);
+  const [companiesList, setCompaniesList] = useState(mockCompanies);
 
   useEffect(() => {
     async function fetchDynamicCompanies() {
