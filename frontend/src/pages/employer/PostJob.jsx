@@ -15,6 +15,7 @@ export default function PostJob() {
   const [submitting, setSubmitting] = useState(false);
   const [generatingAi, setGeneratingAi] = useState(false);
   const [loadingJob, setLoadingJob] = useState(isEdit);
+  const [techPillar, setTechPillar] = useState('ENGINEERING');
 
   const {
     register,
@@ -231,13 +232,34 @@ export default function PostJob() {
                 <span className="text-muted" style={{ fontSize: '11px' }}>Click icon bên dưới để chọn nhanh</span>
               </label>
 
+              {/* 3 Tabs phân loại: Engineering, Product, Sales & Marketing */}
+              <div className="d-flex gap-1.5 mb-1.5">
+                {[
+                  { key: 'ENGINEERING', label: 'Engineering' },
+                  { key: 'PRODUCT', label: 'Product & Design' },
+                  { key: 'MARKETING', label: 'Sales & Mkt' },
+                ].map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`btn btn-sm py-0.5 px-2 ${
+                      techPillar === t.key ? 'btn-primary text-white shadow-sm' : 'btn-light border text-muted'
+                    }`}
+                    style={{ fontSize: '11px', borderRadius: '4px' }}
+                    onClick={() => setTechPillar(t.key)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Grid icon công nghệ nổi bật click để toggle */}
               <div
                 className="p-2 bg-light rounded border mb-2"
                 style={{ maxHeight: '160px', overflowY: 'auto' }}
               >
                 <div className="row g-1">
-                  {COMPANY_TECH_STACK.slice(0, 16).map((tech) => {
+                  {COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar).map((tech) => {
                     const currentVal = watch('skillsText') || '';
                     const isSelected = currentVal
                       .toLowerCase()
@@ -280,10 +302,11 @@ export default function PostJob() {
                 </div>
               </div>
 
+              {/* Ô gõ tay bổ sung nếu kho không có sẵn */}
               <input
                 type="text"
                 className="form-control form-control-sm"
-                placeholder="Ví dụ: Java, Spring Boot, ReactJS, Docker, MySQL"
+                placeholder="Gõ tay bổ sung nếu kho trên chưa có (VD: VueJS, Next.js, Golang...)"
                 {...register('skillsText', { required: true })}
               />
             </div>

@@ -1,3 +1,4 @@
+import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
 const companyApi = {
@@ -17,6 +18,14 @@ const companyApi = {
 
   updateCompanyProfile: async (id, data) => {
     try {
+      // 1. Đồng bộ lên Backend REST API nếu backend đang chạy
+      try {
+        await axiosClient.put(`/companies/${id}`, data);
+      } catch {
+        // Fallback local storage nếu offline/backend chưa bật
+      }
+
+      // 2. Lưu vào local storage để đồng bộ tức thì trên Frontend client
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       custom[id] = { ...(custom[id] || {}), ...data };
       localStorage.setItem('jn_custom_companies', JSON.stringify(custom));

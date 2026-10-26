@@ -27,4 +27,7 @@ public class Company {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(length = 255)
+    private String website;
 }

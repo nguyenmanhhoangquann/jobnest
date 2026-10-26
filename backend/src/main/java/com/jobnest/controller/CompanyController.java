@@ -61,7 +61,7 @@ public class CompanyController {
         String sizeStr = "500 - 1.000 nhân viên";
         String descStr = c.getDescription() != null ? c.getDescription() : "Doanh nghiệp hàng đầu, kiến tạo môi trường làm việc chuyên nghiệp chuẩn quốc tế.";
         String coverUrl = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
-        String websiteUrl = "https://jobnest.vn";
+        String websiteUrl = c.getWebsite() != null ? c.getWebsite() : "https://jobnest.vn";
 
         if (nameLower.contains("viettel")) {
             industryStr = "Viễn thông / Công nghệ cao";
@@ -233,5 +233,34 @@ public class CompanyController {
 
         List<Job> cJobs = jobRepository.findByCompanyId(c.getId());
         return ResponseEntity.ok(mapToResponse(c, cJobs));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CompanyResponse> updateCompanyProfile(
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> payload
+    ) {
+        Company c = companyRepository.findById(id).orElse(null);
+        if (c == null) return ResponseEntity.notFound().build();
+
+        if (payload.containsKey("name") && payload.get("name") != null) {
+            c.setName(String.valueOf(payload.get("name")));
+        }
+        if (payload.containsKey("logo") && payload.get("logo") != null) {
+            c.setLogoUrl(String.valueOf(payload.get("logo")));
+        }
+        if (payload.containsKey("location") && payload.get("location") != null) {
+            c.setLocation(String.valueOf(payload.get("location")));
+        }
+        if (payload.containsKey("description") && payload.get("description") != null) {
+            c.setDescription(String.valueOf(payload.get("description")));
+        }
+        if (payload.containsKey("website") && payload.get("website") != null) {
+            c.setWebsite(String.valueOf(payload.get("website")));
+        }
+
+        Company saved = companyRepository.save(c);
+        List<Job> cJobs = jobRepository.findByCompanyId(saved.getId());
+        return ResponseEntity.ok(mapToResponse(saved, cJobs));
     }
 }

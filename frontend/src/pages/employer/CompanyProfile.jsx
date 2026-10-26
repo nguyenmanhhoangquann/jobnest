@@ -62,6 +62,8 @@ export default function CompanyProfile() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const [techPillar, setTechPillar] = useState('ENGINEERING');
+
   const handleImageUpload = (field, e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -324,17 +326,38 @@ export default function CompanyProfile() {
 
               <div className="col-12">
                 <label className="form-label fw-semibold small d-flex align-items-center justify-content-between mb-2">
-                  <span>Công nghệ sử dụng (Click icon để chọn/bỏ chọn nhanh):</span>
-                  <span className="text-muted" style={{ fontSize: '11px' }}>Tự động gán vào Technology We Use</span>
+                  <span>Kho công nghệ &amp; Kỹ năng (Chọn nhanh theo phân loại):</span>
+                  <span className="text-muted" style={{ fontSize: '11px' }}>Click icon để chọn/bỏ chọn</span>
                 </label>
 
-                {/* Grid 20 icon công nghệ tiêu biểu */}
+                {/* 3 Tabs phân loại chuẩn Built In: ENGINEERING, PRODUCT, SALES & MARKETING */}
+                <div className="d-flex gap-2 mb-2">
+                  {[
+                    { key: 'ENGINEERING', label: 'Engineering (Kỹ thuật)' },
+                    { key: 'PRODUCT', label: 'Product & Design' },
+                    { key: 'MARKETING', label: 'Sales & Marketing' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      className={`btn btn-sm py-1 px-3 fw-semibold ${
+                        techPillar === tab.key ? 'btn-primary text-white shadow-sm' : 'btn-light border text-secondary'
+                      }`}
+                      style={{ borderRadius: '6px', fontSize: '12px' }}
+                      onClick={() => setTechPillar(tab.key)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Grid icon công nghệ theo Tab đã chọn */}
                 <div
-                  className="p-3 bg-light rounded border mb-2"
-                  style={{ maxHeight: '260px', overflowY: 'auto' }}
+                  className="p-3 bg-light rounded border mb-3"
+                  style={{ maxHeight: '280px', overflowY: 'auto' }}
                 >
                   <div className="row g-2">
-                    {COMPANY_TECH_STACK.map((tech) => {
+                    {COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar).map((tech) => {
                       const selected = formData.techStack
                         .toLowerCase()
                         .includes(tech.name.toLowerCase());
@@ -356,7 +379,10 @@ export default function CompanyProfile() {
                                 alt={tech.name}
                                 style={{ width: '18px', height: '18px', objectFit: 'contain' }}
                               />
-                              <span className="text-truncate fw-medium">{tech.name}</span>
+                              <div className="text-truncate">
+                                <div className="fw-medium text-truncate">{tech.name}</div>
+                                <div style={{ fontSize: '9.5px', opacity: 0.75 }}>{tech.category}</div>
+                              </div>
                             </div>
                             {selected && <FaCheck size={10} className="shrink-0 ms-1" />}
                           </button>
@@ -366,12 +392,16 @@ export default function CompanyProfile() {
                   </div>
                 </div>
 
+                {/* Phần bổ sung nếu kho chưa có */}
+                <label className="form-label small text-muted mb-1">
+                  ✏️ Công nghệ bổ sung khác (gõ tay nếu kho trên chưa có, ngăn cách bởi dấu phẩy):
+                </label>
                 <input
                   type="text"
                   name="techStack"
                   className="form-control form-control-sm"
                   style={{ borderRadius: '6px' }}
-                  placeholder="Danh sách công nghệ đã chọn..."
+                  placeholder="Danh sách công nghệ đã chọn và bổ sung..."
                   value={formData.techStack}
                   onChange={handleChange}
                 />
