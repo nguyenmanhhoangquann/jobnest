@@ -1333,7 +1333,7 @@ export default function Companies() {
     } else {
       // Các công ty khác: Tự động gán bộ sưu tập 3 ảnh văn phòng tương ứng ngành nghề & ảnh bìa công ty
       companyVideo = null;
-      const cCover = companyTheme.coverPhoto || selectedCompany.cover || '/images/companies/covers/mb-cover.jpg';
+      const cCover = selectedCompany.cover || companyTheme.coverPhoto || '/images/companies/covers/fpt-cover.jpg';
       galleryPhotos = [
         {
           url: cCover,
@@ -1357,21 +1357,11 @@ export default function Companies() {
     }
 
     // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
-    const companyCoverImage = companyTheme.coverPhoto || (
-      isFpt
-        ? '/images/companies/covers/fpt-cover.jpg'
-        : isMb
-        ? '/images/companies/covers/mb-cover.jpg'
-        : isViettel
-        ? '/images/companies/covers/viettel-cover.jpg'
-        : isVinamilk
-        ? '/images/companies/covers/vinamilk-cover.jpg'
-        : isToshiba
-        ? '/images/companies/covers/toshiba-cover.jpg'
-        : selectedCompany.coverImage ||
-          selectedCompany.cover ||
-          'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80'
-    );
+    const companyCoverImage =
+      selectedCompany.cover ||
+      companyTheme.coverPhoto ||
+      selectedCompany.coverImage ||
+      '/images/companies/covers/fpt-cover.jpg';
 
     // Danh sách ngành nghề thực tế
     const industryTags = [
