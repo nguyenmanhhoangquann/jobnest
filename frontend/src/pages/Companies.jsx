@@ -591,11 +591,14 @@ export default function Companies() {
       try {
         const dynamicList = await companyApi.getCompanies();
         if (dynamicList && dynamicList.length > 0) {
-          // Keep the visible list deterministic; only enrich matching company records.
           const dynamicByName = new Map(dynamicList.map((c) => [String(c.name || '').trim().toLowerCase(), c]));
           setCompaniesList((current) => current.map((company) => {
             const updated = dynamicByName.get(String(company.name || '').trim().toLowerCase());
-            return updated ? { ...company, ...updated } : company;
+            if (!updated) return company;
+            const merged = { ...company, ...updated };
+            // API summaries do not carry mock banner URLs. Preserve the exact per-company asset unless an employer uploaded a server URL.
+            if (!updated.cover || !String(updated.cover).trim()) merged.cover = company.cover;
+            return merged;
           }));
         }
       } catch {
@@ -1271,11 +1274,11 @@ export default function Companies() {
       ];
     }
 
-    // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
     const companyCoverImage =
+      selectedCompany.coverImage ||
       selectedCompany.cover ||
       companyTheme.coverPhoto ||
-      selectedCompany.coverImage ||
+      (selectedCompany.id != null ? `/images/companies/covers/company-${selectedCompany.id}-cover.jpg` : null) ||
       '/images/companies/covers/fpt-cover.jpg';
 
     // Địa chỉ Google Maps chuẩn xác: ưu tiên address cụ thể > location chi tiết của việc làm > location công ty

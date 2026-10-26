@@ -8,14 +8,14 @@ const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_AP
     : 'http://localhost:8080/api');
 const normalizeCompany = (company) => {
   if (!company || typeof company !== 'object') return company;
+  const companyName = String(company.name || '').trim().toLowerCase();
+  const fixture = mockCompanies.find((item) =>
+    String(item.name || '').trim().toLowerCase() === companyName
+  );
   const savedCover = company.cover;
-  if (typeof savedCover === 'string' && savedCover.startsWith('/files/')) {
+  if (typeof savedCover === 'string' && savedCover.startsWith('/files/company-covers/')) {
     return { ...company, cover: `${API_BASE.replace('/api', '')}${savedCover}` };
   }
-  if (savedCover) return company;
-  const fixture = mockCompanies.find((item) =>
-    String(item.name || '').trim().toLowerCase() === String(company.name || '').trim().toLowerCase()
-  );
   return fixture?.cover ? { ...company, cover: fixture.cover } : company;
 };
 
