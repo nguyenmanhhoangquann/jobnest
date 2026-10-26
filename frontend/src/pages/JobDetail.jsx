@@ -338,22 +338,10 @@ export default function JobDetail() {
           'linear-gradient(180deg, rgba(255, 237, 213, 0.7) 0%, rgba(255, 255, 255, 0.9) 100%), url("/images/bg-brand-orange.jpg") top center / cover no-repeat',
         borderBottom: '1.5px solid #FED7AA',
       }
-    : isMb
+    : isMb || isVinamilk
     ? {
         background:
-          'radial-gradient(circle 600px at 90% 10%, rgba(0, 51, 160, 0.22) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(0, 163, 224, 0.25) 0%, transparent 60%), linear-gradient(180deg, #EBF5FF 0%, #DCEEFF 45%, #F0F7FF 85%, #FAF5FF 100%)',
-        borderBottom: '1.5px solid #BAE6FD',
-      }
-    : isViettel
-    ? {
-        background:
-          'radial-gradient(circle 600px at 90% 10%, rgba(238, 0, 51, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(255, 51, 102, 0.2) 0%, transparent 60%), linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 45%, #FFF1F2 85%, #FAF5FF 100%)',
-        borderBottom: '1.5px solid #FECDD3',
-      }
-    : isVinamilk
-    ? {
-        background:
-          'radial-gradient(circle 600px at 90% 10%, rgba(0, 56, 130, 0.18) 0%, transparent 65%), radial-gradient(circle 500px at 10% 90%, rgba(0, 91, 187, 0.22) 0%, transparent 60%), linear-gradient(180deg, #F0F9FF 0%, #E0F2FE 45%, #F0F9FF 85%, #FAF5FF 100%)',
+          'linear-gradient(180deg, rgba(224, 242, 254, 0.75) 0%, rgba(255, 255, 255, 0.92) 100%), url("/images/bg-brand-blue.jpg") top center / cover no-repeat',
         borderBottom: '1.5px solid #BAE6FD',
       }
     : isToshiba

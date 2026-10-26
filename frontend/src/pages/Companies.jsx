@@ -814,7 +814,6 @@ export default function Companies() {
           bgImage: "url('/images/bg-brand-orange.jpg')",
           heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
           badgeBorder: '#FED7AA',
-          badgeBg: '#000000',
           accentColor: '#EA580C',
         }
       : isViettel
@@ -822,23 +821,22 @@ export default function Companies() {
           customHex: '#EE0033',
           heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
           badgeBorder: '#FFFFFF',
-          badgeBg: '#000000',
           accentColor: '#EE0033',
         }
       : isMb
       ? {
           customHex: '#0033A0',
+          bgImage: "url('/images/bg-brand-blue.jpg')",
           heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
           badgeBorder: '#00A3E0',
-          badgeBg: '#000000',
           accentColor: '#0033A0',
         }
       : isVinamilk
       ? {
           customHex: '#003882',
+          bgImage: "url('/images/bg-brand-blue.jpg')",
           heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
           badgeBorder: '#FFFFFF',
-          badgeBg: '#000000',
           accentColor: '#003882',
         }
       : isToshiba
@@ -846,15 +844,14 @@ export default function Companies() {
           customHex: '#D71920',
           heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
           badgeBorder: '#FFFFFF',
-          badgeBg: '#000000',
           accentColor: '#D71920',
         }
       : {
           // PEAK6 & Tech Enterprises: Built In brand navy hex
           customHex: '#1d365f',
+          bgImage: "url('/images/bg-brand-blue.jpg')",
           heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
           badgeBorder: '#FFD100',
-          badgeBg: '#000000',
           accentColor: '#0056B3',
         };
 
