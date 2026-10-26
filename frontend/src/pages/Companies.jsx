@@ -1638,28 +1638,51 @@ export default function Companies() {
         }}
       >
         <div className="container" style={{ maxWidth: '1280px' }}>
-          {/* Breadcrumb & Nút chia sẻ */}
-          <div className="d-flex align-items-center justify-content-between mb-3 text-muted small flex-wrap gap-2">
-            <div className="d-flex align-items-center gap-2">
+          {/* Breadcrumb Navigation chuẩn Built In (Companies > Company Name > Overview) */}
+          <div className="builtin-breadcrumb-bar mb-3">
+            <div className="builtin-breadcrumb-inner">
+              <nav aria-label="breadcrumb" className="d-flex align-items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  className="builtin-breadcrumb-link"
+                  onClick={() => setSearchParams({})}
+                  title="Quay lại danh sách công ty"
+                >
+                  Companies
+                </button>
+                <FaChevronRight size={10} className="builtin-breadcrumb-sep" />
+                <button
+                  type="button"
+                  className="builtin-breadcrumb-link"
+                  onClick={() => {
+                    handleScrollToSection('overview', 'company-overview-section');
+                  }}
+                  title={selectedCompany.name}
+                >
+                  {selectedCompany.shortName || selectedCompany.name}
+                </button>
+                <FaChevronRight size={10} className="builtin-breadcrumb-sep" />
+                <span className="builtin-breadcrumb-active">
+                  {companyTab === 'jobs'
+                    ? 'Jobs'
+                    : companyTab === 'offices'
+                    ? 'Offices'
+                    : companyTab === 'tech'
+                    ? 'Technology'
+                    : 'Overview'}
+                </span>
+              </nav>
+
               <button
                 type="button"
-                className="btn btn-link text-decoration-none p-0 text-muted small fw-semibold"
-                onClick={() => setSearchParams({})}
+                className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 py-1 px-3 rounded-pill bg-white"
+                onClick={handleShare}
+                title="Chia sẻ liên kết công ty"
               >
-                Danh sách công ty
+                <FaShareAlt size={11} />
+                <span style={{ fontSize: '12px' }}>Chia sẻ</span>
               </button>
-              <span>›</span>
-              <span className="text-secondary">{selectedCompany.shortName || selectedCompany.name}</span>
             </div>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 py-1 px-3 rounded-pill"
-              onClick={handleShare}
-              title="Chia sẻ liên kết công ty"
-            >
-              <FaShareAlt size={11} />
-              <span style={{ fontSize: '12px' }}>Chia sẻ</span>
-            </button>
           </div>
 
           <div className="row g-4">

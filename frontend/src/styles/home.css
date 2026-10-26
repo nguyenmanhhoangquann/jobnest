@@ -3754,6 +3754,56 @@
 }
 
 /* ==========================================================================
+   Built In Authentic Breadcrumb Navigation Bar
+   ========================================================================== */
+.builtin-breadcrumb-bar {
+  background: #f4f6fb;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.builtin-breadcrumb-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.builtin-breadcrumb-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0a2540;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease;
+  line-height: 1.4;
+}
+
+.builtin-breadcrumb-link:hover {
+  color: #ea580c;
+  text-decoration: underline;
+}
+
+.builtin-breadcrumb-sep {
+  color: #64748b;
+  opacity: 0.8;
+  margin: 0 2px;
+}
+
+.builtin-breadcrumb-active {
+  color: #0a2540;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
    Built In Authentic Company Profile Background & 30/70 Asymmetric Layout
    ========================================================================== */
 .mccain-page-root {

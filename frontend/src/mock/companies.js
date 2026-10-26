@@ -75,6 +75,20 @@ export const mockCompanies = [
     "size": "10.000+ nhân sự",
     "website": "https://fpt.com.vn",
     "verified": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "React",
+      "TypeScript",
+      "Docker",
+      "Kubernetes",
+      "AWS Cloud",
+      "MySQL",
+      "PostgreSQL",
+      "Redis",
+      "Python",
+      "Git & GitHub"
+    ],
     "description": "Tập đoàn công nghệ hàng đầu Việt Nam cung cấp dịch vụ công nghệ thông tin toàn cầu, chuyển đổi số và giải pháp viễn thông hiện đại.",
     "jobs": [
       {
@@ -228,9 +242,20 @@ export const mockCompanies = [
     "logo": "/images/companies/mb-bank.png",
     "cover": "/images/companies/covers/mb-cover.jpg",
     "location": "Hà Nội, Đà Nẵng, TP.HCM",
-    "size": "15.000+ nhân sự",
+    "size": "10.000+ nhân sự",
     "website": "https://mbbank.com.vn",
     "verified": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "React",
+      "Oracle",
+      "Redis",
+      "Docker",
+      "Kubernetes",
+      "Microsoft Azure",
+      "Git & GitHub"
+    ],
     "description": "Ngân hàng thương mại cổ phần hàng đầu Việt Nam, trực thuộc Bộ Quốc phòng, tiên phong chuyển đổi số với hệ sinh thái tài chính và ứng dụng ngân hàng số thông minh.",
     "jobs": [
       {
@@ -290,13 +315,24 @@ export const mockCompanies = [
     "name": "TẬP ĐOÀN CÔNG NGHIỆP - VIỄN THÔNG QUÂN ĐỘI (VIETTEL)",
     "shortName": "Viettel Group",
     "slug": "viettel-group",
-    "industry": "IT - Phần mềm / Viễn thông",
+    "industry": "Viễn thông",
     "logo": "/images/companies/viettel.svg",
     "cover": "/images/companies/covers/viettel-cover.jpg",
     "location": "Hà Nội, TP.HCM",
-    "size": "50.000+ nhân sự",
+    "size": "10.000+ nhân sự",
     "website": "https://viettel.com.vn",
     "verified": true,
+    "skills": [
+      "Java",
+      "Python",
+      "C#",
+      "Docker",
+      "Kubernetes",
+      "Microsoft Azure",
+      "PostgreSQL",
+      "Redis",
+      "Git & GitHub"
+    ],
     "description": "Tập đoàn công nghệ - viễn thông lớn nhất Việt Nam, tiên phong nghiên cứu công nghệ cao, hạ tầng số 5G, công nghệ bán dẫn và nền tảng điện toán đám mây Make-in-Vietnam.",
     "jobs": [
       {
@@ -425,15 +461,25 @@ export const mockCompanies = [
   {
     "id": 6,
     "name": "CÔNG TY CỔ PHẦN MISA",
-    "shortName": "MISA JSC",
+    "shortName": "MISA",
     "slug": "misa-corp",
-    "industry": "Phần mềm quản trị doanh nghiệp",
+    "industry": "IT - Phần mềm",
     "logo": "/images/companies/misa.svg",
     "cover": "/images/companies/covers/misa-cover.jpg",
     "location": "Hà Nội, Đà Nẵng, TP.HCM",
-    "size": "3.000+ nhân sự",
+    "size": "1.000 - 5.000 nhân sự",
     "website": "https://misa.vn",
     "verified": true,
+    "skills": [
+      "C#",
+      "React",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "Docker",
+      "Redis",
+      "Git & GitHub"
+    ],
     "description": "Doanh nghiệp công nghệ tiên phong cung cấp giải pháp chuyển đổi số tài chính, kế toán và quản trị doanh nghiệp cho hơn 350.000 khách hàng.",
     "jobs": [
       {
@@ -515,9 +561,19 @@ export const mockCompanies = [
     "logo": "/images/companies/ssi-real.jpg",
     "cover": "/images/companies/covers/ssi-cover.jpg",
     "location": "Hà Nội & TP.HCM",
-    "size": "2.000+ nhân sự",
+    "size": "1.000 - 5.000 nhân sự",
     "website": "https://ssi.com.vn",
     "verified": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "React",
+      "PostgreSQL",
+      "Redis",
+      "Docker",
+      "AWS Cloud",
+      "Git & GitHub"
+    ],
     "description": "Định chế tài chính và công ty chứng khoán hàng đầu Việt Nam, cung cấp giải pháp đầu tư toàn diện cho khách hàng cá nhân và tổ chức.",
     "jobs": [
       {
@@ -536,13 +592,21 @@ export const mockCompanies = [
     "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
     "shortName": "Concentrix Vietnam",
     "slug": "concentrix-vietnam",
-    "industry": "Dịch vụ BPO / Trải nghiệm khách hàng",
+    "industry": "Dịch vụ BPO / CSKH",
     "logo": "/images/companies/concentrix-real.jpg",
     "cover": "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80",
     "location": "TP. Hồ Chí Minh",
-    "size": "5.000+ nhân sự",
+    "size": "1.000 - 5.000 nhân sự",
     "website": "https://concentrix.com",
     "verified": true,
+    "skills": [
+      "Salesforce",
+      "HubSpot",
+      "Slack",
+      "Microsoft Teams",
+      "Google Analytics",
+      "Zendesk"
+    ],
     "description": "Tập đoàn công nghệ và giải pháp trải nghiệm khách hàng toàn cầu, vận hành trung tâm dịch vụ đa ngôn ngữ hàng đầu tại Việt Nam.",
     "jobs": [
       {
@@ -592,9 +656,17 @@ export const mockCompanies = [
     "logo": "/images/companies/kmholdings-real.png",
     "cover": "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80",
     "location": "Hà Nội",
-    "size": "500+ nhân sự",
+    "size": "500 - 1.000 nhân sự",
     "website": "https://kmholdings.vn",
     "verified": true,
+    "skills": [
+      "Salesforce",
+      "HubSpot",
+      "Google Analytics",
+      "Mailchimp",
+      "Microsoft Teams",
+      "Slack"
+    ],
     "description": "Tập đoàn đầu tư và phát triển kinh doanh đa lĩnh vực với các dự án phân phối và giải pháp thương mại quy mô toàn quốc.",
     "jobs": [
       {
