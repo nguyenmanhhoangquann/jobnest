@@ -896,6 +896,14 @@ img {
   white-space: nowrap;
 }
 
+.himalayas-tag-pill--match {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+  font-weight: 700;
+  gap: 5px;
+}
+
 .himalayas-tag-pill--role {
   gap: 6px;
 }

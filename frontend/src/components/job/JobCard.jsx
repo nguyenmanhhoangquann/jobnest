@@ -24,6 +24,31 @@ const resolveCompanyLogo = (company) => {
   return url || '/images/companies/fpt.png';
 };
 
+const DEFAULT_CANDIDATE_SKILLS = ['ReactJS', 'JavaScript', 'TypeScript', 'Java', 'Spring Boot', 'MySQL', 'Git'];
+
+const getCandidateSkills = () => {
+  try {
+    const saved = localStorage.getItem('jn_job_preferences');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed.skills) && parsed.skills.length > 0) return parsed.skills;
+    }
+  } catch {}
+  return DEFAULT_CANDIDATE_SKILLS;
+};
+
+const calcMatchScore = (jobSkills = []) => {
+  if (!jobSkills || jobSkills.length === 0) return null;
+  const userSkills = getCandidateSkills().map((s) => s.toLowerCase().trim());
+  let matched = 0;
+  jobSkills.forEach((s) => {
+    const sLower = s.toLowerCase().trim();
+    if (userSkills.some((u) => u.includes(sLower) || sLower.includes(u))) matched++;
+  });
+  const percent = Math.min(98, Math.max(40, Math.round((matched / jobSkills.length) * 100)));
+  return { matched, total: jobSkills.length, percent };
+};
+
 export default function JobCard({ job, variant = 'card', extra, onToggleSave }) {
   if (!job) return null;
 
@@ -62,6 +87,8 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
         : job.experience === 'gt5'
         ? 'Trên 5 năm kn'
         : '2 - 5 năm kn';
+
+    const matchInfo = calcMatchScore(job.skills);
 
     return (
       <article className={`himalayas-job-card ${isTop ? 'himalayas-job-card--top' : ''}`}>
@@ -193,6 +220,16 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
                     {skill}
                   </span>
                 ))}
+
+              {/* Match Score Badge (Himalayas / Wellfound) */}
+              {matchInfo && matchInfo.matched > 0 && (
+                <span
+                  className="himalayas-tag-pill himalayas-tag-pill--match"
+                  title={`Khớp ${matchInfo.matched}/${matchInfo.total} kỹ năng với hồ sơ của bạn`}
+                >
+                  ✨ {matchInfo.percent}% Khớp stack
+                </span>
+              )}
             </div>
 
             <div className="himalayas-card__actions">

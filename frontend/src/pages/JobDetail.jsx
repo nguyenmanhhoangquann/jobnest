@@ -21,6 +21,7 @@ import {
   FaFlag,
   FaEdit,
   FaTrash,
+  FaLightbulb,
 } from 'react-icons/fa';
 import jobApi from '../api/jobApi.js';
 import companyApi from '../api/companyApi.js';
@@ -287,6 +288,28 @@ export default function JobDetail() {
 
   const skillsList = getTechSkills(job, companyInfo.industry);
 
+  // Phân tích độ tương thích Tech Stack & Khoảng trống kỹ năng (Himalayas & Wellfound)
+  const candidateSkills = (() => {
+    try {
+      const saved = localStorage.getItem('jn_job_preferences');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.skills) && parsed.skills.length > 0) return parsed.skills;
+      }
+    } catch {}
+    return ['ReactJS', 'JavaScript', 'TypeScript', 'Java', 'Spring Boot', 'MySQL', 'Git'];
+  })();
+
+  const candidateSkillsNorm = candidateSkills.map((s) => s.toLowerCase().trim());
+  const matchedSkills = skillsList.filter((s) => {
+    const sLower = s.toLowerCase().trim();
+    return candidateSkillsNorm.some((c) => c.includes(sLower) || sLower.includes(c));
+  });
+  const gapSkills = skillsList.filter((s) => !matchedSkills.includes(s));
+  const fitPercent = skillsList.length > 0
+    ? Math.min(98, Math.max(40, Math.round((matchedSkills.length / skillsList.length) * 100)))
+    : 85;
+
   const formatDeadline = (dl) => {
     if (!dl) return '31/12/2026';
     if (dl.includes('-')) {
@@ -490,19 +513,74 @@ export default function JobDetail() {
                 )}
               </section>
 
-              {/* Kỹ năng chuyên môn & Tech Stack */}
+              {/* Kỹ năng chuyên môn & Tech Stack (Himalayas & Wellfound Tech Matcher) */}
               <section className="job-section-block">
-                <h2 className="job-block-heading">
-                  <span className="job-block-heading-bar" />
-                  Kỹ năng chuyên môn &amp; Tech Stack
-                </h2>
-                <div className="d-flex flex-wrap gap-2">
-                  {skillsList.map((skill, idx) => (
-                    <span key={idx} className="job-tech-tag">
-                      {skill}
-                    </span>
-                  ))}
+                <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                  <h2 className="job-block-heading m-0">
+                    <span className="job-block-heading-bar" />
+                    Kỹ năng chuyên môn &amp; Tech Stack
+                  </h2>
+                  <span
+                    className={`badge rounded-pill px-3 py-1.5 fw-bold ${
+                      fitPercent >= 70
+                        ? 'bg-success-subtle text-success-emphasis border border-success-subtle'
+                        : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'
+                    }`}
+                    style={{ fontSize: '12.5px' }}
+                  >
+                    ✨ {fitPercent}% Độ khớp năng lực
+                  </span>
                 </div>
+
+                {/* Progress bar visual */}
+                <div className="job-matcher-progress-bar">
+                  <div
+                    className="job-matcher-progress-fill"
+                    style={{
+                      width: `${fitPercent}%`,
+                      background:
+                        fitPercent >= 70
+                          ? 'linear-gradient(90deg, #10B981, #059669)'
+                          : 'linear-gradient(90deg, #F59E0B, #D97706)',
+                    }}
+                  />
+                </div>
+
+                {/* 1. Kỹ năng đã khớp (Matched) */}
+                {matchedSkills.length > 0 && (
+                  <div className="mb-3">
+                    <div className="small fw-bold text-success mb-2 d-flex align-items-center gap-1.5">
+                      <FaCheckCircle size={13} />
+                      <span>Kỹ năng bạn đã có ({matchedSkills.length}/{skillsList.length}):</span>
+                    </div>
+                    <div className="d-flex flex-wrap gap-2">
+                      {matchedSkills.map((skill, idx) => (
+                        <span key={idx} className="job-matcher-matched-tag">
+                          <FaCheck size={11} className="text-success" />
+                          <span>{skill}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. Kỹ năng cần bổ sung / mở rộng (Skill Gaps) */}
+                {gapSkills.length > 0 && (
+                  <div>
+                    <div className="small fw-bold text-warning mb-2 d-flex align-items-center gap-1.5">
+                      <FaLightbulb size={13} />
+                      <span>Kỹ năng điểm cộng nên chuẩn bị thêm ({gapSkills.length}):</span>
+                    </div>
+                    <div className="d-flex flex-wrap gap-2">
+                      {gapSkills.map((skill, idx) => (
+                        <span key={idx} className="job-matcher-gap-tag" title="Điểm cộng giúp hồ sơ nổi bật">
+                          <span>+</span>
+                          <span>{skill}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* Yêu cầu ứng viên */}
