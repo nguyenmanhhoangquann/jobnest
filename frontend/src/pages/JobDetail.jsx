@@ -253,7 +253,22 @@ export default function JobDetail() {
     .replace('A.i', 'A.I')
     .replace('Sme', 'SME');
 
-  const companyLogo = job.company?.logoUrl || job.logoUrl;
+  const resolveLogo = () => {
+    const raw = job.company?.logoUrl || job.logoUrl || companyInfo.logo;
+    const n = companyName.toLowerCase();
+    if (n.includes('toshiba')) return '/images/companies/toshiba.png';
+    if (n.includes('fpt')) return '/images/companies/fpt.png';
+    if (n.includes('mb') || n.includes('quân đội')) return '/images/companies/mb-bank.png';
+    if (n.includes('vinamilk')) return '/images/companies/vinamilk.png';
+    if (n.includes('viettel')) return '/images/companies/viettel.svg';
+    if (n.includes('vib')) return '/images/companies/vib.svg';
+    if (n.includes('misa')) return '/images/companies/misa.svg';
+    if (n.includes('vinhomes') || n.includes('vingroup')) return '/images/companies/vinhomes.svg';
+    if (n.includes('hòa phát') || n.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
+    if (n.includes('ssi')) return '/images/companies/ssi.svg';
+    return raw || '';
+  };
+  const companyLogo = resolveLogo();
   const initial = companyName.charAt(0).toUpperCase();
 
   const companyInfo = mockCompanies.find(

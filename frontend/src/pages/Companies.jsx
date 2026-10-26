@@ -443,12 +443,20 @@ const matchOfficeType = (comp, filterOffice) => {
 const resolveCompanyLogo = (comp) => {
   const name = (comp?.name || comp?.shortName || '').toLowerCase();
   const url = comp?.logo || comp?.logoUrl || '';
+
   if (name.includes('toshiba')) return '/images/companies/toshiba.png';
   if (name.includes('fpt')) return '/images/companies/fpt.png';
   if (name.includes('mb') || name.includes('quân đội')) return '/images/companies/mb-bank.png';
   if (name.includes('vinamilk')) return '/images/companies/vinamilk.png';
   if (name.includes('viettel')) return '/images/companies/viettel.svg';
-  return url || '/images/companies/fpt.png';
+  if (name.includes('vib')) return '/images/companies/vib.svg';
+  if (name.includes('misa')) return '/images/companies/misa.svg';
+  if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
+  if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
+  if (name.includes('ssi')) return '/images/companies/ssi.svg';
+
+  // Trả về đúng logo của từng công ty trong dữ liệu, tuyệt đối không fallback bừa về FPT
+  return url || '';
 };
 
 const getJobSkills = (job, industry) => {
@@ -1133,26 +1141,27 @@ export default function Companies() {
         },
       ];
     } else {
-      // Các công ty khác: Không có video YouTube chính thức thì companyVideo = null
+      // Các công ty khác: Tự động gán bộ sưu tập 3 ảnh văn phòng tương ứng ngành nghề & ảnh bìa công ty
       companyVideo = null;
+      const cCover = companyTheme.coverPhoto || selectedCompany.cover || '/images/companies/covers/mb-cover.jpg';
       galleryPhotos = [
         {
-          url: companyTheme.coverPhoto || 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: `Văn phòng làm việc tại ${selectedCompany.name}`,
-          desc: 'Không gian làm việc chuyên nghiệp, trang bị cơ sở vật chất đồng bộ',
-          category: 'Văn phòng chính',
+          url: cCover,
+          title: `Trụ sở làm việc chính tại ${selectedCompany.shortName || selectedCompany.name}`,
+          desc: `Cơ sở vật chất hiện đại, đáp ứng tiêu chuẩn làm việc chuyên nghiệp của ${selectedCompany.shortName || selectedCompany.name}`,
+          category: 'Trụ sở chính',
         },
         {
           url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Phòng họp & Không gian trao đổi ý tưởng',
-          desc: 'Thiết kế hiện đại hỗ trợ làm việc nhóm và các dự án trọng điểm',
-          category: 'Khu vực họp',
+          title: 'Không gian làm việc & Phòng họp trao đổi chuyên môn',
+          desc: 'Thiết kế mở, tối ưu hóa sự phối hợp giữa các đội ngũ dự án',
+          category: 'Văn phòng mở',
         },
         {
           url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Khu vực tiện ích & Văn hóa nội bộ',
-          desc: 'Không gian tái tạo năng lượng cho nhân sự sau giờ làm việc',
-          category: 'Tiện ích',
+          title: 'Khu vực kết nối & Tiện ích nội bộ doanh nghiệp',
+          desc: 'Môi trường làm việc năng động, gắn kết nhân sự và khuyến khích đổi mới sáng tạo',
+          category: 'Văn hóa & Tiện ích',
         },
       ];
     }
@@ -1383,17 +1392,22 @@ export default function Companies() {
                 <div className="mccain-sidebar-card">
                   <div className="mccain-sidebar-logo-wrap">
                     <div className="mccain-sidebar-logo-box">
-                      <img
-                        src={resolveCompanyLogo(selectedCompany)}
-                        alt={selectedCompany.name}
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          if (e.currentTarget.nextElementSibling) {
-                            e.currentTarget.nextElementSibling.style.display = 'flex';
-                          }
-                        }}
-                      />
-                      <div className="fw-bold text-dark d-none align-items-center justify-content-center w-100 h-100 fs-3">
+                      {resolveCompanyLogo(selectedCompany) ? (
+                        <img
+                          src={resolveCompanyLogo(selectedCompany)}
+                          alt={selectedCompany.name}
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            if (e.currentTarget.nextElementSibling) {
+                              e.currentTarget.nextElementSibling.style.display = 'flex';
+                            }
+                          }}
+                        />
+                      ) : null}
+                      <div
+                        className={`fw-bold text-dark ${!resolveCompanyLogo(selectedCompany) ? 'd-flex' : 'd-none'} align-items-center justify-content-center w-100 h-100 fs-3`}
+                        style={{ background: '#F8FAFC', borderRadius: '6px' }}
+                      >
                         {(selectedCompany.shortName || selectedCompany.name).charAt(0).toUpperCase()}
                       </div>
                     </div>
@@ -2636,20 +2650,30 @@ export default function Companies() {
                         </span>
                       </button>
 
-                      {/* Elevated Logo Card */}
+                      {/* Fallback initials nếu ảnh logo bị lỗi */}
                       <div className="top-employer-img-wrap">
-                        <img
-                          src={resolveCompanyLogo(comp)}
-                          alt={comp.name}
-                          className="top-employer-logo-img"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            if (e.currentTarget.nextElementSibling) {
-                              e.currentTarget.nextElementSibling.style.display = 'flex';
-                            }
+                        {resolveCompanyLogo(comp) ? (
+                          <img
+                            src={resolveCompanyLogo(comp)}
+                            alt={comp.name}
+                            className="top-employer-logo-img"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              if (e.currentTarget.nextElementSibling) {
+                                e.currentTarget.nextElementSibling.style.display = 'flex';
+                              }
+                            }}
+                          />
+                        ) : null}
+                        <div
+                          className={`top-employer-logo-fallback ${!resolveCompanyLogo(comp) ? 'd-flex' : ''}`}
+                          style={{
+                            background: '#F1F5F9',
+                            color: '#1E293B',
+                            fontWeight: 800,
+                            borderRadius: '8px',
                           }}
-                        />
-                        <div className="top-employer-logo-fallback">
+                        >
                           {(comp.shortName || comp.name).charAt(0).toUpperCase()}
                         </div>
                       </div>

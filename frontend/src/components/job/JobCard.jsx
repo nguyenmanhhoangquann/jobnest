@@ -21,7 +21,12 @@ const resolveCompanyLogo = (company) => {
   if (name.includes('vinamilk')) return '/images/companies/vinamilk.png';
   if (name.includes('toshiba')) return '/images/companies/toshiba.png';
   if (name.includes('viettel')) return '/images/companies/viettel.svg';
-  return url || '/images/companies/fpt.png';
+  if (name.includes('vib')) return '/images/companies/vib.svg';
+  if (name.includes('misa')) return '/images/companies/misa.svg';
+  if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
+  if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
+  if (name.includes('ssi')) return '/images/companies/ssi.svg';
+  return url || '';
 };
 
 const DEFAULT_CANDIDATE_SKILLS = ['ReactJS', 'JavaScript', 'TypeScript', 'Java', 'Spring Boot', 'MySQL', 'Git'];
