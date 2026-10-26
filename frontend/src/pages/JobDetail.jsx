@@ -260,6 +260,13 @@ export default function JobDetail() {
     .replace('A.i', 'A.I')
     .replace('Sme', 'SME');
 
+  const companyInfo = dynamicCompanies.find(
+    (c) =>
+      c.name === rawCompanyName ||
+      (c.shortName && rawCompanyName.toLowerCase().includes(c.shortName.toLowerCase())) ||
+      (c.slug && (job.company?.slug === c.slug || job.company?.name?.toLowerCase().includes(c.slug)))
+  ) || {};
+
   const resolveLogo = () => {
     const raw = job.company?.logoUrl || job.logoUrl || companyInfo.logo;
     const n = companyName.toLowerCase();
@@ -277,13 +284,6 @@ export default function JobDetail() {
   };
   const companyLogo = resolveLogo();
   const initial = companyName.charAt(0).toUpperCase();
-
-  const companyInfo = dynamicCompanies.find(
-    (c) =>
-      c.name === rawCompanyName ||
-      (c.shortName && rawCompanyName.toLowerCase().includes(c.shortName.toLowerCase())) ||
-      (c.slug && (job.company?.slug === c.slug || job.company?.name?.toLowerCase().includes(c.slug)))
-  ) || {};
 
   const targetCompanyId = companyInfo.id || job.company?.id;
 
