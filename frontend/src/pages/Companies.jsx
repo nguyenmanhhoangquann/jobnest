@@ -1036,11 +1036,6 @@ export default function Companies() {
           },
         ];
 
-    // Xoay vòng hiển thị cơ sở theo officeSlide
-    const visibleOffices = [0, 1, 2].map(
-      (offset) => officeSites[(officeSlide + offset) % officeSites.length]
-    );
-
     return (
       <div className="mccain-page-root">
         <div className="container" style={{ maxWidth: '1280px' }}>
@@ -1420,60 +1415,6 @@ export default function Companies() {
                   </p>
                   <div className="mccain-flexible-pill">
                     Thời gian tại cơ sở: <strong>Linh hoạt (3 ngày/tuần)</strong>
-                  </div>
-                </div>
-
-                {/* 3 Thẻ cơ sở văn phòng (Xoay vòng theo carousel) */}
-                <div className="mccain-offices-row">
-                  {visibleOffices.map((site) => (
-                    <div
-                      key={site.id}
-                      className="mccain-office-card"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setIsOfficeModalOpen(true)}
-                    >
-                      <div className="mccain-office-thumb">
-                        <img src={site.image} alt={site.title} />
-                      </div>
-                      <div className="mccain-office-label">
-                        <span className="mccain-hq-badge">{site.tag}</span>
-                        <span>{site.title}</span>
-                      </div>
-                      <div className="text-muted small mt-1" style={{ fontSize: '12px' }}>
-                        {site.meta}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Cụm điều khiển phân trang Carousel */}
-                <div className="mccain-carousel-nav">
-                  <button
-                    type="button"
-                    className="mccain-arrow-btn"
-                    onClick={() => setOfficeSlide((s) => (s > 0 ? s - 1 : officeSites.length - 1))}
-                    aria-label="Cơ sở trước"
-                  >
-                    <FaChevronLeft />
-                  </button>
-                  <button
-                    type="button"
-                    className="mccain-arrow-btn"
-                    onClick={() => setOfficeSlide((s) => (s + 1) % officeSites.length)}
-                    aria-label="Cơ sở tiếp theo"
-                  >
-                    <FaChevronRight />
-                  </button>
-
-                  <div className="mccain-dots-track">
-                    {Array.from({ length: 10 }).map((_, dIdx) => (
-                      <span
-                        key={dIdx}
-                        className={`mccain-dot ${officeSlide === dIdx % officeSites.length ? 'mccain-dot--active' : ''}`}
-                        onClick={() => setOfficeSlide(dIdx % officeSites.length)}
-                        style={{ cursor: 'pointer' }}
-                      />
-                    ))}
                   </div>
                 </div>
 
