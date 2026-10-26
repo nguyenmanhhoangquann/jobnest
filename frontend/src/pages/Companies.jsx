@@ -690,26 +690,24 @@ export default function Companies() {
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
 
   const filteredTechStack = useMemo(() => {
-    // 1. Nếu công ty hiện tại có techStack tùy chỉnh từ NTD
-    const customStackStr = selectedCompany?.techStack || (selectedCompany?.skills ? selectedCompany.skills.join(', ') : '');
+    // 1. Lấy techStack từ công ty (tùy chỉnh bởi NTD hoặc skills mặc định)
+    const customStackStr = selectedCompany?.techStack || (Array.isArray(selectedCompany?.skills) ? selectedCompany.skills.join(', ') : (selectedCompany?.skills || ''));
     
     if (customStackStr && customStackStr.trim().length > 0) {
       const selectedNames = customStackStr.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
       
-      // Lọc các công nghệ khớp với danh mục kho có sẵn
+      // Lọc các công nghệ khớp với danh mục kho có sẵn theo tab
       const matchedFromCatalog = COMPANY_TECH_STACK.filter(
         (t) => selectedNames.some((n) => n === t.name.toLowerCase()) && t.pillar === techPillar
       );
 
       // Nếu ở tab ENGINEERING, gom thêm cả các công nghệ gõ tay bổ sung ngoài kho
       if (techPillar === 'ENGINEERING') {
-        const extraNames = selectedCompany.techStack
-          ? selectedCompany.techStack
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .filter((name) => !COMPANY_TECH_STACK.some((cat) => cat.name.toLowerCase() === name.toLowerCase()))
-          : [];
+        const extraNames = customStackStr
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .filter((name) => !COMPANY_TECH_STACK.some((cat) => cat.name.toLowerCase() === name.toLowerCase()));
 
         const extraTechs = extraNames.map((name) => ({
           name,

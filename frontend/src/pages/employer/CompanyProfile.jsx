@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
+import { showToast } from '../../components/common/ToastHost.jsx';
 import { FaBuilding, FaGlobe, FaMapMarkerAlt, FaUsers, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
@@ -49,7 +50,7 @@ export default function CompanyProfile() {
           description: matched.description || '',
           logo: matched.logo || '',
           cover: matched.cover || '',
-          techStack: matched.skills ? matched.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker',
+          techStack: matched.techStack || (matched.skills ? matched.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
         });
       }
       setLoading(false);
@@ -103,6 +104,7 @@ export default function CompanyProfile() {
 
     const updatePayload = {
       ...formData,
+      techStack: formData.techStack,
       skills: skillsArray,
     };
 
@@ -110,6 +112,7 @@ export default function CompanyProfile() {
     setSaving(false);
     if (res.success) {
       setSavedSuccess(true);
+      showToast('success', 'Đã lưu và cập nhật công nghệ thời gian thực sang trang /companies!');
       setTimeout(() => setSavedSuccess(false), 4000);
     }
   };
