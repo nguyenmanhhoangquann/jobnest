@@ -1816,7 +1816,7 @@ export default function Companies() {
             <div
               className="mccain-modal-container"
               onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: '900px' }}
+              style={{ maxWidth: '980px' }}
             >
               <div className="mccain-modal-header">
                 <div>

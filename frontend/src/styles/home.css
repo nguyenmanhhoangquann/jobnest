@@ -4920,10 +4920,10 @@
 
 .mccain-modal-container {
   background: #FFFFFF;
-  border-radius: 16px;
+  border-radius: 8px;
   width: 100%;
-  max-width: 840px;
-  max-height: 90vh;
+  max-width: 960px;
+  max-height: 92vh;
   overflow-y: auto;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   position: relative;
@@ -4974,10 +4974,10 @@
 .mccain-gallery-main-view {
   position: relative;
   width: 100%;
-  height: 420px;
-  border-radius: 12px;
+  height: 500px;
+  border-radius: 8px;
   overflow: hidden;
-  background: #000000;
+  background: #0B1329;
   display: flex;
   align-items: center;
   justify-content: center;
