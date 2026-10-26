@@ -1180,7 +1180,7 @@ export default function Companies() {
         ? '/images/companies/covers/toshiba-cover.jpg'
         : selectedCompany.coverImage ||
           selectedCompany.cover ||
-          '/images/companies/covers/fpt-cover.jpg'
+          'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80'
     );
 
     // Danh sách ngành nghề thực tế
@@ -1317,8 +1317,8 @@ export default function Companies() {
             features: 'Trung tâm quản lý chuỗi cung ứng SAP ERP, Phòng họp hội thảo trực tuyến đa điểm',
           },
         ]
-      : [
-          // Mặc định FPT & Tech
+      : isFpt
+      ? [
           {
             id: 1,
             title: 'Trụ sở chính: Tòa nhà FPT Tower, Cầu Giấy, Hà Nội',
@@ -1345,6 +1345,27 @@ export default function Companies() {
             image: '/images/companies/photos/fpt-3.jpg',
             meta: 'Công trình kiến trúc xanh thông minh hình trống đồng • 10.000 nhân sự',
             features: 'Tự cấp 30% năng lượng mặt trời, Bể bơi vô cực, Công viên cây xanh nội khu',
+          },
+        ]
+      : [
+          // Cơ sở cho công ty hiện tại (chuẩn theo thông tin & địa điểm của chính công ty đó)
+          {
+            id: 1,
+            title: `Trụ sở văn phòng: ${selectedCompany.name}`,
+            tag: 'Trụ sở làm việc',
+            address: selectedCompany.location || 'Hà Nội & TP. Hồ Chí Minh',
+            image: companyCoverImage,
+            meta: `Quy mô: ${selectedCompany.size || 'Toàn quốc'} • Doanh nghiệp xác thực`,
+            features: `Không gian làm việc mở, cơ sở hạ tầng công nghệ và môi trường chuẩn chuyên nghiệp của ${selectedCompany.shortName || selectedCompany.name}`,
+          },
+          {
+            id: 2,
+            title: `Trung tâm vận hành & Phòng hội thảo nghiệp vụ`,
+            tag: 'Không gian mở',
+            address: selectedCompany.location || 'Trung tâm kinh doanh',
+            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Môi trường làm việc linh hoạt, phòng họp hội nghị đa năng',
+            features: 'Trang thiết bị hiện đại kết nối trực tuyến, tối ưu hóa phối hợp liên phòng ban',
           },
         ];
 

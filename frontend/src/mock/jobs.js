@@ -338,7 +338,7 @@ export const mockJobs = [
     "company": {
       "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg",
+      "logoUrl": "/images/companies/concentrix-real.jpg",
       "size": "5.000+ nhân viên"
     },
     "isHot": true,
@@ -471,7 +471,7 @@ export const mockJobs = [
     "company": {
       "id": 22,
       "name": "CÔNG TY CỔ PHẦN PHÁT TRIỂN ĐẦU TƯ XÂY DỰNG VIỆT NAM (VINADIC- THUỘC TẬP ĐOÀN AMACCAO)",
-      "logoUrl": "/images/companies/cong-ty-co-phan-phat-trien-au-tu-xay-dung-viet-nam-vinadic-thuoc-tap-oan-amaccao.svg",
+      "logoUrl": "/images/companies/vinadic-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -539,7 +539,7 @@ export const mockJobs = [
     "company": {
       "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg",
+      "logoUrl": "/images/companies/concentrix-real.jpg",
       "size": "5.000+ nhân viên"
     },
     "isHot": false,
@@ -573,7 +573,7 @@ export const mockJobs = [
     "company": {
       "id": 24,
       "name": "CÔNG TY TNHH AUSSMILE",
-      "logoUrl": "/images/companies/cong-ty-tnhh-aussmile.svg",
+      "logoUrl": "/images/companies/aussmile-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -675,7 +675,7 @@ export const mockJobs = [
     "company": {
       "id": 27,
       "name": "CÔNG TY TNHH SIMPSON STRONG-TIE VIỆT NAM",
-      "logoUrl": "/images/companies/simpson.svg",
+      "logoUrl": "/images/companies/simpson-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -709,7 +709,7 @@ export const mockJobs = [
     "company": {
       "id": 28,
       "name": "CÔNG TY TNHH DIALECTICA VIETNAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-dialectica-vietnam.svg",
+      "logoUrl": "/images/companies/dialectica-real.svg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -743,7 +743,7 @@ export const mockJobs = [
     "company": {
       "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg",
+      "logoUrl": "/images/companies/bcons-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -811,7 +811,7 @@ export const mockJobs = [
     "company": {
       "id": 31,
       "name": "CÔNG TY TNHH THIẾT BỊ ĐIỆN SHIHLIN VIỆT NAM",
-      "logoUrl": "/images/companies/shihlin.svg",
+      "logoUrl": "/images/companies/shihlin-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -845,7 +845,7 @@ export const mockJobs = [
     "company": {
       "id": 32,
       "name": "CÔNG TY CỔ PHẦN THƯƠNG MẠI H2T HÀ NỘI",
-      "logoUrl": "/images/companies/h2t.svg",
+      "logoUrl": "/images/companies/h2t-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -947,7 +947,7 @@ export const mockJobs = [
     "company": {
       "id": 35,
       "name": "CÔNG TY TNHH TM DV KẾT GIAO PHÁT TRIỂN QUỐC TẾ ( IDECO)",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tm-dv-ket-giao-phat-trien-quoc-te-ideco.svg",
+      "logoUrl": "/images/companies/ideco-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -981,7 +981,7 @@ export const mockJobs = [
     "company": {
       "id": 36,
       "name": "CÔNG TY TNHH MỘT THÀNH VIÊN HA LE",
-      "logoUrl": "/images/companies/cong-ty-tnhh-mot-thanh-vien-ha-le.svg",
+      "logoUrl": "/images/companies/hale-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1015,7 +1015,7 @@ export const mockJobs = [
     "company": {
       "id": 37,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN MAXREAL",
-      "logoUrl": "/images/companies/cong-ty-co-phan-bat-ong-san-maxreal.svg",
+      "logoUrl": "/images/companies/maxreal-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1049,7 +1049,7 @@ export const mockJobs = [
     "company": {
       "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg",
+      "logoUrl": "/images/companies/concentrix-real.jpg",
       "size": "5.000+ nhân viên"
     },
     "isHot": true,
@@ -1117,7 +1117,7 @@ export const mockJobs = [
     "company": {
       "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg",
+      "logoUrl": "/images/companies/concentrix-real.jpg",
       "size": "5.000+ nhân viên"
     },
     "isHot": false,
@@ -1219,7 +1219,7 @@ export const mockJobs = [
     "company": {
       "id": 41,
       "name": "CÔNG TY TNHH BẢO HIỂM NHÂN THỌ SUN LIFE VIỆT NAM",
-      "logoUrl": "/images/companies/sun-life.svg",
+      "logoUrl": "/images/companies/sunlife-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1287,7 +1287,7 @@ export const mockJobs = [
     "company": {
       "id": 43,
       "name": "CÔNG TY TNHH GIÁO DỤC IELTS MENTOR",
-      "logoUrl": "/images/companies/ielts-mentor.svg",
+      "logoUrl": "/images/companies/ielts-mentor-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1321,7 +1321,7 @@ export const mockJobs = [
     "company": {
       "id": 44,
       "name": "NOVALAND GROUP CORP",
-      "logoUrl": "/images/companies/novaland.svg",
+      "logoUrl": "/images/companies/novaland-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
@@ -1457,7 +1457,7 @@ export const mockJobs = [
     "company": {
       "id": 48,
       "name": "CHI NHÁNH CÔNG TY CỔ PHẦN TẬP ĐOÀN SUNHOUSE TẠI THÀNH PHỐ HỒ CHÍ MINH",
-      "logoUrl": "/images/companies/sunhouse.svg",
+      "logoUrl": "/images/companies/sunhouse-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
@@ -1627,7 +1627,7 @@ export const mockJobs = [
     "company": {
       "id": 53,
       "name": "GOOD FOOD CO., LTD",
-      "logoUrl": "/images/companies/good-food-co-ltd.svg",
+      "logoUrl": "/images/companies/goodfood-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1695,7 +1695,7 @@ export const mockJobs = [
     "company": {
       "id": 55,
       "name": "CÔNG TY CỔ PHẦN COASIA CM VINA",
-      "logoUrl": "/images/companies/coasia.svg",
+      "logoUrl": "/images/companies/coasia-real.png",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -1967,7 +1967,7 @@ export const mockJobs = [
     "company": {
       "id": 62,
       "name": "GALAXY EDUCATION JOINT STOCK COMPANY",
-      "logoUrl": "/images/companies/galaxy.svg",
+      "logoUrl": "/images/companies/galaxy-education-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2171,7 +2171,7 @@ export const mockJobs = [
     "company": {
       "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg",
+      "logoUrl": "/images/companies/bcons-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2205,7 +2205,7 @@ export const mockJobs = [
     "company": {
       "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg",
+      "logoUrl": "/images/companies/bcons-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2341,7 +2341,7 @@ export const mockJobs = [
     "company": {
       "id": 70,
       "name": "CÔNG TY CỔ PHẦN CHỨNG KHOÁN DẦU KHÍ (PSI)",
-      "logoUrl": "/images/companies/psi.svg",
+      "logoUrl": "/images/companies/psi-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
@@ -2681,7 +2681,7 @@ export const mockJobs = [
     "company": {
       "id": 80,
       "name": "CÔNG TY CỔ PHẦN GIÁO DỤC EDUCA CORPORATION",
-      "logoUrl": "/images/companies/educa.svg",
+      "logoUrl": "/images/companies/educa-real.jpg",
       "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
@@ -3070,3 +3070,5 @@ export const mockJobs = [
     "createdAt": "2026-10-24T09:00:00"
   }
 ];
+
+export default mockJobs;
