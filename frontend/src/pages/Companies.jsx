@@ -862,112 +862,112 @@ export default function Companies() {
           accentColor: '#0056B3',
         };
 
-    // Video YouTube & Bộ 3 ảnh thực tế chuẩn xác của từng doanh nghiệp
+    // Video YouTube & Bộ 3 ảnh thực tế 100% chuẩn xác của từng doanh nghiệp
     let companyVideo = null;
     let galleryPhotos = [];
 
     if (isFpt) {
       companyVideo = {
-        youtubeUrl: 'https://www.youtube-nocookie.com/embed/n4p8d7jO3-g?autoplay=1',
-        thumb: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
-        title: 'FPT Software - Life & Global Culture',
+        youtubeUrl: 'https://www.youtube.com/embed/YsWfS73uAqQ',
+        thumb: '/images/companies/photos/fpt-1.jpg',
+        title: 'FPT Software - Hành trình vươn tầm thế giới',
       };
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Tòa nhà FPT Tower - Trụ sở chính tại Cầu Giấy, Hà Nội',
-          desc: 'Tổ hợp công nghệ hiện đại 22 tầng quy mô hơn 9.000 kỹ sư phần mềm',
+          url: '/images/companies/photos/fpt-1.jpg',
+          title: 'Tòa nhà FPT Tower - 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội',
+          desc: 'Tổ hợp công nghệ hiện đại 21 tầng quy mô hơn 9.000 kỹ sư phần mềm',
           category: 'Trụ sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: 'F-Town Campus - Khuôn viên công nghệ sáng tạo tại TP.HCM',
-          desc: 'Không gian mở chuẩn xanh quốc tế LEED Silver dành cho nhân sự công nghệ',
-          category: 'Campus TP.HCM',
+          url: '/images/companies/photos/fpt-2.jpg',
+          title: 'Khuôn viên công nghệ & Quảng trường FPT Tower',
+          desc: 'Không gian mở kết hợp cảnh quan xanh và trung tâm dữ liệu hiện đại',
+          category: 'Campus Hà Nội',
         },
         {
-          url: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
-          title: 'FPT Complex - Khu đô thị công nghệ thông minh tại Đà Nẵng',
-          desc: 'Kiến trúc hình tròn hiện đại sử dụng 30% năng lượng xanh tái tạo',
-          category: 'Campus Đà Nẵng',
+          url: '/images/companies/photos/fpt-3.jpg',
+          title: 'Không gian làm việc & Nghiên cứu AI, Cloud',
+          desc: 'Cơ sở hạ tầng đạt chuẩn quốc tế dành cho chuyên gia phần mềm',
+          category: 'Văn phòng làm việc',
         },
       ];
     } else if (isMb) {
       companyVideo = {
-        youtubeUrl: 'https://www.youtube-nocookie.com/embed/2v7bX1k7yC4?autoplay=1',
-        thumb: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
-        title: 'MB Bank - Tiên phong Ngân hàng số & Chuyển đổi tương lai',
+        youtubeUrl: 'https://www.youtube.com/embed/2mhVF6_HN4A',
+        thumb: '/images/companies/photos/mb-1.jpg',
+        title: 'MB Bank - Đổi mới sáng tạo & Chuyển đổi số',
       };
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Tòa nhà MB Grand Tower - Trụ sở chính Lê Văn Lương, Hà Nội',
+          url: '/images/companies/photos/mb-1.jpg',
+          title: 'Tòa nhà MB Grand Tower - 63 Lê Văn Lương, Cầu Giấy, Hà Nội',
           desc: 'Tòa tháp tài chính hiện đại 25 tầng trung tâm điều hành ngân hàng số',
           category: 'Hội sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: 'MB Digital Innovation Hub - Không gian phát triển Agile Fintech',
-          desc: 'Khu vực làm việc linh hoạt, kết nối trực tiếp các chuyên gia công nghệ số',
-          category: 'Digital Hub',
+          url: '/images/companies/photos/mb-2.jpg',
+          title: 'Sảnh trung tâm & Khu làm việc số MB Grand Tower',
+          desc: 'Thiết kế chuẩn Nhật Bản hiện đại, tiện nghi và sang trọng',
+          category: 'Sảnh điều hành',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Tòa nhà MB Sunny Tower - Chi nhánh phía Nam tại Quận 1, TP.HCM',
-          desc: 'Tòa nhà tài chính Hạng A hiện đại phục vụ các hoạt động kinh doanh trọng điểm',
+          url: '/images/companies/photos/mb-3.jpg',
+          title: 'Tòa nhà MB Sunny Tower - 259 Trần Hưng Đạo, Quận 1, TP.HCM',
+          desc: 'Tòa nhà tài chính Hạng B cao cấp trung tâm TP.HCM',
           category: 'Chi nhánh TP.HCM',
         },
       ];
     } else if (isViettel) {
       companyVideo = {
-        youtubeUrl: 'https://www.youtube-nocookie.com/embed/qR56Kx1sYbg?autoplay=1',
-        thumb: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80',
-        title: 'Viettel - Kiến tạo xã hội số & Môi trường làm việc năng động',
+        youtubeUrl: 'https://www.youtube.com/embed/Y-8FK3PHeu0',
+        thumb: '/images/companies/photos/viettel-1.jpg',
+        title: 'Viettel - Hệ sinh thái công nghệ & Hạ tầng số',
       };
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Tòa nhà Viettel Building - Trụ sở chính Cầu Giấy, Hà Nội',
-          desc: 'Kiến trúc hình oval độc đáo đạt chuẩn xanh công trình bền vững',
+          url: '/images/companies/photos/viettel-1.jpg',
+          title: 'Tòa nhà Viettel Building - Lô D26 Khu đô thị mới Cầu Giấy, Hà Nội',
+          desc: 'Trụ sở chính thiết kế hình oval độc đáo đạt chuẩn công trình xanh quốc tế',
           category: 'Trụ sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
-          title: 'Trung tâm Nghiên cứu & Sản xuất Công nghệ cao Viettel Hòa Lạc',
-          desc: 'Khu công nghệ cao nơi nghiên cứu chip, mạng 5G và thiết bị viễn thông',
-          category: 'Trung tâm R&D',
+          url: '/images/companies/photos/viettel-2.jpg',
+          title: 'Không gian làm việc mở & Trung tâm công nghệ Viettel',
+          desc: 'Môi trường làm việc sáng tạo, kết nối không giới hạn',
+          category: 'Không gian làm việc',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Viettel Complex - Văn phòng chiến lược Cách Mạng Tháng 8, TP.HCM',
-          desc: 'Cơ sở hạ tầng thông minh và hiện đại phục vụ hàng ngàn kỹ sư',
-          category: 'Văn phòng TP.HCM',
+          url: '/images/companies/photos/viettel-3.jpg',
+          title: 'Khu vực sảnh đón tiếp & Trưng bày giải pháp số Viettel',
+          desc: 'Không gian hiện đại thể hiện vị thế tập đoàn công nghệ hàng đầu',
+          category: 'Sảnh trung tâm',
         },
       ];
     } else if (isVinamilk) {
       companyVideo = {
-        youtubeUrl: 'https://www.youtube-nocookie.com/embed/C5F0VqWw1Q8?autoplay=1',
-        thumb: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-        title: 'Vinamilk - Môi trường làm việc lý tưởng dẫn đầu Việt Nam',
+        youtubeUrl: 'https://www.youtube.com/embed/HOIaluVN3lA',
+        thumb: '/images/companies/photos/vinamilk-1.jpg',
+        title: 'Vinamilk - Trình làng thế giới mới & Môi trường làm việc',
       };
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Trụ sở Vinamilk Tower - Tân Trào, Phú Mỹ Hưng, Quận 7, TP.HCM',
-          desc: 'Tòa nhà điều hành hiện đại với không gian mở và thân thiện môi trường',
+          url: '/images/companies/photos/vinamilk-1.jpg',
+          title: 'Tòa nhà Vinamilk Tower - 10 Tân Trào, Tân Phú, Quận 7, TP.HCM',
+          desc: 'Trụ sở chính hiện đại biểu tượng cho sự phát triển vững mạnh của Vinamilk',
           category: 'Trụ sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
-          title: 'Trung tâm Nghiên cứu & Phát triển Sản phẩm (R&D) Vinamilk',
-          desc: 'Hệ thống phòng lab công nghệ cao tiêu chuẩn quốc tế',
-          category: 'Trung tâm R&D',
+          url: '/images/companies/photos/vinamilk-2.jpg',
+          title: 'Sảnh lễ tân & Khu vực điều hành Vinamilk Tower',
+          desc: 'Không gian sang trọng, đón tiếp đối tác và cổ đông quốc tế',
+          category: 'Sảnh điều hành',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Không gian làm việc và giao lưu nội bộ Vinamilk',
-          desc: 'Nơi gắn kết đội ngũ tài năng với văn hóa doanh nghiệp cởi mở',
-          category: 'Không gian làm việc',
+          url: '/images/companies/photos/vinamilk-3.jpg',
+          title: 'Không gian văn phòng làm việc cao cấp Phú Mỹ Hưng',
+          desc: 'Môi trường làm việc mở, chuẩn mực hàng đầu Việt Nam',
+          category: 'Văn phòng làm việc',
         },
       ];
     } else {
@@ -1463,14 +1463,15 @@ export default function Companies() {
                       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                         <iframe
                           title={companyVideo.title}
-                          src={companyVideo.youtubeUrl}
+                          src={`${companyVideo.youtubeUrl}?autoplay=1&rel=0`}
                           style={{
                             width: '100%',
                             height: '100%',
                             border: 0,
                             display: 'block',
                           }}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          referrerPolicy="strict-origin-when-cross-origin"
                           allowFullScreen
                         />
                         <button
@@ -1791,7 +1792,7 @@ export default function Companies() {
               >
                 <iframe
                   title={companyVideo?.title || "Video văn hóa doanh nghiệp"}
-                  src={companyVideo?.youtubeUrl || ''}
+                  src={companyVideo?.youtubeUrl ? `${companyVideo.youtubeUrl}?autoplay=1&rel=0` : ''}
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -1800,7 +1801,8 @@ export default function Companies() {
                     height: '100%',
                     border: 0,
                   }}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 />
               </div>
