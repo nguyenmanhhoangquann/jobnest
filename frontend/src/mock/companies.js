@@ -1,6 +1,6 @@
 export const mockCompanies = [
   {
-    "id": 12,
+    "id": 0,
     "name": "Toshiba Software Development (Viet Nam) Co, Ltd",
     "shortName": "Toshiba Software Development",
     "slug": "toshiba-software-development-viet-nam-co-ltd",

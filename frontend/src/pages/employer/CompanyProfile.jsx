@@ -24,6 +24,7 @@ export default function CompanyProfile() {
     description: '',
     logo: '',
     cover: '',
+    workModel: 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
     techStack: 'Java, Spring Boot, React, TypeScript, MySQL, Docker',
   });
 
@@ -50,6 +51,7 @@ export default function CompanyProfile() {
           description: matched.description || '',
           logo: matched.logo || '',
           cover: matched.cover || '',
+          workModel: matched.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
           techStack: matched.techStack || (matched.skills ? matched.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
         });
       }
@@ -287,11 +289,11 @@ export default function CompanyProfile() {
                   value={formData.size}
                   onChange={handleChange}
                 >
-                  <option value="10 - 50 nhân sự">10 - 50 nhân sự</option>
+                  <option value="1 - 50 nhân sự">1 - 50 nhân sự</option>
                   <option value="50 - 200 nhân sự">50 - 200 nhân sự</option>
+                  <option value="200 - 500 nhân sự">200 - 500 nhân sự</option>
                   <option value="500 - 1.000 nhân sự">500 - 1.000 nhân sự</option>
-                  <option value="1.000 - 5.000 nhân sự">1.000 - 5.000 nhân sự</option>
-                  <option value="10.000+ nhân sự">10.000+ nhân sự</option>
+                  <option value="1.000+ nhân sự">1.000+ nhân sự</option>
                 </select>
               </div>
               <div className="col-md-4">
@@ -325,6 +327,24 @@ export default function CompanyProfile() {
                     onChange={handleChange}
                   />
                 </div>
+              </div>
+
+              <div className="col-12">
+                <label className="form-label fw-semibold small">
+                  Mô hình không gian làm việc (Work Model):
+                </label>
+                <select
+                  name="workModel"
+                  className="form-select form-select-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.workModel}
+                  onChange={handleChange}
+                >
+                  <option value="Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)">Mô hình Hybrid linh hoạt (3 ngày tại VP, 2 ngày từ xa)</option>
+                  <option value="Tại văn phòng toàn thời gian (100% On-site)">Tại văn phòng toàn thời gian (100% On-site)</option>
+                  <option value="Làm việc từ xa hoàn toàn (100% Remote)">Làm việc từ xa hoàn toàn (100% Remote)</option>
+                  <option value="Linh hoạt tự do (Flexible Hours & Location)">Linh hoạt tự do (Flexible Hours &amp; Location)</option>
+                </select>
               </div>
 
               <div className="col-12">

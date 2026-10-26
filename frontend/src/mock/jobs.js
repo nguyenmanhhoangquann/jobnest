@@ -17,7 +17,7 @@ export const mockJobs = [
       "name": "Công nghệ thông tin"
     },
     "company": {
-      "id": 12,
+      "id": 0,
       "name": "Toshiba Software Development (Viet Nam) Co, Ltd",
       "logoUrl": "/images/companies/toshiba.svg",
       "size": "500 - 1.000 nhân viên",

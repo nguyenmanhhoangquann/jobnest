@@ -57,8 +57,19 @@ const uniqueJobMap = new Map();
   uniqueJobMap.set(String(j.id), j);
 });
 
+// Khôi phục các job do Nhà tuyển dụng tự tạo từ localStorage khi F5
+const loadCustomJobs = () => {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem('jn_custom_jobs');
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
 // In-memory mock jobs state for mutations (save/create)
-let jobsState = Array.from(uniqueJobMap.values());
+let jobsState = [...loadCustomJobs(), ...Array.from(uniqueJobMap.values())];
 
 const filterMockJobs = (params = {}) => {
   let filtered = [...jobsState];
@@ -325,6 +336,10 @@ export const jobApi = {
         saved: false,
       };
       jobsState.unshift(newJob);
+      try {
+        const custom = loadCustomJobs();
+        localStorage.setItem('jn_custom_jobs', JSON.stringify([newJob, ...custom]));
+      } catch {}
       return newJob;
     }
 
@@ -360,6 +375,10 @@ export const jobApi = {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 300));
       jobsState = jobsState.filter((j) => String(j.id) !== String(id));
+      try {
+        const custom = loadCustomJobs().filter((j) => String(j.id) !== String(id));
+        localStorage.setItem('jn_custom_jobs', JSON.stringify(custom));
+      } catch {}
       return { success: true };
     }
 

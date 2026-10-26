@@ -3,21 +3,37 @@ import { mockApplications } from '../mock/applications.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
-let applicationsState = [...mockApplications];
+const loadCustomApplications = () => {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem('jn_custom_applications');
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+let applicationsState = [...loadCustomApplications(), ...mockApplications];
 
 export const applicationApi = {
   // Ứng viên nộp CV (Mục 10.1)
   applyJob: async (formData) => {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 600));
+      const targetJobTitle = (formData.get ? formData.get('jobTitle') : formData.jobTitle) || 'Chuyên viên Công nghệ thông tin';
+      const candidateName = (formData.get ? formData.get('fullName') : formData.fullName) || 'Nguyễn Văn Hùng';
+      const candidateEmail = (formData.get ? formData.get('email') : formData.email) || 'hung.nguyen@gmail.com';
+      const candidatePhone = (formData.get ? formData.get('phone') : formData.phone) || '0987654321';
+
       const newApp = {
         id: Date.now(),
         jobId: Number(formData.get ? formData.get('jobId') : formData.jobId),
-        jobTitle: 'Việc làm vừa ứng tuyển',
+        jobTitle: targetJobTitle,
         candidate: {
           id: 201,
-          fullName: 'Nguyễn Văn Hùng',
-          email: 'hung.nguyen@gmail.com',
+          fullName: candidateName,
+          email: candidateEmail,
+          phone: candidatePhone,
         },
         appliedAt: new Date().toISOString(),
         status: 'PENDING',
@@ -26,6 +42,10 @@ export const applicationApi = {
         aiScore: null,
       };
       applicationsState.unshift(newApp);
+      try {
+        const custom = loadCustomApplications();
+        localStorage.setItem('jn_custom_applications', JSON.stringify([newApp, ...custom]));
+      } catch {}
       return { success: true, application: newApp };
     }
 

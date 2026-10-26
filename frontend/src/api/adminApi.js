@@ -1,4 +1,5 @@
 import axiosClient from './axiosClient.js';
+import jobApi from './jobApi.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
@@ -40,7 +41,8 @@ export const adminApi = {
   getAdminJobs: async () => {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 200));
-      return [];
+      const res = await jobApi.getJobs({ size: 100 });
+      return res.content || [];
     }
     return axiosClient.get('/admin/jobs');
   },

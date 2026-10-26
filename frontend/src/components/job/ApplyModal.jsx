@@ -98,6 +98,8 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
     try {
       const formData = new FormData();
       formData.append('jobId', job.id);
+      formData.append('jobTitle', job.title || '');
+      formData.append('companyName', job.companyName || job.company?.name || '');
       formData.append('fullName', data.fullName);
       formData.append('email', data.email);
       formData.append('phone', data.phone);

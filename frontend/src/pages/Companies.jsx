@@ -425,9 +425,32 @@ const matchIndustry = (compIndustry, categoryId) => {
 const matchSize = (compSize, filterSize) => {
   if (!filterSize || filterSize === 'all') return true;
   const s = (compSize || '').toLowerCase();
-  if (filterSize === 'small') return s.includes('50') || s.includes('100') || s.includes('200');
-  if (filterSize === 'medium') return s.includes('500') || s.includes('1.000') || s.includes('1000');
-  if (filterSize === 'large') return s.includes('3.000') || s.includes('5.000') || s.includes('10.000') || s.includes('20.000') || s.includes('50.000') || s.includes('1.000+');
+  
+  if (filterSize === '1-50') {
+    return s.includes('10 - 50') || s.includes('1 - 50') || s.includes('dưới 50') || s.includes('10-50');
+  }
+  if (filterSize === '50-200') {
+    return s.includes('50 - 200') || s.includes('50-200') || s.includes('100 - 200');
+  }
+  if (filterSize === '200-500') {
+    return s.includes('200 - 500') || s.includes('200-500') || s.includes('300 - 500');
+  }
+  if (filterSize === '500-1000') {
+    return (s.includes('500 - 1.000') || s.includes('500 - 1000') || s.includes('500-1000')) && !s.includes('1.000+');
+  }
+  if (filterSize === '1000+') {
+    return (
+      s.includes('1.000+') ||
+      s.includes('1000+') ||
+      s.includes('1.000 - 5.000') ||
+      s.includes('3.000') ||
+      s.includes('5.000') ||
+      s.includes('10.000') ||
+      s.includes('15.000') ||
+      s.includes('20.000') ||
+      s.includes('50.000')
+    );
+  }
   return true;
 };
 
@@ -871,7 +894,13 @@ export default function Companies() {
       });
     }
     if (filters.size && filters.size !== 'all') {
-      const map = { small: '50 - 200 nhân sự', medium: '501 - 1.000 nhân sự', large: '1.000+ nhân sự' };
+      const map = {
+        '1-50': '1 - 50 nhân sự',
+        '50-200': '50 - 200 nhân sự',
+        '200-500': '200 - 500 nhân sự',
+        '500-1000': '500 - 1.000 nhân sự',
+        '1000+': '1.000+ nhân sự'
+      };
       list.push({
         key: 'size',
         label: map[filters.size] || filters.size,
@@ -2025,20 +2054,20 @@ export default function Companies() {
                   </button>
                 </div>
 
-                {/* Hộp thông tin Mô hình làm việc Hybrid Workspace */}
+                {/* Hộp thông tin Mô hình làm việc Hybrid / Flexible Workspace */}
                 <div className="mccain-hybrid-box">
                   <div className="mccain-hybrid-header">
                     <FaBuilding className="text-primary" size={18} />
-                    <h3 className="mccain-hybrid-title">Mô hình làm việc linh hoạt (Hybrid Workspace)</h3>
+                    <h3 className="mccain-hybrid-title">Mô hình không gian làm việc</h3>
                   </div>
                   <div className="mccain-hybrid-sub">
-                    Nhân sự kết hợp linh hoạt giữa làm việc từ xa và tại văn phòng hiện đại.
+                    {companyTheme.workModel || selectedCompany.workModel || 'Nhân sự kết hợp linh hoạt giữa làm việc từ xa và tại văn phòng hiện đại.'}
                   </div>
                   <p className="mccain-hybrid-body">
-                    Tại tất cả các cơ sở và campus công nghệ, chúng tôi tin rằng sự gắn kết và tinh thần đồng đội mang lại hiệu quả cao nhất. Tiêu chuẩn làm việc áp dụng mô hình Hybrid 3 ngày tại văn phòng và 2 ngày làm việc từ xa linh hoạt, trang bị đầy đủ máy tính cấu hình cao và không gian làm việc hiện đại.
+                    Tại tất cả các cơ sở và campus làm việc, chúng tôi tin rằng sự gắn kết và tinh thần đồng đội mang lại hiệu quả cao nhất. Tiêu chuẩn làm việc áp dụng chế độ đãi ngộ hàng đầu, trang bị đầy đủ máy tính cấu hình cao và không gian làm việc số hóa hiện đại.
                   </p>
                   <div className="mccain-flexible-pill">
-                    Thời gian tại cơ sở: <strong>Linh hoạt (3 ngày/tuần)</strong>
+                    Tiêu chuẩn làm việc: <strong>{companyTheme.workModel || selectedCompany.workModel || 'Mô hình Hybrid linh hoạt'}</strong>
                   </div>
                 </div>
 
@@ -2048,7 +2077,7 @@ export default function Companies() {
                     <iframe
                       title="Bản đồ vị trí trụ sở"
                       src={`https://www.google.com/maps?q=${encodeURIComponent(
-                        (officeSites[0] && officeSites[0].address) || 'Hà Nội'
+                        companyTheme.address || companyTheme.location || selectedCompany.address || (officeSites[0] && officeSites[0].address) || 'Hà Nội'
                       )}&output=embed`}
                       className="builtin-map-iframe"
                       loading="lazy"
@@ -2058,11 +2087,11 @@ export default function Companies() {
                     <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
                       <div className="d-flex align-items-center gap-2">
                         <span className="mccain-hq-badge">{officeSites[0]?.tag || 'HQ'}</span>
-                        <strong className="text-dark fs-6">{officeSites[0]?.title}</strong>
+                        <strong className="text-dark fs-6">{officeSites[0]?.title || selectedCompany.name}</strong>
                       </div>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          (officeSites[0] && officeSites[0].address) || 'Hà Nội'
+                          companyTheme.address || companyTheme.location || selectedCompany.address || (officeSites[0] && officeSites[0].address) || 'Hà Nội'
                         )}`}
                         target="_blank"
                         rel="noreferrer"
@@ -2074,7 +2103,7 @@ export default function Companies() {
                       </a>
                     </div>
                     <div className="text-muted small mt-1">
-                      📍 {officeSites[0]?.address} • {officeSites[0]?.meta}
+                      📍 {companyTheme.address || companyTheme.location || selectedCompany.address || officeSites[0]?.address} • {officeSites[0]?.meta || 'Trụ sở chính làm việc'}
                     </div>
                   </div>
                 </div>
@@ -2458,9 +2487,11 @@ export default function Companies() {
                 onChange={(e) => updateFilters({ size: e.target.value, page: 1 })}
               >
                 <option value="all">Quy mô công ty</option>
-                <option value="small">50 - 200 nhân sự</option>
-                <option value="medium">501 - 1.000 nhân sự</option>
-                <option value="large">1.000+ nhân sự</option>
+                <option value="1-50">1 - 50 nhân sự</option>
+                <option value="50-200">50 - 200 nhân sự</option>
+                <option value="200-500">200 - 500 nhân sự</option>
+                <option value="500-1000">500 - 1.000 nhân sự</option>
+                <option value="1000+">1.000+ nhân sự</option>
               </select>
               <span className="builtin-pill-caret">▼</span>
             </div>
@@ -2701,9 +2732,11 @@ export default function Companies() {
             <div className="builtin-offcanvas-radio-list">
               {[
                 { value: 'all', label: 'Tất cả quy mô' },
-                { value: 'small', label: '50 - 200 nhân sự' },
-                { value: 'medium', label: '501 - 1.000 nhân sự' },
-                { value: 'large', label: '1.000+ nhân sự' },
+                { value: '1-50', label: '1 - 50 nhân sự' },
+                { value: '50-200', label: '50 - 200 nhân sự' },
+                { value: '200-500', label: '200 - 500 nhân sự' },
+                { value: '500-1000', label: '500 - 1.000 nhân sự' },
+                { value: '1000+', label: '1.000+ nhân sự' },
               ].map((opt) => (
                 <label
                   key={opt.value}
