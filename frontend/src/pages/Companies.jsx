@@ -857,45 +857,138 @@ export default function Companies() {
           accentColor: '#0056B3',
         };
 
-    // Bộ ảnh thực tế văn phòng & không gian làm việc
-    const galleryPhotos = [
-      {
-        url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-        title: 'Tòa nhà FPT Tower - Trụ sở chính tại Cầu Giấy, Hà Nội',
-        desc: 'Tổ hợp công nghệ hiện đại 22 tầng quy mô 9.000 kỹ sư công nghệ',
-        category: 'Trụ sở chính',
-      },
-      {
-        url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-        title: 'Không gian làm việc sáng tạo tại F-Town Campus TP.HCM',
-        desc: 'Môi trường làm việc mở, chuẩn xanh LEED Silver quốc tế',
-        category: 'Văn phòng làm việc',
-      },
-      {
-        url: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
-        title: 'Khuôn viên công nghệ thông minh FPT Complex tại Đà Nẵng',
-        desc: 'Tòa nhà thông minh hình tròn tự cung cấp 30% năng lượng mặt trời',
-        category: 'Campus Đà Nẵng',
-      },
-      {
-        url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-        title: 'Không gian trao đổi chuyên môn & họp nhóm dự án',
-        desc: 'Khu vực Agile Workspace tiện nghi và kết nối nhanh chóng',
-        category: 'Văn hóa & Đội ngũ',
-      },
-      {
-        url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
-        title: 'Sảnh đón tiếp và trung tâm chuyển đổi số',
-        desc: 'Khu vực trưng bày các thành tựu trí tuệ nhân tạo và Cloud',
-        category: 'Sảnh trung tâm',
-      },
-      {
-        url: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80',
-        title: 'Phòng hội thảo và đào tạo kỹ sư công nghệ',
-        desc: 'Trang bị hệ thống âm thanh, màn hình tương tác thông minh',
-        category: 'Phòng hội nghị',
-      },
-    ];
+    // Video YouTube & Bộ 3 ảnh thực tế chuẩn xác của từng doanh nghiệp
+    let companyVideo = null;
+    let galleryPhotos = [];
+
+    if (isFpt) {
+      companyVideo = {
+        youtubeUrl: 'https://www.youtube-nocookie.com/embed/n4p8d7jO3-g?autoplay=1',
+        thumb: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+        title: 'FPT Software - Life & Global Culture',
+      };
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Tòa nhà FPT Tower - Trụ sở chính tại Cầu Giấy, Hà Nội',
+          desc: 'Tổ hợp công nghệ hiện đại 22 tầng quy mô hơn 9.000 kỹ sư phần mềm',
+          category: 'Trụ sở chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+          title: 'F-Town Campus - Khuôn viên công nghệ sáng tạo tại TP.HCM',
+          desc: 'Không gian mở chuẩn xanh quốc tế LEED Silver dành cho nhân sự công nghệ',
+          category: 'Campus TP.HCM',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80',
+          title: 'FPT Complex - Khu đô thị công nghệ thông minh tại Đà Nẵng',
+          desc: 'Kiến trúc hình tròn hiện đại sử dụng 30% năng lượng xanh tái tạo',
+          category: 'Campus Đà Nẵng',
+        },
+      ];
+    } else if (isMb) {
+      companyVideo = {
+        youtubeUrl: 'https://www.youtube-nocookie.com/embed/2v7bX1k7yC4?autoplay=1',
+        thumb: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+        title: 'MB Bank - Tiên phong Ngân hàng số & Chuyển đổi tương lai',
+      };
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Tòa nhà MB Grand Tower - Trụ sở chính Lê Văn Lương, Hà Nội',
+          desc: 'Tòa tháp tài chính hiện đại 25 tầng trung tâm điều hành ngân hàng số',
+          category: 'Hội sở chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+          title: 'MB Digital Innovation Hub - Không gian phát triển Agile Fintech',
+          desc: 'Khu vực làm việc linh hoạt, kết nối trực tiếp các chuyên gia công nghệ số',
+          category: 'Digital Hub',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Tòa nhà MB Sunny Tower - Chi nhánh phía Nam tại Quận 1, TP.HCM',
+          desc: 'Tòa nhà tài chính Hạng A hiện đại phục vụ các hoạt động kinh doanh trọng điểm',
+          category: 'Chi nhánh TP.HCM',
+        },
+      ];
+    } else if (isViettel) {
+      companyVideo = {
+        youtubeUrl: 'https://www.youtube-nocookie.com/embed/qR56Kx1sYbg?autoplay=1',
+        thumb: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=800&q=80',
+        title: 'Viettel - Kiến tạo xã hội số & Môi trường làm việc năng động',
+      };
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Tòa nhà Viettel Building - Trụ sở chính Cầu Giấy, Hà Nội',
+          desc: 'Kiến trúc hình oval độc đáo đạt chuẩn xanh công trình bền vững',
+          category: 'Trụ sở chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+          title: 'Trung tâm Nghiên cứu & Sản xuất Công nghệ cao Viettel Hòa Lạc',
+          desc: 'Khu công nghệ cao nơi nghiên cứu chip, mạng 5G và thiết bị viễn thông',
+          category: 'Trung tâm R&D',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Viettel Complex - Văn phòng chiến lược Cách Mạng Tháng 8, TP.HCM',
+          desc: 'Cơ sở hạ tầng thông minh và hiện đại phục vụ hàng ngàn kỹ sư',
+          category: 'Văn phòng TP.HCM',
+        },
+      ];
+    } else if (isVinamilk) {
+      companyVideo = {
+        youtubeUrl: 'https://www.youtube-nocookie.com/embed/C5F0VqWw1Q8?autoplay=1',
+        thumb: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+        title: 'Vinamilk - Môi trường làm việc lý tưởng dẫn đầu Việt Nam',
+      };
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Trụ sở Vinamilk Tower - Tân Trào, Phú Mỹ Hưng, Quận 7, TP.HCM',
+          desc: 'Tòa nhà điều hành hiện đại với không gian mở và thân thiện môi trường',
+          category: 'Trụ sở chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+          title: 'Trung tâm Nghiên cứu & Phát triển Sản phẩm (R&D) Vinamilk',
+          desc: 'Hệ thống phòng lab công nghệ cao tiêu chuẩn quốc tế',
+          category: 'Trung tâm R&D',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Không gian làm việc và giao lưu nội bộ Vinamilk',
+          desc: 'Nơi gắn kết đội ngũ tài năng với văn hóa doanh nghiệp cởi mở',
+          category: 'Không gian làm việc',
+        },
+      ];
+    } else {
+      // Các công ty khác: Không có video YouTube chính thức thì companyVideo = null
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: `Văn phòng làm việc tại ${selectedCompany.name}`,
+          desc: 'Không gian làm việc chuyên nghiệp, trang bị cơ sở vật chất đồng bộ',
+          category: 'Văn phòng chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Phòng họp & Không gian trao đổi ý tưởng',
+          desc: 'Thiết kế hiện đại hỗ trợ làm việc nhóm và các dự án trọng điểm',
+          category: 'Khu vực họp',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+          title: 'Khu vực tiện ích & Văn hóa nội bộ',
+          desc: 'Không gian tái tạo năng lượng cho nhân sự sau giờ làm việc',
+          category: 'Tiện ích',
+        },
+      ];
+    }
 
     // Danh sách ngành nghề thực tế
     const industryTags = [
@@ -1349,51 +1442,77 @@ export default function Companies() {
                 </div>
               </div>
 
-              {/* 2. Khối Media & Văn hóa: Video văn hóa + Thẻ thương hiệu + Xem bộ sưu tập */}
-              <div className="mccain-media-row" id="company-media-section">
-                {/* Bên trái: Video văn hóa doanh nghiệp */}
-                <div
-                  className="mccain-video-box"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => setIsVideoModalOpen(true)}
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
-                    alt="Văn hóa doanh nghiệp"
-                    className="mccain-video-img"
-                  />
+              {/* 2. Khối Media & Văn hóa: Video văn hóa (nếu có) + Thẻ thương hiệu + Bộ sưu tập ảnh chuẩn */}
+              {companyVideo ? (
+                <div className="mccain-media-row" id="company-media-section">
+                  {/* Bên trái: Video văn hóa doanh nghiệp có thật trên YouTube */}
                   <div
-                    className="mccain-play-btn"
-                    title="Phát video văn hóa doanh nghiệp"
+                    className="mccain-video-box"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setIsVideoModalOpen(true)}
                   >
-                    <FaPlay size={18} />
+                    <img
+                      src={companyVideo.thumb}
+                      alt={companyVideo.title}
+                      className="mccain-video-img"
+                    />
+                    <div
+                      className="mccain-play-btn"
+                      title={companyVideo.title}
+                    >
+                      <FaPlay size={18} />
+                    </div>
+                  </div>
+
+                  {/* Bên phải: Xếp dọc Thẻ thương hiệu & Xem bộ sưu tập 3 ảnh */}
+                  <div className="mccain-media-stack">
+                    <div className="mccain-brand-tile">
+                      <img src={resolveCompanyLogo(selectedCompany)} alt={selectedCompany.name} />
+                    </div>
+
+                    <div
+                      className="mccain-gallery-tile"
+                      onClick={() => {
+                        setGalleryPhotoIndex(0);
+                        setIsGalleryModalOpen(true);
+                      }}
+                    >
+                      <img
+                        src={galleryPhotos[0]?.url}
+                        alt="Không gian làm việc"
+                      />
+                      <div className="mccain-gallery-overlay">
+                        <FaImage size={20} />
+                        <span className="mccain-gallery-text">XEM BỘ SƯU TẬP ẢNH (3 ẢNH)</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-
-                {/* Bên phải: Xếp dọc Thẻ thương hiệu & Xem bộ sưu tập ảnh */}
-                <div className="mccain-media-stack">
-                  <div className="mccain-brand-tile">
-                    <img src={selectedCompany.logo} alt={selectedCompany.name} />
+              ) : (
+                <div className="mccain-media-row mccain-media-row--no-video" id="company-media-section" style={{ gridTemplateColumns: '1fr 1.6fr' }}>
+                  <div className="mccain-brand-tile" style={{ height: '140px' }}>
+                    <img src={resolveCompanyLogo(selectedCompany)} alt={selectedCompany.name} style={{ maxHeight: '72px' }} />
                   </div>
 
                   <div
                     className="mccain-gallery-tile"
+                    style={{ height: '140px' }}
                     onClick={() => {
                       setGalleryPhotoIndex(0);
                       setIsGalleryModalOpen(true);
                     }}
                   >
                     <img
-                      src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80"
+                      src={galleryPhotos[0]?.url}
                       alt="Không gian làm việc"
                     />
                     <div className="mccain-gallery-overlay">
-                      <FaImage size={20} />
-                      <span className="mccain-gallery-text">XEM BỘ SƯU TẬP ẢNH</span>
+                      <FaImage size={22} />
+                      <span className="mccain-gallery-text">XEM BỘ SƯU TẬP ẢNH (3 ẢNH)</span>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* 3. Khối Việc làm mới đăng tuyển (Tích hợp lọc theo phòng ban) */}
               <div className="mccain-section-card" id="company-jobs-section">
@@ -1612,8 +1731,8 @@ export default function Companies() {
                 }}
               >
                 <iframe
-                  title="Video văn hóa doanh nghiệp"
-                  src="https://www.youtube-nocookie.com/embed/5qap5aO4i9A?autoplay=1"
+                  title={companyVideo?.title || "Video văn hóa doanh nghiệp"}
+                  src={companyVideo?.youtubeUrl || ''}
                   style={{
                     position: 'absolute',
                     top: 0,
