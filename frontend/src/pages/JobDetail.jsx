@@ -262,7 +262,7 @@ export default function JobDetail() {
       (c.slug && (job.company?.slug === c.slug || job.company?.name?.toLowerCase().includes(c.slug)))
   ) || {};
 
-  const targetCompanyId = job.company?.id || companyInfo.id;
+  const targetCompanyId = companyInfo.id || job.company?.id;
 
   const handleToggleFollowCompany = () => {
     if (!targetCompanyId) return;

@@ -20,10 +20,16 @@ export const mockJobs = [
       "id": 12,
       "name": "Toshiba Software Development (Viet Nam) Co, Ltd",
       "logoUrl": "/images/companies/toshiba.svg",
-      "size": "500 - 1.000 nhân sự",
+      "size": "500 - 1.000 nhân viên",
       "verified": true
     },
-    "skills": ["C++", "C language", "Embedded", "Linux", "QA QC"],
+    "skills": [
+      "C++",
+      "C language",
+      "Embedded",
+      "Linux",
+      "QA QC"
+    ],
     "isHot": true,
     "isUrgent": false,
     "isTop": true,
@@ -53,7 +59,8 @@ export const mockJobs = [
     "company": {
       "id": 1,
       "name": "TẬP ĐOÀN CÔNG NGHỆ FPT",
-      "logoUrl": "/images/companies/fpt.png"
+      "logoUrl": "/images/companies/fpt.png",
+      "size": "10.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -83,7 +90,8 @@ export const mockJobs = [
     "company": {
       "id": 2,
       "name": "NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN QUÂN ĐỘI (MB)",
-      "logoUrl": "/images/companies/mb-bank.svg"
+      "logoUrl": "/images/companies/mb-bank.png",
+      "size": "15.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -111,9 +119,10 @@ export const mockJobs = [
       "name": "Công nghệ thông tin"
     },
     "company": {
-      "id": 4,
+      "id": 3,
       "name": "TẬP ĐOÀN CÔNG NGHIỆP - VIỄN THÔNG QUÂN ĐỘI (VIETTEL)",
-      "logoUrl": "/images/companies/viettel.svg"
+      "logoUrl": "/images/companies/viettel.svg",
+      "size": "50.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -141,9 +150,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 6,
+      "id": 4,
       "name": "CÔNG TY CỔ PHẦN SỮA VIỆT NAM (VINAMILK)",
-      "logoUrl": "/images/companies/vinamilk.svg"
+      "logoUrl": "/images/companies/vinamilk.png",
+      "size": "10.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -173,7 +183,8 @@ export const mockJobs = [
     "company": {
       "id": 5,
       "name": "NGÂN HÀNG QUỐC TẾ VIB",
-      "logoUrl": "/images/companies/vib.svg"
+      "logoUrl": "/images/companies/vib.svg",
+      "size": "10.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -201,9 +212,10 @@ export const mockJobs = [
       "name": "Công nghệ thông tin"
     },
     "company": {
-      "id": 3,
+      "id": 6,
       "name": "CÔNG TY CỔ PHẦN MISA",
-      "logoUrl": "/images/companies/misa.svg"
+      "logoUrl": "/images/companies/misa.svg",
+      "size": "3.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -233,7 +245,8 @@ export const mockJobs = [
     "company": {
       "id": 7,
       "name": "TẬP ĐOÀN VINGROUP - VINHOMES",
-      "logoUrl": "/images/companies/vinhomes.svg"
+      "logoUrl": "/images/companies/vinhomes.svg",
+      "size": "20.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -263,7 +276,8 @@ export const mockJobs = [
     "company": {
       "id": 8,
       "name": "TẬP ĐOÀN HÒA PHÁT",
-      "logoUrl": "/images/companies/hoa-phat.svg"
+      "logoUrl": "/images/companies/hoa-phat.svg",
+      "size": "30.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -293,7 +307,8 @@ export const mockJobs = [
     "company": {
       "id": 9,
       "name": "CÔNG TY CHỨNG KHOÁN SSI",
-      "logoUrl": "/images/companies/ssi.svg"
+      "logoUrl": "/images/companies/ssi.svg",
+      "size": "2.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -323,7 +338,8 @@ export const mockJobs = [
     "company": {
       "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg"
+      "logoUrl": "/images/companies/concentrix.svg",
+      "size": "5.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -351,9 +367,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 1,
+      "id": 11,
       "name": "CÔNG TY CỔ PHẦN K&M HOLDINGS",
-      "logoUrl": "/images/companies/cong-ty-co-phan-k-m-holdings.svg"
+      "logoUrl": "/images/companies/km-holdings.svg",
+      "size": "500+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -384,9 +401,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 2,
+      "id": 20,
       "name": "CHI NHÁNH CÔNG TY CỔ PHẦN CÔNG NGHỆ THÔNG TIN TRUYỀN THÔNG THIÊN HY LONG VIỆT NAM",
-      "logoUrl": "/images/companies/chi-nhanh-cong-ty-co-phan-cong-nghe-thong-tin-truyen-thong-thien-hy-long-viet-nam.svg"
+      "logoUrl": "/images/companies/chi-nhanh-cong-ty-co-phan-cong-nghe-thong-tin-truyen-thong-thien-hy-long-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -417,9 +435,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 3,
+      "id": 21,
       "name": "CÔNG TY CP SẢN XUẤT VÀ THƯƠNG MẠI AN VIỆT",
-      "logoUrl": "/images/companies/cong-ty-cp-san-xuat-va-thuong-mai-an-viet.svg"
+      "logoUrl": "/images/companies/cong-ty-cp-san-xuat-va-thuong-mai-an-viet.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -450,9 +469,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 4,
+      "id": 22,
       "name": "CÔNG TY CỔ PHẦN PHÁT TRIỂN ĐẦU TƯ XÂY DỰNG VIỆT NAM (VINADIC- THUỘC TẬP ĐOÀN AMACCAO)",
-      "logoUrl": "/images/companies/cong-ty-co-phan-phat-trien-au-tu-xay-dung-viet-nam-vinadic-thuoc-tap-oan-amaccao.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-phat-trien-au-tu-xay-dung-viet-nam-vinadic-thuoc-tap-oan-amaccao.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -483,9 +503,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 5,
+      "id": 23,
       "name": "CÔNG TY TNHH HP PRO ENTERTAINMENT",
-      "logoUrl": "/images/companies/cong-ty-tnhh-hp-pro-entertainment.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-hp-pro-entertainment.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -516,9 +537,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 6,
+      "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg"
+      "logoUrl": "/images/companies/concentrix.svg",
+      "size": "5.000+ nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -549,9 +571,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 7,
+      "id": 24,
       "name": "CÔNG TY TNHH AUSSMILE",
-      "logoUrl": "/images/companies/cong-ty-tnhh-aussmile.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-aussmile.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -582,9 +605,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 8,
+      "id": 25,
       "name": "CÔNG TY CỔ PHẦN KIẾN TRÚC - XÂY DỰNG XANH BABYLON",
-      "logoUrl": "/images/companies/cong-ty-co-phan-kien-truc-xay-dung-xanh-babylon.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-kien-truc-xay-dung-xanh-babylon.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -615,9 +639,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 9,
+      "id": 26,
       "name": "CÔNG TY TNHH TƯ VẤN THUÊ, KẾ TOÁN & KIỂM TOÁN VIỆT TÍN",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tu-van-thue-ke-toan-kiem-toan-viet-tin.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tu-van-thue-ke-toan-kiem-toan-viet-tin.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -648,9 +673,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 10,
+      "id": 27,
       "name": "CÔNG TY TNHH SIMPSON STRONG-TIE VIỆT NAM",
-      "logoUrl": "/images/companies/simpson.svg"
+      "logoUrl": "/images/companies/simpson.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -681,9 +707,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 11,
+      "id": 28,
       "name": "CÔNG TY TNHH DIALECTICA VIETNAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-dialectica-vietnam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-dialectica-vietnam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -714,9 +741,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 12,
+      "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg"
+      "logoUrl": "/images/companies/bcons.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -747,9 +775,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 13,
+      "id": 30,
       "name": "CÔNG TY TNHH ATB GLOBAL",
-      "logoUrl": "/images/companies/cong-ty-tnhh-atb-global.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-atb-global.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -780,9 +809,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 14,
+      "id": 31,
       "name": "CÔNG TY TNHH THIẾT BỊ ĐIỆN SHIHLIN VIỆT NAM",
-      "logoUrl": "/images/companies/shihlin.svg"
+      "logoUrl": "/images/companies/shihlin.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -813,9 +843,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 15,
+      "id": 32,
       "name": "CÔNG TY CỔ PHẦN THƯƠNG MẠI H2T HÀ NỘI",
-      "logoUrl": "/images/companies/h2t.svg"
+      "logoUrl": "/images/companies/h2t.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -846,9 +877,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 16,
+      "id": 33,
       "name": "CÔNG TY CỔ PHẦN ĐẦU TƯ XÂY DỰNG VÀ THƯƠNG MẠI BẢO TÍN",
-      "logoUrl": "/images/companies/cong-ty-co-phan-au-tu-xay-dung-va-thuong-mai-bao-tin.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-au-tu-xay-dung-va-thuong-mai-bao-tin.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -879,9 +911,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 17,
+      "id": 34,
       "name": "CÔNG TY CỔ PHẦN HỢP TÁC ĐẦU TƯ GIÁO DỤC QUỐC TẾ TÍN PHÁT",
-      "logoUrl": "/images/companies/cong-ty-co-phan-hop-tac-au-tu-giao-duc-quoc-te-tin-phat.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-hop-tac-au-tu-giao-duc-quoc-te-tin-phat.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -912,9 +945,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 18,
+      "id": 35,
       "name": "CÔNG TY TNHH TM DV KẾT GIAO PHÁT TRIỂN QUỐC TẾ ( IDECO)",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tm-dv-ket-giao-phat-trien-quoc-te-ideco.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tm-dv-ket-giao-phat-trien-quoc-te-ideco.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -945,9 +979,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 19,
+      "id": 36,
       "name": "CÔNG TY TNHH MỘT THÀNH VIÊN HA LE",
-      "logoUrl": "/images/companies/cong-ty-tnhh-mot-thanh-vien-ha-le.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-mot-thanh-vien-ha-le.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -978,9 +1013,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 20,
+      "id": 37,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN MAXREAL",
-      "logoUrl": "/images/companies/cong-ty-co-phan-bat-ong-san-maxreal.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-bat-ong-san-maxreal.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1011,9 +1047,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 21,
+      "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg"
+      "logoUrl": "/images/companies/concentrix.svg",
+      "size": "5.000+ nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -1044,9 +1081,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 22,
+      "id": 38,
       "name": "CÔNG TY CỔ PHẦN DỊCH VỤ VÀ ĐỊA ỐC KIẾN HƯNG",
-      "logoUrl": "/images/companies/cong-ty-co-phan-dich-vu-va-ia-oc-kien-hung.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-dich-vu-va-ia-oc-kien-hung.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1077,9 +1115,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 23,
+      "id": 10,
       "name": "CÔNG TY TNHH VIETNAM CONCENTRIX SERVICES",
-      "logoUrl": "/images/companies/concentrix.svg"
+      "logoUrl": "/images/companies/concentrix.svg",
+      "size": "5.000+ nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1110,9 +1149,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 24,
+      "id": 39,
       "name": "CÔNG TY CỔ PHẦN ĐẦU TƯ THƯƠNG MẠI TÂY VIÊN HÀ NỘI",
-      "logoUrl": "/images/companies/cong-ty-co-phan-au-tu-thuong-mai-tay-vien-ha-noi.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-au-tu-thuong-mai-tay-vien-ha-noi.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1143,9 +1183,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 25,
+      "id": 40,
       "name": "CÔNG TY TNHH BBQ VIỆT NAM",
-      "logoUrl": "/images/companies/bbq.svg"
+      "logoUrl": "/images/companies/bbq.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1176,9 +1217,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 26,
+      "id": 41,
       "name": "CÔNG TY TNHH BẢO HIỂM NHÂN THỌ SUN LIFE VIỆT NAM",
-      "logoUrl": "/images/companies/sun-life.svg"
+      "logoUrl": "/images/companies/sun-life.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -1209,9 +1251,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 27,
+      "id": 42,
       "name": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ KỸ THUẬT BIA",
-      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-dich-vu-ky-thuat-bia.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-dich-vu-ky-thuat-bia.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1242,9 +1285,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 28,
+      "id": 43,
       "name": "CÔNG TY TNHH GIÁO DỤC IELTS MENTOR",
-      "logoUrl": "/images/companies/ielts-mentor.svg"
+      "logoUrl": "/images/companies/ielts-mentor.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1275,9 +1319,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 29,
+      "id": 44,
       "name": "NOVALAND GROUP CORP",
-      "logoUrl": "/images/companies/novaland.svg"
+      "logoUrl": "/images/companies/novaland.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1308,9 +1353,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 30,
+      "id": 45,
       "name": "HỘ KINH DOANH BAO LÀNH",
-      "logoUrl": "/images/companies/ho-kinh-doanh-bao-lanh.svg"
+      "logoUrl": "/images/companies/ho-kinh-doanh-bao-lanh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1341,9 +1387,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 31,
+      "id": 46,
       "name": "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ Ý CƯỜNG THỊNH",
-      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-dich-vu-y-cuong-thinh.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-dich-vu-y-cuong-thinh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -1374,9 +1421,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 32,
+      "id": 47,
       "name": "CÔNG TY CỔ PHẦN THƯƠNG MẠI VÀ TỰ ĐỘNG HÓA ADI",
-      "logoUrl": "/images/companies/cong-ty-co-phan-thuong-mai-va-tu-ong-hoa-adi.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-thuong-mai-va-tu-ong-hoa-adi.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1407,9 +1455,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 33,
+      "id": 48,
       "name": "CHI NHÁNH CÔNG TY CỔ PHẦN TẬP ĐOÀN SUNHOUSE TẠI THÀNH PHỐ HỒ CHÍ MINH",
-      "logoUrl": "/images/companies/sunhouse.svg"
+      "logoUrl": "/images/companies/sunhouse.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1440,9 +1489,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 34,
+      "id": 49,
       "name": "CÔNG TY CỔ PHẦN HSC SMART RETAIL VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-co-phan-hsc-smart-retail-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-hsc-smart-retail-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1473,9 +1523,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 35,
+      "id": 50,
       "name": "CÔNG TY TNHH TM THIÊN THỦY MỘC",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tm-thien-thuy-moc.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tm-thien-thuy-moc.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1506,9 +1557,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 36,
+      "id": 51,
       "name": "CÔNG TY CỔ PHẦN URI AESTHETIC GROUP",
-      "logoUrl": "/images/companies/cong-ty-co-phan-uri-aesthetic-group.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-uri-aesthetic-group.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -1539,9 +1591,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 37,
+      "id": 52,
       "name": "CÔNG TY TNHH KING VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-king-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-king-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1572,9 +1625,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 38,
+      "id": 53,
       "name": "GOOD FOOD CO., LTD",
-      "logoUrl": "/images/companies/good-food-co-ltd.svg"
+      "logoUrl": "/images/companies/good-food-co-ltd.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1605,9 +1659,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 39,
+      "id": 54,
       "name": "CÔNG TY TNHH FERTRADE VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-fertrade-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-fertrade-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1638,9 +1693,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 40,
+      "id": 55,
       "name": "CÔNG TY CỔ PHẦN COASIA CM VINA",
-      "logoUrl": "/images/companies/coasia.svg"
+      "logoUrl": "/images/companies/coasia.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1671,9 +1727,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 41,
+      "id": 56,
       "name": "CÔNG TY TNHH ANH NGỮ ENVIS SCHOOL",
-      "logoUrl": "/images/companies/cong-ty-tnhh-anh-ngu-envis-school.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-anh-ngu-envis-school.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -1704,9 +1761,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 42,
+      "id": 57,
       "name": "CÔNG TY CỔ PHẦN ĐÀO TẠO VÀ THIẾT KẾ AWE",
-      "logoUrl": "/images/companies/cong-ty-co-phan-ao-tao-va-thiet-ke-awe.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-ao-tao-va-thiet-ke-awe.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1737,9 +1795,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 43,
+      "id": 6,
       "name": "CÔNG TY CỔ PHẦN MISA",
-      "logoUrl": "/images/companies/misa.svg"
+      "logoUrl": "/images/companies/misa.svg",
+      "size": "3.000+ nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1770,9 +1829,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 44,
+      "id": 58,
       "name": "CÔNG TY TNHH TTSMART",
-      "logoUrl": "/images/companies/cong-ty-tnhh-ttsmart.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-ttsmart.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1803,9 +1863,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 45,
+      "id": 59,
       "name": "NGÂN HÀNG TMCP HÀNG HẢI VIỆT NAM",
-      "logoUrl": "/images/companies/msb.svg"
+      "logoUrl": "/images/companies/msb.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1836,9 +1897,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 46,
+      "id": 60,
       "name": "CÔNG TY CỔ PHẦN THỰC PHẨM QUỐC TẾ C&C",
-      "logoUrl": "/images/companies/cong-ty-co-phan-thuc-pham-quoc-te-c-c.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-thuc-pham-quoc-te-c-c.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -1869,9 +1931,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 47,
+      "id": 61,
       "name": "CÔNG TY CỔ PHẦN XHOME QUẢNG NINH",
-      "logoUrl": "/images/companies/xhome.svg"
+      "logoUrl": "/images/companies/xhome.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1902,9 +1965,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 48,
+      "id": 62,
       "name": "GALAXY EDUCATION JOINT STOCK COMPANY",
-      "logoUrl": "/images/companies/galaxy.svg"
+      "logoUrl": "/images/companies/galaxy.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -1935,9 +1999,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 49,
+      "id": 63,
       "name": "MAC MARKETING",
-      "logoUrl": "/images/companies/mac-marketing.svg"
+      "logoUrl": "/images/companies/mac-marketing.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -1968,9 +2033,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 50,
+      "id": 64,
       "name": "CÔNG TY TNHH XE NÂNG PHÚC LÂM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-xe-nang-phuc-lam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-xe-nang-phuc-lam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2001,9 +2067,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 51,
+      "id": 38,
       "name": "CÔNG TY CỔ PHẦN DỊCH VỤ VÀ ĐỊA ỐC KIẾN HƯNG",
-      "logoUrl": "/images/companies/cong-ty-co-phan-dich-vu-va-ia-oc-kien-hung.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-dich-vu-va-ia-oc-kien-hung.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -2034,9 +2101,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 52,
+      "id": 65,
       "name": "CÔNG TY TNHH TRUYỀN THÔNG VÀ GT CD MEDIA",
-      "logoUrl": "/images/companies/cong-ty-tnhh-truyen-thong-va-gt-cd-media.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-truyen-thong-va-gt-cd-media.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2067,9 +2135,10 @@ export const mockJobs = [
       "name": "Sản xuất - Kỹ thuật - Vận hành"
     },
     "company": {
-      "id": 53,
+      "id": 66,
       "name": "CÔNG TY TNHH THƯƠNG MẠI SẢN XUẤT CÔNG NGHIỆP NHÔM VIỆT PHÁP SHAL",
-      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-san-xuat-cong-nghiep-nhom-viet-phap-shal.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-san-xuat-cong-nghiep-nhom-viet-phap-shal.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2100,9 +2169,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 54,
+      "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg"
+      "logoUrl": "/images/companies/bcons.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2133,9 +2203,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 55,
+      "id": 29,
       "name": "CÔNG TY CỔ PHẦN BẤT ĐỘNG SẢN BCONS PS",
-      "logoUrl": "/images/companies/bcons.svg"
+      "logoUrl": "/images/companies/bcons.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2166,9 +2237,10 @@ export const mockJobs = [
       "name": "Công nghệ thông tin"
     },
     "company": {
-      "id": 56,
+      "id": 67,
       "name": "CÔNG TY CỔ PHẦN SALTLUX TECHNOLOGY",
-      "logoUrl": "/images/companies/saltlux.svg"
+      "logoUrl": "/images/companies/saltlux.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -2199,9 +2271,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 57,
+      "id": 68,
       "name": "CÔNG TY CỔ PHẦN THỂ THAO KOJI",
-      "logoUrl": "/images/companies/cong-ty-co-phan-the-thao-koji.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-the-thao-koji.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2232,9 +2305,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 58,
+      "id": 69,
       "name": "CÔNG TY TNHH TRẦN THÀNH",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tran-thanh.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tran-thanh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2265,9 +2339,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 59,
+      "id": 70,
       "name": "CÔNG TY CỔ PHẦN CHỨNG KHOÁN DẦU KHÍ (PSI)",
-      "logoUrl": "/images/companies/psi.svg"
+      "logoUrl": "/images/companies/psi.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2298,9 +2373,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 60,
+      "id": 71,
       "name": "CÔNG TY CỔ PHẦN GIẤY CP",
-      "logoUrl": "/images/companies/cong-ty-co-phan-giay-cp.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-giay-cp.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2331,9 +2407,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 61,
+      "id": 72,
       "name": "CÔNG TY TNHH GIÁO DỤC HÁN NGỮ QUỐC TẾ HOA VIỆT HƯNG",
-      "logoUrl": "/images/companies/cong-ty-tnhh-giao-duc-han-ngu-quoc-te-hoa-viet-hung.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-giao-duc-han-ngu-quoc-te-hoa-viet-hung.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": true,
@@ -2364,9 +2441,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 62,
+      "id": 73,
       "name": "CÔNG TY TNHH ĐÚC ĐỒNG ĐỆ NHẤT ĐỈNH",
-      "logoUrl": "/images/companies/cong-ty-tnhh-uc-ong-e-nhat-inh.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-uc-ong-e-nhat-inh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2397,9 +2475,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 63,
+      "id": 74,
       "name": "CÔNG TY TNHH TINA PET VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tina-pet-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tina-pet-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2430,9 +2509,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 64,
+      "id": 75,
       "name": "CÔNG TY TNHH NHÂN HÒA VINA",
-      "logoUrl": "/images/companies/nhan-hoa.svg"
+      "logoUrl": "/images/companies/nhan-hoa.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2463,9 +2543,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 65,
+      "id": 76,
       "name": "CÔNG TY TNHH ĐẦU TƯ CÔNG NGHỆ MÁY TÍNH VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-au-tu-cong-nghe-may-tinh-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-au-tu-cong-nghe-may-tinh-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2496,9 +2577,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 66,
+      "id": 77,
       "name": "CÔNG TY CỔ PHẦN XÂY DỰNG & THƯƠNG MẠI ĐẤT THÀNH",
-      "logoUrl": "/images/companies/cong-ty-co-phan-xay-dung-thuong-mai-at-thanh.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-xay-dung-thuong-mai-at-thanh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -2529,9 +2611,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 67,
+      "id": 78,
       "name": "CÔNG TY TNHH THƯƠNG MẠI NCA (VN)",
-      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-nca-vn.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-thuong-mai-nca-vn.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2562,9 +2645,10 @@ export const mockJobs = [
       "name": "Thiết kế - Sáng tạo"
     },
     "company": {
-      "id": 68,
+      "id": 79,
       "name": "CÔNG TY TNHH PRINTEK",
-      "logoUrl": "/images/companies/cong-ty-tnhh-printek.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-printek.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2595,9 +2679,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 69,
+      "id": 80,
       "name": "CÔNG TY CỔ PHẦN GIÁO DỤC EDUCA CORPORATION",
-      "logoUrl": "/images/companies/educa.svg"
+      "logoUrl": "/images/companies/educa.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2628,9 +2713,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 70,
+      "id": 81,
       "name": "CÔNG TY TNHH THẨM MỸ AZ NOSE",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tham-my-az-nose.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tham-my-az-nose.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2661,9 +2747,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 71,
+      "id": 82,
       "name": "CÔNG TY TNHH THƯ KỲ ANH",
-      "logoUrl": "/images/companies/cong-ty-tnhh-thu-ky-anh.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-thu-ky-anh.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -2694,9 +2781,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 72,
+      "id": 83,
       "name": "CÔNG TY TNHH DU LỊCH CROSSING VIỆT NAM",
-      "logoUrl": "/images/companies/ssi.svg"
+      "logoUrl": "/images/companies/ssi.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2727,9 +2815,10 @@ export const mockJobs = [
       "name": "Công nghệ thông tin"
     },
     "company": {
-      "id": 73,
+      "id": 84,
       "name": "CÔNG TY CỔ PHẦN CÔNG NGHỆ SỐ VCI",
-      "logoUrl": "/images/companies/cong-ty-co-phan-cong-nghe-so-vci.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-cong-nghe-so-vci.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2760,9 +2849,10 @@ export const mockJobs = [
       "name": "Tài chính - Ngân hàng"
     },
     "company": {
-      "id": 74,
+      "id": 85,
       "name": "CÔNG TY TNHH ĐẦU TƯ PREMIER PROPERTY HOLDINGS",
-      "logoUrl": "/images/companies/cong-ty-tnhh-au-tu-premier-property-holdings.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-au-tu-premier-property-holdings.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2793,9 +2883,10 @@ export const mockJobs = [
       "name": "Nhân sự - Hành chính - CSKH"
     },
     "company": {
-      "id": 75,
+      "id": 86,
       "name": "CÔNG TY TNHH SẢN XUẤT VÀ THƯƠNG MẠI VĨNH KỲ",
-      "logoUrl": "/images/companies/cong-ty-tnhh-san-xuat-va-thuong-mai-vinh-ky.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-san-xuat-va-thuong-mai-vinh-ky.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2826,9 +2917,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 76,
+      "id": 87,
       "name": "CHI NHÁNH CÔNG TY TNHH SMC CORPORATION ( VIỆT NAM ) TẠI BẮC NINH",
-      "logoUrl": "/images/companies/smc.svg"
+      "logoUrl": "/images/companies/smc.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": true,
@@ -2859,9 +2951,10 @@ export const mockJobs = [
       "name": "Kế toán - Kiểm toán"
     },
     "company": {
-      "id": 77,
+      "id": 88,
       "name": "CÔNG TY TNHH TÂY SG",
-      "logoUrl": "/images/companies/cong-ty-tnhh-tay-sg.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-tay-sg.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": true,
     "isUrgent": false,
@@ -2892,9 +2985,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 78,
+      "id": 89,
       "name": "CÔNG TY CỔ PHẦN TẬP ĐOÀN MOTIF VIETNAM",
-      "logoUrl": "/images/companies/cong-ty-co-phan-tap-oan-motif-vietnam.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-tap-oan-motif-vietnam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2925,9 +3019,10 @@ export const mockJobs = [
       "name": "Marketing - Truyền thông"
     },
     "company": {
-      "id": 79,
+      "id": 90,
       "name": "CÔNG TY TNHH INTRON LIFE SCIENCES VIỆT NAM",
-      "logoUrl": "/images/companies/cong-ty-tnhh-intron-life-sciences-viet-nam.svg"
+      "logoUrl": "/images/companies/cong-ty-tnhh-intron-life-sciences-viet-nam.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
@@ -2958,9 +3053,10 @@ export const mockJobs = [
       "name": "Kinh doanh - Bán hàng (Sales)"
     },
     "company": {
-      "id": 80,
+      "id": 91,
       "name": "CÔNG TY CỔ PHẦN CÔNG NGHỆ A.I-SOFT",
-      "logoUrl": "/images/companies/cong-ty-co-phan-cong-nghe-a-i-soft.svg"
+      "logoUrl": "/images/companies/cong-ty-co-phan-cong-nghe-a-i-soft.svg",
+      "size": "500 - 1.000 nhân viên"
     },
     "isHot": false,
     "isUrgent": false,
