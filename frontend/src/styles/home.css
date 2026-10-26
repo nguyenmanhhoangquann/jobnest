@@ -3787,7 +3787,7 @@
 .mccain-sidebar-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 20px 18px 16px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
 }
@@ -3805,7 +3805,7 @@
   height: 84px;
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 8px 14px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   display: flex;
@@ -3839,7 +3839,7 @@
   gap: 8px;
   background: #FFFFFF;
   border: 1.5px solid #EA580C;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 8px 14px;
   color: #EA580C;
   font-weight: 700;
@@ -3986,7 +3986,7 @@
 .mccain-hero-banner-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 14px;
+  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
   margin-bottom: 24px;
@@ -4260,7 +4260,7 @@
 .mccain-video-box {
   position: relative;
   height: 230px;
-  border-radius: 14px;
+  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
@@ -4305,7 +4305,7 @@
 .mccain-brand-tile {
   background: #FFFFFF;
   border: 1.5px solid #FED7AA;
-  border-radius: 12px;
+  border-radius: 6px;
   height: 108px;
   display: flex;
   align-items: center;
@@ -4322,7 +4322,7 @@
 
 .mccain-gallery-tile {
   position: relative;
-  border-radius: 12px;
+  border-radius: 6px;
   height: 108px;
   overflow: hidden;
   cursor: pointer;
@@ -4363,7 +4363,7 @@
 .mccain-section-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 14px;
+  border-radius: 6px;
   padding: 24px 28px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
   margin-bottom: 24px;
@@ -4482,7 +4482,7 @@
 .mccain-hybrid-box {
   background: #FFFDF8;
   border: 1px solid #FED7AA;
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 20px 22px;
   margin-bottom: 22px;
 }
@@ -4783,7 +4783,7 @@
 
 .builtin-tech-card {
   border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #FFFFFF;
   padding: 14px 16px;
   display: flex;
@@ -4802,7 +4802,7 @@
 .builtin-tech-logo-wrap {
   width: 42px;
   height: 42px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #F8FAFC;
   border: 1px solid #F1F5F9;
   display: flex;
@@ -4862,7 +4862,7 @@
 /* Built In Google Maps Snippet */
 .builtin-map-card {
   border: 1px solid #E2E8F0;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #FFFFFF;
   overflow: hidden;
   margin-top: 22px;

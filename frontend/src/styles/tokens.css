@@ -31,10 +31,10 @@
   --font-condensed: 'Barlow Condensed', 'Montserrat', -apple-system, sans-serif;
   --font-hand: 'Caveat', cursive;
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 6px;
 
   --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.04);
   --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.08);
