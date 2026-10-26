@@ -35,7 +35,9 @@ import {
   FaPlay,
   FaImage,
   FaChevronLeft,
+  FaGamepad,
 } from 'react-icons/fa';
+import FlappyBirdModal from '../components/common/FlappyBirdModal.jsx';
 import mockCompanies from '../mock/companies.js';
 import { COMPANY_BRAND_PALETTES } from '../mock/companyThemes.js';
 import { mockBlogs } from '../mock/blogs.js';
@@ -601,6 +603,7 @@ export default function Companies() {
   }, []);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
+  const [isGameOpen, setIsGameOpen] = useState(false);
   const [selectedDept, setSelectedDept] = useState(null);
   const [techPillar, setTechPillar] = useState('ENGINEERING');
   const [isInlineVideoPlaying, setIsInlineVideoPlaying] = useState(false);
@@ -1764,12 +1767,53 @@ export default function Companies() {
             <div className="col-12 col-lg-8 col-xl-9">
               {/* 1. Thẻ Cover Banner ảnh thực tế toàn cảnh của doanh nghiệp */}
               <div className="mccain-hero-banner-card" id="company-overview-section">
-                <div className="mccain-hero-banner-visual mccain-hero-banner-visual--cover">
+                <div className="mccain-hero-banner-visual mccain-hero-banner-visual--cover position-relative">
                   <img
                     src={companyCoverImage}
                     alt={`${selectedCompany.name} cover`}
                     className="mccain-banner-cover-photo"
                   />
+
+                  {/* Nút Mini Game Flappy Bird trên Banner tổng công ty - Nhận 1 Triệu */}
+                  <div
+                    onClick={() => setIsGameOpen(true)}
+                    role="button"
+                    className="position-absolute d-flex align-items-center gap-2 px-3 py-2 text-white shadow-lg"
+                    style={{
+                      top: '16px',
+                      right: '16px',
+                      background: 'rgba(15, 23, 42, 0.92)',
+                      border: '1.5px solid #F59E0B',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      backdropFilter: 'blur(8px)',
+                      zIndex: 10,
+                      transition: 'transform 0.15s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.03)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                    title="Click để chơi ngay Flappy Bird!"
+                  >
+                    <div
+                      className="d-flex align-items-center justify-content-center bg-warning text-dark rounded-circle"
+                      style={{ width: '32px', height: '32px', flexShrink: 0 }}
+                    >
+                      <FaGamepad size={18} />
+                    </div>
+                    <div>
+                      <div className="d-flex align-items-center gap-1">
+                        <span className="badge bg-danger text-uppercase" style={{ fontSize: '9px', letterSpacing: '0.04em' }}>
+                          Mini Game
+                        </span>
+                        <span className="fw-black text-warning" style={{ fontSize: '11px' }}>
+                          THÁCH THỨC PHÁ ĐẢO
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '12px', fontWeight: 700, lineHeight: 1.2 }}>
+                        Phá đảo nhận ngay <span className="text-warning">1.000.000 VNĐ</span>!
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Thanh Sub-Nav gắn liền dưới mép banner */}
@@ -3002,6 +3046,12 @@ export default function Companies() {
           </>
         )}
       </div>
+
+      {/* Modal Game Flappy Bird Thách Thức 1 Triệu */}
+      <FlappyBirdModal
+        isOpen={isGameOpen}
+        onClose={() => setIsGameOpen(false)}
+      />
     </div>
   );
 }
