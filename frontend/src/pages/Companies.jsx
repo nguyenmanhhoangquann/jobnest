@@ -1140,6 +1140,64 @@ export default function Companies() {
           category: 'Không gian làm việc',
         },
       ];
+    } else if (compNameLower.includes('vinhomes') || compNameLower.includes('vingroup')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/covers/vinhomes-cover.jpg',
+          title: 'Tòa nhà Symphony - Trụ sở chính Vinhomes Riverside, Long Biên, Hà Nội',
+          desc: 'Trụ sở điều hành đẳng cấp quốc tế của tập đoàn bất động sản số 1 Việt Nam',
+          category: 'Trụ sở chính',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Tòa Landmark 81 - Biểu tượng phát triển Vinhomes Central Park',
+          desc: 'Trung tâm tài chính, thương mại và văn phòng biểu tượng tại TP. Hồ Chí Minh',
+          category: 'Biểu tượng Landmark',
+        },
+      ];
+    } else if (compNameLower.includes('hòa phát') || compNameLower.includes('hoa phat')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/covers/hoaphat-cover.jpg',
+          title: 'Tòa nhà Hòa Phát - 66 Nguyễn Du, Hai Bà Trưng, Hà Nội',
+          desc: 'Trụ sở chính tập đoàn công nghiệp sản xuất thép hàng đầu Đông Nam Á',
+          category: 'Trụ sở chính HQ',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+          title: 'Khu liên hợp gang thép Hòa Phát Dung Quất',
+          desc: 'Tổ hợp công nghiệp quy mô hiện đại tầm cỡ khu vực',
+          category: 'Khu liên hợp Dung Quất',
+        },
+      ];
+    } else if (compNameLower.includes('ssi')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: '/images/companies/covers/ssi-cover.jpg',
+          title: 'Tòa nhà SSI - 72 Nguyễn Huệ, Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+          desc: 'Trụ sở chính định chế tài chính & chứng khoán hàng đầu Việt Nam',
+          category: 'Trụ sở chính HQ',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Chi nhánh SSI Hà Nội - 1C Ngô Quyền, Hoàn Kiếm, Hà Nội',
+          desc: 'Trung tâm giao dịch chứng khoán và quản lý tài sản tại thủ đô',
+          category: 'Chi nhánh Hà Nội',
+        },
+      ];
+    } else if (compNameLower.includes('novaland')) {
+      companyVideo = null;
+      galleryPhotos = [
+        {
+          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          title: 'Novaland Gallery - 65 Nguyễn Du, Bến Nghé, Quận 1, TP.HCM',
+          desc: 'Trung tâm triển lãm dự án và điều hành trọng điểm của Novaland Group',
+          category: 'Trụ sở Novaland',
+        },
+      ];
     } else {
       // Các công ty khác: Tự động gán bộ sưu tập 3 ảnh văn phòng tương ứng ngành nghề & ảnh bìa công ty
       companyVideo = null;
@@ -1235,24 +1293,6 @@ export default function Companies() {
             meta: 'Cao ốc tài chính hạng A 22 tầng • Trung tâm kinh doanh trọng điểm phía Nam',
             features: 'Phòng giao dịch khách hàng VIP (MB Private), Không gian làm việc Agile hiện đại',
           },
-          {
-            id: 3,
-            title: 'Trung tâm Công nghệ số MB Digital Hub (Ba Đình)',
-            tag: 'Digital Banking Hub',
-            address: 'Số 21 Liễu Giai, P. Liễu Giai, Q. Ba Đình, Hà Nội',
-            image: '/images/companies/photos/mb-2.jpg',
-            meta: 'Trung tâm nghiên cứu giải pháp App MBBank & Hệ sinh thái tài chính số 4.0',
-            features: 'Phòng Lab AI & Big Data, Không gian sáng tạo Open-space, Co-working phong cách Silicon Valley',
-          },
-          {
-            id: 4,
-            title: 'Tòa nhà MB Bank Đà Nẵng (Chi nhánh Miền Trung)',
-            tag: 'Chi nhánh Miền Trung',
-            address: 'Số 150-152 Nguyễn Văn Linh, P. Vĩnh Trung, Q. Thanh Khê, TP. Đà Nẵng',
-            image: '/images/companies/photos/mb-1.jpg',
-            meta: 'Tòa nhà văn phòng 12 tầng tại trục tài chính huyết mạch miền Trung',
-            features: 'Trung tâm công nghệ dự phòng thảm họa (Disaster Recovery), Khu vực giao dịch số tự động SmartBank',
-          },
         ]
       : isToshiba
       ? [
@@ -1264,15 +1304,6 @@ export default function Companies() {
             image: '/images/companies/photos/toshiba-1.jpg',
             meta: 'Tổ hợp công nghệ phần mềm nhúng chuẩn Nhật Bản • 1.000 kỹ sư công nghệ',
             features: 'Phòng Lab kiểm thử phần cứng nhúng, IoT Automotive Lab, Không gian đào tạo tiếng Nhật',
-          },
-          {
-            id: 2,
-            title: 'Chi nhánh R&D TP.HCM (Tòa nhà Etown)',
-            tag: 'Chi nhánh R&D',
-            address: 'Số 364 Cộng Hòa, P. 13, Q. Tân Bình, TP. Hồ Chí Minh',
-            image: '/images/companies/photos/toshiba-1.jpg',
-            meta: 'Trung tâm phát triển phần mềm nhúng và ứng dụng viễn thông thông minh',
-            features: 'Hạ tầng mạng bảo mật tiêu chuẩn tập đoàn Toshiba, Phòng họp trực tuyến kết nối Tokyo',
           },
         ]
       : isViettel
@@ -1347,13 +1378,156 @@ export default function Companies() {
             features: 'Tự cấp 30% năng lượng mặt trời, Bể bơi vô cực, Công viên cây xanh nội khu',
           },
         ]
+      : compNameLower.includes('misa')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà MISA - Tầng 9, Technosoft Building',
+            tag: 'Trụ sở MISA HQ',
+            address: 'Ngõ 19 Duy Tân, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội',
+            image: '/images/companies/photos/misa-1.jpg',
+            meta: 'Tòa nhà công nghệ phần mềm SaaS hàng đầu Việt Nam',
+            features: 'Trung tâm phát triển giải pháp kế toán số & ERP, Không gian mở năng động',
+          },
+        ]
+      : compNameLower.includes('vib')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Sailing Tower (Trụ sở chính VIB)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Số 111A Pasteur, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+            image: '/images/companies/photos/vib-1.jpg',
+            meta: 'Cao ốc tài chính cao cấp trung tâm tài chính Quận 1',
+            features: 'Trung tâm điều hành ngân hàng số MyVIB, Không gian làm việc Agile',
+          },
+        ]
+      : compNameLower.includes('vinhomes') || compNameLower.includes('vingroup')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Symphony (Trụ sở chính Vinhomes)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Đường Chu Huy Mân, KĐT Sinh thái Vinhomes Riverside, P. Phúc Đồng, Q. Long Biên, Hà Nội',
+            image: '/images/companies/covers/vinhomes-cover.jpg',
+            meta: 'Trụ sở điều hành bất động sản cao cấp hàng đầu Việt Nam',
+            features: 'Khuôn viên sinh thái xanh, trung tâm điều hành Smart City',
+          },
+        ]
+      : compNameLower.includes('hòa phát') || compNameLower.includes('hoa phat')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Hòa Phát (Trụ sở Tập đoàn)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Số 66 Nguyễn Du, Phường Nguyễn Du, Quận Hai Bà Trưng, Hà Nội',
+            image: '/images/companies/covers/hoaphat-cover.jpg',
+            meta: 'Tòa nhà văn phòng tập đoàn công nghiệp số 1 Việt Nam',
+            features: 'Hội sở điều hành chuỗi cung ứng công nghiệp và xuất khẩu quốc tế',
+          },
+        ]
+      : compNameLower.includes('ssi')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà SSI (Trụ sở chính)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Số 72 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+            image: '/images/companies/covers/ssi-cover.jpg',
+            meta: 'Tòa nhà tài chính chứng khoán tại phố đi bộ Nguyễn Huệ',
+            features: 'Sàn giao dịch chứng khoán số hóa, phòng tư vấn tài chính khách hàng VIP',
+          },
+          {
+            id: 2,
+            title: 'Chi nhánh SSI Hà Nội',
+            tag: 'Chi nhánh Hà Nội',
+            address: 'Số 1C Ngô Quyền, Phường Lý Thái Tổ, Quận Hoàn Kiếm, Hà Nội',
+            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Trung tâm giao dịch tài chính thủ đô',
+            features: 'Đội ngũ chuyên viên phân tích thị trường vĩ mô và môi giới chuyên sâu',
+          },
+        ]
+      : compNameLower.includes('novaland')
+      ? [
+          {
+            id: 1,
+            title: 'Novaland Gallery (Trụ sở điều hành)',
+            tag: 'Trụ sở Novaland',
+            address: 'Số 65 Nguyễn Du, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Trung tâm triển lãm dự án bất động sản và điều hành Novaland Group',
+            features: 'Không gian trải nghiệm dự án đa phương tiện, sảnh đón tiếp sang trọng',
+          },
+        ]
+      : compNameLower.includes('sunhouse')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Sunhouse Group (Trụ sở chính)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Tầng 12, Tòa nhà Richy Tower, Số 35 Mạc Thái Tổ, P. Yên Hòa, Q. Cầu Giấy, Hà Nội',
+            image: '/images/companies/covers/hoaphat-cover.jpg',
+            meta: 'Hội sở điều hành tập đoàn gia dụng nhà bếp quốc gia',
+            features: 'Phòng R&D công nghệ gia dụng thông minh, showroom sản phẩm thế hệ mới',
+          },
+        ]
+      : compNameLower.includes('bcons')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Bcons Tower I (Hội sở chính)',
+            tag: 'Trụ sở Bcons',
+            address: 'Số 176/1 - 176/3 Nguyễn Văn Thương, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Tòa tháp văn phòng điều hành tập đoàn đầu tư xây dựng Bcons',
+            features: 'Trung tâm quản lý dự án nhà ở vừa túi tiền, phòng thiết kế kiến trúc chuẩn xanh',
+          },
+        ]
+      : compNameLower.includes('esuhai')
+      ? [
+          {
+            id: 1,
+            title: 'Tòa nhà Esuhai Group',
+            tag: 'Trụ sở chính',
+            address: 'Số 40/12 - 40/14 Ấp Bắc, Phường 13, Quận Tân Bình, TP. Hồ Chí Minh',
+            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Trung tâm đào tạo tiếng Nhật và phát triển nguồn nhân lực chất lượng cao',
+            features: 'Hệ thống lớp học chuẩn văn hóa Nhật Bản Kaizen, phòng phỏng vấn trực tuyến Tokyo',
+          },
+        ]
+      : compNameLower.includes('concentrix')
+      ? [
+          {
+            id: 1,
+            title: 'Concentrix Services Vietnam (Công viên phần mềm Quang Trung)',
+            tag: 'Văn phòng chính',
+            address: 'Tòa nhà QTSC 9, Công viên phần mềm Quang Trung, P. Tân Chánh Hiệp, Quận 12, TP. Hồ Chí Minh',
+            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+            meta: 'Tập đoàn đa quốc gia giải pháp trải nghiệm khách hàng (CX) công nghệ cao',
+            features: 'Không gian làm việc toàn cầu 24/7, phòng giải trí & khu vực nghỉ ngơi hiện đại',
+          },
+        ]
+      : compNameLower.includes('crossing')
+      ? [
+          {
+            id: 1,
+            title: 'Văn phòng Du lịch Crossing Việt Nam',
+            tag: 'Trụ sở điều hành',
+            address: 'Tòa nhà Machinco, Số 10 Trần Phú, P. Mộ Lao, Q. Hà Đông, Hà Nội',
+            image: companyCoverImage,
+            meta: 'Trung tâm điều hành tour du lịch lữ hành quốc tế Inbound & Outbound',
+            features: 'Không gian làm việc linh hoạt, đội ngũ tư vấn lữ hành chuyên nghiệp',
+          },
+        ]
       : [
           // Cơ sở cho công ty hiện tại (chuẩn theo thông tin & địa điểm của chính công ty đó)
           {
             id: 1,
             title: `Trụ sở văn phòng: ${selectedCompany.name}`,
             tag: 'Trụ sở làm việc',
-            address: selectedCompany.location || 'Hà Nội & TP. Hồ Chí Minh',
+            address: selectedCompany.location
+              ? `${selectedCompany.location}, Việt Nam`
+              : 'Hà Nội & TP. Hồ Chí Minh, Việt Nam',
             image: companyCoverImage,
             meta: `Quy mô: ${selectedCompany.size || 'Toàn quốc'} • Doanh nghiệp xác thực`,
             features: `Không gian làm việc mở, cơ sở hạ tầng công nghệ và môi trường chuẩn chuyên nghiệp của ${selectedCompany.shortName || selectedCompany.name}`,
@@ -1362,7 +1536,9 @@ export default function Companies() {
             id: 2,
             title: `Trung tâm vận hành & Phòng hội thảo nghiệp vụ`,
             tag: 'Không gian mở',
-            address: selectedCompany.location || 'Trung tâm kinh doanh',
+            address: selectedCompany.location
+              ? `${selectedCompany.location}, Việt Nam`
+              : 'Trung tâm kinh doanh, Việt Nam',
             image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
             meta: 'Môi trường làm việc linh hoạt, phòng họp hội nghị đa năng',
             features: 'Trang thiết bị hiện đại kết nối trực tuyến, tối ưu hóa phối hợp liên phòng ban',
