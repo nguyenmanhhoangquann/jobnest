@@ -2,12 +2,29 @@ import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
+const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+  (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? 'https://jobnest-backend-8n3w.onrender.com/api'
+    : 'http://localhost:8080/api');
+const normalizeCompany = (company) => {
+  if (!company || typeof company !== 'object') return company;
+  const savedCover = company.cover;
+  if (typeof savedCover === 'string' && savedCover.startsWith('/files/')) {
+    return { ...company, cover: `${API_BASE.replace('/api', '')}${savedCover}` };
+  }
+  if (savedCover) return company;
+  const fixture = mockCompanies.find((item) =>
+    String(item.name || '').trim().toLowerCase() === String(company.name || '').trim().toLowerCase()
+  );
+  return fixture?.cover ? { ...company, cover: fixture.cover } : company;
+};
 
 const companyApi = {
   getCompanies: async (params) => {
     if (!USE_MOCK) {
       const res = await axiosClient.get('/companies', { params });
-      return Array.isArray(res) ? res : (res?.content || []);
+      const items = Array.isArray(res) ? res : (res?.content || []);
+      return items.map(normalizeCompany);
     }
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
@@ -21,7 +38,7 @@ const companyApi = {
     if (!USE_MOCK) {
       try {
         const res = await axiosClient.get(`/companies/${id}`);
-        if (res) return res;
+        if (res) return normalizeCompany(res);
       } catch {}
     }
     const list = await companyApi.getCompanies();
@@ -30,9 +47,9 @@ const companyApi = {
 
   updateCompanyProfile: async (id, data) => {
     if (!USE_MOCK) {
-      await axiosClient.put(`/companies/${id}`, data);
-      window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data } }));
-      return { success: true, company: { id, ...data } };
+      const updated = normalizeCompany(await axiosClient.put(`/companies/${id}`, data));
+      window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
+      return { success: true, company: updated };
     }
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');

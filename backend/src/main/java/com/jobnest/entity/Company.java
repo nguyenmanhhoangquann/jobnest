@@ -30,4 +30,7 @@ public class Company {
 
     @Column(length = 255)
     private String website;
+
+    @Column(name = "cover_url", length = 1000)
+    private String coverUrl;
 }

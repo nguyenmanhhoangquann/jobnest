@@ -11,6 +11,13 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Value;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.UUID;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -22,6 +29,9 @@ public class CompanyController {
 
     private final CompanyRepository companyRepository;
     private final JobRepository jobRepository;
+
+    @Value("${app.upload-dir:./uploads}")
+    private String uploadDir;
 
     @Data
     @Builder
@@ -60,7 +70,9 @@ public class CompanyController {
         String industryStr = "Đa ngành";
         String sizeStr = "500 - 1.000 nhân viên";
         String descStr = c.getDescription() != null ? c.getDescription() : "Doanh nghiệp hàng đầu, kiến tạo môi trường làm việc chuyên nghiệp chuẩn quốc tế.";
-        String coverUrl = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80";
+        String coverUrl = c.getCoverUrl() != null && !c.getCoverUrl().isBlank()
+                ? c.getCoverUrl()
+                : null;
         String websiteUrl = c.getWebsite() != null ? c.getWebsite() : "https://jobnest.vn";
 
         if (nameLower.contains("viettel")) {
@@ -172,21 +184,14 @@ public class CompanyController {
             coverUrl = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80";
             websiteUrl = "https://educa.vn";
         } else {
-            String[] covers = new String[]{
-                "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1577495508048-b635879837f1?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=80",
-                "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"
-            };
-            int hash = Math.abs(c.getId() != null ? c.getId().hashCode() : 0);
-            coverUrl = covers[hash % covers.length];
+            coverUrl = null;
             if (!cJobs.isEmpty() && cJobs.get(0).getCategory() != null) {
                 industryStr = cJobs.get(0).getCategory().getName();
             }
+        }
+
+        if (c.getCoverUrl() != null && !c.getCoverUrl().isBlank()) {
+            coverUrl = c.getCoverUrl();
         }
 
         return CompanyResponse.builder()
@@ -243,24 +248,41 @@ public class CompanyController {
         Company c = companyRepository.findById(id).orElse(null);
         if (c == null) return ResponseEntity.notFound().build();
 
-        if (payload.containsKey("name") && payload.get("name") != null) {
-            c.setName(String.valueOf(payload.get("name")));
-        }
-        if (payload.containsKey("logo") && payload.get("logo") != null) {
-            c.setLogoUrl(String.valueOf(payload.get("logo")));
-        }
-        if (payload.containsKey("location") && payload.get("location") != null) {
-            c.setLocation(String.valueOf(payload.get("location")));
-        }
-        if (payload.containsKey("description") && payload.get("description") != null) {
-            c.setDescription(String.valueOf(payload.get("description")));
-        }
-        if (payload.containsKey("website") && payload.get("website") != null) {
-            c.setWebsite(String.valueOf(payload.get("website")));
+        if (payload.containsKey("name") && payload.get("name") != null) c.setName(String.valueOf(payload.get("name")));
+        if (payload.containsKey("logo") && payload.get("logo") != null) c.setLogoUrl(String.valueOf(payload.get("logo")));
+        if (payload.containsKey("location") && payload.get("location") != null) c.setLocation(String.valueOf(payload.get("location")));
+        if (payload.containsKey("description") && payload.get("description") != null) c.setDescription(String.valueOf(payload.get("description")));
+        if (payload.containsKey("website") && payload.get("website") != null) c.setWebsite(String.valueOf(payload.get("website")));
+        if (payload.containsKey("cover") && payload.get("cover") != null) {
+            String value = String.valueOf(payload.get("cover"));
+            if (value.startsWith("data:image/")) {
+                try {
+                    int comma = value.indexOf(',');
+                    if (comma < 0) return ResponseEntity.badRequest().build();
+                    String meta = value.substring(0, comma).toLowerCase(Locale.ROOT);
+                    String ext = meta.contains("image/png") ? ".png" : meta.contains("image/webp") ? ".webp"
+                            : (meta.contains("image/jpeg") || meta.contains("image/jpg")) ? ".jpg" : null;
+                    if (ext == null) return ResponseEntity.badRequest().build();
+                    byte[] bytes = Base64.getDecoder().decode(value.substring(comma + 1));
+                    if (bytes.length > 10 * 1024 * 1024) return ResponseEntity.status(413).build();
+                    Path dir = Paths.get(uploadDir, "company-covers").toAbsolutePath().normalize();
+                    Files.createDirectories(dir);
+                    String filename = "company-" + id + "-" + UUID.randomUUID() + ext;
+                    Files.write(dir.resolve(filename), bytes);
+                    c.setCoverUrl("/files/company-covers/" + filename);
+                } catch (IllegalArgumentException | java.io.IOException ex) {
+                    return ResponseEntity.badRequest().build();
+                }
+            } else if (value.startsWith("/files/") || value.startsWith("https://") || value.startsWith("http://")) {
+                c.setCoverUrl(value);
+            } else {
+                return ResponseEntity.badRequest().build();
+            }
+        } else if (payload.containsKey("cover")) {
+            c.setCoverUrl(null);
         }
 
         Company saved = companyRepository.save(c);
-        List<Job> cJobs = jobRepository.findByCompanyId(saved.getId());
-        return ResponseEntity.ok(mapToResponse(saved, cJobs));
+        return ResponseEntity.ok(mapToResponse(saved, jobRepository.findByCompanyId(saved.getId())));
     }
 }

@@ -94,13 +94,20 @@ export default function CompanyProfile() {
 
   const handleImageUpload = (field, e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({ ...prev, [field]: reader.result }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      showToast('error', 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.');
+      e.target.value = '';
+      return;
     }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('error', 'Ảnh bìa không được vượt quá 10 MB.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => setFormData((prev) => ({ ...prev, [field]: reader.result }));
+    reader.readAsDataURL(file);
   };
 
   const handleAddPhoto = (e) => {
