@@ -101,6 +101,18 @@ export default function DashboardLayout() {
               <span>Tin tuyển dụng đã đăng</span>
             </NavLink>
 
+            <NavLink
+              to="/employer/company-profile"
+              className={({ isActive }) =>
+                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
+                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
+                }`
+              }
+            >
+              <FaBuilding size={16} />
+              <span>Hồ sơ công ty</span>
+            </NavLink>
+
             <div className="border-top my-2 pt-2">
               <NavLink
                 to="/jobs"

@@ -2,11 +2,29 @@ import mockCompanies from '../mock/companies.js';
 
 const companyApi = {
   getCompanies: async () => {
-    return mockCompanies;
+    try {
+      const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
+      return mockCompanies.map((c) => (custom[c.id] ? { ...c, ...custom[c.id] } : c));
+    } catch {
+      return mockCompanies;
+    }
   },
 
   getCompanyDetail: async (id) => {
-    return mockCompanies.find((c) => String(c.id) === String(id)) || null;
+    const list = await companyApi.getCompanies();
+    return list.find((c) => String(c.id) === String(id)) || null;
+  },
+
+  updateCompanyProfile: async (id, data) => {
+    try {
+      const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
+      custom[id] = { ...(custom[id] || {}), ...data };
+      localStorage.setItem('jn_custom_companies', JSON.stringify(custom));
+      window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data } }));
+      return { success: true, company: { ...(await companyApi.getCompanyDetail(id)), ...data } };
+    } catch (err) {
+      return { success: false, error: err.message };
+    }
   },
 
   getFollowedIds: () => {

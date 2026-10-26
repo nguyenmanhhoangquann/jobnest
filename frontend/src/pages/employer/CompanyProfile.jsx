@@ -1,0 +1,360 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
+import companyApi from '../../api/companyApi.js';
+import { FaBuilding, FaGlobe, FaMapMarkerAlt, FaUsers, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+
+export default function CompanyProfile() {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
+
+  // Default to company id 1 (or matched by name/user id)
+  const [companyId, setCompanyId] = useState(1);
+  const [formData, setFormData] = useState({
+    name: '',
+    shortName: '',
+    industry: '',
+    size: '',
+    location: '',
+    website: '',
+    description: '',
+    logo: '',
+    cover: '',
+    techStack: 'Java, Spring Boot, React, TypeScript, MySQL, Docker',
+  });
+
+  useEffect(() => {
+    async function loadProfile() {
+      setLoading(true);
+      const companies = await companyApi.getCompanies();
+      // Match employer's company by name or fallback to company 1 (FPT / Tech)
+      const userCompName = (user?.companyName || '').toLowerCase();
+      const matched = companies.find((c) => 
+        (c.name && c.name.toLowerCase().includes(userCompName)) ||
+        (c.shortName && c.shortName.toLowerCase().includes(userCompName))
+      ) || companies[0];
+
+      if (matched) {
+        setCompanyId(matched.id);
+        setFormData({
+          name: matched.name || '',
+          shortName: matched.shortName || '',
+          industry: matched.industry || 'IT - Phần mềm / Viễn thông',
+          size: matched.size || '1.000 - 5.000 nhân viên',
+          location: matched.location || 'Hà Nội & TP. Hồ Chí Minh',
+          website: matched.website || 'https://jobnest.vn',
+          description: matched.description || '',
+          logo: matched.logo || '',
+          cover: matched.cover || '',
+          techStack: matched.skills ? matched.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker',
+        });
+      }
+      setLoading(false);
+    }
+    loadProfile();
+  }, [user]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleImageUpload = (field, e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({ ...prev, [field]: reader.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setSavedSuccess(false);
+
+    const skillsArray = formData.techStack
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const updatePayload = {
+      ...formData,
+      skills: skillsArray,
+    };
+
+    const res = await companyApi.updateCompanyProfile(companyId, updatePayload);
+    setSaving(false);
+    if (res.success) {
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 4000);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="text-center py-5">
+        <div className="spinner-border text-primary" role="status" />
+        <p className="text-muted mt-2">Đang tải hồ sơ thương hiệu...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container-fluid p-0" style={{ maxWidth: '1000px' }}>
+      <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div>
+          <h4 className="fw-bold mb-1 d-flex align-items-center gap-2">
+            <FaBuilding className="text-primary" /> Quản trị Hồ sơ Thương hiệu Doanh nghiệp
+          </h4>
+          <p className="text-muted small mb-0">
+            Thông tin này hiển thị công khai trên trang chi tiết công ty <code>/companies</code> và các thẻ việc làm.
+          </p>
+        </div>
+        <Link
+          to={`/companies`}
+          target="_blank"
+          className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+          style={{ borderRadius: '6px' }}
+        >
+          <span>Xem trang công ty</span>
+          <FaExternalLinkAlt size={12} />
+        </Link>
+      </div>
+
+      {savedSuccess && (
+        <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-4" style={{ borderRadius: '6px' }}>
+          <FaCheckCircle className="text-success fs-5" />
+          <div>
+            <strong>Lưu thành công!</strong> Hồ sơ công ty và nhận diện thương hiệu đã được cập nhật đồng bộ.
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        {/* Card: Ảnh bìa & Logo */}
+        <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px', overflow: 'hidden' }}>
+          <div className="card-header bg-white py-3 border-bottom">
+            <strong className="text-dark">Nhận diện hình ảnh (Cover Banner & Logo)</strong>
+          </div>
+          <div className="card-body p-4">
+            {/* Banner Preview */}
+            <div className="mb-4 position-relative">
+              <label className="form-label fw-semibold small text-muted">Ảnh bìa toàn cảnh (Panoramic Cover Banner - 1200x400):</label>
+              <div
+                style={{
+                  height: '200px',
+                  width: '100%',
+                  borderRadius: '6px',
+                  backgroundImage: `url('${formData.cover || '/images/companies/covers/fpt-cover.jpg'}')`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  border: '1px solid #e2e8f0',
+                  position: 'relative',
+                }}
+              >
+                <label
+                  className="btn btn-sm btn-light position-absolute bottom-0 end-0 m-3 shadow-sm d-inline-flex align-items-center gap-1"
+                  style={{ borderRadius: '6px', cursor: 'pointer' }}
+                >
+                  <FaCamera /> Thay đổi ảnh bìa
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => handleImageUpload('cover', e)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Logo Preview & URL */}
+            <div className="d-flex align-items-center gap-4 flex-wrap">
+              <div
+                className="bg-white border rounded d-flex align-items-center justify-content-center p-2"
+                style={{ width: '96px', height: '96px', borderRadius: '8px' }}
+              >
+                <img
+                  src={formData.logo || '/images/companies/fpt.png'}
+                  alt="Logo"
+                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                  onError={(e) => {
+                    e.target.src = '/images/companies/fpt.png';
+                  }}
+                />
+              </div>
+              <div className="flex-grow-1">
+                <label className="form-label fw-semibold small text-muted">Tải lên Logo doanh nghiệp:</label>
+                <div className="d-flex gap-2">
+                  <label className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" style={{ borderRadius: '6px' }}>
+                    <FaImage /> Chọn tệp ảnh logo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => handleImageUpload('logo', e)}
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    name="logo"
+                    className="form-control form-control-sm"
+                    style={{ borderRadius: '6px' }}
+                    placeholder="Hoặc nhập đường dẫn ảnh logo URL..."
+                    value={formData.logo}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Card: Thông tin cơ bản */}
+        <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px' }}>
+          <div className="card-header bg-white py-3 border-bottom">
+            <strong className="text-dark">Thông tin chung & Trụ sở</strong>
+          </div>
+          <div className="card-body p-4">
+            <div className="row g-3">
+              <div className="col-md-8">
+                <label className="form-label fw-semibold small">Tên đầy đủ công ty / Tập đoàn:</label>
+                <input
+                  type="text"
+                  name="name"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-semibold small">Tên viết tắt (Brand Short Name):</label>
+                <input
+                  type="text"
+                  name="shortName"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.shortName}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <label className="form-label fw-semibold small">Lĩnh vực hoạt động:</label>
+                <input
+                  type="text"
+                  name="industry"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.industry}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-semibold small">Quy mô nhân sự:</label>
+                <select
+                  name="size"
+                  className="form-select form-select-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.size}
+                  onChange={handleChange}
+                >
+                  <option value="10 - 50 nhân sự">10 - 50 nhân sự</option>
+                  <option value="50 - 200 nhân sự">50 - 200 nhân sự</option>
+                  <option value="500 - 1.000 nhân sự">500 - 1.000 nhân sự</option>
+                  <option value="1.000 - 5.000 nhân sự">1.000 - 5.000 nhân sự</option>
+                  <option value="10.000+ nhân sự">10.000+ nhân sự</option>
+                </select>
+              </div>
+              <div className="col-md-4">
+                <label className="form-label fw-semibold small">Website chính thức:</label>
+                <input
+                  type="url"
+                  name="website"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.website}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="col-12">
+                <label className="form-label fw-semibold small">
+                  Địa chỉ trụ sở chính (Hiển thị định vị ghim Google Maps):
+                </label>
+                <div className="input-group input-group-sm">
+                  <span className="input-group-text bg-white">
+                    <FaMapMarkerAlt className="text-danger" />
+                  </span>
+                  <input
+                    type="text"
+                    name="location"
+                    className="form-control"
+                    style={{ borderRadius: '0 6px 6px 0' }}
+                    required
+                    placeholder="VD: Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội"
+                    value={formData.location}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="col-12">
+                <label className="form-label fw-semibold small">Công nghệ sử dụng (Tech Stack - Ngăn cách bởi dấu phẩy):</label>
+                <input
+                  type="text"
+                  name="techStack"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  placeholder="Java, Spring Boot, React, TypeScript, Docker, Kubernetes..."
+                  value={formData.techStack}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="col-12">
+                <label className="form-label fw-semibold small">Giới thiệu văn hóa & Sứ mệnh doanh nghiệp:</label>
+                <textarea
+                  name="description"
+                  rows={4}
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  value={formData.description}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Nút Submit */}
+        <div className="d-flex justify-content-end gap-2 pb-5">
+          <button
+            type="submit"
+            className="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2"
+            style={{ borderRadius: '6px', fontWeight: 600 }}
+            disabled={saving}
+          >
+            {saving ? (
+              <>
+                <span className="spinner-border spinner-border-sm" />
+                <span>Đang lưu...</span>
+              </>
+            ) : (
+              <>
+                <FaSave />
+                <span>Lưu thông tin hồ sơ</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

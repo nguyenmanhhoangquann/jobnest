@@ -15,6 +15,7 @@ import EmployerDashboard from './pages/employer/EmployerDashboard.jsx';
 import PostJob from './pages/employer/PostJob.jsx';
 import ReceivedApplications from './pages/employer/ReceivedApplications.jsx';
 import EmployerJobs from './pages/employer/EmployerJobs.jsx';
+import CompanyProfile from './pages/employer/CompanyProfile.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import Companies from './pages/Companies.jsx';
 import Blog from './pages/Blog.jsx';
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="edit-job/:id" element={<PostJob />} />
             <Route path="applications" element={<ReceivedApplications />} />
             <Route path="jobs" element={<EmployerJobs />} />
+            <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
 
           {/* Tuyến đường giao diện chính (CANDIDATE & Khách) */}

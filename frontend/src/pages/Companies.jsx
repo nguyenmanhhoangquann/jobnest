@@ -665,7 +665,20 @@ export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
-  const [companiesList] = useState(mockCompanies);
+  const [companiesList, setCompaniesList] = useState(mockCompanies);
+
+  useEffect(() => {
+    async function fetchDynamicCompanies() {
+      const dynamicList = await companyApi.getCompanies();
+      if (dynamicList && dynamicList.length > 0) {
+        setCompaniesList(dynamicList);
+      }
+    }
+    fetchDynamicCompanies();
+    const handleUpdate = () => fetchDynamicCompanies();
+    window.addEventListener('company-profile-updated', handleUpdate);
+    return () => window.removeEventListener('company-profile-updated', handleUpdate);
+  }, []);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
   const [selectedDept, setSelectedDept] = useState(null);
