@@ -1227,27 +1227,36 @@ export default function Companies() {
         },
       ];
     } else {
-      // Các công ty khác: Tự động gán bộ sưu tập 3 ảnh văn phòng tương ứng ngành nghề & ảnh bìa công ty
+      // Các công ty khác: Tự động tổng hợp bộ 4 ảnh chân thực (Ảnh bìa, không gian mở, phòng họp chuyên môn, khuôn viên làm việc)
       companyVideo = null;
-      const cCover = selectedCompany.cover || companyTheme.coverPhoto || '/images/companies/covers/fpt-cover.jpg';
+      const cCover = selectedCompany.cover || companyTheme.coverPhoto || '/images/companies/covers/company-1-cover.jpg';
+      const cLogo = resolveCompanyLogo(selectedCompany);
+      const cName = selectedCompany.shortName || selectedCompany.name;
+
       galleryPhotos = [
         {
           url: cCover,
-          title: `Trụ sở làm việc chính tại ${selectedCompany.shortName || selectedCompany.name}`,
-          desc: `Cơ sở vật chất hiện đại, đáp ứng tiêu chuẩn làm việc chuyên nghiệp của ${selectedCompany.shortName || selectedCompany.name}`,
+          title: `Trụ sở & Không gian làm việc chính tại ${cName}`,
+          desc: `Cơ sở vật chất hiện đại, đáp ứng tiêu chuẩn làm việc chuyên nghiệp của ${cName}`,
           category: 'Trụ sở chính',
         },
         {
           url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Không gian làm việc & Phòng họp trao đổi chuyên môn',
-          desc: 'Thiết kế mở, tối ưu hóa sự phối hợp giữa các đội ngũ dự án',
-          category: 'Văn phòng mở',
+          title: `Khu vực làm việc mở & Trao đổi nhóm tại ${cName}`,
+          desc: 'Thiết kế không gian mở linh hoạt, tối ưu sự tương tác và sáng tạo trong công việc',
+          category: 'Văn phòng làm việc',
         },
         {
           url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Khu vực kết nối & Tiện ích nội bộ doanh nghiệp',
-          desc: 'Môi trường làm việc năng động, gắn kết nhân sự và khuyến khích đổi mới sáng tạo',
-          category: 'Văn hóa & Tiện ích',
+          title: `Phòng họp & Hội thảo chuyên môn của ${cName}`,
+          desc: 'Trang thiết bị hiện đại phục vụ các buổi họp chiến lược và trao đổi dự án',
+          category: 'Phòng họp & Hội thảo',
+        },
+        {
+          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
+          title: `Khu vực giải trí, Pantry & Văn hóa kết nối tại ${cName}`,
+          desc: 'Môi trường làm việc thân thiện, chăm sóc sức khỏe và cân bằng công việc cho nhân sự',
+          category: 'Tiện ích & Văn hóa',
         },
       ];
     }
@@ -1259,13 +1268,24 @@ export default function Companies() {
       selectedCompany.coverImage ||
       '/images/companies/covers/fpt-cover.jpg';
 
-    // Danh sách ngành nghề thực tế
-    const industryTags = [
-      selectedCompany.industry || 'IT - Phần mềm',
-      extras.ownership || 'Tập đoàn Công nghệ',
-      selectedCompany.size || '10.000+ nhân sự',
-      'Doanh nghiệp đã xác thực',
-    ];
+    // Địa chỉ Google Maps chuẩn xác: ưu tiên address cụ thể > location chi tiết của việc làm > location công ty
+    const jobSpecificLocation =
+      jobsList && jobsList[0] && jobsList[0].location ? jobsList[0].location : null;
+
+    const preciseQueryLocation =
+      selectedCompany.address ||
+      companyTheme.address ||
+      (officeSites[0] && officeSites[0].address) ||
+      (jobSpecificLocation ? `${jobSpecificLocation}, Việt Nam` : null) ||
+      (selectedCompany.location ? `${selectedCompany.location}, Việt Nam` : 'Hà Nội, Việt Nam');
+
+    const preciseDisplayAddress =
+      selectedCompany.address ||
+      companyTheme.address ||
+      (officeSites[0] && officeSites[0].address) ||
+      jobSpecificLocation ||
+      selectedCompany.location ||
+      'Trụ sở chính làm việc';
 
     // Danh sách phòng ban tuyển dụng tính toán trực tiếp từ jobsList thực tế 100%
     const deptCounts = {};
@@ -1924,7 +1944,9 @@ export default function Companies() {
                       />
                       <div className="mccain-gallery-overlay">
                         <FaImage size={20} />
-                        <span className="mccain-gallery-text">XEM BỘ SƯU TẬP ẢNH (3 ẢNH)</span>
+                        <span className="mccain-gallery-text">
+                          XEM BỘ SƯU TẬP ẢNH ({galleryPhotos.length} ẢNH)
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1949,7 +1971,9 @@ export default function Companies() {
                     />
                     <div className="mccain-gallery-overlay">
                       <FaImage size={22} />
-                      <span className="mccain-gallery-text">XEM BỘ SƯU TẬP ẢNH (3 ẢNH)</span>
+                      <span className="mccain-gallery-text">
+                        XEM BỘ SƯU TẬP ẢNH ({galleryPhotos.length} ẢNH)
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -2051,7 +2075,7 @@ export default function Companies() {
                     <iframe
                       title="Bản đồ vị trí trụ sở"
                       src={`https://www.google.com/maps?q=${encodeURIComponent(
-                        companyTheme.address || companyTheme.location || selectedCompany.address || (officeSites[0] && officeSites[0].address) || 'Hà Nội'
+                        `${selectedCompany.name}, ${preciseQueryLocation}`
                       )}&output=embed`}
                       className="builtin-map-iframe"
                       loading="lazy"
@@ -2065,7 +2089,7 @@ export default function Companies() {
                       </div>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          companyTheme.address || companyTheme.location || selectedCompany.address || (officeSites[0] && officeSites[0].address) || 'Hà Nội'
+                          `${selectedCompany.name}, ${preciseQueryLocation}`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
@@ -2083,7 +2107,7 @@ export default function Companies() {
                       </a>
                     </div>
                     <div className="text-muted small mt-1">
-                      📍 {companyTheme.address || companyTheme.location || selectedCompany.address || officeSites[0]?.address} • {officeSites[0]?.meta || 'Trụ sở chính làm việc'}
+                      📍 {preciseDisplayAddress} • {officeSites[0]?.meta || 'Trụ sở chính làm việc'}
                     </div>
                   </div>
                 </div>

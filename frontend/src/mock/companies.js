@@ -2283,16 +2283,17 @@ export const mockCompanies = [
   {
     "id": 84,
     "name": "CÔNG TY CỔ PHẦN CÔNG NGHỆ SỐ VCI",
-    "shortName": "CÔNG TY",
-    "slug": "company-85",
-    "industry": "Công nghệ thông tin",
+    "shortName": "VCI Technology",
+    "slug": "vci-technology",
+    "industry": "Công nghệ thông tin & Chuyển đổi số",
     "logo": "/images/companies/vci-real.jpg",
     "cover": "/images/companies/covers/company-84-cover.jpg",
-    "location": "Hà Nội",
+    "location": "Cầu Giấy, Hà Nội",
+    "address": "Tầng 2, Nhà D, Tòa nhà Vinaconex 1, 289A Khuất Duy Tiến, P. Trung Hòa, Q. Cầu Giấy, Hà Nội",
     "size": "500 - 1.000 nhân sự",
-    "website": "https://jobnest.vn",
+    "website": "https://vcitech.vn",
     "verified": true,
-    "description": "Doanh nghiệp uy tín hàng đầu, kiến tạo môi trường làm việc chuyên nghiệp chuẩn quốc tế.",
+    "description": "Doanh nghiệp uy tín hàng đầu kiến tạo giải pháp chuyển đổi số, phát triển phần mềm và dịch vụ công nghệ cao.",
     "jobs": [
       {
         "id": 173,
