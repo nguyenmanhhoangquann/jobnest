@@ -1,6 +1,6 @@
 import axiosClient from './axiosClient.js';
 
-const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) === 'true';
+const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
 let mockNotifs = [
   { id: 1, content: 'Hồ sơ ứng tuyển cho vị trí "Senior Fullstack Developer" tại FPT Software đã được chuyển sang trạng thái Đã xem.', isRead: false, createdAt: '2026-10-14T08:00:00' },

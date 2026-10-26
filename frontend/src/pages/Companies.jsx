@@ -690,8 +690,43 @@ export default function Companies() {
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
 
   const filteredTechStack = useMemo(() => {
+    // 1. Nếu công ty hiện tại có techStack tùy chỉnh từ NTD
+    const customStackStr = selectedCompany?.techStack || (selectedCompany?.skills ? selectedCompany.skills.join(', ') : '');
+    
+    if (customStackStr && customStackStr.trim().length > 0) {
+      const selectedNames = customStackStr.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+      
+      // Lọc các công nghệ khớp với danh mục kho có sẵn
+      const matchedFromCatalog = COMPANY_TECH_STACK.filter(
+        (t) => selectedNames.some((n) => n === t.name.toLowerCase()) && t.pillar === techPillar
+      );
+
+      // Nếu ở tab ENGINEERING, gom thêm cả các công nghệ gõ tay bổ sung ngoài kho
+      if (techPillar === 'ENGINEERING') {
+        const extraNames = selectedCompany.techStack
+          ? selectedCompany.techStack
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .filter((name) => !COMPANY_TECH_STACK.some((cat) => cat.name.toLowerCase() === name.toLowerCase()))
+          : [];
+
+        const extraTechs = extraNames.map((name) => ({
+          name,
+          category: 'CUSTOM / OTHER',
+          pillar: 'ENGINEERING',
+          logo: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0033A0&color=fff&size=64&bold=true`,
+        }));
+
+        return [...matchedFromCatalog, ...extraTechs];
+      }
+
+      return matchedFromCatalog;
+    }
+
+    // 2. Mặc định fallback nếu công ty chưa cấu hình riêng
     return COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar);
-  }, [techPillar]);
+  }, [techPillar, selectedCompany]);
 
   const handleScrollToSection = (tabKey, elementId) => {
     setCompanyTab(tabKey);
@@ -2076,34 +2111,40 @@ export default function Companies() {
               </div>
 
               {/* Lưới Tech Stack Card với Logo chính hãng và phân loại */}
-              <div className="builtin-tech-grid">
-                {filteredTechStack.map((tech, tIdx) => (
-                  <div key={tIdx} className="builtin-tech-card">
-                    <div className="builtin-tech-logo-wrap">
-                      <img
-                        src={tech.logo}
-                        alt={tech.name}
-                        className="builtin-tech-logo-img"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          if (e.currentTarget.nextElementSibling) {
-                            e.currentTarget.nextElementSibling.style.display = 'flex';
-                          }
-                        }}
-                      />
-                      <div className="builtin-tech-fallback-icon">
-                        {tech.name.charAt(0)}
+              {filteredTechStack.length === 0 ? (
+                <div className="p-4 text-center text-muted bg-light rounded border">
+                  Chưa có công nghệ nào thuộc phân loại này được chọn.
+                </div>
+              ) : (
+                <div className="builtin-tech-grid">
+                  {filteredTechStack.map((tech, tIdx) => (
+                    <div key={tIdx} className="builtin-tech-card">
+                      <div className="builtin-tech-logo-wrap">
+                        <img
+                          src={tech.logo}
+                          alt={tech.name}
+                          className="builtin-tech-logo-img"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            if (e.currentTarget.nextElementSibling) {
+                              e.currentTarget.nextElementSibling.style.display = 'flex';
+                            }
+                          }}
+                        />
+                        <div className="builtin-tech-fallback-icon">
+                          {tech.name.charAt(0)}
+                        </div>
+                      </div>
+                      <div className="builtin-tech-info">
+                        <div className="builtin-tech-name" title={tech.name}>
+                          {tech.name}
+                        </div>
+                        <div className="builtin-tech-category">{tech.category}</div>
                       </div>
                     </div>
-                    <div className="builtin-tech-info">
-                      <div className="builtin-tech-name" title={tech.name}>
-                        {tech.name}
-                      </div>
-                      <div className="builtin-tech-category">{tech.category}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

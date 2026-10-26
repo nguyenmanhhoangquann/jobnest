@@ -1,6 +1,6 @@
 import axiosClient from './axiosClient.js';
 
-const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) === 'true';
+const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
 export const adminApi = {
   getStats: async () => {
