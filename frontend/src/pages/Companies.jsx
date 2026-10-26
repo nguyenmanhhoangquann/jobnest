@@ -514,8 +514,6 @@ export default function Companies() {
   const [companiesList] = useState(mockCompanies);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
-  const [expandedFaq, setExpandedFaq] = useState(0);
-  const [officeSlide, setOfficeSlide] = useState(0);
   const [selectedDept, setSelectedDept] = useState(null);
   const [techPillar, setTechPillar] = useState('ENGINEERING');
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -1040,17 +1038,28 @@ export default function Companies() {
     return (
       <div className="mccain-page-root">
         <div className="container" style={{ maxWidth: '1280px' }}>
-          {/* Breadcrumb nhẹ nhàng */}
-          <div className="d-flex align-items-center gap-2 mb-3 text-muted small">
+          {/* Breadcrumb & Nút chia sẻ */}
+          <div className="d-flex align-items-center justify-content-between mb-3 text-muted small flex-wrap gap-2">
+            <div className="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                className="btn btn-link text-decoration-none p-0 text-muted small fw-semibold"
+                onClick={() => setSearchParams({})}
+              >
+                Danh sách công ty
+              </button>
+              <span>›</span>
+              <span className="text-secondary">{selectedCompany.shortName || selectedCompany.name}</span>
+            </div>
             <button
               type="button"
-              className="btn btn-link text-decoration-none p-0 text-muted small fw-semibold"
-              onClick={() => setSearchParams({})}
+              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 py-1 px-3 rounded-pill"
+              onClick={handleShare}
+              title="Chia sẻ liên kết công ty"
             >
-              Danh sách công ty
+              <FaShareAlt size={11} />
+              <span style={{ fontSize: '12px' }}>Chia sẻ</span>
             </button>
-            <span>›</span>
-            <span className="text-secondary">{selectedCompany.shortName || selectedCompany.name}</span>
           </div>
 
           <div className="row g-4">

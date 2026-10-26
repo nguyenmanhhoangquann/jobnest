@@ -1,4 +1,3 @@
-import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
 const companyApi = {
