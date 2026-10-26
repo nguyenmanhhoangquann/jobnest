@@ -274,8 +274,10 @@ public class CompanyController {
             }
         }
         if (payload.containsKey("logo") && payload.get("logo") != null) {
-            String logoValue = String.valueOf(payload.get("logo"));
-            if (logoValue.startsWith("data:image/")) {
+            String logoValue = String.valueOf(payload.get("logo")).trim();
+            if (logoValue.isEmpty()) {
+                c.setLogoUrl(null);
+            } else if (logoValue.startsWith("data:image/")) {
                 try {
                     int comma = logoValue.indexOf(',');
                     if (comma < 0) return ResponseEntity.badRequest().build();
