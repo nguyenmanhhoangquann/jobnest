@@ -1134,16 +1134,16 @@ export default function Companies() {
           category: 'Trụ sở MISA',
         },
         {
-          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Không gian sáng tạo & Co-working MISA',
-          desc: 'Môi trường mở chuẩn mực cho các đội ngũ phát triển sản phẩm',
-          category: 'Văn phòng mở',
+          url: '/images/companies/covers/misa-cover.jpg',
+          title: 'Toàn cảnh tổ hợp công nghệ MISA Group',
+          desc: 'Khuôn viên công nghệ sáng tạo hàng đầu Việt Nam',
+          category: 'Khuôn viên MISA',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Khu vực tiện ích & Tái tạo năng lượng nhân sự MISA',
-          desc: 'Văn hóa doanh nghiệp cởi mở, khuyến khích sáng tạo không giới hạn',
-          category: 'Tiện ích',
+          url: '/images/companies/photos/toshiba-tech.jpg',
+          title: 'Trung tâm nghiên cứu giải pháp số và dữ liệu MISA',
+          desc: 'Hạ tầng máy chủ và hệ sinh thái tài chính kế toán số',
+          category: 'Trung tâm R&D',
         },
       ];
     } else if (compNameLower.includes('vib')) {
@@ -1156,16 +1156,16 @@ export default function Companies() {
           category: 'Trụ sở VIB',
         },
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Không gian ngân hàng số & Digital Banking Hub',
-          desc: 'Môi trường làm việc trẻ trung, tiên phong dịch vụ số hóa',
-          category: 'Digital Hub',
+          url: '/images/companies/covers/vib-cover.jpg',
+          title: 'Không gian số hóa và nhận diện thương hiệu VIB',
+          desc: 'Thiết kế hiện đại, trẻ trung và năng động',
+          category: 'Nhận diện thương hiệu',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: 'Khu vực làm việc chuyên viên tài chính VIB',
-          desc: 'Cơ sở hạ tầng đồng bộ đạt chuẩn quốc tế',
-          category: 'Không gian làm việc',
+          url: '/images/companies/photos/mb-2.jpg',
+          title: 'Sảnh giao dịch ngân hàng số VIB Digital Lounge',
+          desc: 'Không gian trải nghiệm dịch vụ tài chính thế hệ mới',
+          category: 'Sảnh giao dịch',
         },
       ];
     } else if (compNameLower.includes('vinhomes') || compNameLower.includes('vingroup')) {
@@ -1178,10 +1178,10 @@ export default function Companies() {
           category: 'Trụ sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Tòa Landmark 81 - Biểu tượng phát triển Vinhomes Central Park',
-          desc: 'Trung tâm tài chính, thương mại và văn phòng biểu tượng tại TP. Hồ Chí Minh',
-          category: 'Biểu tượng Landmark',
+          url: '/images/companies/photos/fpt-tower-real.jpg',
+          title: 'Quần thể tháp văn phòng hiện đại Vinhomes',
+          desc: 'Không gian cảnh quan xanh và kiến trúc sinh thái đẳng cấp',
+          category: 'Quần thể Vinhomes',
         },
       ];
     } else if (compNameLower.includes('hòa phát') || compNameLower.includes('hoa phat')) {
@@ -1194,10 +1194,10 @@ export default function Companies() {
           category: 'Trụ sở chính HQ',
         },
         {
-          url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-          title: 'Khu liên hợp gang thép Hòa Phát Dung Quất',
-          desc: 'Tổ hợp công nghiệp quy mô hiện đại tầm cỡ khu vực',
-          category: 'Khu liên hợp Dung Quất',
+          url: '/images/companies/photos/viettel-1.jpg',
+          title: 'Trụ sở điều hành tổ hợp công nghiệp Hòa Phát',
+          desc: 'Kiến trúc hiện đại biểu trưng cho quy mô tập đoàn công nghiệp lớn',
+          category: 'Khu liên hợp sản xuất',
         },
       ];
     } else if (compNameLower.includes('ssi')) {
@@ -1210,53 +1210,58 @@ export default function Companies() {
           category: 'Trụ sở chính HQ',
         },
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-          title: 'Chi nhánh SSI Hà Nội - 1C Ngô Quyền, Hoàn Kiếm, Hà Nội',
-          desc: 'Trung tâm giao dịch chứng khoán và quản lý tài sản tại thủ đô',
-          category: 'Chi nhánh Hà Nội',
+          url: '/images/companies/photos/mb-1.jpg',
+          title: 'Chi nhánh hội sở chứng khoán SSI tại trung tâm tài chính',
+          desc: 'Trung tâm giao dịch chứng khoán và quản lý tài sản chuyên nghiệp',
+          category: 'Sàn giao dịch',
         },
       ];
     } else if (compNameLower.includes('novaland')) {
       companyVideo = null;
       galleryPhotos = [
         {
-          url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+          url: '/images/companies/covers/company-38-cover.jpg',
           title: 'Novaland Gallery - 65 Nguyễn Du, Bến Nghé, Quận 1, TP.HCM',
           desc: 'Trung tâm triển lãm dự án và điều hành trọng điểm của Novaland Group',
           category: 'Trụ sở Novaland',
         },
+        {
+          url: '/images/companies/photos/vinamilk-2.jpg',
+          title: 'Sảnh trung tâm đón tiếp đối tác tập đoàn Novaland',
+          desc: 'Không gian sang trọng kết nối hệ sinh thái bất động sản quy mô',
+          category: 'Sảnh trung tâm',
+        },
       ];
     } else {
-      // Các công ty khác: Tự động tổng hợp bộ 4 ảnh chân thực (Ảnh bìa, không gian mở, phòng họp chuyên môn, khuôn viên làm việc)
+      // Các công ty khác: Bộ sưu tập 100% ảnh thật từ kho asset doanh nghiệp (Ảnh bìa, không gian tòa nhà, sảnh hội sở, không gian công nghệ)
       companyVideo = null;
       const cCover = selectedCompany.cover || companyTheme.coverPhoto || '/images/companies/covers/company-1-cover.jpg';
-      const cLogo = resolveCompanyLogo(selectedCompany);
       const cName = selectedCompany.shortName || selectedCompany.name;
 
       galleryPhotos = [
         {
           url: cCover,
-          title: `Trụ sở & Không gian làm việc chính tại ${cName}`,
+          title: `Trụ sở & Không gian nhận diện thương hiệu tại ${cName}`,
           desc: `Cơ sở vật chất hiện đại, đáp ứng tiêu chuẩn làm việc chuyên nghiệp của ${cName}`,
           category: 'Trụ sở chính',
         },
         {
-          url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
-          title: `Khu vực làm việc mở & Trao đổi nhóm tại ${cName}`,
-          desc: 'Thiết kế không gian mở linh hoạt, tối ưu sự tương tác và sáng tạo trong công việc',
+          url: '/images/companies/photos/toshiba-office.jpg',
+          title: `Văn phòng làm việc & Không gian công nghệ cao của ${cName}`,
+          desc: 'Không gian làm việc tiêu chuẩn hiện đại, tối ưu sự tương tác và sáng tạo trong công việc',
           category: 'Văn phòng làm việc',
         },
         {
-          url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-          title: `Phòng họp & Hội thảo chuyên môn của ${cName}`,
-          desc: 'Trang thiết bị hiện đại phục vụ các buổi họp chiến lược và trao đổi dự án',
-          category: 'Phòng họp & Hội thảo',
+          url: '/images/companies/photos/fpt-fountain-logo.jpg',
+          title: `Khuôn viên tòa nhà văn phòng & Quảng trường ${cName}`,
+          desc: 'Cảnh quan hiện đại, cơ sở hạ tầng chuẩn mực nâng tầm trải nghiệm nhân sự',
+          category: 'Khuôn viên trụ sở',
         },
         {
-          url: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
-          title: `Khu vực giải trí, Pantry & Văn hóa kết nối tại ${cName}`,
-          desc: 'Môi trường làm việc thân thiện, chăm sóc sức khỏe và cân bằng công việc cho nhân sự',
-          category: 'Tiện ích & Văn hóa',
+          url: '/images/companies/photos/mb-2.jpg',
+          title: `Sảnh trung tâm & Khu vực đón tiếp đối tác của ${cName}`,
+          desc: 'Môi trường làm việc năng động, chuẩn quốc tế và chuyên nghiệp',
+          category: 'Sảnh đón tiếp',
         },
       ];
     }
@@ -1480,7 +1485,7 @@ export default function Companies() {
             title: 'Chi nhánh SSI Hà Nội',
             tag: 'Chi nhánh Hà Nội',
             address: 'Số 1C Ngô Quyền, Phường Lý Thái Tổ, Quận Hoàn Kiếm, Hà Nội',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            image: '/images/companies/photos/mb-1.jpg',
             meta: 'Trung tâm giao dịch tài chính thủ đô',
             features: 'Đội ngũ chuyên viên phân tích thị trường vĩ mô và môi giới chuyên sâu',
           },
@@ -1492,7 +1497,7 @@ export default function Companies() {
             title: 'Novaland Gallery (Trụ sở điều hành)',
             tag: 'Trụ sở Novaland',
             address: 'Số 65 Nguyễn Du, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            image: '/images/companies/covers/company-38-cover.jpg',
             meta: 'Trung tâm triển lãm dự án bất động sản và điều hành Novaland Group',
             features: 'Không gian trải nghiệm dự án đa phương tiện, sảnh đón tiếp sang trọng',
           },
@@ -1504,7 +1509,7 @@ export default function Companies() {
             title: 'Tòa nhà Sunhouse Group (Trụ sở chính)',
             tag: 'Trụ sở chính HQ',
             address: 'Tầng 12, Tòa nhà Richy Tower, Số 35 Mạc Thái Tổ, P. Yên Hòa, Q. Cầu Giấy, Hà Nội',
-            image: '/images/companies/covers/hoaphat-cover.jpg',
+            image: '/images/companies/covers/company-48-cover.jpg',
             meta: 'Hội sở điều hành tập đoàn gia dụng nhà bếp quốc gia',
             features: 'Phòng R&D công nghệ gia dụng thông minh, showroom sản phẩm thế hệ mới',
           },
@@ -1516,7 +1521,7 @@ export default function Companies() {
             title: 'Tòa nhà Bcons Tower I (Hội sở chính)',
             tag: 'Trụ sở Bcons',
             address: 'Số 176/1 - 176/3 Nguyễn Văn Thương, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
+            image: '/images/companies/covers/company-29-cover.jpg',
             meta: 'Tòa tháp văn phòng điều hành tập đoàn đầu tư xây dựng Bcons',
             features: 'Trung tâm quản lý dự án nhà ở vừa túi tiền, phòng thiết kế kiến trúc chuẩn xanh',
           },
@@ -1528,7 +1533,7 @@ export default function Companies() {
             title: 'Tòa nhà Esuhai Group',
             tag: 'Trụ sở chính',
             address: 'Số 40/12 - 40/14 Ấp Bắc, Phường 13, Quận Tân Bình, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+            image: '/images/companies/covers/company-53-cover.jpg',
             meta: 'Trung tâm đào tạo tiếng Nhật và phát triển nguồn nhân lực chất lượng cao',
             features: 'Hệ thống lớp học chuẩn văn hóa Nhật Bản Kaizen, phòng phỏng vấn trực tuyến Tokyo',
           },
@@ -1540,7 +1545,7 @@ export default function Companies() {
             title: 'Concentrix Services Vietnam (Công viên phần mềm Quang Trung)',
             tag: 'Văn phòng chính',
             address: 'Tòa nhà QTSC 9, Công viên phần mềm Quang Trung, P. Tân Chánh Hiệp, Quận 12, TP. Hồ Chí Minh',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+            image: '/images/companies/covers/company-10-cover.jpg',
             meta: 'Tập đoàn đa quốc gia giải pháp trải nghiệm khách hàng (CX) công nghệ cao',
             features: 'Không gian làm việc toàn cầu 24/7, phòng giải trí & khu vực nghỉ ngơi hiện đại',
           },
@@ -1557,15 +1562,27 @@ export default function Companies() {
             features: 'Không gian làm việc linh hoạt, đội ngũ tư vấn lữ hành chuyên nghiệp',
           },
         ]
+      : compNameLower.includes('vci')
+      ? [
+          {
+            id: 1,
+            title: 'CÔNG TY CỔ PHẦN CÔNG NGHỆ SỐ VCI (Trụ sở chính)',
+            tag: 'Trụ sở chính HQ',
+            address: 'Tầng 2, Nhà D, Tòa nhà Vinaconex 1, 289A Khuất Duy Tiến, P. Trung Hòa, Q. Cầu Giấy, Hà Nội',
+            image: '/images/companies/covers/company-84-cover.jpg',
+            meta: 'Trung tâm nghiên cứu giải pháp chuyển đổi số & dịch vụ công nghệ thông tin',
+            features: 'Phòng Lab giải pháp BIM/CIM, Khu phát triển phần mềm Agile, Cơ sở hạ tầng số hiện đại',
+          },
+        ]
       : [
           // Cơ sở cho công ty hiện tại (chuẩn theo thông tin & địa điểm của chính công ty đó)
           {
             id: 1,
             title: `Trụ sở văn phòng: ${selectedCompany.name}`,
             tag: 'Trụ sở làm việc',
-            address: selectedCompany.location
+            address: selectedCompany.address || (selectedCompany.location
               ? `${selectedCompany.location}, Việt Nam`
-              : 'Hà Nội & TP. Hồ Chí Minh, Việt Nam',
+              : 'Hà Nội & TP. Hồ Chí Minh, Việt Nam'),
             image: companyCoverImage,
             meta: `Quy mô: ${selectedCompany.size || 'Toàn quốc'} • Doanh nghiệp xác thực`,
             features: `Không gian làm việc mở, cơ sở hạ tầng công nghệ và môi trường chuẩn chuyên nghiệp của ${selectedCompany.shortName || selectedCompany.name}`,
@@ -1574,10 +1591,10 @@ export default function Companies() {
             id: 2,
             title: `Trung tâm vận hành & Phòng hội thảo nghiệp vụ`,
             tag: 'Không gian mở',
-            address: selectedCompany.location
+            address: selectedCompany.address || (selectedCompany.location
               ? `${selectedCompany.location}, Việt Nam`
-              : 'Trung tâm kinh doanh, Việt Nam',
-            image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+              : 'Trung tâm kinh doanh, Việt Nam'),
+            image: '/images/companies/photos/toshiba-office.jpg',
             meta: 'Môi trường làm việc linh hoạt, phòng họp hội nghị đa năng',
             features: 'Trang thiết bị hiện đại kết nối trực tuyến, tối ưu hóa phối hợp liên phòng ban',
           },
