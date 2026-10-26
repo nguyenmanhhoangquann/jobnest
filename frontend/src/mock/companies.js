@@ -234,13 +234,54 @@ export const mockCompanies = [
     "description": "Một trong những ngân hàng thương mại cổ phần hàng đầu Việt Nam, tiên phong trong công nghệ ngân hàng số và dịch vụ tài chính hiện đại.",
     "jobs": [
       {
-        "id": 2,
+        "id": 2021,
         "title": "Chuyên viên Khách hàng Doanh nghiệp (SME Banker)",
         "salaryText": "18 - 35 triệu",
         "location": "Ba Đình, Hà Nội",
         "jobType": "FULL_TIME",
         "experience": "1-2",
+        "department": "Khách hàng Doanh nghiệp & B2B",
         "deadline": "28/11/2026"
+      },
+      {
+        "id": 2022,
+        "title": "Kỹ sư Lập trình Ứng dụng Di động MBBank (Flutter / React Native)",
+        "salaryText": "22 - 42 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Ngân hàng số & Công nghệ thông tin",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2023,
+        "title": "Chuyên viên Quản trị Rủi ro Tín dụng (Credit Risk Analyst)",
+        "salaryText": "20 - 35 triệu",
+        "location": "Ba Đình, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Quản trị rủi ro & Thẩm định",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2024,
+        "title": "Chuyên viên Tư vấn Tài chính Khách hàng Cá nhân (Priority Banker)",
+        "salaryText": "16 - 30 triệu",
+        "location": "Quận 1, TP.HCM",
+        "jobType": "FULL_TIME",
+        "experience": "1-2",
+        "department": "Khách hàng Cá nhân & Dịch vụ VIP",
+        "deadline": "31/12/2026"
+      },
+      {
+        "id": 2025,
+        "title": "Senior Backend Engineer (Java Spring Boot / Microservices)",
+        "salaryText": "25 - 45 triệu",
+        "location": "Cầu Giấy, Hà Nội",
+        "jobType": "FULL_TIME",
+        "experience": "2-5",
+        "department": "Ngân hàng số & Công nghệ thông tin",
+        "deadline": "31/12/2026"
       }
     ]
   },

@@ -39,6 +39,7 @@ import {
 import mockCompanies from '../mock/companies.js';
 import { mockBlogs } from '../mock/blogs.js';
 import companyApi from '../api/companyApi.js';
+import JobCard from '../components/job/JobCard.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import Pagination from '../components/common/Pagination.jsx';
 
@@ -1351,38 +1352,27 @@ export default function Companies() {
                   </Link>
                 </div>
 
-                <div className="mccain-jobs-grid">
-                  {(selectedDept ? displayedJobs : displayedJobs.slice(0, 6)).map((job) => (
-                    <Link
-                      key={job.id}
-                      to={`/jobs/${job.id}`}
-                      className="mccain-job-card"
-                    >
-                      <div>
-                        <div className="mccain-job-card-top">
-                          <img
-                            src={resolveCompanyLogo(selectedCompany)}
-                            alt=""
-                            className="mccain-job-mini-logo"
-                          />
-                          <p className="mccain-job-company">
-                            {selectedCompany.shortName || selectedCompany.name}
-                          </p>
-                        </div>
-                        <h3 className="mccain-job-title">
-                          {job.title}
-                        </h3>
-                      </div>
-                      <div className="mccain-job-meta">
-                        <span>📍 {job.location || 'Hà Nội'}</span>
-                        <span>•</span>
-                        <span className="text-muted">{job.department || 'Công nghệ'}</span>
-                        {job.salaryText && (
-                          <span className="mccain-job-salary">{job.salaryText}</span>
-                        )}
-                      </div>
-                    </Link>
-                  ))}
+                {/* Danh sách việc làm hiển thị chuẩn giao diện trang Tìm việc làm (/jobs) */}
+                <div className="d-flex flex-column gap-3">
+                  {(selectedDept ? displayedJobs : displayedJobs.slice(0, 8)).map((job) => {
+                    const formattedJob = {
+                      ...job,
+                      company: {
+                        id: selectedCompany.id,
+                        name: selectedCompany.shortName || selectedCompany.name,
+                        logoUrl: resolveCompanyLogo(selectedCompany),
+                        size: selectedCompany.size || '1.000+ nhân sự',
+                        verified: true,
+                      },
+                      category: {
+                        name: job.department || 'Chuyên môn',
+                      },
+                      skills: job.skills || selectedCompany.skills?.slice(0, 3) || ['Kỹ năng chuyên môn', 'Làm việc nhóm'],
+                    };
+                    return (
+                      <JobCard key={job.id} job={formattedJob} variant="search-item" />
+                    );
+                  })}
                 </div>
               </div>
 
