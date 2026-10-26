@@ -326,7 +326,8 @@ public class CompanyController {
                 } catch (IllegalArgumentException | java.io.IOException ex) {
                     return ResponseEntity.badRequest().build();
                 }
-            } else if (value.startsWith("/files/") || value.startsWith("https://") || value.startsWith("http://")) {
+            } else if (value.startsWith("/files/") || value.startsWith("/images/")
+                    || value.startsWith("https://") || value.startsWith("http://")) {
                 c.setCoverUrl(value);
             } else {
                 return ResponseEntity.badRequest().build();
