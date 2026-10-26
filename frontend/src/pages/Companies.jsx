@@ -1568,10 +1568,12 @@ export default function Companies() {
         className="mccain-page-root"
         style={{
           '--custom-hex': companyTheme.customHex,
-          '--background-texture': companyTheme.bgImage || "url('/images/background-texture.svg')",
           background: companyTheme.bgImage
-            ? `${companyTheme.pageBgGradient}, ${companyTheme.bgImage} top center / cover no-repeat fixed`
+            ? `${companyTheme.pageBgGradient}, ${companyTheme.bgImage}`
             : undefined,
+          backgroundSize: 'cover',
+          backgroundPosition: 'top center',
+          backgroundAttachment: 'fixed',
         }}
       >
         <div className="container" style={{ maxWidth: '1280px' }}>

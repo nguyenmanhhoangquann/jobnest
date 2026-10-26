@@ -3809,14 +3809,11 @@
 .mccain-page-root {
   min-height: 100vh;
   padding: 32px 0 72px;
-  background: linear-gradient(to bottom, var(--custom-hex, #1d365f) 3.5rem, #f3f5ff 18.75rem, #FFFFFF 36rem),
-              var(--background-texture, url('/images/background-texture.svg')) no-repeat !important;
   background-attachment: fixed !important;
-  background-blend-mode: screen;
-  background-position: 0 0, 0 0 !important;
-  background-repeat: no-repeat, no-repeat !important;
-  background-size: cover, cover !important;
-  transition: background 0.3s ease;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-size: cover !important;
+  transition: background 0.35s ease;
 }
 
 /* Left Column: Sticky Sidebar */
