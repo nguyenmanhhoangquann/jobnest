@@ -808,7 +808,7 @@ export default function Companies() {
     const companyTheme = isViettel
       ? {
           pageBg:
-            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(238, 0, 51, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+            'linear-gradient(180deg, #FCE7EB 0%, #FDF2F4 220px, #F8FAFC 520px, #FFFFFF 100%)',
           heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
           badgeBorder: '#FFFFFF',
           badgeBg: '#000000',
@@ -817,7 +817,7 @@ export default function Companies() {
       : isMb
       ? {
           pageBg:
-            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(0, 51, 160, 0.09) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+            'linear-gradient(180deg, #D8E5F8 0%, #EBF2FC 220px, #F8FAFC 520px, #FFFFFF 100%)',
           heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
           badgeBorder: '#00A3E0',
           badgeBg: '#000000',
@@ -826,7 +826,7 @@ export default function Companies() {
       : isVinamilk
       ? {
           pageBg:
-            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(0, 56, 130, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+            'linear-gradient(180deg, #E0EEFA 0%, #EDF5FC 220px, #F8FAFC 520px, #FFFFFF 100%)',
           heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
           badgeBorder: '#FFFFFF',
           badgeBg: '#000000',
@@ -835,16 +835,16 @@ export default function Companies() {
       : isToshiba
       ? {
           pageBg:
-            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(227, 25, 55, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+            'linear-gradient(180deg, #FDE8E8 0%, #FDF2F2 220px, #F8FAFC 520px, #FFFFFF 100%)',
           heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
           badgeBorder: '#FFFFFF',
           badgeBg: '#000000',
           accentColor: '#D71920',
         }
       : {
-          // FPT & Tech Enterprises: Royal Blue Built In gradient + Neon gold border
+          // PEAK6, FPT & Tech Enterprises: Slate-blue to white Built In gradient
           pageBg:
-            'radial-gradient(ellipse 1100px 600px at 50% 0%, rgba(10, 67, 166, 0.08) 0%, rgba(248, 250, 252, 0.98) 50%, #F8FAFC 100%)',
+            'linear-gradient(180deg, #DCE6F2 0%, #EDF2F7 220px, #F8FAFC 520px, #FFFFFF 100%)',
           heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
           badgeBorder: '#FFD100',
           badgeBg: '#000000',

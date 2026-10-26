@@ -3759,7 +3759,7 @@
 .mccain-page-root {
   background-color: #F8FAFC;
   min-height: 100vh;
-  padding: 24px 0 64px;
+  padding: 36px 0 72px;
 }
 
 /* Left Column: Sticky Sidebar */
@@ -3780,9 +3780,9 @@
 .mccain-sidebar-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  padding: 18px 16px 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  padding: 20px 18px 16px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .mccain-sidebar-logo-wrap {
@@ -3981,7 +3981,7 @@
   border: 1px solid #E2E8F0;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
   margin-bottom: 24px;
 }
 
@@ -4260,7 +4260,7 @@
   border: 1px solid #E2E8F0;
   border-radius: 14px;
   padding: 24px 28px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
   margin-bottom: 24px;
   scroll-margin-top: 100px;
 }
