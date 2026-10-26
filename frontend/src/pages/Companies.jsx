@@ -804,8 +804,20 @@ export default function Companies() {
     const isMb = compNameLower.includes('mb') || compNameLower.includes('quân đội');
     const isVinamilk = compNameLower.includes('vinamilk');
     const isToshiba = compNameLower.includes('toshiba');
+    const isFpt = compNameLower.includes('fpt');
+    const isSunhouse = compNameLower.includes('sunhouse');
+    const isOrangeBrand = isFpt || isSunhouse || compNameLower.includes('shopee') || compNameLower.includes('h2t') || compNameLower.includes('sapo');
 
-    const companyTheme = isViettel
+    const companyTheme = isOrangeBrand
+      ? {
+          customHex: '#EA580C',
+          bgImage: "url('/images/bg-brand-orange.jpg')",
+          heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
+          badgeBorder: '#FED7AA',
+          badgeBg: '#000000',
+          accentColor: '#EA580C',
+        }
+      : isViettel
       ? {
           customHex: '#EE0033',
           heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
@@ -838,7 +850,7 @@ export default function Companies() {
           accentColor: '#D71920',
         }
       : {
-          // PEAK6, FPT & Tech Enterprises: Built In brand navy hex
+          // PEAK6 & Tech Enterprises: Built In brand navy hex
           customHex: '#1d365f',
           heroGradient: 'linear-gradient(135deg, #0A43A6 0%, #0056B3 60%, #1A73E8 100%)',
           badgeBorder: '#FFD100',
@@ -1056,7 +1068,10 @@ export default function Companies() {
         className="mccain-page-root"
         style={{
           '--custom-hex': companyTheme.customHex,
-          '--background-texture': "url('/images/background-texture.svg')",
+          '--background-texture': companyTheme.bgImage || "url('/images/background-texture.svg')",
+          background: companyTheme.bgImage
+            ? `linear-gradient(180deg, rgba(255, 247, 237, 0.4) 0%, rgba(255, 255, 255, 0.75) 300px, #FFFFFF 650px), ${companyTheme.bgImage} top center / cover no-repeat fixed`
+            : undefined,
         }}
       >
         <div className="container" style={{ maxWidth: '1280px' }}>
