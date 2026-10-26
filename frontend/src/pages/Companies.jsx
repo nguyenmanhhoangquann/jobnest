@@ -516,7 +516,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-orange.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(255, 247, 237, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #C2410C 0%, #EA580C 50%, #FB923C 100%)',
-      coverPhoto: '/images/companies/photos/fpt-logo-banner.jpg',
+      coverPhoto: '/images/companies/covers/fpt-cover.jpg',
       badgeBorder: '#FED7AA',
       accentColor: '#EA580C',
     };
@@ -528,7 +528,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #001F5C 0%, #0033A0 60%, #00A3E0 100%)',
-      coverPhoto: '/images/companies/photos/mb-1.jpg',
+      coverPhoto: '/images/companies/covers/mb-cover.jpg',
       badgeBorder: '#00A3E0',
       accentColor: '#0033A0',
     };
@@ -540,7 +540,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-red.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #7A0014 0%, #EE0033 60%, #FF3366 100%)',
-      coverPhoto: '/images/companies/photos/viettel-1.jpg',
+      coverPhoto: '/images/companies/covers/viettel-cover.jpg',
       badgeBorder: '#FFFFFF',
       accentColor: '#EE0033',
     };
@@ -552,7 +552,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #001E4D 0%, #003882 60%, #005BBB 100%)',
-      coverPhoto: '/images/companies/photos/vinamilk-1.jpg',
+      coverPhoto: '/images/companies/covers/vinamilk-cover.jpg',
       badgeBorder: '#FFFFFF',
       accentColor: '#003882',
     };
@@ -564,7 +564,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-red.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #8B0000 0%, #D71920 60%, #FF4D4D 100%)',
-      coverPhoto: '/images/companies/photos/toshiba-cover.jpg',
+      coverPhoto: '/images/companies/covers/toshiba-cover.jpg',
       badgeBorder: '#FFFFFF',
       accentColor: '#D71920',
     };
@@ -576,7 +576,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #003366 0%, #0052CC 60%, #00C853 100%)',
-      coverPhoto: '/images/companies/photos/misa-1.jpg',
+      coverPhoto: '/images/companies/covers/misa-cover.jpg',
       badgeBorder: '#00C853',
       accentColor: '#0052CC',
     };
@@ -588,7 +588,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #002B66 0%, #004A99 60%, #FF6600 100%)',
-      coverPhoto: '/images/companies/photos/vib-1.jpg',
+      coverPhoto: '/images/companies/covers/vib-cover.jpg',
       badgeBorder: '#FF6600',
       accentColor: '#004A99',
     };
@@ -600,7 +600,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #0A2540 0%, #1E3A8A 60%, #F59E0B 100%)',
-      coverPhoto: comp?.cover || '/images/companies/photos/mb-1.jpg',
+      coverPhoto: '/images/companies/covers/vinhomes-cover.jpg',
       badgeBorder: '#F59E0B',
       accentColor: '#1E3A8A',
     };
@@ -612,7 +612,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-blue.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(240, 249, 255, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #002B52 0%, #004B87 60%, #0284C7 100%)',
-      coverPhoto: comp?.cover || '/images/companies/photos/mb-1.jpg',
+      coverPhoto: '/images/companies/covers/hoaphat-cover.jpg',
       badgeBorder: '#0284C7',
       accentColor: '#004B87',
     };
@@ -624,7 +624,7 @@ export const getCompanyBranding = (comp) => {
       bgImage: "url('/images/bg-brand-red.jpg')",
       pageBgGradient: 'linear-gradient(180deg, rgba(254, 242, 242, 0.45) 0%, rgba(255, 255, 255, 0.8) 320px, #FFFFFF 680px)',
       heroGradient: 'linear-gradient(135deg, #7A0014 0%, #C8102E 60%, #EAB308 100%)',
-      coverPhoto: comp?.cover || '/images/companies/photos/toshiba-1.jpg',
+      coverPhoto: '/images/companies/covers/ssi-cover.jpg',
       badgeBorder: '#EAB308',
       accentColor: '#C8102E',
     };
@@ -1160,18 +1160,18 @@ export default function Companies() {
     // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
     const companyCoverImage = companyTheme.coverPhoto || (
       isFpt
-        ? '/images/companies/photos/fpt-logo-banner.jpg'
+        ? '/images/companies/covers/fpt-cover.jpg'
         : isMb
-        ? '/images/companies/photos/mb-1.jpg'
+        ? '/images/companies/covers/mb-cover.jpg'
         : isViettel
-        ? '/images/companies/photos/viettel-1.jpg'
+        ? '/images/companies/covers/viettel-cover.jpg'
         : isVinamilk
-        ? '/images/companies/photos/vinamilk-1.jpg'
+        ? '/images/companies/covers/vinamilk-cover.jpg'
         : isToshiba
-        ? '/images/companies/photos/toshiba-cover.jpg'
+        ? '/images/companies/covers/toshiba-cover.jpg'
         : selectedCompany.coverImage ||
           selectedCompany.cover ||
-          '/images/companies/photos/fpt-logo-banner.jpg'
+          '/images/companies/covers/fpt-cover.jpg'
     );
 
     // Danh sách ngành nghề thực tế
