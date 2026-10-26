@@ -3895,10 +3895,10 @@
   justify-content: center;
   gap: 8px;
   background: #FFFFFF;
-  border: 1.5px solid #EA580C;
+  border: 1.5px solid var(--custom-hex, #EA580C);
   border-radius: 6px;
   padding: 8px 14px;
-  color: #EA580C;
+  color: var(--custom-hex, #EA580C);
   font-weight: 700;
   font-size: 12.5px;
   letter-spacing: 0.02em;
@@ -3909,13 +3909,13 @@
 }
 
 .mccain-sidebar-save-btn:hover {
-  background: #FFF7ED;
+  background: rgba(var(--custom-rgb, 234, 88, 12), 0.06);
 }
 
 .mccain-sidebar-save-btn--active {
-  background: #EA580C;
+  background: var(--custom-hex, #EA580C);
   color: #FFFFFF;
-  border-color: #EA580C;
+  border-color: var(--custom-hex, #EA580C);
 }
 
 .mccain-metadata-list {
@@ -3939,20 +3939,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #EA580C;
+  color: var(--custom-hex, #EA580C);
   font-size: 13px;
   flex-shrink: 0;
 }
 
 .mccain-meta-icon--hq {
-  background: #EA580C;
+  background: var(--custom-hex, #EA580C);
   color: #FFFFFF;
   font-size: 9.5px;
   font-weight: 900;
   padding: 2px 5px;
   border-radius: 4px;
   letter-spacing: 0.04em;
-  width: auto;
+  line-height: 1.2;
 }
 
 .mccain-meta-text {
@@ -4279,12 +4279,12 @@
 }
 
 .mccain-subnav-tab:hover {
-  color: #EA580C;
+  color: var(--custom-hex, #EA580C);
 }
 
 .mccain-subnav-tab--active {
-  color: #EA580C;
-  border-bottom-color: #EA580C;
+  color: var(--custom-hex, #EA580C);
+  border-bottom-color: var(--custom-hex, #EA580C);
   font-weight: 800;
 }
 

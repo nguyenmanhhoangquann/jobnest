@@ -23,6 +23,7 @@ import Blog from './pages/Blog.jsx';
 import About from './pages/About.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Support from './pages/Support.jsx';
+import FlappyBirdGame from './pages/FlappyBirdGame.jsx';
 import SalaryReport from './pages/SalaryReport.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import ToastHost from './components/common/ToastHost.jsx';
@@ -110,6 +111,7 @@ export default function App() {
             />
 
             <Route path="/support" element={<Support />} />
+            <Route path="/flappy-bird" element={<FlappyBirdGame />} />
             <Route path="*" element={<NotFoundPlaceholder />} />
           </Route>
         </Routes>

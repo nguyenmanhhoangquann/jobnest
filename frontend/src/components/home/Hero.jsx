@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaSearch, FaMapMarkerAlt, FaChevronDown, FaGamepad, FaTrophy } from 'react-icons/fa';
-import FlappyBirdModal from '../common/FlappyBirdModal.jsx';
+import { useNavigate, Link } from 'react-router-dom';
+import { FaSearch, FaMapMarkerAlt, FaChevronDown, FaGamepad, FaFire } from 'react-icons/fa';
 
 const SUGGESTED_TAGS = [
   'AI',
@@ -27,7 +26,6 @@ const CITIES = [
 export default function Hero() {
   const [keyword, setKeyword] = useState('');
   const [area, setArea] = useState('all');
-  const [isGameOpen, setIsGameOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleSearch = (e) => {
@@ -51,11 +49,10 @@ export default function Hero() {
             1.250+ Việc làm IT dành cho Developer <span className="itsearch-headline-highlight">"Chất"</span>
           </h1>
 
-          {/* Banner Mini Game Flappy Bird Thu Hút - Nhận 1 Triệu */}
-          <div
-            onClick={() => setIsGameOpen(true)}
-            role="button"
-            className="d-flex align-items-center gap-3 px-3 py-2 text-white shadow-sm"
+          {/* Banner Mini Game Flappy Bird Thu Hút - Nhận 1 Triệu - Dẫn sang trang /flappy-bird */}
+          <Link
+            to="/flappy-bird"
+            className="d-flex align-items-center gap-3 px-3 py-2 text-white shadow-sm text-decoration-none"
             style={{
               background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%)',
               border: '1.5px solid #F59E0B',
@@ -71,7 +68,7 @@ export default function Hero() {
               e.currentTarget.style.transform = 'none';
               e.currentTarget.style.boxShadow = 'none';
             }}
-            title="Click để chơi ngay Flappy Bird!"
+            title="Click để vào chơi ngay Flappy Bird!"
           >
             <div
               className="d-flex align-items-center justify-content-center bg-warning text-dark rounded-circle"
@@ -95,7 +92,7 @@ export default function Hero() {
                 Chơi ngay
               </span>
             </div>
-          </div>
+          </Link>
         </div>
 
         {/* 2. Thanh tìm kiếm khung chuẩn ITviec (K tròn, bo góc kỹ thuật 6px) */}
@@ -156,12 +153,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Modal Game Flappy Bird Thách Thức 1 Triệu */}
-      <FlappyBirdModal
-        isOpen={isGameOpen}
-        onClose={() => setIsGameOpen(false)}
-      />
     </section>
   );
 }
