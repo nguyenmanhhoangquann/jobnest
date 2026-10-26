@@ -22,6 +22,8 @@ export default function CompanyProfile() {
     size: '',
     location: '',
     website: '',
+    headline: '',
+    subHeadline: '',
     description: '',
     logo: '',
     cover: '',
@@ -71,6 +73,8 @@ export default function CompanyProfile() {
       size: normalizeCompanySize(c.size),
       location: c.location || 'Hà Nội & TP. Hồ Chí Minh',
       website: c.website || 'https://jobnest.vn',
+      headline: c.headline || '',
+      subHeadline: c.subHeadline || '',
       description: c.description || '',
       logo: c.logo || '',
       cover: c.cover || '',
@@ -486,6 +490,37 @@ export default function CompanyProfile() {
                   style={{ borderRadius: '6px' }}
                   placeholder="Danh sách công nghệ đã chọn và bổ sung..."
                   value={formData.techStack}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Tiêu đề chính & Tiêu đề phụ (Slogan / Sứ mệnh doanh nghiệp) */}
+              <div className="col-12">
+                <label className="form-label fw-semibold small">
+                  Tiêu đề chính (Headline / Slogan nổi bật):
+                </label>
+                <input
+                  type="text"
+                  name="headline"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  placeholder="Ví dụ: Tại FPT, chúng tôi hiểu rõ tầm quan trọng của công nghệ..."
+                  value={formData.headline}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="col-12">
+                <label className="form-label fw-semibold small">
+                  Tiêu đề phụ / Mô tả sứ mệnh (Sub-headline):
+                </label>
+                <textarea
+                  name="subHeadline"
+                  rows={2}
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  placeholder="Ví dụ: Chúng tôi luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ..."
+                  value={formData.subHeadline}
                   onChange={handleChange}
                 />
               </div>

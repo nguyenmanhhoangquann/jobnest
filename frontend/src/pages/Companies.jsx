@@ -1906,22 +1906,15 @@ export default function Companies() {
                   </button>
                 </div>
 
-                {/* Phần thân dưới banner: Dải tag, Tiêu đề sứ mệnh & Giới thiệu */}
+                {/* Phần thân dưới banner: Tiêu đề sứ mệnh & Giới thiệu (đã bỏ dải pill theo yêu cầu) */}
                 <div className="mccain-banner-body">
-                  <div className="mccain-industry-pills">
-                    {industryTags.map((tag, tIdx) => (
-                      <span key={tIdx} className="mccain-industry-pill">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
                   <h2 className="mccain-main-headline">
-                    "{extras.tagline || `Tại ${selectedCompany.name}, chúng tôi hiểu rõ tầm quan trọng của công nghệ và sự đổi mới trong đời sống xã hội.`}"
+                    "{selectedCompany.headline || extras.tagline || `Tại ${selectedCompany.name}, chúng tôi hiểu rõ tầm quan trọng của công nghệ và sự đổi mới trong đời sống xã hội.`}"
                   </h2>
 
                   <p className="mccain-main-lead">
-                    {selectedCompany.description ||
+                    {selectedCompany.subHeadline ||
+                      selectedCompany.description ||
                       `${selectedCompany.name} luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ, đối tác và cộng đồng sẽ tạo ra bước phát triển bền vững và thay đổi tích cực cho hôm nay và các thế hệ mai sau. Với năng lực công nghệ và đội ngũ nhân sự tận tâm, chúng tôi kiến tạo các giải pháp hàng đầu vươn tầm thế giới.`}
                   </p>
                 </div>
