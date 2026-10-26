@@ -22,7 +22,7 @@ export const mockCompanies = [
     "description": "Toshiba Software Development (Viet Nam) Co., Ltd (TSDV) là công ty công nghệ thuộc Tập đoàn Toshiba (Nhật Bản), tiên phong trong phát triển hệ thống nhúng và phần mềm công nghệ cao.",
     "jobs": [
       {
-        "id": 101,
+        "id": 1001,
         "title": "Senior Embedded Software Engineer (C / C++ / Embedded Linux)",
         "salaryText": "25 - 45 triệu",
         "location": "Cầu Giấy, Hà Nội",
@@ -32,7 +32,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 102,
+        "id": 1002,
         "title": "Embedded C/C++ Developer (Automotive & IoT Systems)",
         "salaryText": "18 - 35 triệu",
         "location": "Cầu Giấy, Hà Nội",
@@ -42,17 +42,17 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 103,
+        "id": 1003,
         "title": "QA / QC Automation Test Engineer (Embedded & Software Testing)",
         "salaryText": "16 - 28 triệu",
         "location": "Cầu Giấy, Hà Nội",
         "jobType": "FULL_TIME",
         "experience": "1-2",
-        "department": "Kiểm thử & Đảm bảo chất lượng",
+        "department": "Kiểm thử phần mềm (QA / QC / Tester)",
         "deadline": "31/12/2026"
       },
       {
-        "id": 104,
+        "id": 1004,
         "title": "Bridge Software Engineer (BrSE Japanese N2 / N1)",
         "salaryText": "30 - 55 triệu",
         "location": "Cầu Giấy, Hà Nội",
@@ -78,7 +78,7 @@ export const mockCompanies = [
     "description": "Tập đoàn công nghệ hàng đầu Việt Nam cung cấp dịch vụ công nghệ thông tin toàn cầu, chuyển đổi số và giải pháp viễn thông hiện đại.",
     "jobs": [
       {
-        "id": 1,
+        "id": 2001,
         "department": "Kỹ thuật & Phát triển phần mềm",
         "title": "Senior Java Backend Engineer (Spring Boot / Cloud Microservices)",
         "salaryText": "25 - 40 triệu",
@@ -88,7 +88,7 @@ export const mockCompanies = [
         "deadline": "30/11/2026"
       },
       {
-        "id": 95,
+        "id": 2002,
         "department": "Kỹ thuật & Phát triển phần mềm",
         "title": "Senior Fullstack Developer (Java Spring Boot & ReactJS)",
         "salaryText": "25 - 45 triệu",
@@ -98,7 +98,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 96,
+        "id": 2003,
         "department": "Kỹ thuật & Phát triển phần mềm",
         "title": "Frontend Software Engineer (ReactJS / TypeScript / UI-UX)",
         "salaryText": "18 - 28 triệu",
@@ -108,7 +108,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 97,
+        "id": 2004,
         "department": "Hạ tầng Cloud & DevOps",
         "title": "Cloud DevOps Specialist (Docker, Kubernetes, AWS/GCP)",
         "salaryText": "22 - 35 triệu",
@@ -118,7 +118,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 98,
+        "id": 2005,
         "department": "Kỹ thuật & Phát triển phần mềm",
         "title": "Thực tập sinh Lập trình Web Fullstack (Internship)",
         "salaryText": "6 - 10 triệu",
@@ -128,7 +128,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 99,
+        "id": 2006,
         "department": "Trí tuệ nhân tạo (AI & Machine Learning)",
         "title": "AI Research Scientist (Generative AI / LLM / NLP)",
         "salaryText": "35 - 60 triệu",
@@ -138,7 +138,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 100,
+        "id": 2007,
         "department": "Trí tuệ nhân tạo (AI & Machine Learning)",
         "title": "Computer Vision Engineer (Python, PyTorch, OpenCV)",
         "salaryText": "30 - 50 triệu",
@@ -148,7 +148,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 101,
+        "id": 2008,
         "department": "Hạ tầng Cloud & DevOps",
         "title": "Site Reliability Engineer (SRE / Linux / CI-CD Kubernetes)",
         "salaryText": "25 - 42 triệu",
@@ -158,7 +158,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 102,
+        "id": 2009,
         "department": "Kiểm thử phần mềm (QA / QC / Tester)",
         "title": "Senior Automation QA Engineer (Selenium, Java, Cypress)",
         "salaryText": "20 - 32 triệu",
@@ -168,7 +168,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 103,
+        "id": 2010,
         "department": "Kiểm thử phần mềm (QA / QC / Tester)",
         "title": "Chuyên viên Kiểm thử Hiệu năng & Bảo mật (QC Lead)",
         "salaryText": "22 - 35 triệu",
@@ -178,7 +178,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 104,
+        "id": 2011,
         "department": "Quản lý dự án & Quản trị sản phẩm",
         "title": "Technical Project Manager (PMP / Agile Scrum Master)",
         "salaryText": "30 - 50 triệu",
@@ -188,7 +188,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 105,
+        "id": 2012,
         "department": "Quản lý dự án & Quản trị sản phẩm",
         "title": "Product Owner (Fintech / Enterprise Cloud Solution)",
         "salaryText": "28 - 45 triệu",
@@ -198,7 +198,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 106,
+        "id": 2013,
         "department": "An toàn thông tin & An ninh mạng",
         "title": "Chuyên viên Giám sát & Ứng cứu Sự cố An toàn Thông tin (SOC Tier 2)",
         "salaryText": "22 - 38 triệu",
@@ -208,7 +208,7 @@ export const mockCompanies = [
         "deadline": "31/12/2026"
       },
       {
-        "id": 107,
+        "id": 2014,
         "department": "Kỹ thuật & Phát triển phần mềm",
         "title": "Senior Mobile Developer (React Native / Flutter / iOS)",
         "salaryText": "25 - 40 triệu",

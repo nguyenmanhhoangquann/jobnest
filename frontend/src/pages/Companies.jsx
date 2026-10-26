@@ -1242,7 +1242,7 @@ export default function Companies() {
                       <div>
                         <div className="mccain-job-card-top">
                           <img
-                            src={selectedCompany.logo}
+                            src={resolveCompanyLogo(selectedCompany)}
                             alt=""
                             className="mccain-job-mini-logo"
                           />
@@ -1255,9 +1255,9 @@ export default function Companies() {
                         </h3>
                       </div>
                       <div className="mccain-job-meta">
-                        <span>📍 Làm việc tại văn phòng</span>
+                        <span>📍 {job.location || 'Hà Nội'}</span>
                         <span>•</span>
-                        <span>{job.location}</span>
+                        <span className="text-muted">{job.department || 'Công nghệ'}</span>
                         {job.salaryText && (
                           <span className="mccain-job-salary">{job.salaryText}</span>
                         )}

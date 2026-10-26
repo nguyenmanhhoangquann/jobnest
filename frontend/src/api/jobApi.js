@@ -1,10 +1,64 @@
 import axiosClient from './axiosClient.js';
 import { mockJobs } from '../mock/jobs.js';
+import { mockCompanies } from '../mock/companies.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
+// Tự động tích hợp toàn bộ việc làm thật của từng công ty vào hệ sinh thái Jobs
+const companyJobsPool = [];
+mockCompanies.forEach((comp) => {
+  if (comp.jobs && Array.isArray(comp.jobs)) {
+    comp.jobs.forEach((cj) => {
+      companyJobsPool.push({
+        id: cj.id,
+        title: cj.title,
+        salaryText: cj.salaryText || 'Thỏa thuận',
+        salaryMin: cj.salaryMin || 0,
+        salaryMax: cj.salaryMax || 0,
+        location: cj.location || comp.location || 'Hà Nội',
+        area: 'ha-noi',
+        region: 'Miền Bắc',
+        jobType: cj.jobType || 'FULL_TIME',
+        experience: cj.experience || '1-2',
+        position: 'staff',
+        department: cj.department || 'Kỹ thuật & Phát triển phần mềm',
+        category: {
+          id: 1,
+          slug: 'cntt',
+          name: 'Công nghệ thông tin',
+        },
+        company: {
+          id: comp.id,
+          name: comp.name,
+          shortName: comp.shortName || comp.name,
+          logoUrl: comp.logo,
+          size: comp.size,
+          verified: comp.verified || true,
+          website: comp.website,
+        },
+        skills: comp.skills || ['Chuyên môn', 'Làm việc nhóm'],
+        isHot: true,
+        isUrgent: false,
+        isTop: true,
+        saved: false,
+        timeAgo: '1 ngày trước',
+        description: `Vị trí tuyển dụng ${cj.title} tại ${comp.name}. Tham gia vào các dự án trọng điểm, phát triển giải pháp và sản phẩm công nghệ theo chuẩn quốc tế.`,
+        requirements: `Có kinh nghiệm thực tế về chuyên môn vị trí ${cj.title}. Khả năng làm việc độc lập và phối hợp nhóm tốt.`,
+        benefits: `Mức thu nhập hấp dẫn: ${cj.salaryText || 'Thỏa thuận'}, thưởng tháng lương 13, BHXH và bảo hiểm sức khỏe đầy đủ.`,
+        deadline: cj.deadline || '2026-12-31',
+      });
+    });
+  }
+});
+
+// Kết hợp mockJobs và companyJobsPool, đảm bảo không trùng ID
+const uniqueJobMap = new Map();
+[...companyJobsPool, ...mockJobs].forEach((j) => {
+  uniqueJobMap.set(String(j.id), j);
+});
+
 // In-memory mock jobs state for mutations (save/create)
-let jobsState = [...mockJobs];
+let jobsState = Array.from(uniqueJobMap.values());
 
 const filterMockJobs = (params = {}) => {
   let filtered = [...jobsState];
