@@ -4754,6 +4754,38 @@
   font-family: var(--font-condensed), var(--font-main);
 }
 
+/* Built In Google Maps Snippet */
+.builtin-map-card {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #FFFFFF;
+  overflow: hidden;
+  margin-top: 22px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.builtin-map-frame-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background: #F1F5F9;
+}
+
+.builtin-map-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.builtin-map-footer {
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Modals for Video, Gallery, and Campus Details */
 .mccain-modal-backdrop {
   position: fixed;
