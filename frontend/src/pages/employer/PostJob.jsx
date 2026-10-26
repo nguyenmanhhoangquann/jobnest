@@ -26,7 +26,10 @@ export default function PostJob() {
     defaultValues: {
       title: '',
       category: 'cntt',
+      department: 'Kỹ thuật & Phát triển phần mềm',
+      skillsText: 'Java, Spring Boot, ReactJS, Docker',
       location: 'Hà Nội',
+      address: 'Số 63 Lê Văn Lương, Cầu Giấy, Hà Nội',
       salaryText: '15 - 25 triệu',
       position: 'staff',
       jobType: 'FULL_TIME',
@@ -53,7 +56,10 @@ export default function PostJob() {
           reset({
             title: job.title || '',
             category: job.category?.slug || (typeof job.category === 'string' ? job.category : 'cntt'),
+            department: job.department || 'Kỹ thuật & Phát triển phần mềm',
+            skillsText: Array.isArray(job.skills) ? job.skills.join(', ') : (job.skills || 'Java, Spring Boot, Docker'),
             location: job.location || '',
+            address: job.address || job.location || '',
             salaryText: job.salaryText || '',
             position: job.position || 'staff',
             jobType: job.jobType || 'FULL_TIME',
@@ -108,13 +114,22 @@ export default function PostJob() {
 
   const onSubmit = async (data) => {
     setSubmitting(true);
+    const formattedData = {
+      ...data,
+      skills: data.skillsText
+        ? data.skillsText
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : ['Chuyên môn', 'Làm việc nhóm'],
+    };
     try {
       if (isEdit) {
-        await jobApi.updateJob(id, data);
+        await jobApi.updateJob(id, formattedData);
         showToast('success', 'Cập nhật tin tuyển dụng thành công!');
         navigate('/employer/jobs');
       } else {
-        const newJob = await jobApi.createJob(data);
+        await jobApi.createJob(formattedData);
         showToast('success', 'Đăng tin tuyển dụng thành công!');
         navigate('/employer/jobs');
       }
@@ -193,7 +208,34 @@ export default function PostJob() {
             </div>
           </div>
 
-          {/* Hàng 2: Mức lương & Địa điểm & Hạn nộp */}
+          {/* Hàng 2: Phòng ban tuyển dụng & Kỹ năng / Ngôn ngữ công nghệ */}
+          <div className="row g-3 mb-3">
+            <div className="col-12 col-md-5">
+              <label className="form-label small fw-semibold">Phòng ban tuyển dụng *</label>
+              <select className="form-select" {...register('department')}>
+                <option value="Kỹ thuật & Phát triển phần mềm">Kỹ thuật & Phát triển phần mềm</option>
+                <option value="Hạ tầng Cloud & DevOps">Hạ tầng Cloud & DevOps</option>
+                <option value="Trí tuệ nhân tạo (AI & Data)">Trí tuệ nhân tạo (AI & Data)</option>
+                <option value="Kiểm thử phần mềm (QA / QC / Tester)">Kiểm thử phần mềm (QA / QC / Tester)</option>
+                <option value="Quản lý dự án & Cầu nối">Quản lý dự án & Cầu nối</option>
+                <option value="Khách hàng Doanh nghiệp & B2B">Khách hàng Doanh nghiệp & B2B</option>
+                <option value="An toàn thông tin & An ninh mạng">An toàn thông tin & An ninh mạng</option>
+                <option value="Marketing & Quản trị thương hiệu">Marketing & Quản trị thương hiệu</option>
+              </select>
+            </div>
+
+            <div className="col-12 col-md-7">
+              <label className="form-label small fw-semibold">Kỹ năng &amp; Ngôn ngữ công nghệ (phân cách bằng dấu phẩy) *</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Ví dụ: Java, Spring Boot, ReactJS, Docker, MySQL"
+                {...register('skillsText', { required: true })}
+              />
+            </div>
+          </div>
+
+          {/* Hàng 3: Mức lương & Tỉnh thành & Hạn nộp */}
           <div className="row g-3 mb-3">
             <div className="col-12 col-md-4">
               <label className="form-label small fw-semibold">Mức lương hiển thị *</label>
@@ -206,11 +248,11 @@ export default function PostJob() {
             </div>
 
             <div className="col-12 col-md-4">
-              <label className="form-label small fw-semibold">Địa điểm làm việc *</label>
+              <label className="form-label small fw-semibold">Khu vực / Tỉnh thành *</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Ví dụ: Cầu Giấy, Hà Nội"
+                placeholder="Ví dụ: Hà Nội hoặc TP. Hồ Chí Minh"
                 {...register('location', { required: true })}
               />
             </div>
@@ -219,6 +261,27 @@ export default function PostJob() {
               <label className="form-label small fw-semibold">Hạn nộp hồ sơ *</label>
               <input type="date" className="form-control" {...register('deadline')} />
             </div>
+          </div>
+
+          {/* Hàng 4: Địa chỉ cụ thể & Bản đồ Google Maps */}
+          <div className="mb-3">
+            <label className="form-label small fw-semibold">Địa chỉ trụ sở / Văn phòng làm việc cụ thể</label>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Ví dụ: Số 63 Lê Văn Lương, P. Trung Hòa, Q. Cầu Giấy, Hà Nội"
+              {...register('address')}
+            />
+            {watch('address') && (
+              <div className="mt-2 rounded-3 overflow-hidden border" style={{ height: '160px' }}>
+                <iframe
+                  title="Xem trước bản đồ Google Maps"
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(watch('address'))}&output=embed`}
+                  style={{ width: '100%', height: '100%', border: 'none' }}
+                  loading="lazy"
+                />
+              </div>
+            )}
           </div>
 
           {/* Hàng 3: Cấp bậc, Hình thức & Kinh nghiệm */}

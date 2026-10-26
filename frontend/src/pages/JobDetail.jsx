@@ -589,11 +589,45 @@ export default function JobDetail() {
                   <span className="job-block-heading-bar" />
                   Địa điểm làm việc cụ thể
                 </h2>
-                <div className="d-flex align-items-center gap-2 text-secondary" style={{ fontSize: '15px' }}>
+                <div className="d-flex align-items-center gap-2 text-secondary mb-3" style={{ fontSize: '15px' }}>
                   <FaMapMarkerAlt className="text-danger flex-shrink-0" size={15} />
                   <span>
-                    <strong>{job.location}</strong> ({companyInfo.hq || 'Văn phòng hiện đại, trung tâm công nghệ'})
+                    <strong>{job.address || job.location}</strong> ({companyInfo.hq || 'Văn phòng hiện đại, trung tâm công nghệ'})
                   </span>
+                </div>
+
+                {/* Built In Google Maps Embed */}
+                <div className="builtin-map-card">
+                  <div className="builtin-map-frame-wrap" style={{ height: '220px' }}>
+                    <iframe
+                      title="Bản đồ địa điểm làm việc"
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(
+                        job.address || job.location || companyInfo.hq || 'Hà Nội'
+                      )}&output=embed`}
+                      className="builtin-map-iframe"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="builtin-map-footer">
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="mccain-hq-badge">BẢN ĐỒ VĂN PHÒNG</span>
+                        <strong className="text-dark fs-6">{job.address || job.location}</strong>
+                      </div>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          job.address || job.location || companyInfo.hq || 'Hà Nội'
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                        style={{ fontSize: '12px', borderRadius: '6px' }}
+                      >
+                        <span>Mở Google Maps</span>
+                        <span>↗</span>
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </section>
             </div>
