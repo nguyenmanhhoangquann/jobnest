@@ -3754,12 +3754,19 @@
 }
 
 /* ==========================================================================
-   McCain Foods 30/70 Asymmetric Layout Archetype (100% Faithful to Reference)
+   Built In Authentic Company Profile Background & 30/70 Asymmetric Layout
    ========================================================================== */
 .mccain-page-root {
-  background-color: #F8FAFC;
   min-height: 100vh;
-  padding: 36px 0 72px;
+  padding: 32px 0 72px;
+  background: linear-gradient(to bottom, var(--custom-hex, #1d365f) 3.5rem, #f3f5ff 18.75rem, #FFFFFF 36rem),
+              var(--background-texture, url('/images/background-texture.svg')) no-repeat !important;
+  background-attachment: fixed !important;
+  background-blend-mode: screen;
+  background-position: 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-size: cover, cover !important;
+  transition: background 0.3s ease;
 }
 
 /* Left Column: Sticky Sidebar */
