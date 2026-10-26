@@ -124,7 +124,7 @@ const MOCK_PRO_COMPANIES = [
     size: '2,000+ nhân sự',
     tagline: 'Định chế tài chính và dịch vụ đầu tư chứng khoán uy tín hàng đầu',
     statusTag: 'Uy tín hàng đầu',
-    logo: '/images/companies/ssi.svg',
+    logo: '/images/companies/ssi-real.jpg',
     cover: '/images/companies/covers/ssi-cover.jpg',
     openJobs: 1,
     verified: true,

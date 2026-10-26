@@ -25,7 +25,7 @@ const resolveCompanyLogo = (company) => {
   if (name.includes('misa')) return '/images/companies/misa.svg';
   if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
   if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-  if (name.includes('ssi')) return '/images/companies/ssi.svg';
+  if (name.includes('ssi')) return '/images/companies/ssi-real.jpg';
   return url || '';
 };
 

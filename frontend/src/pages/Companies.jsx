@@ -36,9 +36,7 @@ import {
   FaImage,
   FaChevronLeft,
 } from 'react-icons/fa';
-import mockCompanies from '../mock/companies.js';
 import { COMPANY_BRAND_PALETTES } from '../mock/companyThemes.js';
-import { mockBlogs } from '../mock/blogs.js';
 import companyApi from '../api/companyApi.js';
 import JobCard from '../components/job/JobCard.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
@@ -184,7 +182,7 @@ const COMPANY_EXTRAS_MAP = {
     funding: 'Niêm yết HOSE (SSI)',
     ownership: 'Chứng khoán & Quỹ',
     hq: 'Quận 1, TP.HCM',
-    size: '2.000+ nhân sự',
+    size: '1.000 - 5.000 nhân sự',
     industry: 'Chứng khoán & Quản lý quỹ',
     website: 'https://ssi.com.vn',
   },
@@ -478,7 +476,7 @@ const resolveCompanyLogo = (comp) => {
   if (name.includes('misa')) return '/images/companies/misa.svg';
   if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
   if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-  if (name.includes('ssi')) return '/images/companies/ssi.svg';
+  if (name.includes('ssi')) return '/images/companies/ssi-real.jpg';
 
   // Trả về đúng logo của từng công ty trong dữ liệu, tuyệt đối không fallback bừa về FPT
   return url || '';
@@ -585,7 +583,7 @@ export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
-  const [companiesList, setCompaniesList] = useState(mockCompanies);
+  const [companiesList, setCompaniesList] = useState([]);
 
   useEffect(() => {
     async function fetchDynamicCompanies() {
@@ -611,21 +609,10 @@ export default function Companies() {
 
   const selectedCompany = useMemo(() => {
     if (!selectedCompanyId) return null;
-    const found =
-      companiesList.find((c) => String(c.id) === String(selectedCompanyId)) ||
-      mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
+    const found = companiesList.find((c) => String(c.id) === String(selectedCompanyId));
     if (!found) return null;
 
-    const mockSource = mockCompanies.find((c) => String(c.id) === String(selectedCompanyId));
-    const finalJobs = found.jobs && found.jobs.length > 0
-      ? found.jobs
-      : (mockSource?.jobs || []);
-
-    return {
-      ...mockSource,
-      ...found,
-      jobs: finalJobs,
-    };
+    return found;
   }, [companiesList, selectedCompanyId]);
 
   const filteredTechStack = useMemo(() => {
@@ -1740,7 +1727,7 @@ export default function Companies() {
                       <span className="mccain-meta-icon"><FaUsers /></span>
                       <div className="mccain-meta-text">
                         <span className="mccain-meta-label">Quy mô nhân sự:</span>
-                        <span className="mccain-meta-val">{companyTheme.size || selectedCompany.size || extras.size || '10.000+ nhân sự'}</span>
+                        <span className="mccain-meta-val">{selectedCompany.size || companyTheme.size || extras.size || '1.000 - 5.000 nhân sự'}</span>
                       </div>
                     </div>
 

@@ -25,7 +25,6 @@ import {
 } from 'react-icons/fa';
 import jobApi from '../api/jobApi.js';
 import companyApi from '../api/companyApi.js';
-import mockCompanies from '../mock/companies.js';
 import JobCard from '../components/job/JobCard.jsx';
 import ApplyModal from '../components/job/ApplyModal.jsx';
 import ReportModal from '../components/job/ReportModal.jsx';
@@ -81,10 +80,18 @@ export default function JobDetail() {
   const [hasApplied, setHasApplied] = useState(false);
   const [isCompanyFollowed, setIsCompanyFollowed] = useState(false);
 
+  const [dynamicCompanies, setDynamicCompanies] = useState([]);
+
+  useEffect(() => {
+    companyApi.getCompanies().then((res) => {
+      if (res && res.length > 0) setDynamicCompanies(res);
+    });
+  }, []);
+
   useEffect(() => {
     if (job) {
       const rawName = job.company?.name || job.companyName || '';
-      const comp = mockCompanies.find(
+      const comp = dynamicCompanies.find(
         (c) =>
           c.name === rawName ||
           (c.shortName && rawName.toLowerCase().includes(c.shortName.toLowerCase()))
@@ -94,7 +101,7 @@ export default function JobDetail() {
         setIsCompanyFollowed(companyApi.isFollowed(cId));
       }
     }
-  }, [job]);
+  }, [job, dynamicCompanies]);
 
   useEffect(() => {
     setLoading(true);
@@ -265,13 +272,13 @@ export default function JobDetail() {
     if (n.includes('misa')) return '/images/companies/misa.svg';
     if (n.includes('vinhomes') || n.includes('vingroup')) return '/images/companies/vinhomes.svg';
     if (n.includes('hòa phát') || n.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-    if (n.includes('ssi')) return '/images/companies/ssi.svg';
+    if (n.includes('ssi')) return '/images/companies/ssi-real.jpg';
     return raw || '';
   };
   const companyLogo = resolveLogo();
   const initial = companyName.charAt(0).toUpperCase();
 
-  const companyInfo = mockCompanies.find(
+  const companyInfo = dynamicCompanies.find(
     (c) =>
       c.name === rawCompanyName ||
       (c.shortName && rawCompanyName.toLowerCase().includes(c.shortName.toLowerCase())) ||

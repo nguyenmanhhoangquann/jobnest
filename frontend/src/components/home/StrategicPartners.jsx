@@ -11,7 +11,7 @@ const PARTNERS = [
   { id: 7, name: 'Toshiba', fullName: 'Toshiba Software Development', logo: '/images/companies/toshiba.svg', search: 'Toshiba' },
   { id: 8, name: 'Vinhomes', fullName: 'Công ty Cổ phần Vinhomes', logo: '/images/companies/vinhomes.svg', search: 'Vinhomes' },
   { id: 9, name: 'Hòa Phát', fullName: 'Tập đoàn Hòa Phát', logo: '/images/companies/hoa-phat.svg', search: 'Hòa Phát' },
-  { id: 10, name: 'SSI', fullName: 'Chứng khoán SSI', logo: '/images/companies/ssi.svg', search: 'SSI' },
+  { id: 10, name: 'SSI', fullName: 'Chứng khoán SSI', logo: '/images/companies/ssi-real.jpg', search: 'SSI' },
   { id: 11, name: 'MSB', fullName: 'Ngân hàng Hàng Hải Việt Nam', logo: '/images/companies/msb.svg', search: 'MSB' },
   { id: 12, name: 'Sunhouse', fullName: 'Tập đoàn Sunhouse', logo: '/images/companies/sunhouse.svg', search: 'Sunhouse' },
 ];
