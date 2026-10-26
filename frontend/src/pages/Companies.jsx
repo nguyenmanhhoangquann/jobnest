@@ -1160,7 +1160,7 @@ export default function Companies() {
     // Ảnh bìa banner toàn cảnh thực tế (Panoramic Corporate Cover)
     const companyCoverImage = companyTheme.coverPhoto || (
       isFpt
-        ? '/images/companies/photos/fpt-1.jpg'
+        ? '/images/companies/photos/fpt-fountain-logo.jpg'
         : isMb
         ? '/images/companies/photos/mb-1.jpg'
         : isViettel
@@ -1171,7 +1171,7 @@ export default function Companies() {
         ? '/images/companies/photos/toshiba-cover.jpg'
         : selectedCompany.coverImage ||
           selectedCompany.cover ||
-          '/images/companies/photos/fpt-1.jpg'
+          '/images/companies/photos/fpt-fountain-logo.jpg'
     );
 
     // Danh sách ngành nghề thực tế

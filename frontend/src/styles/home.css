@@ -4015,8 +4015,8 @@
 
 .mccain-hero-banner-visual--cover {
   position: relative;
-  height: 240px;
-  min-height: 240px;
+  height: 320px;
+  min-height: 320px;
   width: 100%;
   overflow: hidden;
   background: #0F172A;
@@ -4028,7 +4028,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+  object-position: center bottom;
   display: block;
   transition: transform 0.4s ease;
 }
@@ -4039,8 +4039,8 @@
 
 @media (max-width: 991px) {
   .mccain-hero-banner-visual--cover {
-    height: 170px;
-    min-height: 170px;
+    height: 220px;
+    min-height: 220px;
   }
 }
 
