@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   FaPlusCircle,
   FaFileAlt,
@@ -16,6 +16,8 @@ import '../../styles/employer-workspace.css';
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isFullApplicationsView = location.pathname.startsWith('/employer/applications');
 
   const handleLogout = () => {
     logout();
@@ -24,19 +26,20 @@ export default function DashboardLayout() {
 
   return (
     <div className="dashboard-container d-flex" style={{ minHeight: '100vh' }}>
-      {/* Sidebar trái cố định theo viewport khi cuộn trang */}
-      <aside
-        className="dashboard-sidebar d-flex flex-column justify-content-between p-3 border-end bg-white"
-        style={{
-          width: '260px',
-          height: '100vh',
-          position: 'sticky',
-          top: 0,
-          flexShrink: 0,
-          overflowY: 'auto',
-          zIndex: 1020,
-        }}
-      >
+      {/* Sidebar trái: Ẩn đi khi vào trang quản lý hồ sơ ứng viên toàn màn hình chuẩn Figma */}
+      {!isFullApplicationsView && (
+        <aside
+          className="dashboard-sidebar d-flex flex-column justify-content-between p-3 border-end bg-white"
+          style={{
+            width: '260px',
+            height: '100vh',
+            position: 'sticky',
+            top: 0,
+            flexShrink: 0,
+            overflowY: 'auto',
+            zIndex: 1020,
+          }}
+        >
         <div>
           {/* Logo & Role Badge */}
           <div className="mb-4 pb-3 border-bottom">
@@ -114,9 +117,9 @@ export default function DashboardLayout() {
               <span>Hồ sơ công ty</span>
             </NavLink>
 
-            <div className="border-top my-2 pt-2">
+            <div className="pt-2 mt-2 border-top">
               <NavLink
-                to="/jobs"
+                to="/"
                 className="dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none text-secondary"
               >
                 <FaHome size={16} />
@@ -157,9 +160,13 @@ export default function DashboardLayout() {
           </div>
         </div>
       </aside>
+      )}
 
       {/* Vùng nội dung chính */}
-      <main className="dashboard-main flex-grow-1 bg-light p-4" style={{ minWidth: 0, minHeight: '100vh' }}>
+      <main
+        className="dashboard-main flex-grow-1 bg-light p-3 p-md-4"
+        style={{ minWidth: 0, minHeight: '100vh', width: isFullApplicationsView ? '100%' : 'auto' }}
+      >
         <Outlet />
       </main>
       <ZaloContactButton />

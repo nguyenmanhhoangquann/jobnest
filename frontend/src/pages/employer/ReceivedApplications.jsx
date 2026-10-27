@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
   FaFilePdf,
   FaCheck,
@@ -12,6 +12,8 @@ import {
   FaCheckCircle,
   FaDownload,
   FaExternalLinkAlt,
+  FaArrowLeft,
+  FaPlus,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
 import notificationApi from '../../api/notificationApi.js';
@@ -212,17 +214,73 @@ export default function ReceivedApplications() {
 
   return (
     <div className="received-applications-page">
-      {/* 1. Header Trang */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
-        <div>
-          <h1 className="h4 fw-bold mb-1 text-dark">Hồ sơ ứng tuyển</h1>
-          <p className="small text-muted mb-0">
-            Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.
-          </p>
+      {/* 1. Header Trang chuẩn Figma với nút Thoát và Đăng tin */}
+      <div className="mb-4 pb-2 border-bottom">
+        <div className="small text-muted mb-1.5 d-flex align-items-center gap-1.5" style={{ fontSize: '12px' }}>
+          <span>Tuyển dụng</span>
+          <span>›</span>
+          <span className="text-dark fw-medium">Ứng viên</span>
+          <span>›</span>
+          <span className="text-primary fw-medium">Quản lý ứng viên</span>
+        </div>
+        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+          <div>
+            <h1 className="h4 fw-bold mb-1 text-dark">Quản lý ứng viên</h1>
+            <p className="small text-muted mb-0">
+              Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.
+            </p>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <Link
+              to="/employer/dashboard"
+              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
+              title="Thoát khỏi chế độ quản lý toàn màn hình và trở về trang tổng quan"
+            >
+              <FaArrowLeft size={11} /> Thoát ra
+            </Link>
+            <Link
+              to="/employer/post-job"
+              className="btn btn-sm btn-brand d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
+            >
+              <FaPlus size={11} /> Đăng tin mới
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* 2. Khung Form Quản lý Hồ sơ Master-Detail Chuẩn Figma */}
+      {/* 2. Bốn thẻ tóm tắt số liệu chuẩn Figma */}
+      <div className="row g-3 mb-4">
+        <div className="col-6 col-lg-3">
+          <div className="card p-3 bg-white border h-100">
+            <span className="small text-muted fw-medium d-block mb-1">Tổng ứng viên</span>
+            <div className="h3 fw-bold text-dark mb-0">{counts.ALL}</div>
+            <span className="text-muted" style={{ fontSize: '11px' }}>Hồ sơ nộp vào hệ thống</span>
+          </div>
+        </div>
+        <div className="col-6 col-lg-3">
+          <div className="card p-3 bg-white border h-100">
+            <span className="small text-muted fw-medium d-block mb-1">Chưa xem</span>
+            <div className="h3 fw-bold text-warning-emphasis mb-0">{counts.PENDING}</div>
+            <span className="text-warning-emphasis" style={{ fontSize: '11px' }}>Cần xem xét phản hồi</span>
+          </div>
+        </div>
+        <div className="col-6 col-lg-3">
+          <div className="card p-3 bg-white border h-100">
+            <span className="small text-muted fw-medium d-block mb-1">Phù hợp</span>
+            <div className="h3 fw-bold text-success mb-0">{counts.ACCEPTED}</div>
+            <span className="text-success" style={{ fontSize: '11px' }}>Đã duyệt / Mời phỏng vấn</span>
+          </div>
+        </div>
+        <div className="col-6 col-lg-3">
+          <div className="card p-3 bg-white border h-100">
+            <span className="small text-muted fw-medium d-block mb-1">Không phù hợp</span>
+            <div className="h3 fw-bold text-secondary mb-0">{counts.REJECTED}</div>
+            <span className="text-secondary" style={{ fontSize: '11px' }}>Chưa đạt tiêu chí JD</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Khung Form Quản lý Hồ sơ Master-Detail Chuẩn Figma */}
       <div className="applications-form-card mb-4">
         {/* Top bar: Dải Tab 3 dạng trạng thái + Ô tìm kiếm & lọc vị trí */}
         <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between p-3 gap-3 border-bottom bg-white">
@@ -436,13 +494,22 @@ export default function ReceivedApplications() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-primary text-white d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
-                      onClick={() => handleOpenInterviewModal(selectedApp)}
-                    >
-                      <FaCheck size={11} /> Mời phỏng vấn
-                    </button>
+                    <div className="d-flex align-items-center gap-2">
+                      <Link
+                        to="/employer/dashboard"
+                        className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 px-2.5 py-1.5"
+                        title="Thoát về trang tổng quan"
+                      >
+                        <FaTimes size={11} /> Thoát
+                      </Link>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary text-white d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
+                        onClick={() => handleOpenInterviewModal(selectedApp)}
+                      >
+                        <FaCheck size={11} /> Mời phỏng vấn
+                      </button>
+                    </div>
                   </div>
 
                   {/* Chi tiết nội dung hồ sơ */}
