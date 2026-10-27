@@ -492,38 +492,129 @@
   box-shadow: 0 6px 20px rgba(234, 88, 12, 0.07);
 }
 
-/* Thanh ứng viên tóm tắt (Header Bar hàng dọc) */
+/* Thanh ứng viên tóm tắt (Header Bar hàng dọc - Tinh gọn, chữ to rõ ràng) */
 .figma-candidate-summary-bar {
-  padding: 16px 20px;
+  padding: 18px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 24px;
   cursor: pointer;
   background: #ffffff;
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
   user-select: none;
 }
 
 .figma-candidate-summary-bar:hover {
-  background: #fafaf9;
+  background: #fbfcfe;
 }
 
 .figma-candidate-card-vertical.is-expanded .figma-candidate-summary-bar {
   background: #fffbf7;
-  border-bottom: 1px solid #fed7aa;
+  border-bottom: 2px solid #fed7aa;
 }
 
+/* Cột 1: Tên ngành apply & Tên ứng viên */
+.figma-col-job {
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+.figma-job-badge-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ea580c;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.figma-job-apply-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 3px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.figma-candidate-name-sub {
+  font-size: 14.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.figma-candidate-name-sub strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Cột 2 & 3: Email & Số điện thoại */
+.figma-col-contact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 auto;
+  min-width: 170px;
+}
+
+.figma-contact-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.figma-contact-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+  transition: color 0.12s ease;
+}
+
+.figma-contact-value:hover {
+  color: #ea580c;
+}
+
+/* Nút Xem CV */
+.figma-btn-view-cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  color: #0f172a;
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.figma-btn-view-cv:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0284c7;
+  transform: translateY(-1px);
+}
+
+/* Nút Chi tiết / Thu gọn */
 .figma-btn-expand {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  border: 1.5px solid #e2e8f0;
   color: #334155;
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 12.5px;
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-size: 13.5px;
   font-weight: 600;
   transition: all 0.15s ease;
   cursor: pointer;

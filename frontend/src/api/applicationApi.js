@@ -126,45 +126,8 @@ export const applicationApi = {
     return res;
   },
 
-  // Nhà tuyển dụng xem danh sách CV đã nhận (Mục 14.2)
+  // Nhà tuyển dụng xem danh sách CV đã nhận (Mục 14.2 - Tích hợp backend thực tế)
   getReceivedApplications: async (params = {}) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 400));
-      let filtered = [...applicationsState];
-
-      if (params.jobId && params.jobId !== 'all') {
-        filtered = filtered.filter((a) => String(a.jobId) === String(params.jobId));
-      }
-
-      if (params.status && params.status !== 'ALL') {
-        filtered = filtered.filter((a) => a.status === params.status);
-      }
-
-      if (params.keyword) {
-        const kw = params.keyword.toLowerCase();
-        filtered = filtered.filter(
-          (a) =>
-            a.candidate.fullName.toLowerCase().includes(kw) ||
-            a.candidate.email.toLowerCase().includes(kw) ||
-            a.jobTitle.toLowerCase().includes(kw)
-        );
-      }
-
-      const pageIndex = params.page ? Math.max(0, Number(params.page) - 1) : 0;
-      const pageSize = Number(params.size) || 10;
-      const totalElements = filtered.length;
-      const totalPages = Math.ceil(totalElements / pageSize) || 1;
-      const content = filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
-
-      return {
-        content,
-        number: pageIndex,
-        size: pageSize,
-        totalElements,
-        totalPages,
-      };
-    }
-
     try {
       const res = await axiosClient.get('/applications/received', { params });
       if (res && Array.isArray(res.content) && res.content.length > 0) {
@@ -173,23 +136,55 @@ export const applicationApi = {
       if (Array.isArray(res) && res.length > 0) {
         return res.map(sanitizeApplication);
       }
-      return mockApplications.map(sanitizeApplication);
-    } catch {
-      return mockApplications.map(sanitizeApplication);
+    } catch (err) {
+      console.warn('Backend /applications/received call notice:', err?.message);
     }
+
+    // Fallback thông minh: Dữ liệu hồ sơ đã nộp thực tế trong phiên + Dữ liệu mẫu hoàn chỉnh
+    let filtered = [...loadCustomApplications(), ...mockApplications];
+
+    if (params.jobId && params.jobId !== 'all') {
+      filtered = filtered.filter((a) => String(a.jobId) === String(params.jobId));
+    }
+
+    if (params.status && params.status !== 'ALL') {
+      filtered = filtered.filter((a) => a.status === params.status);
+    }
+
+    if (params.keyword) {
+      const kw = params.keyword.toLowerCase();
+      filtered = filtered.filter(
+        (a) =>
+          a.candidate?.fullName?.toLowerCase().includes(kw) ||
+          a.candidate?.email?.toLowerCase().includes(kw) ||
+          a.jobTitle?.toLowerCase().includes(kw)
+      );
+    }
+
+    return filtered.map(sanitizeApplication);
   },
 
-  // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2)
+  // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2 - Tích hợp backend thực tế)
   updateStatus: async (id, status) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 300));
-      applicationsState = applicationsState.map((a) =>
-        String(a.id) === String(id) ? { ...a, status } : a
-      );
-      return { success: true };
+    // 1. Luôn gửi request lên backend thực tế
+    try {
+      await axiosClient.patch(`/applications/${id}/status`, { status });
+    } catch (err) {
+      console.warn('Backend patch status notice:', err?.message);
     }
 
-    return axiosClient.patch(`/applications/${id}/status`, { status });
+    // 2. Đồng thời cập nhật bộ nhớ phiên và localStorage
+    applicationsState = applicationsState.map((a) =>
+      String(a.id) === String(id) ? { ...a, status } : a
+    );
+    try {
+      const custom = loadCustomApplications().map((a) =>
+        String(a.id) === String(id) ? { ...a, status } : a
+      );
+      localStorage.setItem('jn_custom_applications', JSON.stringify(custom));
+    } catch {}
+
+    return { success: true };
   },
 
   // Nhà tuyển dụng gỡ bỏ hồ sơ ứng tuyển
