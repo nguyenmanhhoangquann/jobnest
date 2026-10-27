@@ -461,3 +461,112 @@
 .figma-info-field dd:last-child {
   margin-bottom: 0;
 }
+
+/* ==========================================================================
+   Vertical Layout (Sắp xếp theo hàng dọc + Trang Mini bên trong)
+   ========================================================================== */
+
+.figma-candidates-vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: #f8fafc;
+}
+
+.figma-candidate-card-vertical {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.figma-candidate-card-vertical:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.figma-candidate-card-vertical.is-expanded {
+  border-color: #ea580c;
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.07);
+}
+
+/* Thanh ứng viên tóm tắt (Header Bar hàng dọc) */
+.figma-candidate-summary-bar {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+  background: #ffffff;
+  transition: background 0.15s ease;
+  user-select: none;
+}
+
+.figma-candidate-summary-bar:hover {
+  background: #fafaf9;
+}
+
+.figma-candidate-card-vertical.is-expanded .figma-candidate-summary-bar {
+  background: #fffbf7;
+  border-bottom: 1px solid #fed7aa;
+}
+
+.figma-btn-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.figma-btn-expand:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.figma-btn-expand.is-active {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+/* TRANG MINI BÊN TRONG */
+.figma-candidate-mini-page {
+  padding: 24px;
+  background: #f8fafc;
+  animation: figmaFadeIn 0.2s ease-in-out;
+}
+
+@keyframes figmaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.figma-mini-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
