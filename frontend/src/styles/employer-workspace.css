@@ -1,79 +1,154 @@
-/* Employer workspace: calm, high-contrast and task-focused */
-.dashboard-container {
-  --emp-ink: #172033;
-  --emp-muted: #536174;
-  --emp-blue: #2563eb;
-  --emp-blue-soft: #eff6ff;
-  --emp-border: #e2e8f0;
-  --emp-surface: #fff;
-  color: var(--emp-ink);
-  background: #f5f7fb;
-}
+/* ==========================================================================
+   Employer Workspace: Modern, Sharp, High-Contrast & Optimized
+   Font standard: var(--font-main) ('Be Vietnam Pro')
+   Style: Architectural crisp edges (no heavy rounded corners), subtle refined frames
+   ========================================================================== */
 
-.dashboard-sidebar {
-  width: 250px !important;
-  background: #fff;
-  border-color: var(--emp-border) !important;
-}
-
-.dashboard-sidebar > div:first-child > .mb-4 {
-  border-color: var(--emp-border) !important;
-}
-
-.dashboard-nav { gap: 4px !important; }
-.dashboard-nav__link {
-  min-height: 42px;
-  border-radius: 8px !important;
-  color: #475569 !important;
-  font-size: 14px;
-  font-weight: 550;
-  transition: background-color .16s ease, color .16s ease;
-}
-.dashboard-nav__link:hover {
-  background: #f1f5f9 !important;
-  color: #1e293b !important;
-}
-.dashboard-nav__link--active {
-  background: var(--emp-blue-soft) !important;
-  color: #1d4ed8 !important;
-  border-left: 3px solid var(--emp-blue);
-}
-.dashboard-main {
-  background: #f5f7fb !important;
-  padding: clamp(16px, 2.2vw, 32px) !important;
-}
-
+/* 1. Ép toàn bộ font chữ Be Vietnam Pro cho mọi component không gian Tuyển dụng */
+.dashboard-container,
+.dashboard-container *,
+.dashboard-sidebar,
+.dashboard-main,
 .employer-dashboard,
 .employer-jobs-page,
 .received-applications-page,
 .post-job-page,
-.company-profile-page {
-  color: var(--emp-ink, #172033);
-  font-size: 14px;
+.company-profile-page,
+.modal.show,
+.modal-content,
+.modal-content * {
+  font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif) !important;
 }
 
-.employer-dashboard h1, .employer-dashboard h2,
-.employer-jobs-page h1, .received-applications-page h1,
-.post-job-page h1 {
-  color: #172033;
-  letter-spacing: -.025em;
+/* 2. Bảng biến & Màu nền không gian làm việc */
+.dashboard-container {
+  --emp-ink: #0f172a;
+  --emp-muted: #64748b;
+  --emp-blue: #2563eb;
+  --emp-blue-hover: #1d4ed8;
+  --emp-blue-soft: #f0f7ff;
+  --emp-border: #e2e8f0;
+  --emp-border-subtle: #edf2f7;
+  --emp-surface: #ffffff;
+  --emp-frame-bg: #f8fafc;
+  color: var(--emp-ink);
+  background: var(--emp-frame-bg);
 }
 
+.dashboard-main {
+  background: var(--emp-frame-bg) !important;
+  padding: clamp(16px, 2vw, 28px) !important;
+}
+
+/* 3. Lược bỏ triệt để các góc bo tròn (No round corners / Sharp modern UI) */
+.dashboard-container .rounded,
+.dashboard-container .rounded-1,
+.dashboard-container .rounded-2,
+.dashboard-container .rounded-3,
+.dashboard-container .rounded-4,
+.dashboard-container .rounded-pill,
+.dashboard-container .card,
+.dashboard-container .btn,
+.dashboard-container .btn-group > .btn,
+.dashboard-container .form-control,
+.dashboard-container .form-select,
+.dashboard-container .input-group-text,
+.dashboard-container .badge,
+.dashboard-container .status-badge,
+.dashboard-container .alert,
+.dashboard-nav__link,
+.modal-content,
+.modal-content .rounded,
+.modal-content .rounded-1,
+.modal-content .rounded-2,
+.modal-content .rounded-3,
+.modal-content .rounded-pill,
+.modal-content .btn,
+.modal-content .btn-group > .btn,
+.modal-content .badge,
+.modal-content .form-control,
+.modal-content .form-select {
+  border-radius: 2px !important;
+}
+
+/* 4. Khung viền & Màu nền thẻ (Subtle, beautiful, high-performance cards) */
+.dashboard-container .card,
 .employer-dashboard .card,
 .employer-jobs-page .card,
 .received-applications-page .card,
-.post-job-page > .card {
+.post-job-page > .card,
+.company-profile-page .card,
+.modal-content {
+  background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, .035) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.035) !important;
 }
 
+/* Các khung con bên trong (sub-frames) nhẹ nhàng, tinh tế */
+.dashboard-container .bg-light,
+.modal-content .bg-light,
+.post-job-page .bg-light,
+.received-applications-page .bg-light {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* 5. Sidebar sắc nét */
+.dashboard-sidebar {
+  width: 250px !important;
+  background: #ffffff !important;
+  border-right: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+}
+
+.dashboard-sidebar > div:first-child > .mb-4 {
+  border-color: #e2e8f0 !important;
+}
+
+.dashboard-nav {
+  gap: 2px !important;
+}
+
+.dashboard-nav__link {
+  min-height: 40px;
+  border-radius: 2px !important;
+  color: #475569 !important;
+  font-size: 13.5px;
+  font-weight: 550;
+  padding: 8px 12px !important;
+  transition: background-color .14s ease, color .14s ease;
+}
+
+.dashboard-nav__link:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.dashboard-nav__link--active {
+  background: var(--emp-blue-soft) !important;
+  color: var(--emp-blue) !important;
+  border-left: 3px solid var(--emp-blue) !important;
+  font-weight: 650;
+}
+
+/* 6. Header & Typography */
+.employer-dashboard h1, .employer-dashboard h2,
+.employer-jobs-page h1, .received-applications-page h1,
+.post-job-page h1 {
+  color: #0f172a;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+/* 7. Bảng dữ liệu phẳng, tương phản cao, tối ưu hiển thị */
 .employer-dashboard .table,
 .employer-jobs-page .table,
 .received-applications-page .table {
-  --bs-table-color: #334155;
+  --bs-table-color: #1e293b;
   --bs-table-hover-bg: #f8fafc;
   font-size: 13px;
+  border-collapse: collapse;
 }
 
 .employer-dashboard .table thead th,
@@ -82,111 +157,79 @@
   color: #475569 !important;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .035em;
+  letter-spacing: .04em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: #f8fafc;
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding: 10px 14px !important;
 }
 
 .employer-dashboard .table td,
 .employer-jobs-page .table td,
 .received-applications-page .table td {
-  border-color: #edf1f6;
+  border-color: #edf2f7;
   vertical-align: middle;
+  padding: 11px 14px !important;
 }
 
+/* 8. Nút bấm phẳng, vuông góc, chuyên nghiệp */
 .employer-dashboard .btn-brand,
 .employer-jobs-page .btn-brand,
 .post-job-page .btn-brand {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--emp-blue);
+  border-color: var(--emp-blue);
   color: #fff;
-  border-radius: 8px;
+  border-radius: 2px !important;
   font-weight: 600;
 }
+
 .employer-dashboard .btn-brand:hover,
 .employer-jobs-page .btn-brand:hover,
 .post-job-page .btn-brand:hover {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  background: var(--emp-blue-hover);
+  border-color: var(--emp-blue-hover);
   color: #fff;
 }
 
-.employer-jobs-page .input-group,
-.received-applications-page .input-group { min-width: min(100%, 260px); }
-.employer-jobs-page .input-group-text,
-.received-applications-page .input-group-text {
-  border-color: #dbe3ee !important;
-  border-radius: 8px 0 0 8px;
-}
+/* Form inputs */
 .employer-jobs-page .form-control,
 .received-applications-page .form-control,
-.received-applications-page .form-select { min-height: 38px; }
+.received-applications-page .form-select,
+.post-job-page form .form-control,
+.post-job-page form .form-select {
+  border-color: #cbd5e1;
+  border-radius: 2px !important;
+  font-size: 13.5px;
+}
 
-.received-applications-page > .d-flex.border-bottom {
-  scrollbar-width: thin;
-  border-color: #dce3ed !important;
+.employer-jobs-page .input-group-text,
+.received-applications-page .input-group-text {
+  border-color: #cbd5e1 !important;
+  border-radius: 2px 0 0 2px !important;
+  background: #f8fafc !important;
 }
-.received-applications-page > .d-flex.border-bottom > button {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  color: #64748b;
-}
-.received-applications-page > .d-flex.border-bottom > button[aria-pressed="true"] {
-  color: #1d4ed8 !important;
-}
+
+/* 9. Tab trạng thái phẳng */
 .received-applications-page .employer-status-tab {
   font-weight: 600 !important;
-  text-decoration: none !important;
+  border-radius: 0 !important;
+  color: #64748b;
+  border-bottom: 2px solid transparent !important;
+  margin-bottom: -1px;
 }
+
+.received-applications-page .employer-status-tab.is-active {
+  color: var(--emp-blue) !important;
+  border-bottom: 2px solid var(--emp-blue) !important;
+  background: transparent !important;
+}
+
 .received-applications-page .employer-status-tab::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 0;
-  height: 2px;
-  background: #2563eb;
-  transform: translateX(-50%);
-  transition: width .18s ease;
+  display: none !important;
 }
-.received-applications-page .employer-status-tab.is-active::after {
-  width: calc(100% - 18px);
-}
-.received-applications-page .employer-status-tab .badge { font-weight: 600 !important; }
 
-.post-job-page > .card { padding: clamp(16px, 2.5vw, 32px) !important; }
-.post-job-page form > .row,
-.post-job-page form > .mb-3,
-.post-job-page form > .mb-4 { margin-bottom: 1.35rem !important; }
-.post-job-page form .form-label { color: #334155; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
-.post-job-page form .form-control,
-.post-job-page form .form-select { min-height: 40px; border-radius: 8px; border-color: #d8e0ed; }
-.post-job-page form textarea.form-control { min-height: auto; line-height: 1.6; }
-.post-job-page form .form-control:focus,
-.post-job-page form .form-select:focus { border-color: #6a9cf8; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
-.post-job-page .p-2.bg-light.rounded.border.mb-2 {
-  background: #f7f9fd !important;
-  border-color: #e1e8f2 !important;
-  border-radius: 10px !important;
-}
-.post-job-page .p-2.bg-light.rounded.border.mb-2 button {
-  min-height: 36px;
-  border-radius: 8px !important;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
-}
-.post-job-page .p-2.bg-light.rounded.border.mb-2 button:hover {
-  border-color: #93b4f5 !important;
-  background: #eff6ff !important;
-}
-.post-job-page .p-2.bg-light.rounded.border.mb-2 button.btn-primary {
-  background: #eaf2ff !important;
-  border-color: #7aa5f5 !important;
-  color: #1d4ed8 !important;
-  box-shadow: none !important;
-}
-.post-job-page > div > h1, .post-job-page h1 { color: #172033; font-size: 1.5rem; font-weight: 700; }
-
+/* 10. Responsive */
 @media (max-width: 767.98px) {
   .dashboard-container { display: block !important; }
   .dashboard-sidebar {
@@ -205,10 +248,6 @@
   .dashboard-nav__link { min-height: 40px; padding: 8px 10px !important; font-size: 12px; }
   .dashboard-main { min-height: calc(100vh - 140px) !important; padding: 16px !important; }
   .employer-dashboard .table, .employer-jobs-page .table, .received-applications-page .table { min-width: 760px; }
-  .post-job-page > .d-flex.justify-content-between { align-items: flex-start !important; flex-direction: column; }
-  .post-job-page > .d-flex.justify-content-between > button { width: 100%; justify-content: center; }
-  .post-job-page .d-flex.justify-content-end.gap-3 { flex-direction: column-reverse; }
-  .post-job-page .d-flex.justify-content-end.gap-3 > button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -219,17 +219,17 @@ export default function CompanyProfile() {
   return (
     <div className="company-profile-page container-fluid p-0" style={{ maxWidth: '1000px' }}>
       <style>{`
-        .company-profile-page { --cp-ink: #172554; --cp-blue: #2563eb; --cp-teal: #0f766e; color: #334155; font-family: Inter, 'Segoe UI', sans-serif; }
+        .company-profile-page { --cp-ink: #172554; --cp-blue: #2563eb; --cp-teal: #0f766e; color: #334155; font-family: var(--font-main) !important; }
         .company-profile-page .company-profile__title { color: var(--cp-ink); font-size: clamp(1.35rem, 2.3vw, 1.75rem); letter-spacing: -.035em; }
         .company-profile-page .company-profile__title-mark { color: var(--cp-blue); }
         .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 1rem; letter-spacing: -.01em; }
-        .company-profile-page .card { border: 1px solid #e5eaf3 !important; border-radius: 12px !important; box-shadow: 0 5px 20px rgba(30, 58, 138, .055) !important; }
-        .company-profile-page .card-header { padding: 15px 20px !important; background: linear-gradient(90deg, #f8faff, #fff) !important; }
+        .company-profile-page .card { border: 1px solid #e2e8f0 !important; border-radius: 2px !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important; background: #fff !important; }
+        .company-profile-page .card-header { padding: 14px 20px !important; background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; }
         .company-profile-page .form-label { color: #334155 !important; font-weight: 650; }
-        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #d8e0ed; border-radius: 8px !important; color: #1e293b; transition: border-color .16s, box-shadow .16s; }
+        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #cbd5e1; border-radius: 2px !important; color: #1e293b; transition: border-color .16s, box-shadow .16s; }
         .company-profile-page .form-control:focus, .company-profile-page .form-select:focus { border-color: #6a9cf8; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
-        .company-profile-page .company-profile__tech-grid { background: #f7f9fd !important; border-color: #e3eaf5 !important; border-radius: 10px !important; }
-        .company-profile-page .company-profile__tech-card { min-height: 54px; border-radius: 9px !important; transition: border-color .16s, background-color .16s, color .16s; }
+        .company-profile-page .company-profile__tech-grid { background: #f8fafc !important; border-color: #e2e8f0 !important; border-radius: 2px !important; }
+        .company-profile-page .company-profile__tech-card { min-height: 54px; border-radius: 2px !important; transition: border-color .16s, background-color .16s, color .16s; }
         .company-profile-page .company-profile__tech-card:hover { border-color: #91b4f7 !important; background: #eff6ff !important; }
         .company-profile-page .company-profile__tech-card.is-selected { background: #eaf2ff !important; border-color: #77a4f5 !important; color: #1d4ed8 !important; }
         .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #1d4ed8; }
