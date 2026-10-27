@@ -265,12 +265,14 @@ export default function ReceivedApplications() {
             >
               <span>{tab.label}</span>
               <span
-                className={`badge rounded-pill ${
-                  isActive ? 'bg-dark text-white' : 'bg-light text-secondary border'
-                }`}
-                style={{ fontSize: '11px', fontWeight: 'normal' }}
+                className="ms-0.5"
+                style={{
+                  fontSize: '12px',
+                  fontWeight: isActive ? '700' : '500',
+                  color: isActive ? 'var(--emp-blue, #2563eb)' : '#64748b',
+                }}
               >
-                {tab.count}
+                ({tab.count})
               </span>
             </button>
           );

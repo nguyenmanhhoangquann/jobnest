@@ -81,12 +81,13 @@ export default function EmployerJobs() {
 
       {/* 2. Thanh tìm kiếm và tóm tắt số lượng */}
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
-        <div className="d-flex align-items-center gap-2">
-          <span className="badge bg-dark text-white rounded-pill px-3 py-1.5 fw-medium">
-            Tất cả: {jobs.length} tin
+        <div className="d-flex align-items-center gap-3">
+          <span className="small text-muted">
+            Tất cả: <strong className="text-dark">{jobs.length}</strong> tin
           </span>
-          <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-medium">
-            Đang hiển thị: {jobs.length}
+          <span className="text-muted small">•</span>
+          <span className="small text-muted">
+            Đang hiển thị: <strong className="text-success">{jobs.length}</strong>
           </span>
         </div>
 
