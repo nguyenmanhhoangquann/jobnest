@@ -85,9 +85,213 @@
 .figma-main-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+/* ==========================================================================
+   Candidate Detail View Polish (Spacing & Layout Hierarchy)
+   ========================================================================== */
+
+/* Match Score Badge (Rõ ràng, khoảng cách thoáng, không dính sát) */
+.figma-match-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(234, 88, 12, 0.06);
+}
+
+.figma-match-score-badge.is-high {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.figma-match-score-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.figma-match-score-val {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.figma-match-score-text {
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* Metadata Chips */
+.figma-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* Nút Xem CV chuyên nghiệp */
+.figma-btn-view-cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.figma-btn-view-cv:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0284c7;
+  transform: translateY(-1px);
+}
+
+/* Segmented Control cho trạng thái ứng viên */
+.figma-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 3px;
+}
+
+.figma-segmented-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  transition: all 0.14s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.figma-segmented-btn:hover {
+  color: #0f172a;
+}
+
+.figma-segmented-btn.is-active-pending {
+  background: #ffffff;
+  color: #ea580c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.figma-segmented-btn.is-active-accepted {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(22, 163, 74, 0.25);
+}
+
+.figma-segmented-btn.is-active-rejected {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.25);
+}
+
+/* Các thẻ khối chi tiết ứng viên (gọn gàng, dễ nhìn, không bị chật) */
+.figma-section-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.figma-section-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.figma-summary-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #334155;
+}
+
+/* Trình bày kỹ năng dạng dòng thông thoáng, có icon checkmark */
+.figma-strength-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  transition: all 0.12s ease;
+}
+
+.figma-strength-row:hover {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.figma-check-icon {
+  color: #16a34a;
+  margin-top: 3px;
+}
+
+.figma-strength-text {
+  font-size: 13.5px;
+  color: #1e293b;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Khối lưu ý / cần cải thiện */
+.figma-notice-card {
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-left: 4px solid #f59e0b;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.figma-notice-list {
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: #92400e;
+  line-height: 1.6;
+}
+
+.figma-notice-list li {
+  margin-bottom: 4px;
+}
+
+.figma-notice-list li:last-child {
+  margin-bottom: 0;
 }
 
 /* Tab Bar */
