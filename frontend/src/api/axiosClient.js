@@ -6,7 +6,7 @@ const axiosClient = axios.create({
     (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
       ? 'https://jobnest-backend-8n3w.onrender.com/api'
       : 'http://localhost:8080/api'),
-  timeout: 12000, // Giới hạn chờ để trang không bị treo lâu khi API offline/cold-start.
+  timeout: 60000, // Đặt 60s để backend Render cold-start không bị ngắt quãng giữa chừng.
   headers: {
     'Content-Type': 'application/json',
   },

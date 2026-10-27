@@ -12,7 +12,6 @@ import {
   FaCheck,
   FaBookmark,
   FaRegBookmark,
-  FaGlobe,
   FaPaperPlane,
   FaRobot,
   FaArrowRight,
@@ -52,7 +51,7 @@ const formatBulletPoints = (text) => {
   if (!text) return [];
   return text
     .split(/\n|•|✔|\r/)
-    .map((s) => s.trim().replace(/^[•✔\-\*]\s*/, ''))
+    .map((s) => s.trim().replace(/^[•✔\-*]\s*/, ''))
     .filter((s) => s.length > 5);
 };
 
@@ -70,9 +69,9 @@ export default function JobDetail() {
     }
   };
 
-  const [job, setJob] = useState(null);
+  const [job, setJob] = useState(() => jobApi.resolveJobImmediately(id));
   const [similarJobs, setSimilarJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !jobApi.resolveJobImmediately(id));
   const [error, setError] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [showApplyModal, setShowApplyModal] = useState(false);
@@ -104,7 +103,13 @@ export default function JobDetail() {
   }, [job, dynamicCompanies]);
 
   useEffect(() => {
-    setLoading(true);
+    const immediate = jobApi.resolveJobImmediately(id);
+    if (immediate) {
+      setJob(immediate);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setError(false);
     window.scrollTo(0, 0);
 
@@ -125,7 +130,9 @@ export default function JobDetail() {
           .catch(() => {});
       })
       .catch(() => {
-        setError(true);
+        if (!immediate) {
+          setError(true);
+        }
         setLoading(false);
       });
   }, [id]);
@@ -285,10 +292,13 @@ export default function JobDetail() {
   const companyLogo = resolveLogo();
   const initial = companyName.charAt(0).toUpperCase();
 
-  const targetCompanyId = companyInfo.id || job.company?.id;
+  const targetCompanyId = (companyInfo.id !== undefined && companyInfo.id !== null)
+    ? companyInfo.id
+    : (job.company?.id !== undefined && job.company?.id !== null ? job.company?.id : null);
+  const companyLink = targetCompanyId !== null ? `/companies?id=${targetCompanyId}` : '/companies';
 
   const handleToggleFollowCompany = () => {
-    if (!targetCompanyId) return;
+    if (targetCompanyId === null) return;
     const nextState = companyApi.toggleFollow(targetCompanyId);
     setIsCompanyFollowed(nextState);
     if (nextState) {
@@ -426,7 +436,7 @@ export default function JobDetail() {
 
                   <div className="job-company-row">
                     <Link
-                      to={targetCompanyId ? `/companies?id=${targetCompanyId}` : '#'}
+                      to={companyLink}
                       className="job-company-name-link"
                     >
                       <span>{companyName}</span>
@@ -891,7 +901,7 @@ export default function JobDetail() {
                     </button>
 
                     <Link
-                      to={`/companies?id=${targetCompanyId}`}
+                      to={companyLink}
                       className="btn btn-outline-dark btn-sm w-100 fw-bold py-2 rounded-3 text-decoration-none d-flex align-items-center justify-content-center gap-2"
                     >
                       <span>Khám phá trang công ty</span>

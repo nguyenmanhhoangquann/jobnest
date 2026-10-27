@@ -290,35 +290,60 @@ export const jobApi = {
     return axiosClient.get('/jobs/random', { params });
   },
 
+  // Tra cứu việc làm tức thì từ bộ dữ liệu đồng bộ (tránh trang trắng / delay khi mạng chậm hoặc cold-start)
+  resolveJobImmediately: (id) => {
+    if (!id) return null;
+    const sId = String(id).trim();
+    const numId = Number(id);
+
+    const custom = loadCustomJobs();
+    let found = custom.find((j) => String(j.id) === sId);
+    if (found) return found;
+
+    found = uniqueJobMap.get(sId);
+    if (found) return found;
+
+    found = mockJobs.find((j) => String(j.id) === sId);
+    if (found) return found;
+
+    found = companyJobsPool.find((j) => String(j.id) === sId);
+    if (found) return found;
+
+    // Khớp chỉ mục 1-based của backend ID autoincrement (VD: id=1 -> mockJobs[1] FPT)
+    if (Number.isInteger(numId) && numId >= 1 && numId < mockJobs.length) {
+      const seedJob = mockJobs[numId];
+      if (seedJob) {
+        return { ...seedJob, id: numId };
+      }
+    }
+
+    return null;
+  },
+
   // Chi tiết việc làm (Mục 10)
   getJobDetail: async (id) => {
+    const sId = String(id).trim();
+    const numId = Number(id);
+
     if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 200));
-      let job = jobsState.find((j) => String(j.id) === String(id));
-      if (!job) {
-        // Fallback tự nhiên nếu ID không có trong danh sách mock (như id 98)
-        const sample = jobsState[0] || mockJobs[0];
-        if (sample) {
-          job = { ...sample, id: Number(id) || id };
-        } else {
-          const error = new Error('Không tìm thấy việc làm');
-          error.response = { status: 404 };
-          throw error;
-        }
-      }
-      return job;
+      await new Promise((r) => setTimeout(r, 120));
+      const local = jobApi.resolveJobImmediately(sId);
+      if (local) return local;
+      const sample = jobsState[0] || mockJobs[0];
+      return { ...sample, id: numId || id };
     }
 
     try {
-      return await axiosClient.get(`/jobs/${id}`);
-    } catch (err) {
-      // Nếu backend đang cold-start hoặc lỗi mạng, tự động fallback về dữ liệu mẫu để giao diện luôn hiển thị
-      const sample = mockJobs.find((j) => String(j.id) === String(id)) || mockJobs[0];
-      if (sample) {
-        return { ...sample, id: Number(id) || id };
-      }
-      throw err;
+      const res = await axiosClient.get(`/jobs/${id}`);
+      if (res && (res.id || res.title)) return res;
+    } catch {
+      // Backend đang cold-start, lỗi mạng hoặc trả 404: dùng dữ liệu mẫu khớp chính xác
     }
+
+    const localJob = jobApi.resolveJobImmediately(sId);
+    if (localJob) return localJob;
+
+    return { ...mockJobs[0], id: numId || id };
   },
 
   getJobById: async (id) => {
