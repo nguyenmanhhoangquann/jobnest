@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
 import ZaloContactButton from '../common/ZaloContactButton.jsx';
+import '../../styles/employer-workspace.css';
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();

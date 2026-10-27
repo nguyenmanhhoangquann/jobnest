@@ -255,13 +255,9 @@ export default function ReceivedApplications() {
             <button
               key={tab.key}
               type="button"
-              className={`btn btn-link text-decoration-none px-3 py-2.5 small fw-semibold border-0 rounded-0 d-inline-flex align-items-center gap-1.5 position-relative ${
-                isActive ? 'text-dark fw-bold border-bottom border-dark border-2' : 'text-secondary'
-              }`}
-              style={{
-                marginBottom: '-1px',
-                color: isActive ? '#111827' : '#6B7280',
-              }}
+              aria-pressed={isActive}
+              className={`employer-status-tab btn btn-link text-decoration-none px-3 py-2.5 small fw-semibold border-0 rounded-0 d-inline-flex align-items-center gap-1.5 position-relative ${isActive ? 'is-active' : ''}`}
+              style={{ marginBottom: '-1px' }}
               onClick={() => setFilterStatus(tab.key)}
             >
               <span>{tab.label}</span>
