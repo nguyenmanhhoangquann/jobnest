@@ -12,11 +12,22 @@ const normalizeCompany = (company) => {
   const fixture = mockCompanies.find((item) =>
     String(item.name || '').trim().toLowerCase() === companyName
   );
+  let updatedCompany = { ...company };
+
   const savedCover = company.cover;
   if (typeof savedCover === 'string' && savedCover.startsWith('/files/company-covers/')) {
-    return { ...company, cover: `${API_BASE.replace('/api', '')}${savedCover}` };
+    updatedCompany.cover = `${API_BASE.replace('/api', '')}${savedCover}`;
+  } else if (!updatedCompany.cover && fixture?.cover) {
+    updatedCompany.cover = fixture.cover;
   }
-  return fixture?.cover ? { ...company, cover: fixture.cover } : company;
+
+  const savedLogo = company.logo || company.logoUrl;
+  if (typeof savedLogo === 'string' && savedLogo.startsWith('/files/company-logos/')) {
+    updatedCompany.logo = `${API_BASE.replace('/api', '')}${savedLogo}`;
+    updatedCompany.logoUrl = updatedCompany.logo;
+  }
+
+  return updatedCompany;
 };
 
 const companyApi = {

@@ -42,6 +42,7 @@ export default function ReceivedApplications() {
   const [expandedIds, setExpandedIds] = useState(() => (appIdParam ? [Number(appIdParam)] : []));
   const [candidateNotes, setCandidateNotes] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
   const handleSaveNote = async (appId) => {
     const noteText = candidateNotes[appId] || '';
@@ -169,15 +170,19 @@ export default function ReceivedApplications() {
   };
 
   const handleUpdateStatus = async (id, newStatus, label) => {
+    if (updatingStatusId === id) return;
+    setUpdatingStatusId(id);
     try {
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
       );
-      setSelectedApp((prev) => (prev ? { ...prev, status: newStatus } : prev));
       await applicationApi.updateStatus(id, newStatus);
       showToast('success', `Đã chuyển hồ sơ sang "${label || newStatus}"`);
-    } catch {
+    } catch (err) {
+      console.warn('Update status notice:', err);
       showToast('error', 'Không thể cập nhật trạng thái hồ sơ.');
+    } finally {
+      setUpdatingStatusId(null);
     }
   };
 
@@ -217,9 +222,11 @@ export default function ReceivedApplications() {
 
   const filtered = useMemo(() => {
     return applications.filter((app) => {
+      // Giữ lại ứng viên đang mở rộng xem chi tiết để không bị nhảy mất đột ngột khi nhà tuyển dụng đang thao tác
+      const isCurrentlyExpanded = expandedIds.includes(app.id);
       if (filterStatus === 'PENDING') {
-        if (app.status !== 'PENDING' && app.status !== 'VIEWED' && app.status) return false;
-      } else if (filterStatus !== 'ALL' && app.status !== filterStatus) {
+        if (app.status !== 'PENDING' && app.status !== 'VIEWED' && app.status && !isCurrentlyExpanded) return false;
+      } else if (filterStatus !== 'ALL' && app.status !== filterStatus && !isCurrentlyExpanded) {
         return false;
       }
       if (selectedJob !== 'ALL' && app.jobTitle !== selectedJob) return false;
@@ -233,7 +240,7 @@ export default function ReceivedApplications() {
       }
       return true;
     });
-  }, [applications, filterStatus, selectedJob, searchKeyword]);
+  }, [applications, filterStatus, selectedJob, searchKeyword, expandedIds]);
 
   useEffect(() => {
     if (appIdParam && applications.length > 0) {

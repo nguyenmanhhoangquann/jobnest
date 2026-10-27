@@ -29,7 +29,7 @@ export default function ToastHost() {
 
   useEffect(() => {
     toastSubscriber = (toast) => {
-      setToasts((prev) => [...prev, toast]);
+      setToasts((prev) => [...prev.slice(-2), toast]);
     };
     return () => {
       toastSubscriber = null;
