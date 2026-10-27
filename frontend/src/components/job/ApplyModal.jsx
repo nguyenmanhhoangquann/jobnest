@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { FaCloudUploadAlt, FaFileAlt, FaTimes, FaCheckCircle } from 'react-icons/fa';
+import { FaCloudUploadAlt, FaFileAlt, FaTimes } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../common/ToastHost.jsx';
 import { Spinner } from '../common/Loading.jsx';
@@ -126,7 +126,7 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
       <Modal.Header closeButton className="border-bottom-0 pb-0">
         <div>
           <Modal.Title className="fs-5 fw-bold mb-1">Ứng tuyển công việc</Modal.Title>
-          <div className="small text-muted">{job.title} - <strong className="text-dark">{job.companyName}</strong></div>
+          <div className="small text-muted">{job.title} - <strong className="text-dark">{job.companyName || job.company?.name || 'Doanh nghiệp'}</strong></div>
         </div>
       </Modal.Header>
 

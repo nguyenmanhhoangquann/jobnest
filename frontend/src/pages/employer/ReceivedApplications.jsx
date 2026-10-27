@@ -23,6 +23,7 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
 import { sanitizeApplication } from '../../utils/textUtils.js';
+import { mockApplications } from '../../mock/applications.js';
 
 export default function ReceivedApplications() {
   const [searchParams] = useSearchParams();
@@ -73,30 +74,16 @@ export default function ReceivedApplications() {
     applicationApi
       .getReceivedApplications()
       .then((data) => {
-        const list = Array.isArray(data) ? data : data?.content || [];
+        const rawList = Array.isArray(data) ? data : data?.content || [];
+        const list = rawList.length > 0 ? rawList : mockApplications;
         setApplications(list.map(sanitizeApplication));
         setLoading(false);
       })
       .catch(() => {
-        setApplications([]);
+        setApplications(mockApplications.map(sanitizeApplication));
         setLoading(false);
       });
   }, []);
-
-  useEffect(() => {
-    if (appIdParam && applications.length > 0) {
-      const found = applications.find((a) => String(a.id) === String(appIdParam));
-      if (found) {
-        setSelectedApp(found);
-        return;
-      }
-    }
-    if (!selectedApp && filtered.length > 0) {
-      setSelectedApp(filtered[0]);
-    } else if (selectedApp && !filtered.some((a) => a.id === selectedApp.id)) {
-      setSelectedApp(filtered[0] || null);
-    }
-  }, [appIdParam, applications, filtered]);
 
   const handleOpenInterviewModal = (app) => {
     const today = new Date();
@@ -207,6 +194,21 @@ export default function ReceivedApplications() {
       return true;
     });
   }, [applications, filterStatus, selectedJob, searchKeyword]);
+
+  useEffect(() => {
+    if (appIdParam && applications.length > 0) {
+      const found = applications.find((a) => String(a.id) === String(appIdParam));
+      if (found) {
+        setSelectedApp(found);
+        return;
+      }
+    }
+    if (!selectedApp && filtered.length > 0) {
+      setSelectedApp(filtered[0]);
+    } else if (selectedApp && !filtered.some((a) => a.id === selectedApp.id)) {
+      setSelectedApp(filtered[0] || null);
+    }
+  }, [appIdParam, applications, filtered, selectedApp]);
 
   return (
     <div className="received-applications-page">

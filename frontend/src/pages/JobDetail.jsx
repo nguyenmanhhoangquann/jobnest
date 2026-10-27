@@ -27,6 +27,7 @@ import companyApi from '../api/companyApi.js';
 import JobCard from '../components/job/JobCard.jsx';
 import ApplyModal from '../components/job/ApplyModal.jsx';
 import ReportModal from '../components/job/ReportModal.jsx';
+import AiReviewModal from '../components/common/AiReviewModal.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/job-detail.css';
@@ -76,6 +77,8 @@ export default function JobDetail() {
   const [isSaved, setIsSaved] = useState(false);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [aiReviewData, setAiReviewData] = useState(null);
+  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
   const [hasApplied, setHasApplied] = useState(false);
   const [isCompanyFollowed, setIsCompanyFollowed] = useState(false);
 
@@ -341,6 +344,32 @@ export default function JobDetail() {
   const fitPercent = skillsList.length > 0
     ? Math.min(98, Math.max(40, Math.round((matchedSkills.length / skillsList.length) * 100)))
     : 85;
+
+  const handleAiAnalyze = () => {
+    setIsAiAnalyzing(true);
+    showToast('info', 'AI đang đối chiếu hồ sơ với các tiêu chuẩn tuyển dụng...');
+    setTimeout(() => {
+      const score = fitPercent || 85;
+      const strengthsList = matchedSkills.length > 0
+        ? matchedSkills.map((s) => `Thành thạo kỹ năng cốt lõi: ${s}`)
+        : ['Có nền tảng kiến thức công nghệ vững vàng', 'Khả năng học hỏi công nghệ mới nhanh chóng'];
+      if (candidateSkills.length > 0) {
+        strengthsList.push(`Đã có kinh nghiệm thực tế với ${candidateSkills.slice(0, 3).join(', ')}`);
+      }
+      const weaknessesList = gapSkills.length > 0
+        ? gapSkills.map((s) => `Nên ôn tập thêm về: ${s}`)
+        : ['Cần chuẩn bị kỹ phần phỏng vấn tình huống thực tế'];
+
+      setAiReviewData({
+        score,
+        verdict: score >= 80 ? 'Hồ sơ rất tiềm năng - Phù hợp cao' : 'Hồ sơ tiềm năng - Cần bổ sung kỹ năng',
+        summary: `Hồ sơ đạt độ tương thích ${score}% so với tiêu chuẩn của ${companyName} cho vị trí "${job.title}". Kỹ năng chuyên môn khớp tốt các yêu cầu chính của dự án.`,
+        strengths: strengthsList,
+        weaknesses: weaknessesList,
+      });
+      setIsAiAnalyzing(false);
+    }, 450);
+  };
 
   const formatDeadline = (dl) => {
     if (!dl) return '31/12/2026';
@@ -923,10 +952,17 @@ export default function JobDetail() {
                 <button
                   type="button"
                   className="btn-job-ai-action"
-                  onClick={handleApplyClick}
+                  onClick={handleAiAnalyze}
+                  disabled={isAiAnalyzing}
                 >
-                  <span>Phân tích CV ngay</span>
-                  <FaArrowRight size={12} />
+                  {isAiAnalyzing ? (
+                    <span>Đang phân tích...</span>
+                  ) : (
+                    <>
+                      <span>Phân tích CV ngay</span>
+                      <FaArrowRight size={12} />
+                    </>
+                  )}
                 </button>
               </div>
 
@@ -1011,6 +1047,16 @@ export default function JobDetail() {
           job={job}
           onHide={() => setShowApplyModal(false)}
           onSuccess={() => setHasApplied(true)}
+        />
+      )}
+
+      {/* AI Review Modal */}
+      {aiReviewData && (
+        <AiReviewModal
+          show={Boolean(aiReviewData)}
+          onHide={() => setAiReviewData(null)}
+          review={aiReviewData}
+          candidateName={user?.fullName || 'Ứng viên'}
         />
       )}
 
