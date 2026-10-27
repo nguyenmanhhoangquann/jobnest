@@ -79,6 +79,17 @@ public class ApplicationController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Cập nhật trạng thái thành công"));
     }
 
+    @PatchMapping("/{id}/note")
+    public ResponseEntity<Map<String, Object>> updateNote(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal User employer
+    ) {
+        String note = body.get("note");
+        applicationService.updateNote(id, note, employer);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đã lưu ghi chú nội bộ thành công"));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> deleteApplication(
             @PathVariable Long id,

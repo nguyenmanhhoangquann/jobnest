@@ -569,12 +569,11 @@
 .figma-contact-value {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: 10px;
+  font-size: 14.5px;
   font-weight: 600;
   color: #1e293b;
   text-decoration: none;
-  transition: color 0.12s ease;
 }
 
 .figma-contact-value:hover {
@@ -585,15 +584,14 @@
 .figma-btn-view-cv {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
   color: #0f172a;
   padding: 8px 18px;
   border-radius: 9px;
-  font-size: 13.5px;
-  font-weight: 600;
-  transition: all 0.15s ease;
+  font-size: 14px;
+  font-weight: 700;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -601,22 +599,20 @@
   background: #f8fafc;
   border-color: #94a3b8;
   color: #0284c7;
-  transform: translateY(-1px);
 }
 
 /* Nút Chi tiết / Thu gọn */
 .figma-btn-expand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   background: #f1f5f9;
   border: 1.5px solid #e2e8f0;
   color: #334155;
   padding: 8px 18px;
   border-radius: 9px;
-  font-size: 13.5px;
-  font-weight: 600;
-  transition: all 0.15s ease;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -631,33 +627,29 @@
   color: #ffffff;
 }
 
-/* TRANG MINI BÊN TRONG */
+/* TRANG MINI BÊN TRONG (Trực quan, loại bỏ animation giật) */
 .figma-candidate-mini-page {
   padding: 24px;
   background: #f8fafc;
-  animation: figmaFadeIn 0.2s ease-in-out;
-}
-
-@keyframes figmaFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .figma-mini-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
-  padding: 12px 18px;
+  padding: 14px 20px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   margin-bottom: 20px;
+}
+
+.figma-box-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
 }

@@ -178,6 +178,14 @@ public class ApplicationService {
     }
 
     @Transactional
+    public void updateNote(Long id, String note, User user) {
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
+        app.setInternalNote(note);
+        applicationRepository.save(app);
+    }
+
+    @Transactional
     public void deleteApplication(Long id, User user) {
         Application app = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
@@ -239,6 +247,7 @@ public class ApplicationService {
                 .status(app.getStatus())
                 .cvUrl(app.getCvUrl())
                 .coverLetter(app.getCoverLetter())
+                .internalNote(app.getInternalNote())
                 .aiScore(app.getAiScore())
                 .aiReview(reviewDto)
                 .build();

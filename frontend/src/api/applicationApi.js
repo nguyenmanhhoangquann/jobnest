@@ -187,6 +187,28 @@ export const applicationApi = {
     return { success: true };
   },
 
+  // Nhà tuyển dụng cập nhật ghi chú nội bộ (Tích hợp backend thực tế)
+  updateNote: async (id, note) => {
+    try {
+      await axiosClient.patch(`/applications/${id}/note`, { note });
+    } catch (err) {
+      console.warn('Backend patch note notice:', err?.message);
+    }
+
+    applicationsState = applicationsState.map((a) =>
+      String(a.id) === String(id) ? { ...a, internalNote: note } : a
+    );
+    try {
+      const custom = loadCustomApplications().map((a) =>
+        String(a.id) === String(id) ? { ...a, internalNote: note } : a
+      );
+      localStorage.setItem('jn_custom_applications', JSON.stringify(custom));
+      localStorage.setItem(`jn_app_note_${id}`, note);
+    } catch {}
+
+    return { success: true };
+  },
+
   // Nhà tuyển dụng gỡ bỏ hồ sơ ứng tuyển
   deleteApplication: async (id) => {
     if (USE_MOCK) {

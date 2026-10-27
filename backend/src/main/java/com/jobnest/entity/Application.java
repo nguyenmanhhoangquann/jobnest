@@ -50,6 +50,9 @@ public class Application {
     @Column(columnDefinition = "TEXT")
     private String aiWeaknessesJson;
 
+    @Column(columnDefinition = "TEXT")
+    private String internalNote;
+
     @PrePersist
     public void prePersist() {
         if (appliedAt == null) appliedAt = LocalDateTime.now();

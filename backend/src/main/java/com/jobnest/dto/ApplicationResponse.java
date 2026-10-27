@@ -21,6 +21,7 @@ public class ApplicationResponse {
     private String status;
     private String cvUrl;
     private String coverLetter;
+    private String internalNote;
     private Integer aiScore;
     private AiReviewDto aiReview;
 
