@@ -97,13 +97,11 @@
 /* 5. Sidebar sắc nét & hỗ trợ thu gọn mượt mà */
 .dashboard-sidebar {
   width: 260px;
-  min-width: 260px;
-  max-width: 260px;
   background: #ffffff !important;
   border-right: 1px solid #e2e8f0 !important;
   border-radius: 0 !important;
-  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  will-change: width, min-width, max-width;
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: width;
 }
 
 .dashboard-sidebar.sidebar-collapsed {

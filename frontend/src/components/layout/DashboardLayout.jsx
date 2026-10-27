@@ -51,12 +51,14 @@ export default function DashboardLayout() {
           collapsed ? 'sidebar-collapsed' : ''
         }`}
         style={{
+          width: collapsed ? '72px' : '260px',
           height: '100vh',
           position: 'sticky',
           top: 0,
           flexShrink: 0,
           overflowY: 'auto',
           zIndex: 1020,
+          transition: 'width 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
         <div>
