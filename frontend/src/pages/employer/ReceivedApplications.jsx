@@ -137,11 +137,11 @@ export default function ReceivedApplications() {
 
   const handleUpdateStatus = async (id, newStatus, label) => {
     try {
-      await applicationApi.updateStatus(id, newStatus);
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
       );
-      setSelectedApp((prev) => (prev && prev.id === id ? { ...prev, status: newStatus } : prev));
+      setSelectedApp((prev) => (prev ? { ...prev, status: newStatus } : prev));
+      await applicationApi.updateStatus(id, newStatus);
       showToast('success', `Đã chuyển hồ sơ sang "${label || newStatus}"`);
     } catch {
       showToast('error', 'Không thể cập nhật trạng thái hồ sơ.');
