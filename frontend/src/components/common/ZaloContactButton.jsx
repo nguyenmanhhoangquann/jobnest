@@ -35,7 +35,7 @@ export function ZaloIcon({ size = 20, className = '' }) {
 
 export default function ZaloContactButton() {
   const location = useLocation();
-  if (location.pathname.startsWith('/admin')) {
+  if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/employer')) {
     return null;
   }
 

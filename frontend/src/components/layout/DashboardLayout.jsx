@@ -10,10 +10,8 @@ import {
   FaChartPie,
   FaChevronLeft,
   FaChevronRight,
-  FaBars,
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
-import ZaloContactButton from '../common/ZaloContactButton.jsx';
 import '../../styles/employer-workspace.css';
 
 export default function DashboardLayout() {
@@ -62,34 +60,23 @@ export default function DashboardLayout() {
         }}
       >
         <div>
-          {/* Header Sidebar: Logo + Nút Thu gọn / Kéo ra */}
+          {/* Header Sidebar: Logo JobNest chuẩn + Nút Thu gọn / Kéo ra */}
           <div className="mb-4 pb-3 border-bottom d-flex align-items-center justify-content-between">
             {!collapsed ? (
               <div className="d-flex align-items-center gap-2">
-                <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
-                  <div
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '8px',
-                      background: '#ea580c',
-                      color: '#ffffff',
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontWeight: 800,
-                      fontSize: '15px',
-                    }}
-                  >
-                    J
-                  </div>
-                  <span className="fw-bold text-dark fs-5 tracking-tight">JobNest</span>
+                <Link to="/" className="text-decoration-none d-flex align-items-center">
+                  <img
+                    src="/images/jobnest-logo.png"
+                    alt="JobNest"
+                    style={{ height: '34px', maxWidth: '145px', objectFit: 'contain' }}
+                  />
                 </Link>
                 <span
                   style={{
                     background: '#fff7ed',
                     color: '#c2410c',
                     fontSize: '11px',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '9999px',
                     border: '1px solid #ffedd5',
@@ -99,22 +86,12 @@ export default function DashboardLayout() {
                 </span>
               </div>
             ) : (
-              <Link to="/" className="text-decoration-none mx-auto mb-1">
-                <div
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '8px',
-                    background: '#ea580c',
-                    color: '#ffffff',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontWeight: 800,
-                    fontSize: '15px',
-                  }}
-                >
-                  J
-                </div>
+              <Link to="/" className="text-decoration-none mx-auto mb-1" title="JobNest">
+                <img
+                  src="/images/jobnest-icon.png"
+                  alt="JobNest"
+                  style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '8px' }}
+                />
               </Link>
             )}
 
@@ -216,20 +193,12 @@ export default function DashboardLayout() {
         <div className="pt-3 border-top">
           {!collapsed ? (
             <>
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <div
-                  className="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                  style={{ width: '32px', height: '32px', background: '#ea580c', fontSize: '13px' }}
-                >
-                  {(user?.displayName || user?.fullName || 'F').charAt(0).toUpperCase()}
+              <div className="mb-3 px-1 text-truncate">
+                <div className="fw-bold text-dark text-truncate" style={{ fontSize: '13.5px' }}>
+                  {user?.companyName || user?.fullName || 'Doanh nghiệp tuyển dụng'}
                 </div>
-                <div className="text-truncate">
-                  <div className="fw-semibold small text-truncate">
-                    {user?.companyName || user?.fullName || 'Ban Tuyển Dụng'}
-                  </div>
-                  <div className="text-muted" style={{ fontSize: '11px' }}>
-                    {user?.username}
-                  </div>
+                <div className="text-muted text-truncate" style={{ fontSize: '12px' }}>
+                  {user?.username ? `@${user.username}` : 'Cổng NTD JobNest'}
                 </div>
               </div>
 
@@ -270,7 +239,6 @@ export default function DashboardLayout() {
       >
         <Outlet />
       </main>
-      <ZaloContactButton />
     </div>
   );
 }
