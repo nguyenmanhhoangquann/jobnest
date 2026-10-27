@@ -468,6 +468,11 @@ const resolveCompanyLogo = (comp) => {
   const name = (comp?.name || comp?.shortName || '').toLowerCase();
   const url = comp?.logo || comp?.logoUrl || '';
 
+  // Ưu tiên logo do người dùng tải lên hoặc đường dẫn ảnh custom hợp lệ
+  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/files/'))) {
+    return url;
+  }
+
   if (name.includes('toshiba')) return '/images/companies/toshiba.png';
   if (name.includes('fpt')) return '/images/companies/fpt.png';
   if (name.includes('mb') || name.includes('quân đội')) return '/images/companies/mb-bank.png';
@@ -479,7 +484,7 @@ const resolveCompanyLogo = (comp) => {
   if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
   if (name.includes('ssi')) return '/images/companies/ssi-real.jpg';
 
-  // Trả về đúng logo của từng công ty trong dữ liệu, tuyệt đối không fallback bừa về FPT
+  // Trả về đúng logo của từng công ty trong dữ liệu
   return url || '';
 };
 
@@ -596,8 +601,10 @@ export default function Companies() {
             const updated = dynamicByName.get(String(company.name || '').trim().toLowerCase());
             if (!updated) return company;
             const merged = { ...company, ...updated };
-            // API summaries do not carry mock banner URLs. Preserve the exact per-company asset unless an employer uploaded a server URL.
-            if (!updated.cover || !String(updated.cover).trim()) merged.cover = company.cover;
+            // Đồng bộ với danh sách theo dõi nếu ID khớp
+            if (String(company.id) === String(updated.id)) {
+              return merged;
+            }
             return merged;
           }));
         }

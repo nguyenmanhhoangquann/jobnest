@@ -280,6 +280,12 @@ export default function JobDetail() {
   const resolveLogo = () => {
     const raw = job.company?.logoUrl || job.logoUrl || companyInfo.logo;
     const n = companyName.toLowerCase();
+
+    // Ưu tiên logo custom nếu có
+    if (raw && (raw.startsWith('data:image/') || raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/files/'))) {
+      return raw;
+    }
+
     if (n.includes('toshiba')) return '/images/companies/toshiba.png';
     if (n.includes('fpt')) return '/images/companies/fpt.png';
     if (n.includes('mb') || n.includes('quân đội')) return '/images/companies/mb-bank.png';

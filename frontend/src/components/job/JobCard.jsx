@@ -16,6 +16,12 @@ const getCompanySize = (comp) => {
 const resolveCompanyLogo = (company) => {
   const name = (company?.name || '').toLowerCase();
   const url = company?.logoUrl || company?.logo || '';
+
+  // Ưu tiên logo do người dùng tải lên hoặc đường dẫn ảnh custom hợp lệ
+  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/files/'))) {
+    return url;
+  }
+
   if (name.includes('fpt')) return '/images/companies/fpt.png';
   if (name.includes('mb') || name.includes('quân đội')) return '/images/companies/mb-bank.png';
   if (name.includes('vinamilk')) return '/images/companies/vinamilk.png';
