@@ -14,6 +14,9 @@ import {
   FaExternalLinkAlt,
   FaArrowLeft,
   FaPlus,
+  FaMapMarkerAlt,
+  FaBriefcase,
+  FaClock,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
 import notificationApi from '../../api/notificationApi.js';
