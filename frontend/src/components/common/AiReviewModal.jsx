@@ -2,9 +2,14 @@ import React from 'react';
 import { Modal } from 'react-bootstrap';
 import { FaCheckCircle, FaExclamationTriangle, FaRobot } from 'react-icons/fa';
 import ScoreRing from './ScoreRing.jsx';
+import { fixMojibake } from '../../utils/textUtils.js';
 
 export default function AiReviewModal({ show, onHide, review, candidateName }) {
   if (!review) return null;
+
+  const summary = fixMojibake(review.summary);
+  const strengths = Array.isArray(review.strengths) ? review.strengths.map(fixMojibake) : review.strengths;
+  const weaknesses = Array.isArray(review.weaknesses) ? review.weaknesses.map(fixMojibake) : review.weaknesses;
 
   return (
     <Modal show={show} onHide={onHide} centered size="lg" className="ai-review-modal">
@@ -28,7 +33,7 @@ export default function AiReviewModal({ show, onHide, review, candidateName }) {
           <div className="col-12 col-md-8 ps-md-4 mt-3 mt-md-0">
             <h4 className="fs-6 fw-bold mb-2">Tóm tắt đánh giá:</h4>
             <p className="text-secondary small mb-0" style={{ lineHeight: '1.7' }}>
-              {review.summary ||
+              {summary ||
                 'Ứng viên sở hữu nền tảng kiến thức vững chắc và các kỹ năng chuyên môn phù hợp cao với yêu cầu vị trí công việc. Khả năng giải quyết vấn đề và tư duy logic được thể hiện tốt qua các dự án thực tế.'}
             </p>
           </div>
@@ -42,7 +47,7 @@ export default function AiReviewModal({ show, onHide, review, candidateName }) {
                 <FaCheckCircle /> Điểm mạnh nổi bật
               </h5>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2 small">
-                {(review.strengths || [
+                {(strengths || [
                   'Kinh nghiệm thực tiễn vững vàng với ReactJS và hệ sinh thái liên quan.',
                   'Có kinh nghiệm tối ưu hóa hiệu năng ứng dụng web.',
                   'Tác phong làm việc độc lập và kỹ năng giao tiếp tốt.',
@@ -63,7 +68,7 @@ export default function AiReviewModal({ show, onHide, review, candidateName }) {
                 <FaExclamationTriangle /> Điểm cần lưu ý / Cải thiện
               </h5>
               <ul className="list-unstyled mb-0 d-flex flex-column gap-2 small">
-                {(review.weaknesses || [
+                {(weaknesses || [
                   'Cần bổ sung thêm các chứng chỉ chuyên ngành quốc tế.',
                   'Chưa có nhiều kinh nghiệm trong việc dẫn dắt đội ngũ kỹ thuật lớn.',
                 ]).map((wk, i) => (

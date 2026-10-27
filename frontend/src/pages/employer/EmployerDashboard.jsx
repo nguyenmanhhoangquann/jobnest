@@ -38,7 +38,7 @@ export default function EmployerDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  const pendingAppsCount = applications.filter((a) => a.status === 'PENDING').length;
+  const pendingAppsCount = applications.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length;
   const acceptedAppsCount = applications.filter((a) => a.status === 'ACCEPTED').length;
 
   return (
@@ -101,8 +101,8 @@ export default function EmployerDashboard() {
                 </div>
                 <div className="fs-3 fw-bold text-dark mb-1">{applications.length}</div>
                 <div className="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
-                  <span className="small text-warning-emphasis fw-medium" style={{ fontSize: '11.5px' }}>
-                    {pendingAppsCount} chờ duyệt
+                  <span className="small text-muted" style={{ fontSize: '11.5px' }}>
+                    {pendingAppsCount} chưa xem
                   </span>
                   <Link to="/employer/applications" className="small text-decoration-none fw-medium text-dark">
                     Xem CV →

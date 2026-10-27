@@ -68,8 +68,8 @@ export const SALARIES = {
 };
 
 export const APP_STATUS = {
-  PENDING: 'Chờ xử lý',
-  VIEWED: 'Đã xem',
+  PENDING: 'Chưa xem',
+  VIEWED: 'Chưa xem',
   ACCEPTED: 'Phù hợp',
   REJECTED: 'Không phù hợp',
 };

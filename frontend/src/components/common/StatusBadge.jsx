@@ -4,14 +4,14 @@ import { APP_STATUS } from '../../constants';
 export default function StatusBadge({ status = 'PENDING' }) {
   const configs = {
     PENDING: {
-      label: APP_STATUS.PENDING || 'Chờ xử lý',
+      label: APP_STATUS.PENDING || 'Chưa xem',
       bg: '#FEF3C7',
       color: '#92400E',
     },
     VIEWED: {
-      label: APP_STATUS.VIEWED || 'Đã xem',
-      bg: '#DBEAFE',
-      color: '#1E40AF',
+      label: 'Chưa xem',
+      bg: '#FEF3C7',
+      color: '#92400E',
     },
     ACCEPTED: {
       label: APP_STATUS.ACCEPTED || 'Phù hợp',

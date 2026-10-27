@@ -22,6 +22,7 @@ import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
+import { sanitizeApplication } from '../../utils/textUtils.js';
 
 export default function ReceivedApplications() {
   const [searchParams] = useSearchParams();
@@ -73,7 +74,7 @@ export default function ReceivedApplications() {
       .getReceivedApplications()
       .then((data) => {
         const list = Array.isArray(data) ? data : data?.content || [];
-        setApplications(list);
+        setApplications(list.map(sanitizeApplication));
         setLoading(false);
       })
       .catch(() => {
@@ -174,8 +175,7 @@ export default function ReceivedApplications() {
   const counts = useMemo(() => {
     return {
       ALL: applications.length,
-      PENDING: applications.filter((a) => a.status === 'PENDING').length,
-      VIEWED: applications.filter((a) => a.status === 'VIEWED').length,
+      PENDING: applications.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length,
       ACCEPTED: applications.filter((a) => a.status === 'ACCEPTED').length,
       REJECTED: applications.filter((a) => a.status === 'REJECTED').length,
     };
@@ -183,7 +183,11 @@ export default function ReceivedApplications() {
 
   const filtered = useMemo(() => {
     return applications.filter((app) => {
-      if (filterStatus !== 'ALL' && app.status !== filterStatus) return false;
+      if (filterStatus === 'PENDING') {
+        if (app.status !== 'PENDING' && app.status !== 'VIEWED' && app.status) return false;
+      } else if (filterStatus !== 'ALL' && app.status !== filterStatus) {
+        return false;
+      }
       if (selectedJob !== 'ALL' && app.jobTitle !== selectedJob) return false;
       if (searchKeyword.trim()) {
         const kw = searchKeyword.toLowerCase();
@@ -241,12 +245,11 @@ export default function ReceivedApplications() {
         </div>
       </div>
 
-      {/* 2. Dải Tab trạng thái phẳng thanh lịch */}
+      {/* 2. Dải Tab trạng thái phẳng: 3 dạng Chưa xem, Phù hợp, Không phù hợp */}
       <div className="d-flex border-bottom mb-3 gap-1 overflow-auto">
         {[
           { key: 'ALL', label: 'Tất cả', count: counts.ALL },
-          { key: 'PENDING', label: 'Chờ phản hồi', count: counts.PENDING },
-          { key: 'VIEWED', label: 'Đã xem', count: counts.VIEWED },
+          { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
           { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
           { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
         ].map((tab) => {
@@ -311,7 +314,7 @@ export default function ReceivedApplications() {
                   <th scope="col" className="py-2.5">Vị trí ứng tuyển</th>
                   <th scope="col" className="py-2.5">Thời gian nộp</th>
                   <th scope="col" className="py-2.5">Trạng thái</th>
-                  <th scope="col" className="text-end pe-3 py-2.5">Hồ sơ</th>
+                  <th scope="col" className="text-end pe-3 py-2.5">Xử lý hồ sơ</th>
                 </tr>
               </thead>
               <tbody>
@@ -356,22 +359,65 @@ export default function ReceivedApplications() {
                           </span>
                         </td>
 
-                        {/* Thông tin tóm tắt: chi tiết hồ sơ nằm trong nút bên phải. */}
-                        <td className="py-2.5">
-                          {app.appliedAt ? (app.appliedAt.includes('T') ? app.appliedAt.split('T')[0] : app.appliedAt) : '26/10/2026'}
-                        </td>
+                        {/* Cột 4: Trạng thái */}
                         <td className="py-2.5">
                           <StatusBadge status={app.status || 'PENDING'} />
                         </td>
+
+                        {/* Cột 5: Xử lý 3 dạng: Chưa xem, Phù hợp, Không phù hợp & Xem chi tiết */}
                         <td className="text-end pe-3 py-2.5">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-light border text-dark"
-                            onClick={() => setSelectedApp(app)}
-                            title="Xem đầy đủ thông tin ứng viên và xử lý hồ sơ"
-                          >
-                            Chi tiết
-                          </button>
+                          <div className="d-inline-flex align-items-center gap-1.5 flex-wrap justify-content-end">
+                            <div className="btn-group btn-group-sm" role="group">
+                              <button
+                                type="button"
+                                className={`btn btn-sm py-1 px-2 ${
+                                  app.status === 'PENDING' || app.status === 'VIEWED' || !app.status
+                                    ? 'btn-warning text-dark fw-bold'
+                                    : 'btn-outline-secondary'
+                                }`}
+                                style={{ fontSize: '11px' }}
+                                onClick={() => handleUpdateStatus(app.id, 'PENDING', 'Chưa xem')}
+                                title="Đánh dấu Chưa xem"
+                              >
+                                Chưa xem
+                              </button>
+                              <button
+                                type="button"
+                                className={`btn btn-sm py-1 px-2 ${
+                                  app.status === 'ACCEPTED'
+                                    ? 'btn-success text-white fw-bold'
+                                    : 'btn-outline-success'
+                                }`}
+                                style={{ fontSize: '11px' }}
+                                onClick={() => handleUpdateStatus(app.id, 'ACCEPTED', 'Phù hợp')}
+                                title="Đánh dấu Phù hợp"
+                              >
+                                Phù hợp
+                              </button>
+                              <button
+                                type="button"
+                                className={`btn btn-sm py-1 px-2 ${
+                                  app.status === 'REJECTED'
+                                    ? 'btn-danger text-white fw-bold'
+                                    : 'btn-outline-danger'
+                                }`}
+                                style={{ fontSize: '11px' }}
+                                onClick={() => handleUpdateStatus(app.id, 'REJECTED', 'Không phù hợp')}
+                                title="Đánh dấu Không phù hợp"
+                              >
+                                Không phù hợp
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-light border text-dark py-1 px-2.5"
+                              style={{ fontSize: '11px' }}
+                              onClick={() => setSelectedApp(app)}
+                              title="Xem đầy đủ thông tin ứng viên và xử lý hồ sơ"
+                            >
+                              Chi tiết
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -498,29 +544,60 @@ export default function ReceivedApplications() {
             )}
           </Modal.Body>
           <Modal.Footer className="d-flex justify-content-between align-items-center pt-2 border-top">
-            <div className="d-flex gap-2">
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => setSelectedApp(null)}
+            >
+              Đóng
+            </button>
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <span className="small text-muted me-1">Đánh dấu:</span>
               <button
                 type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => setSelectedApp(null)}
+                className={`btn btn-sm ${
+                  selectedApp.status === 'PENDING' || selectedApp.status === 'VIEWED' || !selectedApp.status
+                    ? 'btn-warning text-dark fw-bold'
+                    : 'btn-outline-warning text-dark'
+                }`}
+                onClick={() => {
+                  handleUpdateStatus(selectedApp.id, 'PENDING', 'Chưa xem');
+                  setSelectedApp({ ...selectedApp, status: 'PENDING' });
+                }}
               >
-                Đóng
+                Chưa xem
               </button>
-            </div>
-            <div className="d-flex gap-2">
               <button
                 type="button"
-                className="btn btn-sm btn-outline-danger"
+                className={`btn btn-sm ${
+                  selectedApp.status === 'ACCEPTED'
+                    ? 'btn-success text-white fw-bold'
+                    : 'btn-outline-success'
+                }`}
+                onClick={() => {
+                  handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp');
+                  setSelectedApp({ ...selectedApp, status: 'ACCEPTED' });
+                }}
+              >
+                Phù hợp
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${
+                  selectedApp.status === 'REJECTED'
+                    ? 'btn-danger text-white fw-bold'
+                    : 'btn-outline-danger'
+                }`}
                 onClick={() => {
                   handleUpdateStatus(selectedApp.id, 'REJECTED', 'Không phù hợp');
                   setSelectedApp({ ...selectedApp, status: 'REJECTED' });
                 }}
               >
-                Từ chối
+                Không phù hợp
               </button>
               <button
                 type="button"
-                className="btn btn-sm btn-success text-white"
+                className="btn btn-sm btn-primary text-white ms-1"
                 onClick={() => {
                   const target = selectedApp;
                   setSelectedApp(null);

@@ -118,6 +118,8 @@ export default function PostJob() {
     setSubmitting(true);
     const formattedData = {
       ...data,
+      categoryId: Number(data.categoryId) || undefined,
+      quantity: Number(data.quantity) || 1,
       skills: data.skillsText
         ? data.skillsText
             .split(',')
@@ -255,7 +257,7 @@ export default function PostJob() {
 
               {/* Grid icon công nghệ nổi bật click để toggle */}
               <div
-                className="p-2 bg-light rounded border mb-2"
+                className="job-tech-picker p-2 bg-light rounded border mb-2"
                 style={{ maxHeight: '160px', overflowY: 'auto' }}
               >
                 <div className="row g-1">
@@ -268,10 +270,8 @@ export default function PostJob() {
                       <div key={tech.name} className="col-6 col-sm-3">
                         <button
                           type="button"
-                          className={`btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-1.5 ${
-                            isSelected ? 'btn-primary text-white shadow-sm' : 'bg-white border text-dark'
-                          }`}
-                          style={{ fontSize: '11px', borderRadius: '4px' }}
+                          className={`job-tech-button btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-1.5 ${isSelected ? 'is-selected' : 'bg-white border text-dark'}`}
+                          style={{ fontSize: '11px' }}
                           onClick={() => {
                             const list = currentVal
                               .split(',')

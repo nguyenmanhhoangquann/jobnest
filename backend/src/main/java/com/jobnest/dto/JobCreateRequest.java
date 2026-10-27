@@ -21,4 +21,7 @@ public class JobCreateRequest {
     private String description;
     private String requirements;
     private String benefits;
+    private String department;
+    private String address;
+    private java.util.List<String> skills;
 }

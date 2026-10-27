@@ -1,5 +1,6 @@
 import axiosClient from './axiosClient.js';
 import { mockApplications } from '../mock/applications.js';
+import { sanitizeApplication } from '../utils/textUtils.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 
@@ -87,7 +88,14 @@ export const applicationApi = {
       };
     }
 
-    return axiosClient.get('/applications/mine', { params });
+    const res = await axiosClient.get('/applications/mine', { params });
+    if (res && Array.isArray(res.content)) {
+      return { ...res, content: res.content.map(sanitizeApplication) };
+    }
+    if (Array.isArray(res)) {
+      return res.map(sanitizeApplication);
+    }
+    return res;
   },
 
   // Nhà tuyển dụng xem danh sách CV đã nhận (Mục 14.2)
@@ -129,7 +137,14 @@ export const applicationApi = {
       };
     }
 
-    return axiosClient.get('/applications/received', { params });
+    const res = await axiosClient.get('/applications/received', { params });
+    if (res && Array.isArray(res.content)) {
+      return { ...res, content: res.content.map(sanitizeApplication) };
+    }
+    if (Array.isArray(res)) {
+      return res.map(sanitizeApplication);
+    }
+    return res;
   },
 
   // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2)
