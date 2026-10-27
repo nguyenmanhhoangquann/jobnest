@@ -750,10 +750,17 @@ export default function ReceivedApplications() {
                           <div className="figma-info-box mb-3 bg-white">
                             <h3 className="figma-box-heading">Liên hệ trực tiếp</h3>
                             <div className="d-flex flex-column gap-3 text-secondary" style={{ fontSize: '14px' }}>
-                              <div className="d-flex align-items-start">
-                                <FaEnvelope size={15} className="text-muted mt-0.5 flex-shrink-0 me-2.5" />
+                              <div className="d-flex align-items-center gap-3">
+                                <div
+                                  className="d-flex align-items-center justify-content-center rounded-circle bg-light border flex-shrink-0"
+                                  style={{ width: '36px', height: '36px' }}
+                                >
+                                  <FaEnvelope size={15} className="text-secondary opacity-75" />
+                                </div>
                                 <div className="min-w-0">
-                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px' }}>Email</span>
+                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px', marginBottom: '2px' }}>
+                                    Email ứng viên
+                                  </span>
                                   <a
                                     href={`mailto:${candidate.email || ''}`}
                                     className="text-break fw-bold text-dark text-decoration-none"
@@ -762,10 +769,18 @@ export default function ReceivedApplications() {
                                   </a>
                                 </div>
                               </div>
-                              <div className="d-flex align-items-start">
-                                <FaPhone size={15} className="text-muted mt-0.5 flex-shrink-0 me-2.5" />
+
+                              <div className="d-flex align-items-center gap-3">
+                                <div
+                                  className="d-flex align-items-center justify-content-center rounded-circle bg-light border flex-shrink-0"
+                                  style={{ width: '36px', height: '36px' }}
+                                >
+                                  <FaPhone size={14} className="text-secondary opacity-75" />
+                                </div>
                                 <div className="min-w-0">
-                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px' }}>Số điện thoại</span>
+                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px', marginBottom: '2px' }}>
+                                    Số điện thoại
+                                  </span>
                                   <a
                                     href={`tel:${candidate.phone || ''}`}
                                     className="fw-bold text-dark text-decoration-none"
