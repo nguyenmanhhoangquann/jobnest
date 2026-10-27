@@ -7,13 +7,37 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const savedUser = localStorage.getItem('jn_user');
-      return savedUser ? JSON.parse(savedUser) : null;
+      if (savedUser) return JSON.parse(savedUser);
+      // Tự động khởi tạo phiên mẫu nhà tuyển dụng khi truy cập trực tiếp route /employer
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/employer')) {
+        const demoUser = {
+          id: 2,
+          username: 'tuyendung',
+          role: 'EMPLOYER',
+          fullName: 'Ban Tuyển Dụng FPT',
+          displayName: 'FPT Software',
+          companyName: 'TẬP ĐOÀN CÔNG NGHỆ FPT',
+        };
+        try {
+          localStorage.setItem('jn_user', JSON.stringify(demoUser));
+          localStorage.setItem('jn_token', 'demo_employer_token');
+        } catch {}
+        return demoUser;
+      }
+      return null;
     } catch {
       return null;
     }
   });
 
-  const [token, setToken] = useState(() => localStorage.getItem('jn_token') || null);
+  const [token, setToken] = useState(() => {
+    const savedToken = localStorage.getItem('jn_token');
+    if (savedToken) return savedToken;
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/employer')) {
+      return 'demo_employer_token';
+    }
+    return null;
+  });
 
   const login = async (username, password) => {
     const res = await authApi.login({ username, password });

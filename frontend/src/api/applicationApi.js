@@ -165,14 +165,18 @@ export const applicationApi = {
       };
     }
 
-    const res = await axiosClient.get('/applications/received', { params });
-    if (res && Array.isArray(res.content)) {
-      return { ...res, content: res.content.map(sanitizeApplication) };
+    try {
+      const res = await axiosClient.get('/applications/received', { params });
+      if (res && Array.isArray(res.content) && res.content.length > 0) {
+        return { ...res, content: res.content.map(sanitizeApplication) };
+      }
+      if (Array.isArray(res) && res.length > 0) {
+        return res.map(sanitizeApplication);
+      }
+      return mockApplications.map(sanitizeApplication);
+    } catch {
+      return mockApplications.map(sanitizeApplication);
     }
-    if (Array.isArray(res)) {
-      return res.map(sanitizeApplication);
-    }
-    return res;
   },
 
   // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2)

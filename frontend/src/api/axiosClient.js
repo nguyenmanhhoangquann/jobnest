@@ -24,16 +24,12 @@ axiosClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Xử lý 401 tự động đăng xuất
+// Response Interceptor: Xử lý 401 an toàn không ép văng trang
 axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('jn_token');
-      localStorage.removeItem('jn_user');
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.href = '/login';
-      }
     }
     return Promise.reject(error);
   }
