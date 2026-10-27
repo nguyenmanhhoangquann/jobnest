@@ -94,12 +94,33 @@
   border-color: #e2e8f0 !important;
 }
 
-/* 5. Sidebar sắc nét */
+/* 5. Sidebar sắc nét & hỗ trợ thu gọn mượt mà */
 .dashboard-sidebar {
-  width: 250px !important;
   background: #ffffff !important;
   border-right: 1px solid #e2e8f0 !important;
   border-radius: 0 !important;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: width, min-width, max-width;
+}
+
+.dashboard-sidebar.sidebar-collapsed {
+  width: 72px !important;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.dashboard-sidebar.sidebar-collapsed .dashboard-nav__link {
+  justify-content: center !important;
+  padding: 10px 0 !important;
+}
+
+.dashboard-sidebar.sidebar-collapsed .dashboard-nav__link span,
+.dashboard-sidebar.sidebar-collapsed .text-truncate,
+.dashboard-sidebar.sidebar-collapsed .dashboard-sidebar__header-text,
+.dashboard-sidebar.sidebar-collapsed .dashboard-sidebar__footer-text {
+  display: none !important;
 }
 
 .dashboard-sidebar > div:first-child > .mb-4 {
