@@ -310,16 +310,14 @@ export default function ReceivedApplications() {
                   <th scope="col" className="ps-3 py-2.5">Ứng viên</th>
                   <th scope="col" className="py-2.5">Vị trí ứng tuyển</th>
                   <th scope="col" className="py-2.5">Thời gian nộp</th>
-                  <th scope="col" className="py-2.5">Hồ sơ CV</th>
-                  <th scope="col" className="py-2.5">AI đánh giá</th>
                   <th scope="col" className="py-2.5">Trạng thái</th>
-                  <th scope="col" className="text-end pe-3 py-2.5">Xử lý hồ sơ</th>
+                  <th scope="col" className="text-end pe-3 py-2.5">Hồ sơ</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="text-center py-4 text-muted small">
+                    <td colSpan="5" className="text-center py-4 text-muted small">
                       Chưa có hồ sơ nào nộp gần đây.
                     </td>
                   </tr>
@@ -337,19 +335,8 @@ export default function ReceivedApplications() {
                             >
                               {(candidate.fullName || 'U').charAt(0).toUpperCase()}
                             </div>
-                            <div>
-                              <div
-                                className="fw-semibold text-dark small"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => setSelectedApp(app)}
-                                title="Bấm để xem chi tiết hồ sơ ứng tuyển"
-                              >
-                                {candidate.fullName || 'Ứng viên'}
-                              </div>
-                              <div className="text-muted d-flex align-items-center gap-2 mt-0.5" style={{ fontSize: '11.5px' }}>
-                                <span>{candidate.email}</span>
-                                {candidate.phone && <span>• {candidate.phone}</span>}
-                              </div>
+                            <div className="fw-semibold text-dark small">
+                              {candidate.fullName || 'Ứng viên'}
                             </div>
                           </div>
                         </td>
@@ -369,100 +356,22 @@ export default function ReceivedApplications() {
                           </span>
                         </td>
 
-                        {/* Cột 4: File CV */}
+                        {/* Thông tin tóm tắt: chi tiết hồ sơ nằm trong nút bên phải. */}
                         <td className="py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenCv(candidate.cvUrl || app.cvUrl, candidate.fullName, app.jobTitle)}
-                            className="btn btn-sm btn-light border py-1 px-2.5 d-inline-flex align-items-center gap-1.5 text-dark"
-                            style={{ fontSize: '12px' }}
-                            title="Bấm để xem trực tiếp CV"
-                          >
-                            <FaFilePdf className="text-danger" size={13} />
-                            <span>Xem CV</span>
-                          </button>
+                          {app.appliedAt ? (app.appliedAt.includes('T') ? app.appliedAt.split('T')[0] : app.appliedAt) : '26/10/2026'}
                         </td>
-
-                        {/* Cột 5: Cột AI đánh giá ghi rõ điểm số */}
-                        <td className="py-2.5">
-                          {app.aiScore ? (
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light border py-1 px-2.5 text-dark fw-semibold small d-inline-flex align-items-center"
-                              style={{ fontSize: '12px' }}
-                              onClick={() =>
-                                setSelectedReview({
-                                  ...app.aiReview,
-                                  score: app.aiScore,
-                                  candidateName: candidate.fullName,
-                                })
-                              }
-                              title="Bấm để xem chi tiết AI đánh giá"
-                            >
-                              <span>{app.aiScore}/100 điểm</span>
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light border py-1 px-2 text-secondary"
-                              style={{ fontSize: '11.5px' }}
-                              onClick={() => handleAiReview(app.id)}
-                              disabled={reviewingId === app.id}
-                            >
-                              {reviewingId === app.id ? (
-                                <Spinner size="sm" />
-                              ) : (
-                                <span>Chấm điểm</span>
-                              )}
-                            </button>
-                          )}
-                        </td>
-
-                        {/* Cột 6: Trạng thái hồ sơ */}
                         <td className="py-2.5">
                           <StatusBadge status={app.status || 'PENDING'} />
                         </td>
-
-                        {/* Cột 7: Thao tác duyệt */}
-                        <td className="text-end pe-3 py-2.5 text-nowrap">
-                          <div className="btn-group btn-group-sm">
-                            <button
-                              type="button"
-                              className="btn btn-light border py-1 px-2.5 text-dark"
-                              onClick={() => setSelectedApp(app)}
-                              title="Xem chi tiết toàn bộ hồ sơ ứng tuyển"
-                              style={{ fontSize: '11.5px' }}
-                            >
-                              Chi tiết
-                            </button>
-                            <button
-                              type="button"
-                              className={`btn ${app.status === 'ACCEPTED' ? 'btn-success text-white' : 'btn-outline-success'} py-1 px-2.5`}
-                              onClick={() => handleOpenInterviewModal(app)}
-                              title="Xác nhận ứng viên phù hợp & Lên lịch phỏng vấn"
-                              style={{ fontSize: '11.5px' }}
-                            >
-                              <FaCheck className="me-1" size={10} /> Phù hợp / Phỏng vấn
-                            </button>
-                            <button
-                              type="button"
-                              className={`btn ${app.status === 'REJECTED' ? 'btn-danger text-white' : 'btn-outline-secondary'} py-1 px-2`}
-                              onClick={() => handleUpdateStatus(app.id, 'REJECTED', 'Không phù hợp')}
-                              title="Từ chối hồ sơ này"
-                              style={{ fontSize: '11.5px' }}
-                            >
-                              <FaTimes size={10} />
-                            </button>
-                            <button
-                              type="button"
-                              className={`btn ${app.status === 'VIEWED' ? 'btn-secondary text-white' : 'btn-light border'} py-1 px-2`}
-                              onClick={() => handleUpdateStatus(app.id, 'VIEWED', 'Đã xem')}
-                              title="Đánh dấu đã xem"
-                              style={{ fontSize: '11.5px' }}
-                            >
-                              <FaEye size={10} />
-                            </button>
-                          </div>
+                        <td className="text-end pe-3 py-2.5">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-light border text-dark"
+                            onClick={() => setSelectedApp(app)}
+                            title="Xem đầy đủ thông tin ứng viên và xử lý hồ sơ"
+                          >
+                            Chi tiết
+                          </button>
                         </td>
                       </tr>
                     );
@@ -491,19 +400,19 @@ export default function ReceivedApplications() {
             {/* Thông tin liên hệ */}
             <div className="row g-3 mb-3">
               <div className="col-sm-6">
-                <div className="p-2.5 rounded bg-light border small">
+                <div className="p-3 rounded bg-light border small">
                   <div className="text-muted mb-1">Email liên hệ</div>
-                  <div className="fw-semibold text-dark d-flex align-items-center gap-1.5">
-                    <FaEnvelope size={12} className="text-secondary" />
+                  <div className="fw-semibold text-dark d-flex align-items-center gap-2 text-break">
+                    <FaEnvelope size={12} className="text-secondary flex-shrink-0" />
                     <span>{selectedApp.candidate?.email || 'Chưa cung cấp'}</span>
                   </div>
                 </div>
               </div>
               <div className="col-sm-6">
-                <div className="p-2.5 rounded bg-light border small">
+                <div className="p-3 rounded bg-light border small">
                   <div className="text-muted mb-1">Số điện thoại</div>
-                  <div className="fw-semibold text-dark d-flex align-items-center gap-1.5">
-                    <FaPhone size={12} className="text-secondary" />
+                  <div className="fw-semibold text-dark d-flex align-items-center gap-2">
+                    <FaPhone size={12} className="text-secondary flex-shrink-0" />
                     <span>{selectedApp.candidate?.phone || 'Chưa cung cấp'}</span>
                   </div>
                 </div>
@@ -516,14 +425,33 @@ export default function ReceivedApplications() {
                 <span className="small text-muted">Trạng thái hồ sơ:</span>
                 <StatusBadge status={selectedApp.status || 'PENDING'} />
               </div>
-              <button
-                type="button"
-                onClick={() => handleOpenCv(selectedApp.candidate?.cvUrl || selectedApp.cvUrl, selectedApp.candidate?.fullName, selectedApp.jobTitle)}
-                className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1.5 fw-semibold"
-              >
-                <FaFilePdf className="text-danger" size={14} />
-                <span>Mở file CV trực tiếp</span>
-              </button>
+              <div className="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenCv(selectedApp.candidate?.cvUrl || selectedApp.cvUrl, selectedApp.candidate?.fullName, selectedApp.jobTitle)}
+                  className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 fw-semibold"
+                >
+                  <FaFilePdf className="text-danger" size={14} /> Mở CV ứng viên
+                </button>
+                {selectedApp.aiScore ? (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-light border text-dark fw-semibold"
+                    onClick={() => setSelectedReview({ ...selectedApp.aiReview, score: selectedApp.aiScore, candidateName: selectedApp.candidate?.fullName })}
+                  >
+                    AI đánh giá: {selectedApp.aiScore}/100 điểm
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-light border text-secondary"
+                    onClick={() => handleAiReview(selectedApp.id)}
+                    disabled={reviewingId === selectedApp.id}
+                  >
+                    {reviewingId === selectedApp.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Thư giới thiệu / Lời nhắn của ứng viên */}
