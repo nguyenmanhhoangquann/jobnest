@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   FaFilePdf,
@@ -43,6 +43,7 @@ export default function ReceivedApplications() {
   const [candidateNotes, setCandidateNotes] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
+  const initialLoadDoneRef = useRef(false);
 
   const handleSaveNote = async (appId) => {
     const noteText = candidateNotes[appId] || '';
@@ -248,10 +249,11 @@ export default function ReceivedApplications() {
       if (found) {
         setExpandedIds((prev) => (prev.includes(found.id) ? prev : [...prev, found.id]));
       }
-    } else if (!appIdParam && filtered.length > 0 && expandedIds.length === 0) {
-      setExpandedIds([filtered[0].id]);
+    } else if (!appIdParam && applications.length > 0 && !initialLoadDoneRef.current) {
+      initialLoadDoneRef.current = true;
+      setExpandedIds([applications[0].id]);
     }
-  }, [appIdParam, applications, filtered]);
+  }, [appIdParam, applications]);
 
   // Màu avatar phối ngẫu nhiên theo id chuẩn Figma
   const getAvatarTheme = (id) => {
@@ -645,6 +647,16 @@ export default function ReceivedApplications() {
                             onClick={() => handleOpenInterviewModal(app)}
                           >
                             <FaCalendarAlt size={13} className="me-2" /> Chuyển phỏng vấn
+                          </button>
+
+                          <button
+                            type="button"
+                            className="figma-btn-white py-2 px-3"
+                            style={{ fontSize: '13px' }}
+                            onClick={() => toggleExpand(app.id)}
+                            title="Thu gọn trang chi tiết này"
+                          >
+                            <FaChevronUp size={12} className="me-1.5" /> Thu gọn
                           </button>
                         </div>
                       </div>
