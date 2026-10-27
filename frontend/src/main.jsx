@@ -1,5 +1,5 @@
 import React from 'react';
-import client from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './styles/tokens.css';
 import './styles/base.css';
