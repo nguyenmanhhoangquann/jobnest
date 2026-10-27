@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
-import { FaBuilding, FaGlobe, FaMapMarkerAlt, FaUsers, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
+import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 export default function CompanyProfile() {
@@ -33,26 +33,50 @@ export default function CompanyProfile() {
   });
 
   useEffect(() => {
+    let cancelled = false;
     async function loadProfile() {
       setLoading(true);
-      const companies = await companyApi.getCompanies();
-      setAllCompanies(companies);
-      // Match employer's company by name or fallback to company 1 (FPT / Tech)
-      const userCompName = (user?.companyName || '').toLowerCase();
-      const matched = companies.find((c) => 
-        (c.name && c.name.toLowerCase().includes(userCompName)) ||
-        (c.shortName && c.shortName.toLowerCase().includes(userCompName))
-      ) || companies[0];
+      try {
+        const companies = await companyApi.getCompanies();
+        if (cancelled) return;
+        setAllCompanies(companies);
+        const userCompName = (user?.companyName || '').trim().toLowerCase();
+        const matched = companies.find((c) =>
+          userCompName && ((c.name && c.name.toLowerCase().includes(userCompName)) ||
+            (c.shortName && c.shortName.toLowerCase().includes(userCompName)))
+        ) || companies[0];
 
-      if (matched) {
-        selectCompany(matched);
+        if (matched) {
+          setCompanyId(matched.id);
+          const skills = Array.isArray(matched.skills) ? matched.skills.join(', ') : (matched.skills || '');
+          setFormData({
+            name: matched.name || '',
+            shortName: matched.shortName || '',
+            industry: matched.industry || 'IT - Phần mềm / Viễn thông',
+            size: normalizeCompanySize(matched.size),
+            location: matched.location || 'Hà Nội & TP. Hồ Chí Minh',
+            website: matched.website || 'https://jobnest.vn',
+            headline: matched.headline || '',
+            subHeadline: matched.subHeadline || '',
+            description: matched.description || '',
+            logo: matched.logo || '',
+            cover: matched.cover || '',
+            photos: Array.isArray(matched.photos) ? matched.photos : [],
+            workModel: matched.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
+            techStack: matched.techStack || (skills || 'Java, Spring Boot, React, MySQL, Docker'),
+          });
+        }
+      } catch (error) {
+        if (!cancelled) showToast('error', error?.message || 'Không tải được hồ sơ công ty.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     }
     loadProfile();
+    return () => { cancelled = true; };
   }, [user]);
 
-  const normalizeCompanySize = (rawSize) => {
+  function normalizeCompanySize(rawSize) {
     if (!rawSize) return '1.000+ nhân sự';
     const s = String(rawSize).toLowerCase();
     if (s.includes('10 - 50') || s.includes('1 - 50') || s.includes('dưới 50')) return '1 - 50 nhân sự';
@@ -193,11 +217,33 @@ export default function CompanyProfile() {
   }
 
   return (
-    <div className="container-fluid p-0" style={{ maxWidth: '1000px' }}>
+    <div className="company-profile-page container-fluid p-0" style={{ maxWidth: '1000px' }}>
+      <style>{`
+        .company-profile-page { --cp-ink: #172554; --cp-blue: #2563eb; --cp-teal: #0f766e; color: #334155; font-family: Inter, 'Segoe UI', sans-serif; }
+        .company-profile-page .company-profile__title { color: var(--cp-ink); font-size: clamp(1.35rem, 2.3vw, 1.75rem); letter-spacing: -.035em; }
+        .company-profile-page .company-profile__title-mark { color: var(--cp-blue); }
+        .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 1rem; letter-spacing: -.01em; }
+        .company-profile-page .card { border: 1px solid #e5eaf3 !important; border-radius: 12px !important; box-shadow: 0 5px 20px rgba(30, 58, 138, .055) !important; }
+        .company-profile-page .card-header { padding: 15px 20px !important; background: linear-gradient(90deg, #f8faff, #fff) !important; }
+        .company-profile-page .form-label { color: #334155 !important; font-weight: 650; }
+        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #d8e0ed; border-radius: 8px !important; color: #1e293b; transition: border-color .16s, box-shadow .16s; }
+        .company-profile-page .form-control:focus, .company-profile-page .form-select:focus { border-color: #6a9cf8; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
+        .company-profile-page .company-profile__tech-grid { background: #f7f9fd !important; border-color: #e3eaf5 !important; border-radius: 10px !important; }
+        .company-profile-page .company-profile__tech-card { min-height: 54px; border-radius: 9px !important; transition: border-color .16s, background-color .16s, color .16s; }
+        .company-profile-page .company-profile__tech-card:hover { border-color: #91b4f7 !important; background: #eff6ff !important; }
+        .company-profile-page .company-profile__tech-card.is-selected { background: #eaf2ff !important; border-color: #77a4f5 !important; color: #1d4ed8 !important; }
+        .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #1d4ed8; }
+        .company-profile-page .company-profile__pillar { border-radius: 8px !important; }
+        .company-profile-page .company-profile__save { border: 0; border-radius: 9px !important; background: linear-gradient(105deg, #1d4ed8, #2563eb); box-shadow: 0 5px 14px rgba(37, 99, 235, .2); }
+        .company-profile-page .company-profile__save:hover:not(:disabled) { background: linear-gradient(105deg, #1e40af, #1d4ed8); }
+        .company-profile-page .company-profile__preview { color: #1d4ed8; border-color: #bfdbfe; border-radius: 8px !important; }
+        .company-profile-page .company-profile__muted { color: #64748b !important; }
+        @media (max-width: 576px) { .company-profile-page .card-body { padding: 1rem !important; } .company-profile-page .company-profile__tech-toolbar { flex-wrap: wrap; } }
+      `}</style>
       <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
         <div>
-          <h4 className="fw-bold mb-1 d-flex align-items-center gap-2">
-            <FaBuilding className="text-primary" /> Quản trị Hồ sơ Thương hiệu Doanh nghiệp
+          <h4 className="company-profile__title fw-bold mb-1 d-flex align-items-center gap-2">
+            <FaBuilding className="company-profile__title-mark" /> Quản trị Hồ sơ Thương hiệu Doanh nghiệp
           </h4>
           <p className="text-muted small mb-0">
             Thông tin này hiển thị công khai trên trang chi tiết công ty <code>/companies</code> và các thẻ việc làm.
@@ -206,8 +252,7 @@ export default function CompanyProfile() {
         <Link
           to={`/companies?id=${companyId}`}
           target="_blank"
-          className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
-          style={{ borderRadius: '6px' }}
+          className="company-profile__preview btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
         >
           <span>Xem trang công ty #{companyId}</span>
           <FaExternalLinkAlt size={12} />
@@ -254,12 +299,12 @@ export default function CompanyProfile() {
         {/* Card: Ảnh bìa & Logo */}
         <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px', overflow: 'hidden' }}>
           <div className="card-header bg-white py-3 border-bottom">
-            <strong className="text-dark">Nhận diện hình ảnh (Cover Banner & Logo)</strong>
+            <strong className="company-profile__section-title">Nhận diện hình ảnh (Cover Banner & Logo)</strong>
           </div>
           <div className="card-body p-4">
             {/* Banner Preview */}
             <div className="mb-4 position-relative">
-              <label className="form-label fw-semibold small text-muted">Ảnh bìa toàn cảnh (Panoramic Cover Banner - 1200x400):</label>
+              <label className="form-label fw-semibold small company-profile__muted">Ảnh bìa toàn cảnh (Panoramic Cover Banner - 1200x400):</label>
               <div
                 style={{
                   height: '200px',
@@ -303,7 +348,7 @@ export default function CompanyProfile() {
                 />
               </div>
               <div className="flex-grow-1">
-                <label className="form-label fw-semibold small text-muted">Tải lên Logo doanh nghiệp:</label>
+                <label className="form-label fw-semibold small company-profile__muted">Tải lên Logo doanh nghiệp:</label>
                 <div className="d-flex gap-2">
                   <label className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" style={{ borderRadius: '6px' }}>
                     <FaImage /> Chọn tệp ảnh logo
@@ -399,7 +444,7 @@ export default function CompanyProfile() {
         {/* Card: Thông tin cơ bản */}
         <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px' }}>
           <div className="card-header bg-white py-3 border-bottom">
-            <strong className="text-dark">Thông tin chung & Trụ sở</strong>
+            <strong className="company-profile__section-title">Thông tin chung & Trụ sở</strong>
           </div>
           <div className="card-body p-4">
             <div className="row g-3">
@@ -532,10 +577,10 @@ export default function CompanyProfile() {
                     <button
                       key={tab.key}
                       type="button"
-                      className={`btn btn-sm py-1 px-3 fw-semibold ${
+                      className={`company-profile__pillar btn btn-sm py-1 px-3 fw-semibold ${
                         techPillar === tab.key ? 'btn-primary text-white shadow-sm' : 'btn-light border text-secondary'
                       }`}
-                      style={{ borderRadius: '6px', fontSize: '12px' }}
+                      style={{ fontSize: '12px' }}
                       onClick={() => setTechPillar(tab.key)}
                     >
                       {tab.label}
@@ -545,7 +590,7 @@ export default function CompanyProfile() {
 
                 {/* Grid icon công nghệ theo Tab đã chọn */}
                 <div
-                  className="p-3 bg-light rounded border mb-3"
+                  className="company-profile__tech-grid p-3 bg-light rounded border mb-3"
                   style={{ maxHeight: '280px', overflowY: 'auto' }}
                 >
                   <div className="row g-2">
@@ -557,12 +602,8 @@ export default function CompanyProfile() {
                         <div key={tech.name} className="col-6 col-sm-4 col-md-3">
                           <button
                             type="button"
-                            className={`btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-2 transition-all ${
-                              selected
-                                ? 'btn-primary text-white shadow-sm'
-                                : 'btn-white bg-white border text-dark'
-                            }`}
-                            style={{ borderRadius: '6px', fontSize: '12px' }}
+                            className={`company-profile__tech-card btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-2 transition-all ${selected ? 'is-selected' : 'btn-white bg-white border text-dark'}`}
+                            style={{ fontSize: '12px' }}
                             onClick={() => handleToggleTech(tech.name)}
                           >
                             <div className="d-flex align-items-center gap-2 text-truncate">
@@ -572,7 +613,7 @@ export default function CompanyProfile() {
                                 style={{ width: '18px', height: '18px', objectFit: 'contain' }}
                               />
                               <div className="text-truncate">
-                                <div className="fw-medium text-truncate">{tech.name}</div>
+                                <div className="company-profile__tech-name fw-medium text-truncate">{tech.name}</div>
                                 <div style={{ fontSize: '9.5px', opacity: 0.75 }}>{tech.category}</div>
                               </div>
                             </div>
@@ -637,8 +678,8 @@ export default function CompanyProfile() {
         <div className="d-flex justify-content-end gap-2 pb-5">
           <button
             type="submit"
-            className="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2"
-            style={{ borderRadius: '6px', fontWeight: 600 }}
+            className="company-profile__save btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2"
+            style={{ fontWeight: 600 }}
             disabled={saving}
           >
             {saving ? (
