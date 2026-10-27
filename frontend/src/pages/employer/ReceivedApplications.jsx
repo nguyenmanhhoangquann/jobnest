@@ -88,9 +88,15 @@ export default function ReceivedApplications() {
       const found = applications.find((a) => String(a.id) === String(appIdParam));
       if (found) {
         setSelectedApp(found);
+        return;
       }
     }
-  }, [appIdParam, applications]);
+    if (!selectedApp && filtered.length > 0) {
+      setSelectedApp(filtered[0]);
+    } else if (selectedApp && !filtered.some((a) => a.id === selectedApp.id)) {
+      setSelectedApp(filtered[0] || null);
+    }
+  }, [appIdParam, applications, filtered]);
 
   const handleOpenInterviewModal = (app) => {
     const today = new Date();
@@ -141,6 +147,7 @@ export default function ReceivedApplications() {
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
       );
+      setSelectedApp((prev) => (prev && prev.id === id ? { ...prev, status: newStatus } : prev));
       showToast('success', `Đã chuyển hồ sơ sang "${label || newStatus}"`);
     } catch {
       showToast('error', 'Không thể cập nhật trạng thái hồ sơ.');
@@ -203,415 +210,390 @@ export default function ReceivedApplications() {
 
   return (
     <div className="received-applications-page">
-      {/* 1. Header Trang chuẩn ATS */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+      {/* 1. Header Trang */}
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-2 border-bottom">
         <div>
           <h1 className="h4 fw-bold mb-1 text-dark">Hồ sơ ứng tuyển</h1>
           <p className="small text-muted mb-0">
-            Quản lý, sàng lọc và phản hồi hồ sơ ứng viên nộp vào doanh nghiệp
+            Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.
           </p>
         </div>
-
-        {/* Thanh tìm kiếm & lọc nhanh */}
-        <div className="d-flex align-items-center gap-2 flex-wrap">
-          <div className="input-group" style={{ width: '260px' }}>
-            <span className="input-group-text bg-white border-end-0 text-muted py-1.5">
-              <FaSearch size={12} />
-            </span>
-            <input
-              type="text"
-              className="form-control form-control-sm border-start-0 ps-0"
-              placeholder="Tìm tên, email ứng viên..."
-              value={searchKeyword}
-              onChange={(e) => setSearchKeyword(e.target.value)}
-            />
-          </div>
-
-          {uniqueJobs.length > 0 && (
-            <select
-              className="form-select form-select-sm"
-              style={{ width: '220px' }}
-              value={selectedJob}
-              onChange={(e) => setSelectedJob(e.target.value)}
-            >
-              <option value="ALL">Tất cả vị trí tuyển dụng ({uniqueJobs.length})</option>
-              {uniqueJobs.map((title) => (
-                <option key={title} value={title}>
-                  {title}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
       </div>
 
-      {/* 2. Dải Tab trạng thái phẳng: 3 dạng Chưa xem, Phù hợp, Không phù hợp */}
-      <div className="d-flex border-bottom mb-3 gap-1 overflow-auto">
-        {[
-          { key: 'ALL', label: 'Tất cả', count: counts.ALL },
-          { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
-          { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
-          { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
-        ].map((tab) => {
-          const isActive = filterStatus === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              aria-pressed={isActive}
-              className={`employer-status-tab btn btn-link text-decoration-none px-3 py-2.5 small fw-semibold border-0 rounded-0 d-inline-flex align-items-center gap-1.5 position-relative ${isActive ? 'is-active' : ''}`}
-              style={{ marginBottom: '-1px' }}
-              onClick={() => setFilterStatus(tab.key)}
-            >
-              <span>{tab.label}</span>
-              <span
-                className="ms-0.5"
-                style={{
-                  fontSize: '12px',
-                  fontWeight: isActive ? '700' : '500',
-                  color: isActive ? 'var(--emp-blue, #2563eb)' : '#64748b',
-                }}
-              >
-                ({tab.count})
+      {/* 2. Khung Form Quản lý Hồ sơ Master-Detail Chuẩn Figma */}
+      <div className="applications-form-card mb-4">
+        {/* Top bar: Dải Tab 3 dạng trạng thái + Ô tìm kiếm & lọc vị trí */}
+        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between p-3 gap-3 border-bottom bg-white">
+          <div className="d-flex gap-1 overflow-auto scrollbar-none pb-1 pb-lg-0">
+            {[
+              { key: 'ALL', label: 'Tất cả', count: counts.ALL },
+              { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
+              { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
+              { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
+            ].map((tab) => {
+              const isActive = filterStatus === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`btn btn-sm border-0 d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold ${
+                    isActive ? 'bg-dark text-white' : 'text-secondary hover-bg-light'
+                  }`}
+                  style={{ borderRadius: '2px', fontSize: '13px', whiteSpace: 'nowrap' }}
+                  onClick={() => setFilterStatus(tab.key)}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    style={{
+                      fontSize: '12px',
+                      color: isActive ? 'rgba(255,255,255,0.75)' : '#94a3b8',
+                      fontWeight: 'normal',
+                    }}
+                  >
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+            <div className="input-group" style={{ minWidth: '220px', maxWidth: '320px' }}>
+              <span className="input-group-text bg-white border-end-0 text-muted py-1.5">
+                <FaSearch size={12} />
               </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {loading ? (
-        <div className="text-center py-5">
-          <Spinner size="lg" className="my-4 text-warning" />
-          <p className="text-muted">Đang tải danh sách hồ sơ...</p>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="card border shadow-sm rounded-3 p-5 text-center bg-white">
-          <EmptyState
-            title="Không tìm thấy hồ sơ nào"
-            description="Chưa có hồ sơ ứng tuyển nào khớp với tiêu chí tìm kiếm hiện tại."
-          />
-          {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
-            <div className="mt-3">
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => {
-                  setFilterStatus('ALL');
-                  setSelectedJob('ALL');
-                  setSearchKeyword('');
-                }}
-              >
-                Đặt lại bộ lọc
-              </button>
+              <input
+                type="text"
+                className="form-control form-control-sm border-start-0 ps-0"
+                placeholder="Tìm tên hoặc vị trí..."
+                value={searchKeyword}
+                onChange={(e) => setSearchKeyword(e.target.value)}
+              />
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="card border shadow-sm rounded-3 bg-white overflow-hidden">
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-muted small border-bottom">
-                <tr>
-                  <th scope="col" className="ps-3 py-2.5">Ứng viên</th>
-                  <th scope="col" className="py-2.5">Vị trí ứng tuyển</th>
-                  <th scope="col" className="py-2.5">Thời gian nộp</th>
-                  <th scope="col" className="py-2.5">Trạng thái</th>
-                  <th scope="col" className="text-end pe-3 py-2.5">Xử lý hồ sơ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.length === 0 ? (
-                  <tr>
-                    <td colSpan="5" className="text-center py-4 text-muted small">
-                      Chưa có hồ sơ nào nộp gần đây.
-                    </td>
-                  </tr>
-                ) : (
-                  filtered.map((app) => {
-                    const candidate = app.candidate || {};
-                    return (
-                      <tr key={app.id}>
-                        {/* Cột 1: Thông tin ứng viên (avt cách xa tên ra) */}
-                        <td className="ps-3 py-2.5">
-                          <div className="d-flex align-items-center">
-                            <div
-                              className="rounded-2 bg-light border text-dark fw-bold d-flex align-items-center justify-content-center flex-shrink-0 me-3"
-                              style={{ width: '38px', height: '38px', fontSize: '14px' }}
-                            >
-                              {(candidate.fullName || 'U').charAt(0).toUpperCase()}
-                            </div>
-                            <div className="fw-semibold text-dark small">
-                              {candidate.fullName || 'Ứng viên'}
-                            </div>
-                          </div>
-                        </td>
 
-                        {/* Cột 2: Vị trí tuyển dụng */}
-                        <td className="py-2.5">
-                          <span className="small text-dark fw-medium d-block text-truncate" style={{ maxWidth: '220px' }}>
-                            {app.jobTitle}
-                          </span>
-                        </td>
-
-                        {/* Cột 3: Ngày nộp */}
-                        <td className="py-2.5 text-muted small" style={{ fontSize: '12px' }}>
-                          <span className="d-inline-flex align-items-center gap-1">
-                            <FaCalendarAlt size={10} className="text-muted" />
-                            {app.appliedAt ? (app.appliedAt.includes('T') ? app.appliedAt.split('T')[0] : app.appliedAt) : '26/10/2026'}
-                          </span>
-                        </td>
-
-                        {/* Cột 4: Trạng thái */}
-                        <td className="py-2.5">
-                          <StatusBadge status={app.status || 'PENDING'} />
-                        </td>
-
-                        {/* Cột 5: Xử lý 3 dạng: Chưa xem, Phù hợp, Không phù hợp & Xem chi tiết */}
-                        <td className="text-end pe-3 py-2.5">
-                          <div className="d-inline-flex align-items-center gap-1.5 flex-wrap justify-content-end">
-                            <div className="btn-group btn-group-sm" role="group">
-                              <button
-                                type="button"
-                                className={`btn btn-sm py-1 px-2 ${
-                                  app.status === 'PENDING' || app.status === 'VIEWED' || !app.status
-                                    ? 'btn-warning text-dark fw-bold'
-                                    : 'btn-outline-secondary'
-                                }`}
-                                style={{ fontSize: '11px' }}
-                                onClick={() => handleUpdateStatus(app.id, 'PENDING', 'Chưa xem')}
-                                title="Đánh dấu Chưa xem"
-                              >
-                                Chưa xem
-                              </button>
-                              <button
-                                type="button"
-                                className={`btn btn-sm py-1 px-2 ${
-                                  app.status === 'ACCEPTED'
-                                    ? 'btn-success text-white fw-bold'
-                                    : 'btn-outline-success'
-                                }`}
-                                style={{ fontSize: '11px' }}
-                                onClick={() => handleUpdateStatus(app.id, 'ACCEPTED', 'Phù hợp')}
-                                title="Đánh dấu Phù hợp"
-                              >
-                                Phù hợp
-                              </button>
-                              <button
-                                type="button"
-                                className={`btn btn-sm py-1 px-2 ${
-                                  app.status === 'REJECTED'
-                                    ? 'btn-danger text-white fw-bold'
-                                    : 'btn-outline-danger'
-                                }`}
-                                style={{ fontSize: '11px' }}
-                                onClick={() => handleUpdateStatus(app.id, 'REJECTED', 'Không phù hợp')}
-                                title="Đánh dấu Không phù hợp"
-                              >
-                                Không phù hợp
-                              </button>
-                            </div>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light border text-dark py-1 px-2.5"
-                              style={{ fontSize: '11px' }}
-                              onClick={() => setSelectedApp(app)}
-                              title="Xem đầy đủ thông tin ứng viên và xử lý hồ sơ"
-                            >
-                              Chi tiết
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+            {uniqueJobs.length > 0 && (
+              <select
+                className="form-select form-select-sm"
+                style={{ width: '220px' }}
+                value={selectedJob}
+                onChange={(e) => setSelectedJob(e.target.value)}
+              >
+                <option value="ALL">Tất cả vị trí ({uniqueJobs.length})</option>
+                {uniqueJobs.map((title) => (
+                  <option key={title} value={title}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
-      )}
 
-      {/* Modal chi tiết hồ sơ ứng tuyển */}
-      {selectedApp && (
-        <Modal show={Boolean(selectedApp)} onHide={() => setSelectedApp(null)} size="lg" centered>
-          <Modal.Header closeButton className="pb-2 border-bottom">
-            <div>
-              <Modal.Title className="h5 fw-bold mb-1 text-dark">
-                Hồ sơ ứng viên: {selectedApp.candidate?.fullName}
-              </Modal.Title>
-              <div className="small text-muted">
-                Ứng tuyển vị trí: <strong className="text-dark">{selectedApp.jobTitle}</strong> • Mã hồ sơ #{selectedApp.id}
-              </div>
-            </div>
-          </Modal.Header>
-          <Modal.Body className="py-3">
-            {/* Thông tin liên hệ */}
-            <div className="row g-3 mb-3">
-              <div className="col-sm-6">
-                <div className="p-3 rounded bg-light border small">
-                  <div className="text-muted mb-1">Email liên hệ</div>
-                  <div className="fw-semibold text-dark d-flex align-items-center gap-2 text-break">
-                    <FaEnvelope size={12} className="text-secondary flex-shrink-0" />
-                    <span>{selectedApp.candidate?.email || 'Chưa cung cấp'}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="col-sm-6">
-                <div className="p-3 rounded bg-light border small">
-                  <div className="text-muted mb-1">Số điện thoại</div>
-                  <div className="fw-semibold text-dark d-flex align-items-center gap-2">
-                    <FaPhone size={12} className="text-secondary flex-shrink-0" />
-                    <span>{selectedApp.candidate?.phone || 'Chưa cung cấp'}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Trạng thái & File CV */}
-            <div className="d-flex justify-content-between align-items-center p-3 rounded border mb-3 bg-white">
-              <div className="d-flex align-items-center gap-2">
-                <span className="small text-muted">Trạng thái hồ sơ:</span>
-                <StatusBadge status={selectedApp.status || 'PENDING'} />
-              </div>
-              <div className="d-flex flex-wrap gap-2">
+        {/* Master - Detail Split Pane */}
+        {loading ? (
+          <div className="text-center py-5">
+            <Spinner size="lg" className="my-4 text-warning" />
+            <p className="text-muted">Đang tải danh sách hồ sơ...</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-5 text-center bg-white">
+            <EmptyState
+              title="Không tìm thấy hồ sơ nào"
+              description="Chưa có hồ sơ ứng tuyển nào khớp với tiêu chí tìm kiếm hiện tại."
+            />
+            {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
+              <div className="mt-3">
                 <button
                   type="button"
-                  onClick={() => handleOpenCv(selectedApp.candidate?.cvUrl || selectedApp.cvUrl, selectedApp.candidate?.fullName, selectedApp.jobTitle)}
-                  className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2 fw-semibold"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => {
+                    setFilterStatus('ALL');
+                    setSelectedJob('ALL');
+                    setSearchKeyword('');
+                  }}
                 >
-                  <FaFilePdf className="text-danger" size={14} /> Mở CV ứng viên
+                  Đặt lại bộ lọc
                 </button>
-                {selectedApp.aiScore ? (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-light border text-dark fw-semibold"
-                    onClick={() => setSelectedReview({ ...selectedApp.aiReview, score: selectedApp.aiScore, candidateName: selectedApp.candidate?.fullName })}
-                  >
-                    AI đánh giá: {selectedApp.aiScore}/100 điểm
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-light border text-secondary"
-                    onClick={() => handleAiReview(selectedApp.id)}
-                    disabled={reviewingId === selectedApp.id}
-                  >
-                    {reviewingId === selectedApp.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
-                  </button>
-                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="row g-0">
+            {/* Cột trái: Danh sách ứng viên (Scrollable) */}
+            <div className="col-12 col-lg-5 col-xl-4 border-end applicant-list-pane">
+              <div className="p-2.5 px-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                <span className="small text-muted fw-semibold">
+                  {filtered.length} ứng viên
+                </span>
+                <span className="small text-muted" style={{ fontSize: '11.5px' }}>
+                  Chọn để xem chi tiết
+                </span>
+              </div>
+
+              <div>
+                {filtered.map((app) => {
+                  const candidate = app.candidate || {};
+                  const isSelected = selectedApp && selectedApp.id === app.id;
+                  const initial = (candidate.fullName || 'U').charAt(0).toUpperCase();
+
+                  return (
+                    <div
+                      key={app.id}
+                      className={`applicant-card-item ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => setSelectedApp(app)}
+                    >
+                      <div className="d-flex align-items-start gap-2.5">
+                        <div
+                          className="rounded-1 d-flex align-items-center justify-content-center flex-shrink-0 text-white fw-bold"
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            fontSize: '14px',
+                            background: isSelected ? '#2563eb' : '#64748b',
+                          }}
+                        >
+                          {initial}
+                        </div>
+
+                        <div className="min-w-0 flex-grow-1">
+                          <div className="d-flex justify-content-between align-items-baseline gap-1 mb-0.5">
+                            <span className="fw-bold text-dark text-truncate" style={{ fontSize: '13.5px' }}>
+                              {candidate.fullName || 'Ứng viên'}
+                            </span>
+                            <span className="text-muted" style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>
+                              {app.appliedAt ? (app.appliedAt.includes('T') ? app.appliedAt.split('T')[0] : app.appliedAt) : '26/10/2026'}
+                            </span>
+                          </div>
+
+                          <div className="text-truncate small text-secondary fw-medium mb-1" style={{ fontSize: '12.5px' }}>
+                            {app.jobTitle}
+                          </div>
+
+                          <div className="d-flex justify-content-between align-items-center gap-2">
+                            <span className="text-muted text-truncate" style={{ fontSize: '11.5px', maxWidth: '170px' }}>
+                              {candidate.email || candidate.phone || 'Chưa có SĐT'}
+                            </span>
+                            <StatusBadge status={app.status || 'PENDING'} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Thư giới thiệu / Lời nhắn của ứng viên */}
-            {selectedApp.coverLetter && (
-              <div className="mb-3">
-                <h6 className="fw-bold small text-dark mb-1">Thư giới thiệu / Lời nhắn</h6>
-                <div className="p-3 bg-light rounded border small text-secondary" style={{ whiteSpace: 'pre-line' }}>
-                  {selectedApp.coverLetter}
-                </div>
-              </div>
-            )}
+            {/* Cột phải: Form hiển thị chi tiết ứng viên */}
+            <div className="col-12 col-lg-7 col-xl-8 applicant-detail-pane">
+              {selectedApp ? (
+                <div>
+                  {/* Top Toolbar hành động */}
+                  <div className="p-3 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div className="d-flex align-items-center gap-1.5">
+                      <span className="small text-muted me-1 fw-medium" style={{ fontSize: '12px' }}>
+                        Trạng thái:
+                      </span>
+                      <div className="btn-group btn-group-sm" role="group">
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${
+                            selectedApp.status === 'PENDING' || selectedApp.status === 'VIEWED' || !selectedApp.status
+                              ? 'btn-warning text-dark fw-bold'
+                              : 'btn-outline-secondary'
+                          }`}
+                          style={{ fontSize: '11.5px', padding: '4px 9px' }}
+                          onClick={() => handleUpdateStatus(selectedApp.id, 'PENDING', 'Chưa xem')}
+                        >
+                          Chưa xem
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${
+                            selectedApp.status === 'ACCEPTED'
+                              ? 'btn-success text-white fw-bold'
+                              : 'btn-outline-success'
+                          }`}
+                          style={{ fontSize: '11.5px', padding: '4px 9px' }}
+                          onClick={() => handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp')}
+                        >
+                          Phù hợp
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${
+                            selectedApp.status === 'REJECTED'
+                              ? 'btn-danger text-white fw-bold'
+                              : 'btn-outline-danger'
+                          }`}
+                          style={{ fontSize: '11.5px', padding: '4px 9px' }}
+                          onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED', 'Không phù hợp')}
+                        >
+                          Không phù hợp
+                        </button>
+                      </div>
+                    </div>
 
-            {/* Đánh giá tiêu chí / AI Review */}
-            {selectedApp.aiReview && (
-              <div className="p-3 rounded border bg-light bg-opacity-50">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <h6 className="fw-bold small text-dark mb-0">Đánh giá tiêu chí hồ sơ</h6>
-                  <span className="badge bg-dark text-white">{selectedApp.aiScore}/100 điểm</span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary text-white d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
+                      onClick={() => handleOpenInterviewModal(selectedApp)}
+                    >
+                      <FaCheck size={11} /> Mời phỏng vấn
+                    </button>
+                  </div>
+
+                  {/* Chi tiết nội dung hồ sơ */}
+                  <div className="p-4">
+                    {/* Header profile */}
+                    <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3 pb-3 mb-3 border-bottom">
+                      <div className="d-flex align-items-center gap-3">
+                        <div
+                          className="rounded-2 d-flex align-items-center justify-content-center text-white fw-bold"
+                          style={{ width: '54px', height: '54px', fontSize: '18px', background: '#2563eb' }}
+                        >
+                          {(selectedApp.candidate?.fullName || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h2 className="h5 fw-bold mb-0 text-dark">
+                              {selectedApp.candidate?.fullName || 'Ứng viên'}
+                            </h2>
+                            {selectedApp.aiScore && (
+                              <span className="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5" style={{ fontSize: '11.5px' }}>
+                                {selectedApp.aiScore}% phù hợp
+                              </span>
+                            )}
+                          </div>
+                          <p className="small text-secondary mb-0 fw-medium">
+                            {selectedApp.jobTitle} • Mã hồ sơ #{selectedApp.id}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="d-flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCv(selectedApp.candidate?.cvUrl || selectedApp.cvUrl, selectedApp.candidate?.fullName, selectedApp.jobTitle)}
+                          className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 fw-semibold"
+                        >
+                          <FaFilePdf className="text-danger" size={13} /> Xem CV
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Thông tin nhanh liên hệ */}
+                    <div className="row g-2.5 mb-3">
+                      <div className="col-12 col-sm-6">
+                        <div className="p-2.5 px-3 bg-light rounded-1 border small">
+                          <span className="text-muted d-block" style={{ fontSize: '11.5px' }}>Email liên hệ</span>
+                          <span className="fw-semibold text-dark text-break d-flex align-items-center gap-1.5 mt-0.5">
+                            <FaEnvelope size={11} className="text-secondary" />
+                            {selectedApp.candidate?.email || 'Chưa cung cấp'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-6">
+                        <div className="p-2.5 px-3 bg-light rounded-1 border small">
+                          <span className="text-muted d-block" style={{ fontSize: '11.5px' }}>Số điện thoại</span>
+                          <span className="fw-semibold text-dark d-flex align-items-center gap-1.5 mt-0.5">
+                            <FaPhone size={11} className="text-secondary" />
+                            {selectedApp.candidate?.phone || 'Chưa cung cấp'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-6">
+                        <div className="p-2.5 px-3 bg-light rounded-1 border small">
+                          <span className="text-muted d-block" style={{ fontSize: '11.5px' }}>Ngày nộp hồ sơ</span>
+                          <span className="fw-semibold text-dark d-flex align-items-center gap-1.5 mt-0.5">
+                            <FaCalendarAlt size={11} className="text-secondary" />
+                            {selectedApp.appliedAt ? (selectedApp.appliedAt.includes('T') ? selectedApp.appliedAt.split('T')[0] : selectedApp.appliedAt) : '26/10/2026'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="col-12 col-sm-6">
+                        <div className="p-2.5 px-3 bg-light rounded-1 border small">
+                          <span className="text-muted d-block" style={{ fontSize: '11.5px' }}>Trạng thái hiện tại</span>
+                          <div className="mt-0.5">
+                            <StatusBadge status={selectedApp.status || 'PENDING'} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Tóm tắt hồ sơ / Thư giới thiệu */}
+                    {selectedApp.coverLetter && (
+                      <div className="mb-3">
+                        <h6 className="fw-bold text-dark small mb-1.5">
+                          Tóm tắt hồ sơ / Thư giới thiệu
+                        </h6>
+                        <div className="p-3 bg-light rounded-1 border small text-secondary" style={{ lineHeight: '1.65', whiteSpace: 'pre-line' }}>
+                          {selectedApp.coverLetter}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Đánh giá tiêu chí hồ sơ / AI Review */}
+                    {selectedApp.aiReview ? (
+                      <div className="p-3 rounded-1 border bg-light">
+                        <div className="d-flex justify-content-between align-items-center mb-2">
+                          <h6 className="fw-bold small text-dark mb-0 d-flex align-items-center gap-1.5">
+                            <FaCheckCircle className="text-success" size={13} /> Đánh giá tiêu chí hồ sơ
+                          </h6>
+                          <span className="badge bg-dark text-white fw-semibold">
+                            {selectedApp.aiScore}/100 điểm
+                          </span>
+                        </div>
+                        {selectedApp.aiReview.summary && (
+                          <p className="small text-secondary mb-2" style={{ lineHeight: '1.6' }}>
+                            {selectedApp.aiReview.summary}
+                          </p>
+                        )}
+                        {selectedApp.aiReview.strengths?.length > 0 && (
+                          <div className="small mb-2">
+                            <strong className="text-success">Kỹ năng & Điểm mạnh nổi bật:</strong>
+                            <ul className="mb-1 ps-3 text-secondary mt-1">
+                              {selectedApp.aiReview.strengths.map((s, idx) => (
+                                <li key={idx} className="mb-0.5">{s}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {selectedApp.aiReview.weaknesses?.length > 0 && (
+                          <div className="small">
+                            <strong className="text-warning-emphasis">Cần lưu ý:</strong>
+                            <ul className="mb-0 ps-3 text-secondary mt-1">
+                              {selectedApp.aiReview.weaknesses.map((w, idx) => (
+                                <li key={idx} className="mb-0.5">{w}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="p-3 rounded-1 border bg-light d-flex justify-content-between align-items-center">
+                        <span className="small text-muted">Chưa có kết quả phân tích AI cho ứng viên này.</span>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={() => handleAiReview(selectedApp.id)}
+                          disabled={reviewingId === selectedApp.id}
+                        >
+                          {reviewingId === selectedApp.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                {selectedApp.aiReview.summary && (
-                  <p className="small text-muted mb-2">{selectedApp.aiReview.summary}</p>
-                )}
-                {selectedApp.aiReview.strengths?.length > 0 && (
-                  <div className="small mb-1">
-                    <strong className="text-success">Điểm mạnh:</strong>
-                    <ul className="mb-1 ps-3 text-muted">
-                      {selectedApp.aiReview.strengths.map((s, idx) => (
-                        <li key={idx}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {selectedApp.aiReview.weaknesses?.length > 0 && (
-                  <div className="small">
-                    <strong className="text-warning-emphasis">Cần lưu ý:</strong>
-                    <ul className="mb-0 ps-3 text-muted">
-                      {selectedApp.aiReview.weaknesses.map((w, idx) => (
-                        <li key={idx}>{w}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </Modal.Body>
-          <Modal.Footer className="d-flex justify-content-between align-items-center pt-2 border-top">
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
-              onClick={() => setSelectedApp(null)}
-            >
-              Đóng
-            </button>
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <span className="small text-muted me-1">Đánh dấu:</span>
-              <button
-                type="button"
-                className={`btn btn-sm ${
-                  selectedApp.status === 'PENDING' || selectedApp.status === 'VIEWED' || !selectedApp.status
-                    ? 'btn-warning text-dark fw-bold'
-                    : 'btn-outline-warning text-dark'
-                }`}
-                onClick={() => {
-                  handleUpdateStatus(selectedApp.id, 'PENDING', 'Chưa xem');
-                  setSelectedApp({ ...selectedApp, status: 'PENDING' });
-                }}
-              >
-                Chưa xem
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${
-                  selectedApp.status === 'ACCEPTED'
-                    ? 'btn-success text-white fw-bold'
-                    : 'btn-outline-success'
-                }`}
-                onClick={() => {
-                  handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp');
-                  setSelectedApp({ ...selectedApp, status: 'ACCEPTED' });
-                }}
-              >
-                Phù hợp
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${
-                  selectedApp.status === 'REJECTED'
-                    ? 'btn-danger text-white fw-bold'
-                    : 'btn-outline-danger'
-                }`}
-                onClick={() => {
-                  handleUpdateStatus(selectedApp.id, 'REJECTED', 'Không phù hợp');
-                  setSelectedApp({ ...selectedApp, status: 'REJECTED' });
-                }}
-              >
-                Không phù hợp
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-primary text-white ms-1"
-                onClick={() => {
-                  const target = selectedApp;
-                  setSelectedApp(null);
-                  handleOpenInterviewModal(target);
-                }}
-              >
-                <FaCheck className="me-1" /> Mời phỏng vấn
-              </button>
+              ) : (
+                <div className="d-flex align-items-center justify-content-center h-100 p-5 text-muted small">
+                  Chọn một ứng viên từ danh sách bên trái để xem toàn bộ thông tin chi tiết.
+                </div>
+              )}
             </div>
-          </Modal.Footer>
-        </Modal>
-      )}
+          </div>
+        )}
+      </div>
 
       {/* Modal xem CV trực tuyến tiện lợi */}
       <Modal

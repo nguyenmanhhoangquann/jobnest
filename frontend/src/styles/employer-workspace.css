@@ -250,6 +250,45 @@
   .employer-dashboard .table, .employer-jobs-page .table, .received-applications-page .table { min-width: 760px; }
 }
 
+/* 11. Master-Detail Applications Form Layout (Figma layout) */
+.applications-form-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 2px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  overflow: hidden;
+}
+
+.applicant-list-pane {
+  background: #ffffff;
+  max-height: 750px;
+  overflow-y: auto;
+}
+
+.applicant-card-item {
+  cursor: pointer;
+  border-bottom: 1px solid #f1f5f9;
+  border-left: 3px solid transparent;
+  padding: 13px 16px;
+  background: #ffffff;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.applicant-card-item:hover {
+  background: #f8fafc;
+}
+
+.applicant-card-item.is-selected {
+  background: #f0f7ff !important;
+  border-left-color: #2563eb !important;
+}
+
+.applicant-detail-pane {
+  background: #ffffff;
+  max-height: 750px;
+  overflow-y: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dashboard-nav__link, .post-job-page .job-tech-button { transition: none; }
 }
