@@ -34,15 +34,8 @@ export default function DashboardLayout() {
   });
 
   const toggleSidebar = (e) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    const next = !collapsed;
-    setCollapsed(next);
-    try {
-      localStorage.setItem('jn_nav_collapsed', String(next));
-    } catch {}
+    if (e && e.preventDefault) e.preventDefault();
+    setCollapsed((prev) => !prev);
   };
 
   const handleLogout = () => {
@@ -123,15 +116,16 @@ export default function DashboardLayout() {
               </Link>
             )}
 
-            <button
-              type="button"
-              className="btn btn-sm btn-light border p-1 text-secondary"
+            <div
+              role="button"
+              tabIndex={0}
+              className="btn btn-sm btn-light border p-1 text-secondary d-flex align-items-center justify-content-center"
               style={{ borderRadius: '6px', width: '28px', height: '28px', cursor: 'pointer' }}
               onClick={toggleSidebar}
               title={collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
             >
               {collapsed ? <FaChevronRight size={11} /> : <FaChevronLeft size={11} />}
-            </button>
+            </div>
           </div>
 
           {/* Menu Điều hướng */}
