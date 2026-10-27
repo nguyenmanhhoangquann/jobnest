@@ -1,15 +1,17 @@
 /* ==========================================================================
    Figma Exact Style: Tối ưu giao diện hồ sơ ứng tuyển
-   Origin: https://trend-depict-59918935.figma.site/
+   Màu chủ đạo: CAM NHÃN HIỆU (#ea580c / #c2410c / #fff7ed)
+   Typography: Font chuẩn var(--font-main) ('Be Vietnam Pro'), tracking thoáng đãng
    ========================================================================== */
 
 .figma-app-workspace {
-  background-color: #f5f7fb;
+  background-color: #f8fafc;
   min-height: 100vh;
-  margin: -1.5rem -1.5rem;
-  padding: 1.5rem;
+  margin: -1rem -1rem;
+  padding: 1.25rem 1.5rem;
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif) !important;
   color: #0f172a;
+  letter-spacing: 0.012em;
 }
 
 @media (max-width: 767.98px) {
@@ -19,29 +21,21 @@
   }
 }
 
-/* Header */
-.figma-header-badge {
-  background-color: #f1f5f9;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 9999px;
-}
-
+/* Nút trắng viền mảnh */
 .figma-btn-white {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   color: #334155;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
   padding: 7px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   transition: all 0.15s ease;
   text-decoration: none;
+  letter-spacing: 0.015em;
 }
 
 .figma-btn-white:hover {
@@ -50,68 +44,67 @@
   border-color: #cbd5e1;
 }
 
+/* Nút cam chủ đạo */
 .figma-btn-primary {
-  background: #2557d6;
-  border: 1px solid #2557d6;
+  background: #ea580c;
+  border: 1px solid #ea580c;
   color: #ffffff;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
   padding: 7px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   transition: all 0.15s ease;
   text-decoration: none;
+  letter-spacing: 0.015em;
 }
 
 .figma-btn-primary:hover {
-  background: #1948bd;
-  border-color: #1948bd;
+  background: #c2410c;
+  border-color: #c2410c;
   color: #ffffff;
 }
 
-/* Stat Cards */
+/* Stat Cards: Tối giản, thanh lịch, nền trắng viền mảnh */
 .figma-stat-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 14px 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
-.figma-stat-icon-wrap {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
+.figma-stat-card .h3 {
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
 }
 
 /* Master-Detail Card */
 .figma-main-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 }
 
 /* Tab Bar */
 .figma-tab-btn {
   white-space: nowrap;
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 7px 14px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   border: none;
   background: transparent;
   color: #64748b;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  letter-spacing: 0.015em;
 }
 
 .figma-tab-btn:hover {
@@ -120,16 +113,17 @@
 }
 
 .figma-tab-btn.is-active {
-  background: #0f172a;
+  background: #ea580c;
   color: #ffffff;
 }
 
+/* Ô tìm kiếm gọn gàng */
 .figma-search-box {
   display: flex;
   align-items: center;
   height: 38px;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #ffffff;
   padding: 0 12px;
   gap: 8px;
@@ -141,6 +135,7 @@
   background: transparent;
   font-size: 13px;
   width: 100%;
+  letter-spacing: 0.01em;
 }
 
 .figma-search-input::placeholder {
@@ -154,22 +149,22 @@
   width: 100%;
   gap: 12px;
   border-bottom: 1px solid #f1f5f9;
-  padding: 14px 16px;
+  padding: 13px 16px;
   text-align: left;
   background: #ffffff;
   border-left: none;
   border-right: none;
   border-top: none;
-  transition: all 0.14s ease;
+  transition: all 0.12s ease;
   cursor: pointer;
 }
 
 .figma-applicant-item:hover {
-  background: #f8fafc;
+  background: #fcfcfd;
 }
 
 .figma-applicant-item.is-selected {
-  background: rgba(239, 246, 255, 0.7);
+  background: #fff7ed;
 }
 
 .figma-applicant-item.is-selected::before {
@@ -179,23 +174,23 @@
   bottom: 0;
   left: 0;
   width: 3.5px;
-  background: #2557d6;
+  background: #ea580c;
 }
 
 .figma-avatar {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13.5px;
   flex-shrink: 0;
 }
 
 .figma-status-pill {
   border-radius: 9999px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
@@ -204,8 +199,8 @@
 }
 
 .figma-pill-pending {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #fff7ed;
+  color: #ea580c;
 }
 
 .figma-pill-accepted {
@@ -220,35 +215,36 @@
 
 /* Right Detail Pane */
 .figma-section-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #0f172a;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   margin-bottom: 0;
 }
 
 .figma-skill-tag {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  padding: 5px 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: #c2410c;
+  letter-spacing: 0.015em;
 }
 
 .figma-info-box {
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid #e2e8f0;
-  background: rgba(248, 250, 252, 0.7);
+  background: #fafaf9;
   padding: 16px;
 }
 
 .figma-info-field dt {
   font-size: 11.5px;
-  color: #94a3b8;
+  color: #78716c;
   font-weight: normal;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .figma-info-field dd {

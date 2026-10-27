@@ -221,11 +221,11 @@ export default function ReceivedApplications() {
   // Màu avatar phối ngẫu nhiên theo id chuẩn Figma
   const getAvatarTheme = (id) => {
     const themes = [
-      { bg: '#f3e8ff', color: '#7e22ce' }, // violet
+      { bg: '#fff7ed', color: '#c2410c' }, // warm orange
       { bg: '#fef3c7', color: '#b45309' }, // amber
-      { bg: '#e0f2fe', color: '#0369a1' }, // sky
-      { bg: '#fee2e2', color: '#b91c1c' }, // rose
-      { bg: '#dcfce7', color: '#15803d' }, // emerald
+      { bg: '#f1f5f9', color: '#334155' }, // slate
+      { bg: '#ecfdf5', color: '#047857' }, // emerald
+      { bg: '#f8fafc', color: '#ea580c' }, // light orange
     ];
     return themes[(Number(id) || 0) % themes.length];
   };
@@ -268,9 +268,9 @@ export default function ReceivedApplications() {
             <Link
               to="/employer/dashboard"
               className="figma-btn-white"
-              title="Thoát khỏi chế độ quản lý toàn màn hình và trở về trang tổng quan"
+              title="Quay về trang tổng quan"
             >
-              <FaArrowLeft size={12} /> Thoát ra
+              Thoát ra
             </Link>
             <Link
               to="/employer/post-job"
@@ -286,50 +286,30 @@ export default function ReceivedApplications() {
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg-3">
           <div className="figma-stat-card h-100">
-            <div className="d-flex align-items-center justify-content-between">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Tổng ứng viên</span>
-              <div className="figma-stat-icon-wrap" style={{ background: '#eff6ff', color: '#2557d6' }}>
-                <FaCheckCircle size={13} />
-              </div>
-            </div>
-            <div className="h3 fw-bold text-dark mt-2 mb-1">{counts.ALL}</div>
-            <span className="text-muted" style={{ fontSize: '11.5px' }}>Hồ sơ nộp vào hệ thống</span>
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Tổng ứng viên</span>
+            <div className="h3 fw-bold text-dark mb-1">{counts.ALL}</div>
+            <span className="text-muted" style={{ fontSize: '12px' }}>Hồ sơ trong hệ thống</span>
           </div>
         </div>
         <div className="col-6 col-lg-3">
           <div className="figma-stat-card h-100">
-            <div className="d-flex align-items-center justify-content-between">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Chưa xem</span>
-              <div className="figma-stat-icon-wrap" style={{ background: '#fef3c7', color: '#b45309' }}>
-                <FaCalendarAlt size={13} />
-              </div>
-            </div>
-            <div className="h3 fw-bold text-dark mt-2 mb-1">{counts.PENDING}</div>
-            <span className="text-muted" style={{ fontSize: '11.5px' }}>Cần xem xét phản hồi</span>
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Chưa xem</span>
+            <div className="h3 fw-bold mb-1" style={{ color: '#ea580c' }}>{counts.PENDING}</div>
+            <span style={{ fontSize: '12px', color: '#ea580c' }}>Cần xem xét phản hồi</span>
           </div>
         </div>
         <div className="col-6 col-lg-3">
           <div className="figma-stat-card h-100">
-            <div className="d-flex align-items-center justify-content-between">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Phù hợp</span>
-              <div className="figma-stat-icon-wrap" style={{ background: '#dcfce7', color: '#15803d' }}>
-                <FaCheck size={13} />
-              </div>
-            </div>
-            <div className="h3 fw-bold text-success mt-2 mb-1">{counts.ACCEPTED}</div>
-            <span className="text-muted" style={{ fontSize: '11.5px' }}>Đã duyệt / Phỏng vấn</span>
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Phù hợp</span>
+            <div className="h3 fw-bold text-success mb-1">{counts.ACCEPTED}</div>
+            <span className="text-success" style={{ fontSize: '12px' }}>Đã duyệt / Phỏng vấn</span>
           </div>
         </div>
         <div className="col-6 col-lg-3">
           <div className="figma-stat-card h-100">
-            <div className="d-flex align-items-center justify-content-between">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Không phù hợp</span>
-              <div className="figma-stat-icon-wrap" style={{ background: '#f1f5f9', color: '#64748b' }}>
-                <FaTimes size={13} />
-              </div>
-            </div>
-            <div className="h3 fw-bold text-dark mt-2 mb-1">{counts.REJECTED}</div>
-            <span className="text-muted" style={{ fontSize: '11.5px' }}>Chưa đạt tiêu chí JD</span>
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Không phù hợp</span>
+            <div className="h3 fw-bold text-secondary mb-1">{counts.REJECTED}</div>
+            <span className="text-secondary" style={{ fontSize: '12px' }}>Chưa đạt tiêu chí JD</span>
           </div>
         </div>
       </div>
@@ -546,7 +526,7 @@ export default function ReceivedApplications() {
                         style={{ fontSize: '12px' }}
                         title="Thoát về trang tổng quan"
                       >
-                        <FaTimes size={11} /> Thoát
+                        Thoát
                       </Link>
 
                       <button
@@ -555,7 +535,7 @@ export default function ReceivedApplications() {
                         style={{ fontSize: '12px' }}
                         onClick={() => handleOpenInterviewModal(activeApp)}
                       >
-                        <FaCheck size={11} /> Chuyển phỏng vấn
+                        Chuyển phỏng vấn
                       </button>
                     </div>
                   </div>
@@ -587,7 +567,7 @@ export default function ReceivedApplications() {
                               {activeApp.aiScore && (
                                 <span
                                   className="rounded-pill px-2.5 py-0.5 fw-bold"
-                                  style={{ background: '#eff6ff', color: '#2557d6', fontSize: '12px' }}
+                                  style={{ background: '#fff7ed', color: '#c2410c', fontSize: '12px', border: '1px solid #ffedd5' }}
                                 >
                                   {activeApp.aiScore}% phù hợp
                                 </span>
@@ -609,20 +589,16 @@ export default function ReceivedApplications() {
                             }
                             className="figma-btn-white"
                           >
-                            <FaFilePdf size={13} className="text-danger" /> Xem CV
+                            Xem CV
                           </button>
                         </div>
 
                         <div className="d-flex flex-wrap gap-x-4 gap-y-2 mt-3 text-muted" style={{ fontSize: '13px' }}>
-                          <span className="d-inline-flex align-items-center gap-1.5">
-                            <FaMapMarkerAlt size={12} className="text-muted" /> Hà Nội
-                          </span>
-                          <span className="d-inline-flex align-items-center gap-1.5">
-                            <FaBriefcase size={12} className="text-muted" /> Hồ sơ #{activeApp.id}
-                          </span>
-                          <span className="d-inline-flex align-items-center gap-1.5">
-                            <FaClock size={12} className="text-muted" /> Ứng tuyển: {formatShortDate(activeApp.appliedAt)}
-                          </span>
+                          <span>Hà Nội</span>
+                          <span>•</span>
+                          <span>Hồ sơ #{activeApp.id}</span>
+                          <span>•</span>
+                          <span>Ứng tuyển: {formatShortDate(activeApp.appliedAt)}</span>
                         </div>
                       </div>
                     </div>
@@ -725,14 +701,14 @@ export default function ReceivedApplications() {
                         {/* Box 2: Liên hệ */}
                         <div className="figma-info-box mb-3 bg-white">
                           <h3 className="figma-section-title mb-3">Liên hệ</h3>
-                          <div className="d-flex flex-column gap-2 text-secondary" style={{ fontSize: '13.5px' }}>
-                            <div className="d-flex align-items-center gap-2">
-                              <FaEnvelope size={13} className="text-muted flex-shrink-0" />
-                              <span className="text-break">{activeApp.candidate?.email || 'Chưa cung cấp'}</span>
+                          <div className="d-flex flex-column gap-2.5 text-secondary" style={{ fontSize: '13.5px' }}>
+                            <div>
+                              <span className="text-muted small d-block" style={{ fontSize: '11px' }}>Email</span>
+                              <span className="text-break fw-semibold text-dark">{activeApp.candidate?.email || 'Chưa cung cấp'}</span>
                             </div>
-                            <div className="d-flex align-items-center gap-2">
-                              <FaPhone size={13} className="text-muted flex-shrink-0" />
-                              <span>{activeApp.candidate?.phone || 'Chưa cung cấp'}</span>
+                            <div>
+                              <span className="text-muted small d-block" style={{ fontSize: '11px' }}>Số điện thoại</span>
+                              <span className="fw-semibold text-dark">{activeApp.candidate?.phone || 'Chưa cung cấp'}</span>
                             </div>
                           </div>
                         </div>
@@ -752,7 +728,7 @@ export default function ReceivedApplications() {
                             <button
                               type="button"
                               className="btn btn-link p-0 text-decoration-none fw-semibold"
-                              style={{ color: '#2557d6', fontSize: '12px' }}
+                              style={{ color: '#ea580c', fontSize: '12.5px' }}
                               onClick={() => {
                                 showToast('success', 'Đã lưu ghi chú nội bộ!');
                               }}

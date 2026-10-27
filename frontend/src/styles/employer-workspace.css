@@ -125,10 +125,11 @@
   color: #0f172a !important;
 }
 
+/* Menu link active style trong employer workspace */
 .dashboard-nav__link--active {
-  background: var(--emp-blue-soft) !important;
-  color: var(--emp-blue) !important;
-  border-left: 3px solid var(--emp-blue) !important;
+  background: #fff7ed !important;
+  color: #ea580c !important;
+  border-left: 3px solid #ea580c !important;
   font-weight: 650;
 }
 
