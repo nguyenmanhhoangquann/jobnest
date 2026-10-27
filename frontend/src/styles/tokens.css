@@ -1,4 +1,28 @@
 @font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  src: url('/fonts/be-vietnam-pro-bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Cotdien Typeface';
   src: url('/fonts/cotdien.woff2') format('woff2'),
        url('/fonts/cotdien.ttf') format('truetype');
@@ -8,18 +32,23 @@
 }
 
 :root {
-  --color-primary: #FBBF24;
-  --color-primary-hover: #F59E0B;
-  --color-primary-dark: #D97706;
-  --color-primary-soft: #FEF3C7;
-  --color-page-bg: #F7F7F5;
-  --color-hero-bg: #0A0A0A;
-  --color-text: #18181B;
-  --color-text-muted: #71717A;
-  --color-border: #E5E7EB;
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-dark: #1E40AF;
+  --color-primary-soft: #EFF6FF;
+  --color-page-bg: #F8FAFC;
+  --color-hero-bg: #0F172A;
+  --color-text: #172033;
+  --color-text-muted: #536174;
+  --color-border: #E2E8F0;
   --color-surface: #FFFFFF;
-  --color-surface-alt: #F4F4F5;
+  --color-surface-alt: #F5F7FA;
   --color-top-bg: #FFFBEB;
+  --color-brand-blue: #2563EB;
+  --color-brand-blue-hover: #1D4ED8;
+  --color-brand-blue-soft: #EFF6FF;
+  --color-text-strong: #0F172A;
+  --color-focus: #2563EB;
   --color-hot: #DC2626;
   --color-hot-bg: #FEE2E2;
   --color-urgent: #EA580C;
@@ -44,12 +73,16 @@
   --container: 1320px;
 
   /* Ghi đè Bootstrap */
-  --bs-primary: #FBBF24;
-  --bs-primary-rgb: 251,191,36;
+  --bs-primary: #2563EB;
+  --bs-primary-rgb: 37,99,235;
   --bs-body-font-family: var(--font-main);
   --bs-btn-font-family: var(--font-main);
   --bs-body-color: var(--color-text);
-  --bs-link-color: var(--color-primary-dark);
+  --bs-link-color: var(--color-brand-blue-hover);
+  --bs-link-hover-color: #1E40AF;
+  --bs-primary-text-emphasis: #1E40AF;
+  --bs-primary-bg-subtle: #EFF6FF;
+  --bs-primary-border-subtle: #BFDBFE;
 }
 
 /* Áp dụng chuẩn font chữ Be Vietnam Pro cho toàn bộ hệ thống web */

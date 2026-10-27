@@ -1827,3 +1827,58 @@ img {
   opacity: 1;
   transform: translateY(-50%) translateX(-4px);
 }
+
+/* Shared readable type and controls across candidate, employer and admin pages */
+body {
+  background: var(--color-page-bg, #F8FAFC);
+  color: var(--color-text, #172033);
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-text-strong, #0F172A);
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.text-muted, .text-secondary, small, .small {
+  color: var(--color-text-muted, #536174) !important;
+}
+
+.form-control, .form-select, .input-group-text {
+  color: #1E293B;
+  border-color: var(--color-border, #E2E8F0);
+}
+
+.form-control::placeholder, textarea::placeholder {
+  color: #64748B;
+  opacity: 1;
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--color-focus, #2563EB);
+  box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .14);
+}
+
+.btn, a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline-color: var(--color-focus, #2563EB);
+}
+
+@media (max-width: 576px) {
+  body { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
