@@ -215,7 +215,7 @@ export default function ReceivedApplications() {
     } else if (selectedApp && !filtered.some((a) => a.id === selectedApp.id)) {
       setSelectedApp(filtered[0] || null);
     }
-  }, [appIdParam, applications, filtered, selectedApp]);
+  }, [appIdParam, applications, filtered]);
 
   // Màu avatar phối ngẫu nhiên theo id chuẩn Figma
   const getAvatarTheme = (id) => {
