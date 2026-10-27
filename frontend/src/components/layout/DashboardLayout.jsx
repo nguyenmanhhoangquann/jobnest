@@ -33,14 +33,16 @@ export default function DashboardLayout() {
     }
   });
 
-  const toggleSidebar = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('jn_nav_collapsed', String(next));
-      } catch {}
-      return next;
-    });
+  const toggleSidebar = (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      localStorage.setItem('jn_nav_collapsed', String(next));
+    } catch {}
   };
 
   const handleLogout = () => {
@@ -128,7 +130,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               className="btn btn-sm btn-light border p-1 text-secondary"
-              style={{ borderRadius: '6px', width: '28px', height: '28px' }}
+              style={{ borderRadius: '6px', width: '28px', height: '28px', cursor: 'pointer' }}
               onClick={toggleSidebar}
               title={collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
             >
