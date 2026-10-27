@@ -207,15 +207,16 @@ export default function ReceivedApplications() {
       const found = applications.find((a) => String(a.id) === String(appIdParam));
       if (found) {
         setSelectedApp(found);
-        return;
       }
     }
-    if (!selectedApp && filtered.length > 0) {
-      setSelectedApp(filtered[0]);
-    } else if (selectedApp && !filtered.some((a) => a.id === selectedApp.id)) {
-      setSelectedApp(filtered[0] || null);
+  }, [appIdParam, applications]);
+
+  const activeApp = useMemo(() => {
+    if (selectedApp && filtered.some((a) => a.id === selectedApp.id)) {
+      return selectedApp;
     }
-  }, [appIdParam, applications, filtered]);
+    return filtered.length > 0 ? filtered[0] : null;
+  }, [selectedApp, filtered]);
 
   // Màu avatar phối ngẫu nhiên theo id chuẩn Figma
   const getAvatarTheme = (id) => {
@@ -431,7 +432,7 @@ export default function ReceivedApplications() {
               <div>
                 {filtered.map((app) => {
                   const candidate = app.candidate || {};
-                  const isSelected = selectedApp && selectedApp.id === app.id;
+                  const isSelected = activeApp && activeApp.id === app.id;
                   const initials = getInitials(candidate.fullName);
                   const avatarTheme = getAvatarTheme(app.id);
 
@@ -490,7 +491,7 @@ export default function ReceivedApplications() {
 
             {/* Cột phải: Form Chi Tiết Ứng Viên Chuẩn Figma */}
             <div className="col-12 col-lg-7 col-xl-8" style={{ maxHeight: '780px', overflowY: 'auto' }}>
-              {selectedApp ? (
+              {activeApp ? (
                 <div>
                   {/* Top Detail Action Bar */}
                   <div className="d-flex align-items-center justify-content-between p-3 border-bottom bg-white">
@@ -502,36 +503,36 @@ export default function ReceivedApplications() {
                         <button
                           type="button"
                           className={`btn btn-sm ${
-                            selectedApp.status === 'PENDING' || selectedApp.status === 'VIEWED' || !selectedApp.status
+                            activeApp.status === 'PENDING' || activeApp.status === 'VIEWED' || !activeApp.status
                               ? 'btn-dark fw-bold text-white'
                               : 'btn-outline-secondary'
                           }`}
                           style={{ fontSize: '11.5px', padding: '4px 10px', borderRadius: '6px 0 0 6px' }}
-                          onClick={() => handleUpdateStatus(selectedApp.id, 'PENDING', 'Chưa xem')}
+                          onClick={() => handleUpdateStatus(activeApp.id, 'PENDING', 'Chưa xem')}
                         >
                           Chưa xem
                         </button>
                         <button
                           type="button"
                           className={`btn btn-sm ${
-                            selectedApp.status === 'ACCEPTED'
+                            activeApp.status === 'ACCEPTED'
                               ? 'btn-success text-white fw-bold'
                               : 'btn-outline-success'
                           }`}
                           style={{ fontSize: '11.5px', padding: '4px 10px' }}
-                          onClick={() => handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp')}
+                          onClick={() => handleUpdateStatus(activeApp.id, 'ACCEPTED', 'Phù hợp')}
                         >
                           Phù hợp
                         </button>
                         <button
                           type="button"
                           className={`btn btn-sm ${
-                            selectedApp.status === 'REJECTED'
+                            activeApp.status === 'REJECTED'
                               ? 'btn-danger text-white fw-bold'
                               : 'btn-outline-danger'
                           }`}
                           style={{ fontSize: '11.5px', padding: '4px 10px', borderRadius: '0 6px 6px 0' }}
-                          onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED', 'Không phù hợp')}
+                          onClick={() => handleUpdateStatus(activeApp.id, 'REJECTED', 'Không phù hợp')}
                         >
                           Không phù hợp
                         </button>
@@ -552,7 +553,7 @@ export default function ReceivedApplications() {
                         type="button"
                         className="figma-btn-primary py-1 px-3"
                         style={{ fontSize: '12px' }}
-                        onClick={() => handleOpenInterviewModal(selectedApp)}
+                        onClick={() => handleOpenInterviewModal(activeApp)}
                       >
                         <FaCheck size={11} /> Chuyển phỏng vấn
                       </button>
@@ -569,11 +570,11 @@ export default function ReceivedApplications() {
                           height: '64px',
                           borderRadius: '16px',
                           fontSize: '20px',
-                          background: getAvatarTheme(selectedApp.id).bg,
-                          color: getAvatarTheme(selectedApp.id).color,
+                          background: getAvatarTheme(activeApp.id).bg,
+                          color: getAvatarTheme(activeApp.id).color,
                         }}
                       >
-                        {getInitials(selectedApp.candidate?.fullName)}
+                        {getInitials(activeApp.candidate?.fullName)}
                       </div>
 
                       <div className="min-w-0 flex-grow-1">
@@ -581,19 +582,19 @@ export default function ReceivedApplications() {
                           <div>
                             <div className="d-flex align-items-center gap-2.5 flex-wrap">
                               <h2 className="h4 fw-bold mb-0 text-dark">
-                                {selectedApp.candidate?.fullName || 'Ứng viên'}
+                                {activeApp.candidate?.fullName || 'Ứng viên'}
                               </h2>
-                              {selectedApp.aiScore && (
+                              {activeApp.aiScore && (
                                 <span
                                   className="rounded-pill px-2.5 py-0.5 fw-bold"
                                   style={{ background: '#eff6ff', color: '#2557d6', fontSize: '12px' }}
                                 >
-                                  {selectedApp.aiScore}% phù hợp
+                                  {activeApp.aiScore}% phù hợp
                                 </span>
                               )}
                             </div>
                             <p className="text-secondary fw-medium mt-1 mb-0" style={{ fontSize: '14.5px' }}>
-                              {selectedApp.jobTitle}
+                              {activeApp.jobTitle}
                             </p>
                           </div>
 
@@ -601,9 +602,9 @@ export default function ReceivedApplications() {
                             type="button"
                             onClick={() =>
                               handleOpenCv(
-                                selectedApp.candidate?.cvUrl || selectedApp.cvUrl,
-                                selectedApp.candidate?.fullName,
-                                selectedApp.jobTitle
+                                activeApp.candidate?.cvUrl || activeApp.cvUrl,
+                                activeApp.candidate?.fullName,
+                                activeApp.jobTitle
                               )
                             }
                             className="figma-btn-white"
@@ -617,10 +618,10 @@ export default function ReceivedApplications() {
                             <FaMapMarkerAlt size={12} className="text-muted" /> Hà Nội
                           </span>
                           <span className="d-inline-flex align-items-center gap-1.5">
-                            <FaBriefcase size={12} className="text-muted" /> Hồ sơ #{selectedApp.id}
+                            <FaBriefcase size={12} className="text-muted" /> Hồ sơ #{activeApp.id}
                           </span>
                           <span className="d-inline-flex align-items-center gap-1.5">
-                            <FaClock size={12} className="text-muted" /> Ứng tuyển: {formatShortDate(selectedApp.appliedAt)}
+                            <FaClock size={12} className="text-muted" /> Ứng tuyển: {formatShortDate(activeApp.appliedAt)}
                           </span>
                         </div>
                       </div>
@@ -636,8 +637,8 @@ export default function ReceivedApplications() {
                         <div className="mb-4">
                           <h3 className="figma-section-title mb-2.5">Tóm tắt hồ sơ</h3>
                           <p className="text-secondary mb-0" style={{ fontSize: '14px', lineHeight: '1.7' }}>
-                            {selectedApp.coverLetter ||
-                              selectedApp.aiReview?.summary ||
+                            {activeApp.coverLetter ||
+                              activeApp.aiReview?.summary ||
                               'Ứng viên sở hữu nền tảng kiến thức vững chắc và các kỹ năng chuyên môn phù hợp cao với yêu cầu vị trí công việc.'}
                           </p>
                         </div>
@@ -646,8 +647,8 @@ export default function ReceivedApplications() {
                         <div className="mb-4">
                           <h3 className="figma-section-title mb-2.5">Kỹ năng nổi bật</h3>
                           <div className="d-flex flex-wrap gap-2">
-                            {selectedApp.aiReview?.strengths?.length > 0 ? (
-                              selectedApp.aiReview.strengths.map((str, idx) => (
+                            {activeApp.aiReview?.strengths?.length > 0 ? (
+                              activeApp.aiReview.strengths.map((str, idx) => (
                                 <span key={idx} className="figma-skill-tag">
                                   {str}
                                 </span>
@@ -664,12 +665,12 @@ export default function ReceivedApplications() {
                         </div>
 
                         {/* Đánh giá AI / Điểm cần lưu ý */}
-                        {selectedApp.aiReview?.weaknesses?.length > 0 && (
+                        {activeApp.aiReview?.weaknesses?.length > 0 && (
                           <div className="mb-4">
                             <h3 className="figma-section-title mb-2.5">Điểm cần lưu ý</h3>
                             <div className="border-start border-warning border-3 ps-3">
                               <ul className="mb-0 ps-2 text-secondary small">
-                                {selectedApp.aiReview.weaknesses.map((w, idx) => (
+                                {activeApp.aiReview.weaknesses.map((w, idx) => (
                                   <li key={idx} className="mb-1">{w}</li>
                                 ))}
                               </ul>
@@ -678,17 +679,17 @@ export default function ReceivedApplications() {
                         )}
 
                         {/* Nút kích hoạt AI Review nếu chưa có */}
-                        {!selectedApp.aiReview && (
+                        {!activeApp.aiReview && (
                           <div className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between">
                             <span className="small text-muted">Chưa chạy phân tích AI cho ứng viên này.</span>
                             <button
                               type="button"
                               className="figma-btn-primary py-1 px-3"
                               style={{ fontSize: '12px' }}
-                              onClick={() => handleAiReview(selectedApp.id)}
-                              disabled={reviewingId === selectedApp.id}
+                              onClick={() => handleAiReview(activeApp.id)}
+                              disabled={reviewingId === activeApp.id}
                             >
-                              {reviewingId === selectedApp.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
+                              {reviewingId === activeApp.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
                             </button>
                           </div>
                         )}
@@ -702,18 +703,18 @@ export default function ReceivedApplications() {
                           <dl className="figma-info-field mb-0">
                             <div>
                               <dt>Vị trí ứng tuyển</dt>
-                              <dd>{selectedApp.jobTitle}</dd>
+                              <dd>{activeApp.jobTitle}</dd>
                             </div>
                             <div>
                               <dt>Mã hồ sơ</dt>
-                              <dd>#{selectedApp.id}</dd>
+                              <dd>#{activeApp.id}</dd>
                             </div>
                             <div>
                               <dt>Trạng thái</dt>
                               <dd>
-                                {selectedApp.status === 'ACCEPTED'
+                                {activeApp.status === 'ACCEPTED'
                                   ? 'Phù hợp'
-                                  : selectedApp.status === 'REJECTED'
+                                  : activeApp.status === 'REJECTED'
                                   ? 'Không phù hợp'
                                   : 'Chưa xem'}
                               </dd>
@@ -727,11 +728,11 @@ export default function ReceivedApplications() {
                           <div className="d-flex flex-column gap-2 text-secondary" style={{ fontSize: '13.5px' }}>
                             <div className="d-flex align-items-center gap-2">
                               <FaEnvelope size={13} className="text-muted flex-shrink-0" />
-                              <span className="text-break">{selectedApp.candidate?.email || 'Chưa cung cấp'}</span>
+                              <span className="text-break">{activeApp.candidate?.email || 'Chưa cung cấp'}</span>
                             </div>
                             <div className="d-flex align-items-center gap-2">
                               <FaPhone size={13} className="text-muted flex-shrink-0" />
-                              <span>{selectedApp.candidate?.phone || 'Chưa cung cấp'}</span>
+                              <span>{activeApp.candidate?.phone || 'Chưa cung cấp'}</span>
                             </div>
                           </div>
                         </div>
