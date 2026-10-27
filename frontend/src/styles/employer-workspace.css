@@ -96,6 +96,9 @@
 
 /* 5. Sidebar sắc nét & hỗ trợ thu gọn mượt mà */
 .dashboard-sidebar {
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
   background: #ffffff !important;
   border-right: 1px solid #e2e8f0 !important;
   border-radius: 0 !important;
