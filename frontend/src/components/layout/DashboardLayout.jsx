@@ -12,6 +12,7 @@ import {
   FaChevronRight,
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
+import BackToTopButton from '../common/BackToTopButton.jsx';
 import '../../styles/employer-workspace.css';
 
 export default function DashboardLayout() {
@@ -239,6 +240,7 @@ export default function DashboardLayout() {
       >
         <Outlet />
       </main>
+      <BackToTopButton />
     </div>
   );
 }
