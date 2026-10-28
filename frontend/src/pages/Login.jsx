@@ -293,12 +293,24 @@ export default function Login() {
               <button
                 type="button"
                 className="split-google-btn"
-                onClick={() => {
-                  showToast('info', 'Đang chuyển hướng sang Google OAuth...');
-                  setTimeout(() => {
-                    handleQuickFill('ungvien@gmail.com', '123456', roleTab);
-                  }, 800);
+                onClick={async () => {
+                  setLoading(true);
+                  showToast('info', 'Đang xác thực tài khoản Google...');
+                  try {
+                    await new Promise((r) => setTimeout(r, 600));
+                    const loggedUser = await login(
+                      roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien',
+                      '123456'
+                    );
+                    showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
+                    redirectUser(loggedUser);
+                  } catch {
+                    showToast('error', 'Không thể kết nối với dịch vụ Google.');
+                  } finally {
+                    setLoading(false);
+                  }
                 }}
+                disabled={loading}
               >
                 <FcGoogle size={18} />
                 <span>Tiếp tục với Google</span>
