@@ -187,17 +187,16 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: 32px 56px 40px;
+  padding: 24px 48px 36px;
   background: #ffffff;
   overflow-y: auto;
-  max-height: 100vh;
 }
 
 .split-auth-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .split-auth-step-pill {
@@ -250,24 +249,24 @@
 }
 
 .split-form-desc {
-  font-size: 13.5px;
+  font-size: 13px;
   color: #64748b;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 /* 2 Role Tabs: Ứng viên & Nhà tuyển dụng (Figma style) */
 .split-role-tabs {
   display: flex;
   border-bottom: 2px solid #f1f5f9;
-  margin-bottom: 24px;
-  gap: 28px;
+  margin-bottom: 16px;
+  gap: 24px;
 }
 
 .split-role-tab {
   background: transparent;
   border: none;
-  padding: 10px 0 12px;
-  font-size: 14.5px;
+  padding: 6px 0 10px;
+  font-size: 14px;
   font-weight: 600;
   color: #64748b;
   cursor: pointer;
@@ -373,8 +372,8 @@
 .split-divider {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 20px 0;
+  gap: 12px;
+  margin: 14px 0 12px;
 }
 
 .split-divider-line {
