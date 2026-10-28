@@ -101,51 +101,6 @@ export default function Login() {
     }
   };
 
-  // Khởi tạo nút Google Sign-In SDK chuẩn (Chỉ khởi tạo 1 lần - không wipe out DOM khi chuyển tab)
-  useEffect(() => {
-    let timer;
-    const initGoogle = () => {
-      if (typeof window !== 'undefined' && window.google?.accounts?.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: onGoogleSuccess,
-            auto_select: false,
-          });
-
-          const btnEl = document.getElementById('google-official-btn');
-          if (btnEl && !btnEl.hasChildNodes()) {
-            window.google.accounts.id.renderButton(btnEl, {
-              theme: 'outline',
-              size: 'large',
-              type: 'standard',
-              shape: 'rectangular',
-              text: 'continue_with',
-              logo_alignment: 'left',
-              width: 380,
-            });
-          }
-        } catch (e) {
-          console.warn('Google ID init notice:', e);
-        }
-      }
-    };
-
-    if (window.google?.accounts?.id) {
-      initGoogle();
-    } else {
-      timer = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          initGoogle();
-          clearInterval(timer);
-        }
-      }, 300);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, []);
-
   const handleGoogleLogin = () => {
     setErrorMsg('');
     setGoogleAuthError('');
@@ -342,13 +297,18 @@ export default function Login() {
         <div className="split-auth-brand-glow-2" />
         <div className="split-auth-brand-grid" />
 
-        {/* Logo JobNest chuẩn thương hiệu */}
+  // Logo JobNest hiển thị sáng rõ nét trên nền tối
         <div style={{ position: 'relative', zIndex: 2 }}>
           <Link to="/" className="d-inline-flex align-items-center text-decoration-none">
             <img
-              src="/images/jobnest-logo.png"
+              src="/images/jobnest-logo-darkmode.png"
               alt="JobNest"
-              style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
+              style={{
+                height: '44px',
+                width: 'auto',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4))'
+              }}
             />
           </Link>
         </div>
@@ -543,10 +503,16 @@ export default function Login() {
                 <span className="split-divider-line" />
               </div>
 
-              {/* Nút đăng nhập Google chính thức duy nhất */}
-              <div className="mb-3 text-center d-flex justify-content-center">
-                <div id="google-official-btn" style={{ minHeight: '44px', width: '100%' }} />
-              </div>
+              {/* Nút Đăng nhập bằng Google tiêu chuẩn như các trang web lớn */}
+              <button
+                type="button"
+                className="btn-google-standard mb-3"
+                onClick={handleGoogleLogin}
+                disabled={loading}
+              >
+                <FcGoogle size={20} />
+                <span>Đăng nhập bằng Google</span>
+              </button>
 
               {/* Tài khoản mẫu điền nhanh */}
               <div className="split-quick-box">

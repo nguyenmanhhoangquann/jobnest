@@ -161,12 +161,18 @@ export default function Register() {
         <div className="split-auth-brand-glow-2" />
         <div className="split-auth-brand-grid" />
 
+        {/* Logo JobNest hiển thị sáng rõ nét trên nền tối */}
         <div style={{ position: 'relative', zIndex: 2 }}>
           <Link to="/" className="d-inline-flex align-items-center text-decoration-none">
             <img
-              src="/images/jobnest-logo.png"
+              src="/images/jobnest-logo-darkmode.png"
               alt="JobNest"
-              style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
+              style={{
+                height: '44px',
+                width: 'auto',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4))'
+              }}
             />
           </Link>
         </div>
@@ -279,24 +285,15 @@ export default function Register() {
 
           {!verifyingOtp ? (
             <>
-              {/* Nút Tiếp tục với Google (Duy nhất Google) */}
+              {/* Nút Đăng ký bằng Google tiêu chuẩn */}
               <button
                 type="button"
-                className="split-google-btn mb-3"
-                style={{
-                  padding: '12px 18px',
-                  fontSize: '14.5px',
-                  fontWeight: '700',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
-                }}
+                className="btn-google-standard mb-3"
                 onClick={handleGoogleAuth}
                 disabled={loading}
               >
                 <FcGoogle size={20} />
-                <span>Đăng ký nhanh với Google</span>
+                <span>Đăng ký bằng Google</span>
               </button>
 
               <div className="split-divider">
