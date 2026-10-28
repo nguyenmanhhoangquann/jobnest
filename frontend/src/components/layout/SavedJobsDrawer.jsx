@@ -10,6 +10,7 @@ import {
   FaMoneyBillWave,
   FaBriefcase,
   FaBuilding,
+  FaExternalLinkAlt,
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
@@ -31,7 +32,6 @@ export default function SavedJobsDrawer({
   const [followedCompanies, setFollowedCompanies] = useState([]);
   const [internalJobs, setInternalJobs] = useState(savedJobs);
 
-  // Load saved jobs directly
   const loadSavedJobs = useCallback(() => {
     jobApi
       .getSavedJobs()
@@ -43,7 +43,6 @@ export default function SavedJobsDrawer({
       .catch(() => setInternalJobs([]));
   }, [onUpdateJobs]);
 
-  // Load followed companies when drawer opens or updates
   const loadFollowedCompanies = useCallback(() => {
     companyApi
       .getFollowedCompanies()
@@ -60,12 +59,8 @@ export default function SavedJobsDrawer({
   }, [isOpen, initialTab, loadSavedJobs, loadFollowedCompanies]);
 
   useEffect(() => {
-    const handleUpdate = () => {
-      loadFollowedCompanies();
-    };
-    const handleJobsUpdate = () => {
-      loadSavedJobs();
-    };
+    const handleUpdate = () => loadFollowedCompanies();
+    const handleJobsUpdate = () => loadSavedJobs();
     window.addEventListener('followed-companies-updated', handleUpdate);
     window.addEventListener('saved-jobs-updated', handleJobsUpdate);
     return () => {
@@ -74,15 +69,12 @@ export default function SavedJobsDrawer({
     };
   }, [loadFollowedCompanies, loadSavedJobs]);
 
-  // Smooth GPU enter & exit transitions
   useEffect(() => {
     let timer;
     if (isOpen) {
       setMounted(true);
       setClosing(false);
-      timer = setTimeout(() => {
-        setActive(true);
-      }, 20);
+      timer = setTimeout(() => setActive(true), 20);
       document.body.style.overflow = 'hidden';
     } else {
       setActive(false);
@@ -107,7 +99,6 @@ export default function SavedJobsDrawer({
     }, 220);
   }, [onClose]);
 
-  // Close on Escape key
   useEffect(() => {
     if (!mounted) return;
     const handleKeyDown = (e) => {
@@ -123,9 +114,7 @@ export default function SavedJobsDrawer({
     if (e) e.stopPropagation();
     const updated = internalJobs.filter((j) => String(j.id) !== String(jobId));
     setInternalJobs(updated);
-    if (onUpdateJobs) {
-      onUpdateJobs(updated);
-    }
+    if (onUpdateJobs) onUpdateJobs(updated);
     showToast('info', 'Đã bỏ lưu công việc.', 'BỎ QUAN TÂM');
     try {
       await jobApi.unsaveJob(jobId);
@@ -162,119 +151,106 @@ export default function SavedJobsDrawer({
 
   return createPortal(
     <>
-      {/* Backdrop */}
       <div
         className={`saved-drawer-backdrop ${active ? 'saved-drawer-backdrop--active' : ''} ${closing ? 'saved-drawer-backdrop--closing' : ''}`}
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* Slide-over Right Panel */}
       <aside
         className={`saved-drawer-panel ${active ? 'saved-drawer-panel--active' : ''} ${closing ? 'saved-drawer-panel--closing' : ''}`}
         role="dialog"
         aria-modal="true"
       >
-        {/* Header */}
+        {/* Header chuẩn ảnh image_d34859.png */}
         <div className="saved-drawer-header">
-          <div className="saved-drawer-eyebrow">
-            <span className="saved-drawer-tag">
-              <span className="saved-drawer-tag-dot" />
-              <span>[ MỤC QUAN TÂM ]</span>
-            </span>
-
+          <div className="d-flex align-items-center justify-content-between mb-1">
+            <h2 className="saved-drawer-title mb-0">Mục quan tâm</h2>
             <button
               type="button"
-              className="saved-drawer-close"
+              className="saved-drawer-close-btn"
               onClick={handleClose}
               aria-label="Đóng"
             >
-              <FaTimes size={12} />
+              <FaTimes size={16} />
             </button>
           </div>
-
-          <div className="saved-drawer-title-row">
-            <h2 className="saved-drawer-title">
-              {activeTab === 'jobs' ? 'Danh sách việc làm quan tâm' : 'Danh sách công ty quan tâm'}
-            </h2>
-            <span className="badge rounded-0 bg-warning text-dark font-monospace fw-bold" style={{ fontSize: '11px', padding: '4px 8px' }}>
-              {activeTab === 'jobs' ? `${internalJobs.length} VIỆC LÀM` : `${followedCompanies.length} CÔNG TY`}
-            </span>
-          </div>
+          <p className="saved-drawer-subtitle mb-0">
+            Lưu cơ hội phù hợp, dễ dàng tìm lại khi bạn cần.
+          </p>
         </div>
 
         {/* 2 Tabs chuyển đổi Việc làm & Công ty */}
         <div className="saved-drawer-tabs">
           <button
             type="button"
-            className={`saved-drawer-tab-btn ${activeTab === 'jobs' ? 'saved-drawer-tab-btn--active' : ''}`}
+            className={`saved-drawer-tab-btn ${activeTab === 'jobs' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('jobs')}
           >
-            <FaBriefcase size={12} />
             <span>Việc làm quan tâm</span>
-            <span className="saved-drawer-tab-badge">{internalJobs.length}</span>
+            <span className={`saved-drawer-tab-pill ${activeTab === 'jobs' ? 'is-active' : ''}`}>
+              {internalJobs.length}
+            </span>
           </button>
           <button
             type="button"
-            className={`saved-drawer-tab-btn ${activeTab === 'companies' ? 'saved-drawer-tab-btn--active' : ''}`}
+            className={`saved-drawer-tab-btn ${activeTab === 'companies' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('companies')}
           >
-            <FaBuilding size={12} />
             <span>Công ty quan tâm</span>
-            <span className="saved-drawer-tab-badge">{followedCompanies.length}</span>
+            <span className={`saved-drawer-tab-pill ${activeTab === 'companies' ? 'is-active' : ''}`}>
+              {followedCompanies.length}
+            </span>
           </button>
         </div>
 
-        {/* Sub-bar */}
-        <div className="saved-drawer-bar">
-          <span className="saved-drawer-bar-title">
-            {activeTab === 'jobs' ? 'Các cơ hội việc làm đã đánh dấu' : 'Các doanh nghiệp bạn đang theo dõi'}
+        {/* Sub-bar: Nhãn nhóm + Link Trang chi tiết */}
+        <div className="saved-drawer-subbar">
+          <span className="saved-drawer-subbar-title">
+            {activeTab === 'jobs' ? 'Việc làm đã lưu' : 'Công ty đã theo dõi'}
           </span>
-          {activeTab === 'jobs' ? (
-            <Link
-              to="/candidate/saved-jobs"
-              onClick={handleClose}
-              className="saved-drawer-view-all"
-            >
-              <span>Trang chi tiết</span>
-              <FaArrowRight size={10} />
-            </Link>
-          ) : (
-            <Link
-              to="/candidate/saved-jobs?tab=companies"
-              onClick={handleClose}
-              className="saved-drawer-view-all"
-            >
-              <span>Trang chi tiết</span>
-              <FaArrowRight size={10} />
-            </Link>
-          )}
+          <Link
+            to={activeTab === 'jobs' ? '/candidate/saved-jobs' : '/candidate/saved-jobs?tab=companies'}
+            onClick={handleClose}
+            className="saved-drawer-detail-link"
+          >
+            <span>Trang chi tiết</span>
+            <FaExternalLinkAlt size={11} />
+          </Link>
         </div>
 
         {/* Body Items List */}
         <div className="saved-drawer-body">
           {activeTab === 'jobs' ? (
             internalJobs.length === 0 ? (
-              <div className="saved-drawer-empty">
-                <div className="saved-drawer-empty-sq">
-                  <FaBookmark size={20} />
+              /* Empty State khớp 100% ảnh image_d34859.png */
+              <div className="saved-drawer-empty-wrapper">
+                <div className="saved-drawer-empty-circle">
+                  <div className="saved-drawer-empty-doc-back" />
+                  <div className="saved-drawer-empty-doc-front">
+                    <FaBookmark className="saved-drawer-empty-bookmark-icon" size={24} />
+                    <div className="saved-drawer-empty-lines">
+                      <span className="saved-drawer-empty-line" />
+                      <span className="saved-drawer-empty-line saved-drawer-empty-line--short" />
+                    </div>
+                  </div>
                 </div>
-                <p className="fw-bold mb-1 text-dark" style={{ fontSize: '15px' }}>
+                <h3 className="saved-drawer-empty-title">
                   Chưa có việc làm nào được lưu
-                </p>
-                <p className="small text-muted mb-0">
-                  Bấm vào biểu tượng bookmark trên các tin tuyển dụng để lưu lại và theo dõi tại đây.
+                </h3>
+                <p className="saved-drawer-empty-desc">
+                  Nhấn biểu tượng đánh dấu trên tin tuyển dụng để lưu và theo dõi cơ hội bạn quan tâm tại đây.
                 </p>
                 <button
                   type="button"
-                  className="saved-drawer-empty-btn"
+                  className="saved-drawer-cta-btn"
                   onClick={() => {
                     handleClose();
                     navigate('/jobs');
                   }}
                 >
                   <span>Khám phá việc làm ngay</span>
-                  <FaArrowRight size={10} />
+                  <FaArrowRight size={13} />
                 </button>
               </div>
             ) : (
@@ -284,178 +260,146 @@ export default function SavedJobsDrawer({
                 const location = job.location || 'Toàn quốc';
 
                 return (
-                  <div key={job.id} className="saved-drawer-item">
-                    {/* Logo Square */}
-                    <div className="saved-drawer-logo-sq">
+                  <div key={job.id} className="saved-drawer-card">
+                    <div className="saved-drawer-logo-wrap">
                       {logoUrl ? (
                         <img
                           src={logoUrl}
                           alt={compName}
                           className="saved-drawer-logo-img"
-                          onError={(e) => {
-                            e.target.style.display = 'none';
-                          }}
+                          onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
                         <FaBriefcase size={18} className="text-muted" />
                       )}
                     </div>
 
-                    {/* Content Column */}
-                    <div className="saved-drawer-content">
+                    <div className="saved-drawer-card-info">
                       <span
-                        className="saved-drawer-job-title"
+                        className="saved-drawer-card-title text-truncate"
                         onClick={() => handleGoToJob(job.id)}
                         role="button"
                         tabIndex={0}
                       >
                         {job.title}
                       </span>
-
-                      <div className="saved-drawer-comp-name">
+                      <div className="saved-drawer-card-comp text-truncate">
                         {compName}
                       </div>
-
-                      <div className="saved-drawer-meta-pills">
-                        <span className="saved-drawer-pill saved-drawer-pill--salary">
-                          <FaMoneyBillWave size={10} className="me-1" />
+                      <div className="saved-drawer-card-meta">
+                        <span className="saved-drawer-meta-pill saved-drawer-meta-pill--salary">
                           {formatSalary(job.salary, job)}
                         </span>
-                        <span className="saved-drawer-pill">
-                          <FaMapMarkerAlt size={10} className="me-1 text-muted" />
+                        <span className="saved-drawer-meta-pill">
                           {location}
                         </span>
                       </div>
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="saved-drawer-actions">
+                    <div className="saved-drawer-card-actions">
                       <button
                         type="button"
-                        className="saved-drawer-unsave-btn"
+                        className="saved-drawer-unsave-icon-btn"
                         onClick={(e) => handleUnsave(job.id, e)}
                         title="Bỏ lưu việc làm này"
                       >
-                        <FaTrashAlt size={11} />
+                        <FaTrashAlt size={12} />
                       </button>
-
                       <button
                         type="button"
-                        className="saved-drawer-apply-link border-0"
+                        className="saved-drawer-apply-btn"
                         onClick={() => handleGoToJob(job.id)}
                       >
-                        <span>Xem tin</span>
-                        <FaArrowRight size={9} />
+                        <span>Ứng tuyển</span>
                       </button>
                     </div>
                   </div>
                 );
               })
             )
-          ) : (
-            followedCompanies.length === 0 ? (
-              <div className="saved-drawer-empty">
-                <div className="saved-drawer-empty-sq">
-                  <FaBuilding size={20} />
+          ) : followedCompanies.length === 0 ? (
+            /* Empty State khi chưa theo dõi công ty nào */
+            <div className="saved-drawer-empty-wrapper">
+              <div className="saved-drawer-empty-circle">
+                <div className="saved-drawer-empty-doc-back" />
+                <div className="saved-drawer-empty-doc-front">
+                  <FaBuilding className="saved-drawer-empty-bookmark-icon" size={24} />
+                  <div className="saved-drawer-empty-lines">
+                    <span className="saved-drawer-empty-line" />
+                    <span className="saved-drawer-empty-line saved-drawer-empty-line--short" />
+                  </div>
                 </div>
-                <p className="fw-bold mb-1 text-dark" style={{ fontSize: '15px' }}>
-                  Chưa có công ty nào được quan tâm
-                </p>
-                <p className="small text-muted mb-0">
-                  Bấm vào nút Quan tâm trên các thẻ doanh nghiệp để theo dõi tin tuyển dụng mới nhất tại đây.
-                </p>
-                <button
-                  type="button"
-                  className="saved-drawer-empty-btn"
-                  onClick={() => {
-                    handleClose();
-                    navigate('/companies');
-                  }}
-                >
-                  <span>Khám phá công ty ngay</span>
-                  <FaArrowRight size={10} />
-                </button>
               </div>
-            ) : (
-              followedCompanies.map((comp) => {
-                const compName = comp.name || 'Doanh nghiệp uy tín';
-                const logoUrl = comp.logo || comp.logoUrl;
-                const location = comp.location || comp.hq || 'Toàn quốc';
-                const jobsCount = comp.jobs?.length || 0;
+              <h3 className="saved-drawer-empty-title">
+                Chưa có công ty nào được theo dõi
+              </h3>
+              <p className="saved-drawer-empty-desc">
+                Nhấn quan tâm các doanh nghiệp hàng đầu để cập nhật sớm nhất cơ hội tuyển dụng hấp dẫn.
+              </p>
+              <button
+                type="button"
+                className="saved-drawer-cta-btn"
+                onClick={() => {
+                  handleClose();
+                  navigate('/companies');
+                }}
+              >
+                <span>Khám phá công ty ngay</span>
+                <FaArrowRight size={13} />
+              </button>
+            </div>
+          ) : (
+            followedCompanies.map((comp) => (
+              <div key={comp.id} className="saved-drawer-card align-items-center">
+                <div className="saved-drawer-logo-wrap">
+                  {comp.logo ? (
+                    <img
+                      src={comp.logo}
+                      alt={comp.name}
+                      className="saved-drawer-logo-img"
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                  ) : (
+                    <FaBuilding size={18} className="text-muted" />
+                  )}
+                </div>
 
-                return (
-                  <div key={comp.id} className="saved-drawer-item">
-                    {/* Logo Square */}
-                    <div className="saved-drawer-logo-sq">
-                      {logoUrl ? (
-                        <img
-                          src={logoUrl}
-                          alt={compName}
-                          className="saved-drawer-logo-img"
-                          onError={(e) => {
-                            e.target.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <FaBuilding size={18} className="text-muted" />
-                      )}
-                    </div>
-
-                    {/* Content Column */}
-                    <div className="saved-drawer-content">
-                      <span
-                        className="saved-drawer-job-title"
-                        onClick={() => handleGoToCompany(comp.id)}
-                        role="button"
-                        tabIndex={0}
-                      >
-                        {compName}
-                      </span>
-
-                      <div className="saved-drawer-comp-name">
-                        {comp.industry || 'Công nghệ thông tin'}
-                      </div>
-
-                      <div className="saved-drawer-meta-pills">
-                        <span className="saved-drawer-pill saved-drawer-pill--salary">
-                          <FaBriefcase size={10} className="me-1" />
-                          {jobsCount} Việc làm đang tuyển
-                        </span>
-                        <span className="saved-drawer-pill">
-                          <FaMapMarkerAlt size={10} className="me-1 text-muted" />
-                          {location}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="saved-drawer-actions">
-                      <button
-                        type="button"
-                        className="saved-drawer-unsave-btn"
-                        onClick={(e) => handleUnfollowCompany(comp.id, compName, e)}
-                        title="Bỏ quan tâm công ty này"
-                      >
-                        <FaTrashAlt size={11} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="saved-drawer-apply-link border-0"
-                        onClick={() => handleGoToCompany(comp.id)}
-                      >
-                        <span>Xem cty</span>
-                        <FaArrowRight size={9} />
-                      </button>
-                    </div>
+                <div className="saved-drawer-card-info">
+                  <span
+                    className="saved-drawer-card-title text-truncate"
+                    onClick={() => handleGoToCompany(comp.id)}
+                    role="button"
+                    tabIndex={0}
+                  >
+                    {comp.shortName || comp.name}
+                  </span>
+                  <div className="saved-drawer-card-comp text-truncate">
+                    {comp.industry || 'Đa ngành'} · {comp.location || 'Hà Nội'}
                   </div>
-                );
-              })
-            )
+                </div>
+
+                <div className="saved-drawer-card-actions">
+                  <button
+                    type="button"
+                    className="saved-drawer-unsave-icon-btn"
+                    onClick={(e) => handleUnfollowCompany(comp.id, comp.name, e)}
+                    title="Bỏ theo dõi công ty này"
+                  >
+                    <FaTrashAlt size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    className="saved-drawer-apply-btn"
+                    onClick={() => handleGoToCompany(comp.id)}
+                  >
+                    <span>Khám phá</span>
+                  </button>
+                </div>
+              </div>
+            ))
           )}
         </div>
       </aside>
-    </>,
-    document.body
+    </>
   );
 }
