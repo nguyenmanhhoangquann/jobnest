@@ -279,62 +279,25 @@ export default function Register() {
 
           {!verifyingOtp ? (
             <>
-              {/* Nút Tiếp tục với Google / Mạng xã hội */}
-              <div className="split-social-grid">
-                <button
-                  type="button"
-                  className="split-social-item-btn"
-                  onClick={handleGoogleAuth}
-                  disabled={loading}
-                >
-                  <FcGoogle size={18} />
-                  <span>Google</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="split-social-item-btn split-social-item-btn--git"
-                  onClick={() => {
-                    showToast('info', 'Đang tạo tài khoản với GitHub...');
-                    setTimeout(() => {
-                      const profile = {
-                        email: 'developer@github.com',
-                        name: 'GitHub Developer',
-                        avatarUrl: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-                      };
-                      const user = loginWithGoogle(profile, roleTab);
-                      showToast('success', `Đăng ký thành công! Chào mừng ${user.fullName}`);
-                      navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-                    }, 500);
-                  }}
-                  title="Đăng ký bằng GitHub"
-                >
-                  <FaGithub size={18} color="#0f172a" />
-                  <span>GitHub</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="split-social-item-btn split-social-item-btn--fb"
-                  onClick={() => {
-                    showToast('info', 'Đang kết nối Facebook...');
-                    setTimeout(() => {
-                      const profile = {
-                        email: 'user@facebook.com',
-                        name: 'Facebook User',
-                        avatarUrl: '',
-                      };
-                      const user = loginWithGoogle(profile, roleTab);
-                      showToast('success', `Đăng ký thành công! Chào mừng ${user.fullName}`);
-                      navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-                    }, 500);
-                  }}
-                  title="Đăng ký bằng Facebook"
-                >
-                  <FaFacebook size={18} color="#1877f2" />
-                  <span>Facebook</span>
-                </button>
-              </div>
+              {/* Nút Tiếp tục với Google (Duy nhất Google) */}
+              <button
+                type="button"
+                className="split-google-btn mb-3"
+                style={{
+                  padding: '12px 18px',
+                  fontSize: '14.5px',
+                  fontWeight: '700',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  borderRadius: '12px',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
+                }}
+                onClick={handleGoogleAuth}
+                disabled={loading}
+              >
+                <FcGoogle size={20} />
+                <span>Đăng ký nhanh với Google</span>
+              </button>
 
               <div className="split-divider">
                 <span className="split-divider-line" />

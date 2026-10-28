@@ -537,66 +537,28 @@ export default function Login() {
               </div>
 
               {/* Nút đăng nhập Google chính thức do Google trực tiếp hiển thị */}
-              <div className="mb-3 text-center d-flex justify-content-center">
+              <div className="mb-2 text-center d-flex justify-content-center">
                 <div id="google-official-btn" style={{ minHeight: '44px' }} />
               </div>
 
-              {/* Các cách đăng nhập đa dạng (Google, GitHub, Facebook) */}
-              <div className="split-social-grid">
-                <button
-                  type="button"
-                  className="split-social-item-btn"
-                  onClick={handleGoogleLogin}
-                  title="Đăng nhập bằng tài khoản Google"
-                >
-                  <FcGoogle size={18} />
-                  <span>Google</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="split-social-item-btn split-social-item-btn--git"
-                  onClick={() => {
-                    showToast('info', 'Đang xác thực bằng tài khoản GitHub...');
-                    setTimeout(() => {
-                      const profile = {
-                        email: 'developer@github.com',
-                        name: 'GitHub Developer',
-                        avatarUrl: 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
-                      };
-                      const user = loginWithGoogle(profile, roleTab);
-                      showToast('success', `Đăng nhập GitHub thành công! Chào mừng ${user.fullName}`);
-                      redirectUser(user);
-                    }, 500);
-                  }}
-                  title="Đăng nhập bằng tài khoản GitHub"
-                >
-                  <FaGithub size={18} color="#0f172a" />
-                  <span>GitHub</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="split-social-item-btn split-social-item-btn--fb"
-                  onClick={() => {
-                    showToast('info', 'Đang kết nối Facebook Login...');
-                    setTimeout(() => {
-                      const profile = {
-                        email: 'user@facebook.com',
-                        name: 'Facebook User',
-                        avatarUrl: '',
-                      };
-                      const user = loginWithGoogle(profile, roleTab);
-                      showToast('success', `Đăng nhập Facebook thành công! Chào mừng ${user.fullName}`);
-                      redirectUser(user);
-                    }, 500);
-                  }}
-                  title="Đăng nhập bằng tài khoản Facebook"
-                >
-                  <FaFacebook size={18} color="#1877f2" />
-                  <span>Facebook</span>
-                </button>
-              </div>
+              {/* Nút Tiếp tục với Google dự phòng (Duy nhất Google) */}
+              <button
+                type="button"
+                className="split-google-btn mb-3"
+                style={{
+                  padding: '12px 18px',
+                  fontSize: '14.5px',
+                  fontWeight: '700',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  borderRadius: '12px',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
+                }}
+                onClick={handleGoogleLogin}
+              >
+                <FcGoogle size={20} />
+                <span>Tiếp tục với tài khoản Google</span>
+              </button>
 
               {/* Tài khoản mẫu điền nhanh */}
               <div className="split-quick-box">
