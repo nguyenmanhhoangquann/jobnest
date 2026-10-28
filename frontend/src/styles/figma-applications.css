@@ -117,6 +117,19 @@
   background-color: #f8fafc;
 }
 
+/* Dòng tin tuyển dụng trên Dashboard */
+.figma-dashboard-job-row {
+  transition: background-color 0.15s ease;
+}
+
+.figma-dashboard-job-row:hover {
+  background-color: #f8fafc;
+}
+
+.figma-dashboard-job-row:last-child {
+  border-bottom: none !important;
+}
+
 /* Hiệu ứng dòng tính năng AI */
 .figma-ai-feature-row {
   transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;

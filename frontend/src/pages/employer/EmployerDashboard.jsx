@@ -7,15 +7,17 @@ import {
   FaPlus,
   FaCheckCircle,
   FaArrowRight,
-  FaMagic,
   FaBuilding,
+  FaMapMarkerAlt,
+  FaUserCheck,
+  FaEdit,
+  FaUsers,
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
 import jobApi from '../../api/jobApi.js';
 import applicationApi from '../../api/applicationApi.js';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
-import aiBannerBg from '../../assets/ai-assistant-bg.jpg';
 import '../../styles/figma-applications.css';
 
 export default function EmployerDashboard() {
@@ -44,11 +46,11 @@ export default function EmployerDashboard() {
 
   const getAvatarTheme = (id) => {
     const themes = [
-      { bg: '#fff7ed', color: '#c2410c' }, // warm orange
-      { bg: '#fef3c7', color: '#b45309' }, // amber
-      { bg: '#f1f5f9', color: '#334155' }, // slate
-      { bg: '#ecfdf5', color: '#047857' }, // emerald
-      { bg: '#f8fafc', color: '#ea580c' }, // light orange
+      { bg: '#fff7ed', color: '#c2410c' },
+      { bg: '#fef3c7', color: '#b45309' },
+      { bg: '#f1f5f9', color: '#334155' },
+      { bg: '#ecfdf5', color: '#047857' },
+      { bg: '#f8fafc', color: '#ea580c' },
     ];
     return themes[(Number(id) || 0) % themes.length];
   };
@@ -82,7 +84,7 @@ export default function EmployerDashboard() {
 
   return (
     <div className="figma-app-workspace employer-dashboard">
-      {/* 1. Header Trang chuẩn Figma đồng bộ với Quản lý ứng viên */}
+      {/* 1. Header Trang chuẩn B2B ATS tối ưu, gọn gàng */}
       <div className="mb-4">
         <div className="small text-muted mb-2 d-flex align-items-center gap-2" style={{ fontSize: '13px' }}>
           <span>Tuyển dụng</span>
@@ -106,7 +108,7 @@ export default function EmployerDashboard() {
               Tổng quan hoạt động tuyển dụng
             </h1>
             <p className="text-muted mb-0" style={{ fontSize: '14px' }}>
-              Theo dõi thời gian thực các chỉ số tin tuyển dụng, hồ sơ ứng viên và công cụ AI.
+              Theo dõi tập trung hồ sơ ứng viên, chiến dịch tuyển dụng và hiệu suất tiếp cận.
             </p>
           </div>
 
@@ -116,7 +118,8 @@ export default function EmployerDashboard() {
               className="figma-btn-white"
               title="Xem danh sách ứng viên"
             >
-              Hồ sơ ứng viên
+              <FaUsers size={12} />
+              <span>Quản lý ứng viên</span>
             </Link>
             <Link
               to="/employer/post-job"
@@ -128,7 +131,7 @@ export default function EmployerDashboard() {
         </div>
       </div>
 
-      {/* 2. Bốn chỉ số KPI đồng bộ phong cách Figma Stat Cards */}
+      {/* 2. Bốn chỉ số KPI tối giản, thanh lịch */}
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg-3">
           <div className="figma-stat-card h-100 d-flex flex-column justify-content-between">
@@ -230,7 +233,7 @@ export default function EmployerDashboard() {
         </div>
       </div>
 
-      {/* 3. Khối nội dung chính: 2 Cột chuẩn Figma Main Card (50% - 50%) */}
+      {/* 3. Khối nội dung chính: 2 Cột nghiệp vụ cân xứng (6/12 - 6/12) */}
       <div className="row g-4 align-items-stretch">
         {/* Cột trái (6/12): Bảng hồ sơ ứng tuyển mới nhất */}
         <div className="col-12 col-lg-6">
@@ -241,7 +244,7 @@ export default function EmployerDashboard() {
                   Hồ sơ ứng tuyển gần đây
                 </h2>
                 <span className="text-muted" style={{ fontSize: '12.5px' }}>
-                  Ứng viên nộp CV trực tuyến vào các vị trí đang mở
+                  Ứng viên nộp CV trực tuyến mới nhất
                 </span>
               </div>
               <Link
@@ -339,68 +342,126 @@ export default function EmployerDashboard() {
           </div>
         </div>
 
-        {/* Cột phải (6/12): Gợi ý JD với AI đồng bộ với thiết kế ứng dụng */}
+        {/* Cột phải (6/12): Danh sách Tin tuyển dụng đang mở (Thay thế phần banner AI cũ) */}
         <div className="col-12 col-lg-6">
-          <div
-            className="figma-main-card p-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden"
-            style={{
-              background: `linear-gradient(110deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 48%, rgba(255, 255, 255, 0.20) 100%), url(${aiBannerBg}) center right / cover no-repeat`,
-              borderColor: '#fed7aa',
-              minHeight: '380px',
-              boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)',
-            }}
-          >
-            <div>
-              <div className="d-flex align-items-center gap-2 mb-2.5 flex-wrap">
-                <span
-                  className="badge fw-bold px-2.5 py-1 shadow-xs"
-                  style={{ backgroundColor: '#ffedd5', color: '#c2410c', border: '1px solid #fed7aa', fontSize: '11.5px', borderRadius: '6px' }}
-                >
-                  <FaMagic className="me-1.5" size={11} /> TRỢ LÝ TUYỂN DỤNG AI
-                </span>
-                <span
-                  className="small fw-semibold px-2 py-0.5 rounded bg-white bg-opacity-90 border shadow-xs"
-                  style={{ fontSize: '11.5px', color: '#1e293b' }}
-                >
-                  Chuẩn hóa tuyển dụng thông minh
+          <div className="figma-main-card h-100 d-flex flex-column bg-white">
+            <div className="p-3.5 border-bottom d-flex justify-content-between align-items-center bg-white">
+              <div>
+                <h2 className="h6 fw-bold mb-0.5 text-dark" style={{ letterSpacing: '-0.01em', fontSize: '15px' }}>
+                  Tin tuyển dụng đang mở
+                </h2>
+                <span className="text-muted" style={{ fontSize: '12.5px' }}>
+                  Các vị trí đang tiếp nhận hồ sơ trên hệ thống
                 </span>
               </div>
-
-              <h2 className="h4 fw-bold text-dark mb-2" style={{ letterSpacing: '-0.02em' }}>
-                Gợi ý mô tả công việc (JD)
-              </h2>
-
-              <p
-                className="small fw-medium mb-3.5"
-                style={{ fontSize: '13.5px', lineHeight: '1.6', color: '#334155' }}
+              <Link
+                to="/employer/jobs"
+                className="figma-btn-white"
+                style={{ fontSize: '12px', padding: '5px 12px' }}
               >
-                Tự động tạo bản mô tả công việc chuyên nghiệp, chuẩn hóa yêu cầu kỹ năng và quyền lợi chỉ trong 3 giây để tiếp cận đúng ứng viên tiềm năng trên JobNest.
-              </p>
-
-              <div className="d-flex flex-column gap-2 mb-4">
-                <div className="p-2.5 rounded-3 bg-white bg-opacity-85 border small d-flex align-items-center gap-2.5 shadow-xs figma-ai-feature-row">
-                  <span className="fs-6">⚡</span>
-                  <span className="text-dark fw-medium" style={{ fontSize: '13px' }}>Tạo nhanh JD hoàn chỉnh từ chức danh công việc</span>
-                </div>
-                <div className="p-2.5 rounded-3 bg-white bg-opacity-85 border small d-flex align-items-center gap-2.5 shadow-xs figma-ai-feature-row">
-                  <span className="fs-6">🎯</span>
-                  <span className="text-dark fw-medium" style={{ fontSize: '13px' }}>Tự động gợi ý từ khóa kỹ năng công nghệ chuẩn ngành</span>
-                </div>
-                <div className="p-2.5 rounded-3 bg-white bg-opacity-85 border small d-flex align-items-center gap-2.5 shadow-xs figma-ai-feature-row">
-                  <span className="fs-6">📈</span>
-                  <span className="text-dark fw-medium" style={{ fontSize: '13px' }}>Thu hút ứng viên tiềm năng nộp CV nhanh hơn</span>
-                </div>
-              </div>
+                <span>Quản lý ({jobs.length})</span>
+                <FaArrowRight size={10} />
+              </Link>
             </div>
 
-            <div className="pt-2">
+            <div className="flex-grow-1 overflow-auto">
+              {jobs.length === 0 ? (
+                <div className="text-center py-5 px-3">
+                  <div className="text-muted small mb-3">Bạn chưa có tin tuyển dụng nào đang mở.</div>
+                  <Link to="/employer/post-job" className="figma-btn-primary">
+                    <FaPlus size={12} /> Đăng tin tuyển dụng đầu tiên
+                  </Link>
+                </div>
+              ) : (
+                jobs.slice(0, 5).map((job) => {
+                  const jobAppsCount = applications.filter(
+                    (a) => String(a.jobId) === String(job.id) || a.jobTitle === job.title
+                  ).length;
+
+                  return (
+                    <div
+                      key={job.id}
+                      className="figma-dashboard-job-row p-3 border-bottom d-flex align-items-center justify-content-between gap-3"
+                      style={{ borderColor: '#f1f5f9' }}
+                    >
+                      <div className="min-w-0 flex-grow-1">
+                        <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                          <Link
+                            to={`/jobs/${job.id}`}
+                            target="_blank"
+                            className="fw-bold text-dark text-decoration-none text-truncate d-inline-block"
+                            style={{ fontSize: '13.5px', maxWidth: '300px' }}
+                            title={job.title}
+                          >
+                            {job.title}
+                          </Link>
+                          <span
+                            className="badge px-2 py-0.5"
+                            style={{
+                              backgroundColor: '#ecfdf5',
+                              color: '#047857',
+                              border: '1px solid #a7f3d0',
+                              fontSize: '11px',
+                              fontWeight: 600,
+                              borderRadius: '6px',
+                            }}
+                          >
+                            {job.salaryText || 'Thỏa thuận'}
+                          </span>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2 text-secondary flex-wrap" style={{ fontSize: '12px' }}>
+                          <span className="d-inline-flex align-items-center gap-1">
+                            <FaMapMarkerAlt size={11} className="text-muted opacity-75" />
+                            {job.location || 'Hà Nội'}
+                          </span>
+                          <span>•</span>
+                          <span className="d-inline-flex align-items-center gap-1">
+                            <FaUserCheck size={11} className="text-primary opacity-75" />
+                            <strong className="text-dark">{jobAppsCount}</strong> ứng viên
+                          </span>
+                          <span>•</span>
+                          <span className="text-muted">
+                            Hạn: {job.deadline ? (String(job.deadline).includes('T') ? String(job.deadline).split('T')[0] : job.deadline) : '31/12/2026'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                        <Link
+                          to={`/employer/applications?jobTitle=${encodeURIComponent(job.title || '')}`}
+                          className="figma-btn-white py-1 px-2.5"
+                          style={{ fontSize: '12px' }}
+                          title="Xem danh sách hồ sơ nộp vị trí này"
+                        >
+                          Ứng viên
+                        </Link>
+                        <Link
+                          to={`/employer/edit-job/${job.id}`}
+                          className="figma-btn-white py-1 px-2"
+                          style={{ fontSize: '12px' }}
+                          title="Chỉnh sửa tin tuyển dụng"
+                        >
+                          <FaEdit size={11} />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="p-3 bg-light border-top d-flex align-items-center justify-content-between flex-wrap gap-2 mt-auto">
+              <div className="d-flex align-items-center gap-1.5 text-secondary" style={{ fontSize: '12.5px' }}>
+                <FaCheckCircle className="text-success" size={13} />
+                <span><strong className="text-dark">{jobs.length}</strong> tin đang hiển thị ngoài cổng việc làm</span>
+              </div>
               <Link
                 to="/employer/post-job"
-                className="figma-btn-primary px-4 py-2.5 shadow-sm"
-                style={{ fontSize: '13.5px' }}
+                className="figma-btn-primary py-1.5 px-3"
+                style={{ fontSize: '12.5px' }}
               >
-                <FaMagic size={13} />
-                <span>Tạo tin tuyển dụng với AI ngay</span>
+                <FaPlus size={11} /> Đăng tin mới
               </Link>
             </div>
           </div>
