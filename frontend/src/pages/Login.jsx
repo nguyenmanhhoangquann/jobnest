@@ -142,6 +142,45 @@ export default function Login() {
   const handleGoogleLogin = () => {
     setErrorMsg('');
     setGoogleAuthError('');
+
+    // Ưu tiên kích hoạt popup Google OAuth thật
+    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
+      try {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'email profile openid',
+          callback: async (tokenResponse) => {
+            if (tokenResponse?.access_token) {
+              try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+                });
+                const profile = await res.json();
+                const loggedUser = loginWithGoogle(profile, roleTab);
+                showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
+                if (location.state?.from) {
+                  navigate(location.state.from, { replace: true });
+                } else if (roleTab === 'EMPLOYER') {
+                  navigate('/employer/dashboard', { replace: true });
+                } else {
+                  navigate('/', { replace: true });
+                }
+              } catch {
+                showToast('error', 'Lỗi lấy thông tin tài khoản Google');
+              }
+            }
+          },
+          error_callback: () => {
+            setShowGoogleModal(true);
+          },
+        });
+        client.requestAccessToken({ prompt: 'select_account' });
+        return;
+      } catch (err) {
+        console.warn('Google prompt error:', err);
+      }
+    }
+
     setShowGoogleModal(true);
   };
 
