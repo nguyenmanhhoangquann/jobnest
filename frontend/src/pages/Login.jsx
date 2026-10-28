@@ -184,21 +184,22 @@ export default function Login() {
   };
 
   const handleDirectGoogleAuth = async (e) => {
-    e.preventDefault();
-    if (!googleManualEmail || !googleManualEmail.includes('@')) {
+    if (e && e.preventDefault) e.preventDefault();
+    const formEl = e?.target;
+    const emailVal = (googleManualEmail || formEl?.querySelector?.('input[type="email"]')?.value || '').trim();
+    if (!emailVal || !emailVal.includes('@')) {
       showToast('error', 'Vui lòng nhập địa chỉ Email Google hợp lệ!');
       return;
     }
 
-    const emailTrimmed = googleManualEmail.trim();
-    const nameTrimmed = googleManualName.trim() || emailTrimmed.split('@')[0];
+    const nameVal = (googleManualName || formEl?.querySelector?.('input[placeholder*="tên"]')?.value || '').trim() || emailVal.split('@')[0];
 
     try {
       const profile = {
-        email: emailTrimmed,
-        name: nameTrimmed,
-        fullName: nameTrimmed,
-        picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameTrimmed)}`,
+        email: emailVal,
+        name: nameVal,
+        fullName: nameVal,
+        picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameVal)}`,
       };
       const loggedUser = await loginWithGoogle(profile, roleTab);
       setShowGoogleModal(false);
