@@ -536,6 +536,11 @@ export default function Login() {
                 <span className="split-divider-line" />
               </div>
 
+              {/* Nút đăng nhập Google chính thức do Google trực tiếp hiển thị */}
+              <div className="mb-3 text-center d-flex justify-content-center">
+                <div id="google-official-btn" style={{ minHeight: '44px' }} />
+              </div>
+
               {/* Các cách đăng nhập đa dạng (Google, GitHub, Facebook) */}
               <div className="split-social-grid">
                 <button
