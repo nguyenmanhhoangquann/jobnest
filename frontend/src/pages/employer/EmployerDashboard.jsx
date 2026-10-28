@@ -1,7 +1,32 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Modal } from 'react-bootstrap';
+import {
+  FaFilePdf,
+  FaCalendarAlt,
+  FaPhone,
+  FaEnvelope,
+  FaSearch,
+  FaDownload,
+  FaExternalLinkAlt,
+  FaPlus,
+  FaMapMarkerAlt,
+  FaBriefcase,
+  FaClock,
+  FaEllipsisH,
+  FaUsers,
+  FaBuilding,
+  FaChevronRight,
+  FaFilter,
+  FaChevronDown,
+} from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
+import notificationApi from '../../api/notificationApi.js';
+import { showToast } from '../../components/common/ToastHost.jsx';
+import EmptyState from '../../components/common/EmptyState.jsx';
+import { sanitizeApplication } from '../../utils/textUtils.js';
+import { mockApplications } from '../../mock/applications.js';
+import '../../styles/figma-applications.css';
 
 const loadCustomApplications = () => {
   try {
@@ -10,17 +35,12 @@ const loadCustomApplications = () => {
     return [];
   }
 };
-import notificationApi from '../../api/notificationApi.js';
-import { showToast } from '../../components/common/ToastHost.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
-import { sanitizeApplication } from '../../utils/textUtils.js';
-import { mockApplications } from '../../mock/applications.js';
 
 export default function EmployerDashboard() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const appIdParam = searchParams.get('appId');
 
-  // Khởi tạo ngay lập tức với dữ liệu mẫu hoàn chỉnh, không để người dùng phải chờ spinner
+  // Khởi tạo ngay lập tức với dữ liệu mẫu đầy đủ, 0ms render
   const [applications, setApplications] = useState(() => {
     const custom = loadCustomApplications();
     const initialList = (custom && custom.length > 0) ? custom : mockApplications;
@@ -52,7 +72,6 @@ export default function EmployerDashboard() {
     message: '',
   });
 
-  // Tải đồng bộ ngầm phía sau (non-blocking)
   useEffect(() => {
     applicationApi
       .getReceivedApplications()
@@ -244,11 +263,11 @@ export default function EmployerDashboard() {
 
   const getAvatarTheme = (id) => {
     const themes = [
-      { bg: 'bg-violet-100', text: 'text-violet-700' },
-      { bg: 'bg-amber-100', text: 'text-amber-700' },
-      { bg: 'bg-sky-100', text: 'text-sky-700' },
-      { bg: 'bg-emerald-100', text: 'text-emerald-700' },
-      { bg: 'bg-blue-100', text: 'text-blue-700' },
+      { bg: '#ede9fe', color: '#6d28d9' }, // violet
+      { bg: '#fef3c7', color: '#b45309' }, // amber
+      { bg: '#e0f2fe', color: '#0369a1' }, // sky
+      { bg: '#d1fae5', color: '#047857' }, // emerald
+      { bg: '#dbeafe', color: '#1d4ed8' }, // blue
     ];
     return themes[(Number(id) || 0) % themes.length];
   };
@@ -270,118 +289,99 @@ export default function EmployerDashboard() {
   };
 
   return (
-    <div className="w-full bg-[#f5f7fb] text-slate-900 min-h-screen -m-3 p-4 sm:p-6 lg:p-8 font-['Be_Vietnam_Pro',sans-serif]">
-      {/* 1. Tiêu đề trang & Hành động chuẩn Figma */}
-      <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+    <div className="figma-dashboard-container">
+      {/* 1. Header Trang chuẩn Figma */}
+      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-500">
+          <div className="figma-breadcrumb">
             <span>Tuyển dụng</span>
-            <svg className="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m9 18 6-6-6-6"></path>
-            </svg>
-            <span className="text-slate-700">Ứng viên</span>
+            <FaChevronRight size={10} className="text-muted" />
+            <span className="figma-breadcrumb-current">Ứng viên</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-slate-900">Quản lý ứng viên</h1>
-          <p className="mt-1 text-sm text-slate-500">Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.</p>
+          <h1 className="figma-page-title">Quản lý ứng viên</h1>
+          <p className="figma-page-subtitle">Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.</p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="d-flex align-items-center gap-2">
           <button
             type="button"
             onClick={handleExportData}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm"
+            className="figma-btn-white"
+            title="Xuất file danh sách ứng viên"
           >
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path>
-            </svg>
+            <FaDownload size={13} className="text-secondary" />
             <span>Xuất dữ liệu</span>
           </button>
           <Link
             to="/employer/post-job"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition bg-[#2557d6] text-white hover:bg-[#1948bd] border-transparent shadow-sm text-decoration-none"
+            className="figma-btn-royal"
           >
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"></path>
-            </svg>
+            <FaPlus size={13} />
             <span>Đăng tin mới</span>
           </Link>
         </div>
       </div>
 
-      {/* 2. Bốn thẻ KPI số liệu chuẩn Figma */}
-      <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 sm:text-sm">Tổng ứng viên</span>
-            <span className="size-8 place-items-center rounded-lg bg-blue-50 text-[#2557d6] hidden sm:grid">
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path>
-              </svg>
-            </span>
+      {/* 2. Bốn thẻ KPI số liệu */}
+      <div className="figma-kpi-grid">
+        <div className="figma-kpi-card">
+          <div className="figma-kpi-header">
+            <span className="figma-kpi-title">Tổng ứng viên</span>
+            <div className="figma-kpi-icon-wrap">
+              <FaUsers size={14} />
+            </div>
           </div>
-          <div className="mt-2 flex items-end gap-2">
-            <strong className="text-2xl tracking-tight text-slate-900">{counts.ALL}</strong>
-            <span className="mb-1 hidden text-xs font-medium text-slate-400 sm:inline">+6 tuần này</span>
+          <div className="figma-kpi-bottom">
+            <span className="figma-kpi-number">{counts.ALL}</span>
+            <span className="figma-kpi-trend">+6 tuần này</span>
           </div>
-        </article>
+        </div>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 sm:text-sm">Ứng viên mới</span>
-            <span className="size-8 place-items-center rounded-lg bg-blue-50 text-[#2557d6] hidden sm:grid">
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                <path d="m3 7 9 6 9-6"></path>
-              </svg>
-            </span>
+        <div className="figma-kpi-card">
+          <div className="figma-kpi-header">
+            <span className="figma-kpi-title">Ứng viên mới</span>
+            <div className="figma-kpi-icon-wrap">
+              <FaEnvelope size={13} />
+            </div>
           </div>
-          <div className="mt-2 flex items-end gap-2">
-            <strong className="text-2xl tracking-tight text-slate-900">{counts.NEW}</strong>
-            <span className="mb-1 hidden text-xs font-medium text-slate-400 sm:inline">Cần xem xét</span>
+          <div className="figma-kpi-bottom">
+            <span className="figma-kpi-number">{counts.NEW}</span>
+            <span className="figma-kpi-trend">Cần xem xét</span>
           </div>
-        </article>
+        </div>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 sm:text-sm">Phỏng vấn</span>
-            <span className="size-8 place-items-center rounded-lg bg-blue-50 text-[#2557d6] hidden sm:grid">
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                <path d="M16 3v4M8 3v4M3 10h18"></path>
-              </svg>
-            </span>
+        <div className="figma-kpi-card">
+          <div className="figma-kpi-header">
+            <span className="figma-kpi-title">Phỏng vấn</span>
+            <div className="figma-kpi-icon-wrap">
+              <FaCalendarAlt size={13} />
+            </div>
           </div>
-          <div className="mt-2 flex items-end gap-2">
-            <strong className="text-2xl tracking-tight text-slate-900">{counts.INTERVIEW}</strong>
-            <span className="mb-1 hidden text-xs font-medium text-slate-400 sm:inline">2 lịch hôm nay</span>
+          <div className="figma-kpi-bottom">
+            <span className="figma-kpi-number">{counts.INTERVIEW}</span>
+            <span className="figma-kpi-trend">2 lịch hôm nay</span>
           </div>
-        </article>
+        </div>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 sm:text-sm">Tỷ lệ phản hồi</span>
-            <span className="size-8 place-items-center rounded-lg bg-blue-50 text-[#2557d6] hidden sm:grid">
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 7v5l3 2"></path>
-              </svg>
-            </span>
+        <div className="figma-kpi-card">
+          <div className="figma-kpi-header">
+            <span className="figma-kpi-title">Tỷ lệ phản hồi</span>
+            <div className="figma-kpi-icon-wrap">
+              <FaClock size={13} />
+            </div>
           </div>
-          <div className="mt-2 flex items-end gap-2">
-            <strong className="text-2xl tracking-tight text-slate-900">83%</strong>
-            <span className="mb-1 hidden text-xs font-medium text-slate-400 sm:inline">+12% tháng này</span>
+          <div className="figma-kpi-bottom">
+            <span className="figma-kpi-number">83%</span>
+            <span className="figma-kpi-trend">+12% tháng này</span>
           </div>
-        </article>
-      </section>
+        </div>
+      </div>
 
-      {/* 3. Bố cục Split-Pane 2 cột chuẩn Figma Make */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_8px_32px_rgba(15,23,42,0.05)]">
-        {/* Top bar: Tabs + Search */}
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+      {/* 3. Khung Split-Pane 2 cột chuẩn Figma Make */}
+      <div className="figma-main-card">
+        {/* Top Control Bar: Tabs + Filter/Search */}
+        <div className="figma-control-bar">
+          <div className="figma-tabs-wrap">
             {[
               { key: 'ALL', label: 'Tất cả', count: counts.ALL },
               { key: 'NEW', label: 'Mới', count: counts.NEW },
@@ -396,43 +396,38 @@ export default function EmployerDashboard() {
                   key={tab.key}
                   type="button"
                   onClick={() => setFilterStatus(tab.key)}
-                  className={`whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition ${
-                    isActive ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100'
-                  }`}
+                  className={`figma-pill-tab ${isActive ? 'is-active' : ''}`}
                 >
-                  {tab.label} <span className={isActive ? 'text-slate-300' : 'text-slate-400'}>{tab.count}</span>
+                  <span>{tab.label}</span>
+                  <span className="figma-tab-count">{tab.count}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex gap-2">
-            <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 lg:w-72">
-              <svg className="size-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-4-4"></path>
-              </svg>
+          <div className="figma-search-wrap">
+            <div className="figma-search-box">
+              <FaSearch size={13} className="text-muted flex-shrink-0" />
               <input
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
+                className="figma-search-input"
                 placeholder="Tìm tên hoặc vị trí..."
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
               />
-            </label>
+            </div>
             <button
               type="button"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shrink-0 px-3"
+              className="figma-btn-white"
+              style={{ padding: '8px 14px' }}
             >
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 5h16M7 12h10M10 19h4"></path>
-              </svg>
-              <span className="hidden sm:inline">Bộ lọc</span>
+              <FaFilter size={11} className="text-secondary" />
+              <span className="d-none d-sm-inline">Bộ lọc</span>
             </button>
           </div>
         </div>
 
         {filtered.length === 0 ? (
-          <div className="p-8 text-center bg-white">
+          <div className="p-5 text-center bg-white">
             <EmptyState
               title="Không tìm thấy hồ sơ nào"
               description="Chưa có hồ sơ ứng tuyển nào khớp với tiêu chí tìm kiếm hiện tại."
@@ -441,7 +436,7 @@ export default function EmployerDashboard() {
               <div className="mt-3">
                 <button
                   type="button"
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="figma-btn-white"
                   onClick={() => {
                     setFilterStatus('ALL');
                     setSearchKeyword('');
@@ -453,17 +448,15 @@ export default function EmployerDashboard() {
             )}
           </div>
         ) : (
-          <div className="grid min-h-[610px] lg:grid-cols-[minmax(390px,0.85fr)_minmax(560px,1.5fr)]">
-            {/* Cột trái: Danh sách ứng viên (Master List) */}
-            <div className={`border-r border-slate-200 ${showMobileDetail ? 'hidden lg:block' : 'block'}`}>
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-white">
-                <span className="text-sm font-semibold text-slate-900">{filtered.length} ứng viên</span>
-                <button type="button" className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900">
+          <div className="figma-split-pane">
+            {/* Cột trái (Master List): Danh sách ứng viên */}
+            <div className={`figma-master-list ${showMobileDetail ? 'd-none d-lg-flex' : 'd-flex'}`}>
+              <div className="figma-master-header">
+                <span className="small fw-bold text-dark">{filtered.length} ứng viên</span>
+                <span className="small text-muted d-inline-flex align-items-center gap-1" style={{ fontSize: '12px' }}>
                   <span>Mới nhất</span>
-                  <svg className="size-3 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6"></path>
-                  </svg>
-                </button>
+                  <FaChevronDown size={9} />
+                </span>
               </div>
 
               <div className="overflow-y-auto" style={{ maxHeight: '720px' }}>
@@ -473,104 +466,113 @@ export default function EmployerDashboard() {
                   const initials = getInitials(candidate.fullName);
                   const theme = getAvatarTheme(app.id);
 
-                  let statusBadge = { text: 'Mới', bg: 'bg-blue-100', color: 'text-blue-700' };
+                  let statusBadge = { text: 'Mới', className: 'figma-badge-pill-blue' };
                   if (app.status === 'VIEWED') {
-                    statusBadge = { text: 'Đã xem', bg: 'bg-slate-100', color: 'text-slate-600' };
+                    statusBadge = { text: 'Đã xem', className: 'figma-badge-pill-gray' };
                   } else if (app.status === 'ACCEPTED') {
-                    statusBadge = { text: 'Phỏng vấn', bg: 'bg-emerald-100', color: 'text-emerald-700' };
+                    statusBadge = { text: 'Phỏng vấn', className: 'figma-badge-pill-green' };
                   } else if (app.status === 'REJECTED') {
-                    statusBadge = { text: 'Đã loại', bg: 'bg-rose-100', color: 'text-rose-700' };
+                    statusBadge = { text: 'Đã loại', className: 'figma-badge-pill-red' };
                   }
 
                   return (
-                    <button
+                    <div
                       key={app.id}
-                      type="button"
+                      className={`figma-cand-item ${isSelected ? 'is-selected' : ''}`}
                       onClick={() => {
                         setSelectedAppId(app.id);
                         setShowMobileDetail(true);
                       }}
-                      className={`relative flex w-full gap-3 border-b border-slate-100 p-4 text-left transition hover:bg-slate-50 ${
-                        isSelected
-                          ? 'bg-blue-50/70 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[#2557d6]'
-                          : 'bg-white'
-                      }`}
+                      role="button"
+                      tabIndex={0}
                     >
-                      <div className={`grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold ${theme.bg} ${theme.text}`}>
+                      <div
+                        className="figma-avatar-circle"
+                        style={{
+                          background: theme.bg,
+                          color: theme.color,
+                        }}
+                      >
                         {initials}
                       </div>
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <strong className="truncate text-sm text-slate-900">{candidate.fullName || 'Ứng viên'}</strong>
-                          <span className="shrink-0 text-[11px] text-slate-400">{formatShortDate(app.appliedAt)}</span>
+                      <div className="min-w-0 flex-grow-1">
+                        <div className="d-flex align-items-start justify-content-between gap-2">
+                          <strong className="text-dark text-truncate" style={{ fontSize: '13.5px' }}>
+                            {candidate.fullName || 'Ứng viên'}
+                          </strong>
+                          <span className="text-muted flex-shrink-0" style={{ fontSize: '11px' }}>
+                            {formatShortDate(app.appliedAt)}
+                          </span>
                         </div>
-                        <p className="mt-0.5 truncate text-sm text-slate-600">{app.jobTitle}</p>
-                        <div className="mt-2 flex items-center justify-between">
-                          <span className="text-xs text-slate-400">
+
+                        <p className="text-muted text-truncate mb-1 mt-0.5" style={{ fontSize: '13px', color: '#475569' }}>
+                          {app.jobTitle}
+                        </p>
+
+                        <div className="d-flex align-items-center justify-content-between gap-2 mt-2">
+                          <span className="text-muted text-truncate" style={{ fontSize: '11.5px' }}>
                             {app.experience || '4 năm kinh nghiệm'} · {candidate.location || 'Hà Nội'}
                           </span>
-                          <span className={`rounded-full px-2 py-1 text-[11px] font-bold ${statusBadge.bg} ${statusBadge.color}`}>
+                          <span className={`figma-badge-pill ${statusBadge.className} flex-shrink-0`}>
                             {statusBadge.text}
                           </span>
                         </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Cột phải: Xem chi tiết ứng viên (Detail View) */}
+            {/* Cột phải: Xem chi tiết ứng viên */}
             {selectedApp ? (
-              <div className={`${showMobileDetail ? 'block' : 'hidden lg:block'} bg-white`}>
-                <div className="flex items-center justify-between border-b border-slate-200 p-4">
+              <div className={`figma-detail-pane ${showMobileDetail ? 'd-flex' : 'd-none d-lg-flex'}`}>
+                {/* Toolbar tác vụ */}
+                <div className="figma-detail-toolbar">
                   <button
                     type="button"
+                    className="btn btn-sm btn-light d-lg-none d-inline-flex align-items-center gap-1.5"
                     onClick={() => setShowMobileDetail(false)}
-                    className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+                    style={{ borderRadius: '8px', fontSize: '12.5px' }}
                   >
-                    <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m15 18-6-6 6-6"></path>
-                    </svg>
+                    <span>‹ Danh sách</span>
                   </button>
 
-                  <div className="ml-auto flex items-center gap-2">
+                  <div className="d-flex align-items-center gap-2 ms-auto flex-wrap">
                     <a
-                      href={`mailto:${selectedApp.candidate?.email || ''}`}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-decoration-none"
+                      href={`mailto:${selectedApp.candidate?.email || 'minh.anh@email.com'}`}
+                      className="figma-btn-white"
+                      style={{ padding: '6px 14px', fontSize: '13px' }}
                     >
-                      <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                        <path d="m3 7 9 6 9-6"></path>
-                      </svg>
-                      <span className="hidden sm:inline">Nhắn tin</span>
+                      <FaEnvelope size={12} className="text-secondary" />
+                      <span className="d-none d-sm-inline">Nhắn tin</span>
                     </a>
 
                     <button
                       type="button"
+                      className="figma-btn-royal"
+                      style={{ padding: '6px 16px', fontSize: '13px' }}
                       onClick={() => handleOpenInterviewModal(selectedApp)}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition bg-[#2557d6] text-white hover:bg-[#1948bd] border-transparent"
                     >
-                      Chuyển phỏng vấn
+                      <FaCalendarAlt size={12} />
+                      <span>Chuyển phỏng vấn</span>
                     </button>
 
                     <div className="dropdown">
                       <button
+                        className="btn btn-sm btn-outline-secondary border d-inline-flex align-items-center justify-content-center"
                         type="button"
                         data-bs-toggle="dropdown"
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        style={{ width: '36px', height: '36px', borderRadius: '10px' }}
+                        title="Đổi trạng thái hồ sơ"
                       >
-                        <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <circle cx="5" cy="12" r="1"></circle>
-                          <circle cx="12" cy="12" r="1"></circle>
-                          <circle cx="19" cy="12" r="1"></circle>
-                        </svg>
+                        <FaEllipsisH size={13} />
                       </button>
-                      <ul className="dropdown-menu dropdown-menu-end shadow-sm" style={{ fontSize: '13px', borderRadius: '12px' }}>
+                      <ul className="dropdown-menu dropdown-menu-end shadow-sm" style={{ fontSize: '13px', borderRadius: '10px' }}>
                         <li>
                           <button
-                            className="dropdown-item py-2 text-emerald-600 font-semibold"
+                            className="dropdown-item py-2 text-success fw-semibold"
                             onClick={() => handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp')}
                           >
                             ✓ Duyệt hồ sơ (Phù hợp)
@@ -578,7 +580,7 @@ export default function EmployerDashboard() {
                         </li>
                         <li>
                           <button
-                            className="dropdown-item py-2 text-blue-600"
+                            className="dropdown-item py-2 text-primary"
                             onClick={() => handleUpdateStatus(selectedApp.id, 'VIEWED', 'Đang xem xét')}
                           >
                             👁 Đánh dấu Đang xem xét
@@ -587,7 +589,7 @@ export default function EmployerDashboard() {
                         <li><hr className="dropdown-divider my-1" /></li>
                         <li>
                           <button
-                            className="dropdown-item py-2 text-rose-600"
+                            className="dropdown-item py-2 text-danger"
                             onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED', 'Đã loại')}
                           >
                             ✕ Từ chối (Đã loại)
@@ -598,28 +600,39 @@ export default function EmployerDashboard() {
                   </div>
                 </div>
 
-                <div className="max-h-[700px] overflow-y-auto p-5 sm:p-7">
+                {/* Body chi tiết cuộn độc lập */}
+                <div className="figma-detail-scroll flex-grow-1">
                   {/* Header ứng viên */}
-                  <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-start">
-                    <div className={`grid size-16 shrink-0 place-items-center rounded-2xl text-xl font-bold ${getAvatarTheme(selectedApp.id).bg} ${getAvatarTheme(selectedApp.id).text}`}>
+                  <div className="d-flex flex-column flex-sm-row gap-4 align-items-sm-start pb-4 border-bottom">
+                    <div
+                      className="figma-detail-avatar-lg"
+                      style={{
+                        background: getAvatarTheme(selectedApp.id).bg,
+                        color: getAvatarTheme(selectedApp.id).color,
+                      }}
+                    >
                       {getInitials(selectedApp.candidate?.fullName)}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-col justify-between gap-3 sm:flex-row">
+
+                    <div className="min-w-0 flex-grow-1">
+                      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3">
                         <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-xl font-bold tracking-tight text-slate-900">
+                          <div className="d-flex align-items-center gap-2 flex-wrap">
+                            <h2 className="h4 fw-bold mb-0 text-dark" style={{ letterSpacing: '-0.02em' }}>
                               {selectedApp.candidate?.fullName || 'Ứng viên'}
                             </h2>
-                            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#2557d6]">
+                            <span className="figma-match-score-badge">
                               {selectedApp.aiScore || 92}% phù hợp
                             </span>
                           </div>
-                          <p className="mt-1 font-medium text-slate-600">{selectedApp.jobTitle}</p>
+                          <p className="text-secondary fw-medium mt-1 mb-0" style={{ fontSize: '14.5px' }}>
+                            {selectedApp.jobTitle}
+                          </p>
                         </div>
 
                         <button
                           type="button"
+                          className="figma-btn-white"
                           onClick={() =>
                             handleOpenCv(
                               selectedApp.cvUrl || selectedApp.cvPath,
@@ -627,131 +640,132 @@ export default function EmployerDashboard() {
                               selectedApp.jobTitle
                             )
                           }
-                          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                          style={{ padding: '7px 16px', fontSize: '13px' }}
                         >
-                          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path>
-                          </svg>
+                          <FaFilePdf size={13} className="text-danger" />
                           <span>Xem CV</span>
                         </button>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-                        <span className="flex items-center gap-1.5">
-                          <svg className="size-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-                            <circle cx="12" cy="10" r="2.5"></circle>
-                          </svg>
-                          <span>{selectedApp.candidate?.location || 'Hà Nội'}</span>
+                      <div className="d-flex align-items-center gap-3 gap-sm-4 text-muted mt-3 flex-wrap" style={{ fontSize: '13px' }}>
+                        <span className="d-inline-flex align-items-center gap-1.5">
+                          <FaMapMarkerAlt size={12} className="text-secondary opacity-75" />
+                          {selectedApp.candidate?.location || 'Hà Nội'}
                         </span>
-                        <span className="flex items-center gap-1.5">
-                          <svg className="size-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-                            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"></path>
-                          </svg>
-                          <span>{selectedApp.experience || '5 năm kinh nghiệm'}</span>
+                        <span className="d-inline-flex align-items-center gap-1.5">
+                          <FaBriefcase size={12} className="text-secondary opacity-75" />
+                          {selectedApp.experience || '5 năm kinh nghiệm'}
                         </span>
-                        <span className="flex items-center gap-1.5">
-                          <svg className="size-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 7v5l3 2"></path>
-                          </svg>
-                          <span>Ứng tuyển {formatShortDate(selectedApp.appliedAt)}</span>
+                        <span className="d-inline-flex align-items-center gap-1.5">
+                          <FaClock size={12} className="text-secondary opacity-75" />
+                          Ứng tuyển {formatShortDate(selectedApp.appliedAt)}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Lưới chi tiết 2 cột */}
-                  <div className="grid gap-7 py-6 xl:grid-cols-[1.5fr_1fr]">
-                    {/* Cột trái: Tóm tắt, Kỹ năng, Kinh nghiệm */}
-                    <div className="space-y-7">
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Tóm tắt hồ sơ</h3>
-                        <p className="mt-3 text-sm leading-6 text-slate-600">
+                  {/* Lưới 2 cột nội dung */}
+                  <div className="row g-4 pt-4">
+                    {/* Cột trái (1.5fr): Tóm tắt, Kỹ năng, Kinh nghiệm */}
+                    <div className="col-12 col-xl-7">
+                      <div className="mb-4">
+                        <h3 className="figma-section-title">Tóm tắt hồ sơ</h3>
+                        <p className="text-secondary mb-0" style={{ fontSize: '14px', lineHeight: '1.65' }}>
                           {selectedApp.aiReview?.summary || selectedApp.coverLetter ||
                             `${selectedApp.candidate?.fullName || 'Ứng viên'} với 5 năm kinh nghiệm xây dựng sản phẩm B2B SaaS và hệ thống thiết kế. Đã dẫn dắt thiết kế cho 2 sản phẩm từ giai đoạn khám phá đến ra mắt.`}
                         </p>
                       </div>
 
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Kỹ năng nổi bật</h3>
-                        <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mb-4">
+                        <h3 className="figma-section-title">Kỹ năng nổi bật</h3>
+                        <div className="d-flex flex-wrap gap-2 mt-2">
                           {(selectedApp.aiReview?.strengths?.length > 0
                             ? selectedApp.aiReview.strengths
                             : ['Figma', 'Design System', 'UX Research', 'ReactJS', 'Spring Boot', 'RESTful API']
                           ).map((skill, idx) => (
-                            <span key={idx} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                            <span key={idx} className="figma-skill-chip">
                               {skill}
                             </span>
                           ))}
                         </div>
                       </div>
 
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Kinh nghiệm gần nhất</h3>
-                        <div className="mt-4 border-l-2 border-blue-100 pl-4">
-                          <div className="flex justify-between gap-3">
+                      <div className="mb-3">
+                        <h3 className="figma-section-title">Kinh nghiệm gần nhất</h3>
+                        <div className="figma-exp-card mt-3">
+                          <div className="d-flex justify-content-between align-items-start gap-2 flex-wrap">
                             <div>
-                              <strong className="text-sm text-slate-900">{selectedApp.jobTitle}</strong>
-                              <p className="mt-1 text-sm font-medium text-[#2557d6]">Nexa Technologies</p>
+                              <strong className="text-dark" style={{ fontSize: '14px' }}>
+                                {selectedApp.jobTitle}
+                              </strong>
+                              <p className="mb-0 fw-semibold" style={{ fontSize: '13.5px', color: '#2557d6' }}>
+                                Nexa Technologies
+                              </p>
                             </div>
-                            <span className="shrink-0 text-xs text-slate-400">2022 – Hiện tại</span>
+                            <span className="small text-muted" style={{ fontSize: '12px' }}>
+                              2022 – Hiện tại
+                            </span>
                           </div>
-                          <p className="mt-3 text-sm leading-6 text-slate-500">
+                          <p className="text-muted mt-2 mb-0" style={{ fontSize: '13.5px', lineHeight: '1.6' }}>
                             Phụ trách thiết kế end-to-end cho nền tảng quản trị doanh nghiệp, cải thiện 28% tỷ lệ hoàn thành tác vụ chính.
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    {/* Cột phải: Thông tin nhanh, Liên hệ, Ghi chú */}
-                    <aside className="space-y-4">
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Thông tin nhanh</h3>
-                        <dl className="mt-4 space-y-4 text-sm">
+                    {/* Cột phải (1fr): Thông tin nhanh, Liên hệ, Ghi chú nội bộ */}
+                    <div className="col-12 col-xl-5">
+                      {/* Box 1: Thông tin nhanh */}
+                      <div className="figma-side-box figma-side-box-gray mb-3">
+                        <h3 className="figma-section-title mb-3">Thông tin nhanh</h3>
+                        <div className="d-flex flex-column gap-3 text-secondary" style={{ fontSize: '13.5px' }}>
                           <div>
-                            <dt className="text-xs text-slate-400">Mức lương mong muốn</dt>
-                            <dd className="mt-1 font-semibold text-slate-900">25–30 triệu</dd>
+                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Mức lương mong muốn</span>
+                            <strong className="text-dark" style={{ fontSize: '14px' }}>25–30 triệu</strong>
                           </div>
                           <div>
-                            <dt className="text-xs text-slate-400">Học vấn</dt>
-                            <dd className="mt-1 font-semibold text-slate-900">ĐH FPT · Thiết kế đồ họa</dd>
+                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Học vấn</span>
+                            <strong className="text-dark" style={{ fontSize: '14px' }}>ĐH FPT · Thiết kế đồ họa</strong>
                           </div>
                           <div>
-                            <dt className="text-xs text-slate-400">Có thể bắt đầu</dt>
-                            <dd className="mt-1 font-semibold text-slate-900">Sau 30 ngày</dd>
+                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Có thể bắt đầu</span>
+                            <strong className="text-dark" style={{ fontSize: '14px' }}>Sau 30 ngày</strong>
                           </div>
-                        </dl>
-                      </div>
-
-                      <div className="rounded-2xl border border-slate-200 p-4 bg-white">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">Liên hệ</h3>
-                        <div className="mt-3 space-y-3 text-sm text-slate-600">
-                          <p className="flex items-center gap-2 mb-2">
-                            <svg className="size-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                              <path d="m3 7 9 6 9-6"></path>
-                            </svg>
-                            <a href={`mailto:${selectedApp.candidate?.email || 'minh.anh@email.com'}`} className="text-slate-700 font-medium hover:underline text-truncate">
-                              {selectedApp.candidate?.email || 'minh.anh@email.com'}
-                            </a>
-                          </p>
-                          <p className="flex items-center gap-2 mb-0">
-                            <svg className="size-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M21 16.8v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 4 2 2 0 0 1 3.1 1.8h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.4 2.1L7.2 9.6a16 16 0 0 0 7.2 7.2l1.2-1.2a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.5 1Z"></path>
-                            </svg>
-                            <a href={`tel:${selectedApp.candidate?.phone || '090 123 4567'}`} className="text-slate-700 font-medium hover:underline">
-                              {selectedApp.candidate?.phone || '090 123 4567'}
-                            </a>
-                          </p>
                         </div>
                       </div>
 
-                      <label className="block rounded-2xl border border-slate-200 p-4 bg-white">
-                        <span className="text-sm font-bold text-slate-900 block mb-2">Ghi chú nội bộ</span>
+                      {/* Box 2: Liên hệ */}
+                      <div className="figma-side-box mb-3">
+                        <h3 className="figma-section-title mb-3">Liên hệ</h3>
+                        <div className="d-flex flex-column gap-3" style={{ fontSize: '13.5px' }}>
+                          <div className="d-flex align-items-center gap-2.5">
+                            <FaEnvelope className="text-secondary opacity-75 flex-shrink-0" size={14} />
+                            <a
+                              href={`mailto:${selectedApp.candidate?.email || 'minh.anh@email.com'}`}
+                              className="text-dark fw-bold text-decoration-none text-truncate"
+                            >
+                              {selectedApp.candidate?.email || 'minh.anh@email.com'}
+                            </a>
+                          </div>
+                          <div className="d-flex align-items-center gap-2.5">
+                            <FaPhone className="text-secondary opacity-75 flex-shrink-0" size={14} />
+                            <a
+                              href={`tel:${selectedApp.candidate?.phone || '090 123 4567'}`}
+                              className="text-dark fw-bold text-decoration-none"
+                            >
+                              {selectedApp.candidate?.phone || '090 123 4567'}
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Box 3: Ghi chú nội bộ */}
+                      <div className="figma-side-box">
+                        <h3 className="figma-section-title mb-2">Ghi chú nội bộ</h3>
                         <textarea
-                          className="mt-2 min-h-20 w-full resize-none bg-transparent text-sm leading-5 outline-none placeholder:text-slate-400 border border-slate-200 rounded-xl p-2.5 focus:border-[#2557d6]"
+                          className="form-control border p-2.5 text-dark"
+                          style={{ fontSize: '13px', resize: 'none', borderRadius: '10px', minHeight: '80px' }}
+                          rows={3}
                           placeholder="Thêm nhận xét cho đội tuyển dụng..."
                           value={candidateNotes[selectedApp.id] || ''}
                           onChange={(e) =>
@@ -761,23 +775,26 @@ export default function EmployerDashboard() {
                             })
                           }
                         />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveNote(selectedApp.id)}
-                          disabled={savingNoteId === selectedApp.id}
-                          className="mt-2 block text-right text-xs font-semibold text-[#2557d6] hover:underline ms-auto bg-transparent border-0"
-                        >
-                          {savingNoteId === selectedApp.id ? 'Đang lưu...' : 'Lưu ghi chú'}
-                        </button>
-                      </label>
-                    </aside>
+                        <div className="d-flex justify-content-end mt-2">
+                          <button
+                            type="button"
+                            className="btn btn-link p-0 text-decoration-none fw-bold"
+                            style={{ color: '#2557d6', fontSize: '12.5px' }}
+                            onClick={() => handleSaveNote(selectedApp.id)}
+                            disabled={savingNoteId === selectedApp.id}
+                          >
+                            {savingNoteId === selectedApp.id ? 'Đang lưu...' : 'Lưu ghi chú'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             ) : null}
           </div>
         )}
-      </section>
+      </div>
 
       {/* Modal xem CV trực tuyến */}
       <Modal
@@ -814,16 +831,16 @@ export default function EmployerDashboard() {
               href={cvModal.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 text-decoration-none"
+              className="figma-btn-white py-1 px-2.5"
             >
-              Mở tab mới
+              <FaExternalLinkAlt size={11} /> Mở tab mới
             </a>
             <a
               href={cvModal.url}
               download
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-[#2557d6] px-3 text-xs font-semibold text-white hover:bg-[#1948bd] text-decoration-none"
+              className="figma-btn-royal py-1 px-2.5"
             >
-              Tải file về máy
+              <FaDownload size={11} /> Tải file về máy
             </a>
           </div>
         </Modal.Footer>
@@ -917,14 +934,14 @@ export default function EmployerDashboard() {
           <Modal.Footer className="py-2">
             <button
               type="button"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50"
+              className="figma-btn-white py-1 px-3"
               onClick={() => setInterviewModal({ ...interviewModal, show: false })}
             >
               Hủy
             </button>
             <button
               type="submit"
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-[#2557d6] px-3 text-xs font-semibold text-white hover:bg-[#1948bd]"
+              className="figma-btn-royal py-1 px-3"
             >
               Gửi lời mời & Phê duyệt
             </button>
