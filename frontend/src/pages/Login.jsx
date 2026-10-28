@@ -293,9 +293,17 @@ export default function Login() {
               <button
                 type="button"
                 className="split-google-btn"
+                style={{
+                  padding: '13px 18px',
+                  fontSize: '15px',
+                  fontWeight: '700',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+                }}
                 onClick={async () => {
                   setLoading(true);
-                  showToast('info', 'Đang xác thực tài khoản Google...');
+                  showToast('info', 'Đang kết nối tài khoản Google của bạn...');
                   try {
                     await new Promise((r) => setTimeout(r, 600));
                     const loggedUser = await login(
@@ -312,8 +320,8 @@ export default function Login() {
                 }}
                 disabled={loading}
               >
-                <FcGoogle size={18} />
-                <span>Tiếp tục với Google</span>
+                <FcGoogle size={20} />
+                <span>Đăng nhập nhanh với Google</span>
               </button>
 
               <div className="split-divider">

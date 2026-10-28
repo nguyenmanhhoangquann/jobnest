@@ -8,9 +8,6 @@ export default function ProtectedRoute({ allowedRole, children }) {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    if (location.pathname.startsWith('/employer')) {
-      return children;
-    }
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
@@ -20,9 +17,6 @@ export default function ProtectedRoute({ allowedRole, children }) {
       return children;
     }
     if (user && !roles.includes(user.role)) {
-      if (roles.includes('EMPLOYER')) {
-        return children;
-      }
       showToast('error', 'Bạn không có quyền truy cập trang này!');
       return <Navigate to="/" replace />;
     }

@@ -8,22 +8,6 @@ export function AuthProvider({ children }) {
     try {
       const savedUser = localStorage.getItem('jn_user');
       if (savedUser) return JSON.parse(savedUser);
-      // Tự động khởi tạo phiên mẫu nhà tuyển dụng khi truy cập trực tiếp route /employer
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/employer')) {
-        const demoUser = {
-          id: 2,
-          username: 'tuyendung',
-          role: 'EMPLOYER',
-          fullName: 'Ban Tuyển Dụng FPT',
-          displayName: 'FPT Software',
-          companyName: 'TẬP ĐOÀN CÔNG NGHỆ FPT',
-        };
-        try {
-          localStorage.setItem('jn_user', JSON.stringify(demoUser));
-          localStorage.setItem('jn_token', 'demo_employer_token');
-        } catch {}
-        return demoUser;
-      }
       return null;
     } catch {
       return null;
@@ -33,9 +17,6 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => {
     const savedToken = localStorage.getItem('jn_token');
     if (savedToken) return savedToken;
-    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/employer')) {
-      return 'demo_employer_token';
-    }
     return null;
   });
 

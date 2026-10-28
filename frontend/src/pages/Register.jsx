@@ -268,10 +268,18 @@ export default function Register() {
               <button
                 type="button"
                 className="split-google-btn"
+                style={{
+                  padding: '13px 18px',
+                  fontSize: '15px',
+                  fontWeight: '700',
+                  background: '#ffffff',
+                  border: '1.5px solid #cbd5e1',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
+                }}
                 onClick={handleGoogleAuth}
                 disabled={loading}
               >
-                <FcGoogle size={18} />
+                <FcGoogle size={20} />
                 <span>Đăng ký nhanh với Google</span>
               </button>
 
