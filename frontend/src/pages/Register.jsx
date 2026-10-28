@@ -122,6 +122,8 @@ export default function Register() {
     <div className="split-auth-container">
       {/* CỘT TRÁI (BRAND PANEL) */}
       <aside className="split-auth-brand">
+        <div className="split-auth-brand-bg-image" />
+        <div className="split-auth-brand-overlay" />
         <div className="split-auth-brand-glow" />
         <div className="split-auth-brand-glow-2" />
         <div className="split-auth-brand-grid" />

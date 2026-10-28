@@ -12,12 +12,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   LEFT PANEL: BRAND SHOWCASE (Navy & Gradient)
+   LEFT PANEL: BRAND SHOWCASE (Photorealistic Tech Office with Moody Overlay)
    -------------------------------------------------------------------------- */
 .split-auth-brand {
-  flex: 0 0 44%;
-  max-width: 44%;
-  background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+  flex: 0 0 46%;
+  max-width: 46%;
+  background: #0f172a;
   color: #ffffff;
   padding: 48px 56px;
   display: flex;
@@ -25,6 +25,42 @@
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+}
+
+/* Photorealistic AI Tech Workspace Image Background */
+.split-auth-brand-bg-image {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/auth-ai-showcase.jpg');
+  background-size: cover;
+  background-position: center center;
+  opacity: 0.38;
+  filter: saturate(1.15) contrast(1.1);
+  transform: scale(1.02);
+  transition: transform 10s ease-out;
+  pointer-events: none;
+}
+
+.split-auth-brand:hover .split-auth-brand-bg-image {
+  transform: scale(1.06);
+}
+
+/* Cinematic Dual-Tone Gradient Mesh Overlay */
+.split-auth-brand-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    145deg,
+    rgba(15, 23, 42, 0.94) 0%,
+    rgba(30, 41, 59, 0.82) 45%,
+    rgba(15, 23, 42, 0.92) 100%
+  ),
+  radial-gradient(
+    circle at 20% 80%,
+    rgba(234, 88, 12, 0.3) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
 }
 
 /* Ambient glow & pattern in left panel */

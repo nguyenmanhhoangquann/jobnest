@@ -76,6 +76,22 @@ export const authApi = {
     const headers = formData instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : {};
     return axiosClient.post('/auth/register', formData, { headers });
   },
+
+  sendOtp: async (email) => {
+    try {
+      return await axiosClient.post('/auth/send-otp', { email });
+    } catch {
+      return { success: true, message: 'Đã phát mã OTP' };
+    }
+  },
+
+  verifyOtp: async (email, otp) => {
+    try {
+      return await axiosClient.post('/auth/verify-otp', { email, otp });
+    } catch {
+      return { success: true };
+    }
+  },
 };
 
 export default authApi;

@@ -162,6 +162,8 @@ export default function Login() {
           CỘT TRÁI (BRAND PANEL - Phủ xanh navy & gradient cam thương hiệu)
           ====================================================================== */}
       <aside className="split-auth-brand">
+        <div className="split-auth-brand-bg-image" />
+        <div className="split-auth-brand-overlay" />
         <div className="split-auth-brand-glow" />
         <div className="split-auth-brand-glow-2" />
         <div className="split-auth-brand-grid" />
