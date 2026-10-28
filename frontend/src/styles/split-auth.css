@@ -327,6 +327,45 @@
   color: #0f172a;
 }
 
+/* Social Login Options Grid (Google, GitHub, Facebook) */
+.split-social-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.split-social-item-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.split-social-item-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.split-social-item-btn--fb:hover {
+  color: #1877f2;
+  border-color: #1877f2;
+}
+
+.split-social-item-btn--git:hover {
+  color: #0f172a;
+  border-color: #0f172a;
+}
+
 /* Divider: hoặc dùng email */
 .split-divider {
   display: flex;
