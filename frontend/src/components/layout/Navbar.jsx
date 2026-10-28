@@ -300,16 +300,14 @@ export default function Navbar() {
   const handleOpenSavedJobs = (tab = 'jobs') => {
     const targetTab = typeof tab === 'string' ? tab : 'jobs';
     setSavedDrawerTab(targetTab);
+    setSavedJobsOpen(true);
     jobApi
       .getSavedJobs()
       .then((data) => {
         const list = data?.content || (Array.isArray(data) ? data : []);
         setSavedJobs(list);
-        setSavedJobsOpen(true);
       })
-      .catch(() => {
-        setSavedJobsOpen(true);
-      });
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -317,16 +315,14 @@ export default function Navbar() {
     const handleOpenEvent = (e) => {
       const tab = e?.detail?.tab || 'jobs';
       setSavedDrawerTab(tab);
+      setSavedJobsOpen(true);
       jobApi
         .getSavedJobs()
         .then((data) => {
           const list = data?.content || (Array.isArray(data) ? data : []);
           setSavedJobs(list);
-          setSavedJobsOpen(true);
         })
-        .catch(() => {
-          setSavedJobsOpen(true);
-        });
+        .catch(() => {});
     };
     window.addEventListener('open-saved-jobs', handleOpenEvent);
     window.addEventListener('saved-jobs-updated', updateCounts);
