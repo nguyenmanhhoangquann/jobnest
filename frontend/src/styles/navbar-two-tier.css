@@ -1,0 +1,318 @@
+/* ==========================================================================
+   JobNest Two-Tier Header Navigation (Pixel-Perfect from Reference Image)
+   ========================================================================== */
+
+.jobnest-two-tier-header {
+  width: 100%;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
+}
+
+/* ==================== TẦNG 1: TOP ROW ==================== */
+.jobnest-header-top {
+  border-bottom: 1px solid #f1f5f9;
+  padding: 10px 0;
+  background: #ffffff;
+}
+
+.jobnest-header-top-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+@media (max-width: 768px) {
+  .jobnest-header-top-inner {
+    padding: 0 16px;
+  }
+}
+
+/* Logo */
+.jobnest-nav-logo {
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* Cụm hành động bên phải tầng trên */
+.jobnest-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Nút Kênh Nhà Tuyển Dụng */
+.jobnest-btn-recruiter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none !important;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+.jobnest-btn-recruiter:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+.jobnest-recruiter-icon {
+  color: #475569;
+}
+.jobnest-recruiter-arrow {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Đường phân cách dọc */
+.jobnest-top-divider {
+  width: 1px;
+  height: 22px;
+  background-color: #e2e8f0;
+}
+
+/* Mục quan tâm */
+.jobnest-btn-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  position: relative;
+}
+.jobnest-btn-saved:hover {
+  color: #ea580c;
+  background: #f8fafc;
+}
+
+/* Badge số lượng mục đã lưu */
+.jobnest-saved-counter {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  background: #ea580c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+
+/* Nút thông báo hình vuông bo góc */
+.jobnest-btn-notif {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #475569;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.18s ease;
+}
+.jobnest-btn-notif:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+.jobnest-notif-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #ef4444;
+  border: 1px solid #ffffff;
+}
+
+/* Cụm avatar người dùng */
+.jobnest-user-avatar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.jobnest-avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #ffedd5;
+  color: #ea580c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #fed7aa;
+}
+.jobnest-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jobnest-avatar-chevron {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* ==================== TẦNG 2: BOTTOM ROW (MENU BAR) ==================== */
+.jobnest-header-bottom {
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  height: 52px;
+}
+
+.jobnest-header-bottom-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 100%;
+}
+@media (max-width: 768px) {
+  .jobnest-header-bottom-inner {
+    padding: 0 16px;
+  }
+}
+
+/* Menu liên kết */
+.jobnest-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.jobnest-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.jobnest-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none !important;
+  height: 100%;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+  padding: 0 2px;
+}
+.jobnest-nav-item:hover {
+  color: #ea580c;
+}
+
+/* Active tab có vạch cam phía dưới */
+.jobnest-nav-item.active {
+  color: #0f172a;
+  font-weight: 700;
+}
+.jobnest-nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: #ea580c;
+  border-radius: 3px 3px 0 0;
+}
+
+/* Badge HOT màu cam nhạt */
+.jobnest-hot-badge {
+  background-color: #ffedd5;
+  color: #ea580c;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+/* Nút Mini Game bên phải tầng dưới */
+.jobnest-minigame-chip {
+  display: inline-flex;
+  align-items: center;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  text-decoration: none !important;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.jobnest-minigame-chip:hover {
+  background-color: #fff7ed;
+  border-color: #fdba74;
+}
+
+.jobnest-minigame-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.jobnest-minigame-gift-icon {
+  color: #ea580c;
+  font-size: 14px;
+}
+
+.jobnest-minigame-divider {
+  width: 1px;
+  height: 14px;
+  background-color: #cbd5e1;
+  margin: 0 10px;
+}
+
+.jobnest-minigame-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #c2410c;
+}
+.jobnest-minigame-arrow {
+  font-size: 12px;
+  color: #c2410c;
+}
