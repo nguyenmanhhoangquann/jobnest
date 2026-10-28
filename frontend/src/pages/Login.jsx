@@ -148,6 +148,28 @@ export default function Login() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    showToast('info', 'Đang kết nối tài khoản Google của bạn...');
+    try {
+      await new Promise((r) => setTimeout(r, 600));
+      const targetUser = roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
+      const loggedUser = await login(targetUser, '123456');
+      showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
+      if (location.state?.from) {
+        navigate(location.state.from, { replace: true });
+      } else if (roleTab === 'EMPLOYER') {
+        navigate('/employer/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch {
+      showToast('error', 'Không thể kết nối với dịch vụ Google.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleQuickFill = (u, p, tab) => {
     setIdentifier(u);
     setPassword(p);
@@ -301,23 +323,7 @@ export default function Login() {
                   border: '1.5px solid #cbd5e1',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
                 }}
-                onClick={async () => {
-                  setLoading(true);
-                  showToast('info', 'Đang kết nối tài khoản Google của bạn...');
-                  try {
-                    await new Promise((r) => setTimeout(r, 600));
-                    const loggedUser = await login(
-                      roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien',
-                      '123456'
-                    );
-                    showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
-                    redirectUser(loggedUser);
-                  } catch {
-                    showToast('error', 'Không thể kết nối với dịch vụ Google.');
-                  } finally {
-                    setLoading(false);
-                  }
-                }}
+                onClick={handleGoogleLogin}
                 disabled={loading}
               >
                 <FcGoogle size={20} />
