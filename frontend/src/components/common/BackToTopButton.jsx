@@ -6,25 +6,13 @@ export default function BackToTopButton() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    let ticking = false;
-
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          // Hiển thị khi người dùng cuộn xuống quá 260px
-          if (window.scrollY > 260) {
-            setVisible(true);
-          } else {
-            setVisible(false);
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
+      const currentScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      setVisible(currentScrollY > 200);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    // Kiểm tra vị trí cuộn ban đầu
+    // Kiểm tra ngay khi mount
     handleScroll();
 
     return () => window.removeEventListener('scroll', handleScroll);
