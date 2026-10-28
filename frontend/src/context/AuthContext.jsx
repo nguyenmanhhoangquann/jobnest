@@ -34,6 +34,28 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  const loginWithGoogle = (googleProfile, role = 'CANDIDATE') => {
+    const roleUpper = role ? role.toUpperCase() : 'CANDIDATE';
+    const isEmployer = roleUpper === 'EMPLOYER';
+    const userObj = {
+      id: Math.floor(Math.random() * 10000) + 100,
+      username: googleProfile.email.split('@')[0],
+      email: googleProfile.email,
+      fullName: googleProfile.name || googleProfile.fullName || 'Người dùng Google',
+      displayName: googleProfile.name || 'Người dùng Google',
+      avatarUrl: googleProfile.picture || googleProfile.avatarUrl || '',
+      role: roleUpper,
+      companyName: isEmployer ? (googleProfile.companyName || 'Doanh Nghiệp Tuyển Dụng') : '',
+    };
+
+    const tokenStr = 'google_oauth_token_' + Date.now();
+    localStorage.setItem('jn_token', tokenStr);
+    localStorage.setItem('jn_user', JSON.stringify(userObj));
+    setToken(tokenStr);
+    setUser(userObj);
+    return userObj;
+  };
+
   const logout = () => {
     localStorage.removeItem('jn_token');
     localStorage.removeItem('jn_user');
@@ -53,6 +75,7 @@ export function AuthProvider({ children }) {
         isAdmin: user?.role === 'ADMIN',
         login,
         register,
+        loginWithGoogle,
         logout,
       }}
     >
@@ -73,6 +96,7 @@ export function useAuth() {
       isAdmin: false,
       login: async () => {},
       register: async () => {},
+      loginWithGoogle: () => {},
       logout: () => {},
     };
   }

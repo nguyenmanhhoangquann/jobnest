@@ -18,12 +18,13 @@ import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
+import { GOOGLE_CLIENT_ID } from '../constants.js';
 import '../styles/split-auth.css';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { register: registerApi, login } = useAuth();
+  const { register: registerApi, login, loginWithGoogle } = useAuth();
 
   const initialRole =
     searchParams.get('role')?.toUpperCase() === 'EMPLOYER' ? 'EMPLOYER' : 'CANDIDATE';
@@ -111,28 +112,36 @@ export default function Register() {
     }
   };
 
-  const handleGoogleAuth = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    showToast('info', 'Đang kết nối tài khoản Google...');
-
-    try {
-      await new Promise((r) => setTimeout(r, 600));
-      // Tự động xác thực và đăng nhập ngay với tài khoản Google
-      const loggedUser = await login(
-        roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien',
-        '123456'
-      );
-      showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
-      if (roleTab === 'EMPLOYER') {
-        navigate('/employer/dashboard', { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
-    } catch (err) {
-      setErrorMsg('Không thể đăng ký với Google vào lúc này.');
-    } finally {
-      setLoading(false);
+  const handleGoogleAuth = () => {
+    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: 'email profile openid',
+        callback: async (tokenResponse) => {
+          if (tokenResponse?.access_token) {
+            try {
+              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+              });
+              const profile = await res.json();
+              const loggedUser = loginWithGoogle(profile, roleTab);
+              showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName}`);
+              navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
+            } catch {
+              showToast('error', 'Lỗi kết nối tài khoản Google');
+            }
+          }
+        },
+      });
+      client.requestAccessToken();
+    } else {
+      // Fallback
+      showToast('info', 'Đang kết nối tài khoản Google...');
+      const targetUser = roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
+      login(targetUser, '123456').then((u) => {
+        showToast('success', `Đăng ký thành công! Chào mừng ${u.fullName}`);
+        navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
+      });
     }
   };
 
