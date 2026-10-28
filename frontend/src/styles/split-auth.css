@@ -27,7 +27,7 @@
   overflow: hidden;
 }
 
-/* Photorealistic AI Tech Workspace Image Background */
+/* Photorealistic AI Tech Workspace Image Background (Static GPU Layer - No Lag) */
 .split-auth-brand-bg-image {
   position: absolute;
   inset: 0;
@@ -36,13 +36,8 @@
   background-position: left center;
   opacity: 0.92;
   filter: saturate(1.1) contrast(1.05);
-  transform: scale(1.02);
-  transition: transform 10s ease-out;
   pointer-events: none;
-}
-
-.split-auth-brand:hover .split-auth-brand-bg-image {
-  transform: scale(1.05);
+  will-change: auto;
 }
 
 /* Subtle Gradient Mesh Overlay */
@@ -58,15 +53,14 @@
   pointer-events: none;
 }
 
-/* Ambient glow & pattern in left panel */
+/* Ambient glow & pattern in left panel (Lightweight CSS - No heavy blur filters) */
 .split-auth-brand-glow {
   position: absolute;
   top: -120px;
   left: -100px;
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, transparent 70%);
-  filter: blur(50px);
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, transparent 65%);
   pointer-events: none;
 }
 
@@ -76,8 +70,7 @@
   right: -80px;
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, transparent 70%);
-  filter: blur(60px);
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, transparent 65%);
   pointer-events: none;
 }
 
