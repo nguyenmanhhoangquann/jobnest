@@ -215,34 +215,26 @@ export default function Register() {
             </button>
           </div>
 
+          {/* Vùng nút đăng nhập Google chính thức duy nhất */}
           <div className="builtin-google-btn-wrap">
             <div id="builtin-google-mount" />
           </div>
 
-          <button
-            type="button"
-            className="builtin-google-fallback-btn"
-            onClick={handleGooglePopupClick}
-          >
-            <FcGoogle size={20} />
-            <span>Tiếp tục với Google</span>
-          </button>
-
-          <div className="builtin-divider">
-            <span className="builtin-divider-line" />
-            <span className="builtin-divider-text">HOẶC DÙNG EMAIL</span>
-            <span className="builtin-divider-line" />
+          <div className="auth-or-divider">
+            <span className="auth-or-divider-line" />
+            <span className="auth-or-divider-text">HOẶC DÙNG EMAIL</span>
+            <span className="auth-or-divider-line" />
           </div>
 
           <form onSubmit={handleMagicEmailSubmit}>
             <div className="builtin-input-group">
               <label className="builtin-input-label">
-                {roleTab === 'EMPLOYER' ? 'Email công việc (Company Email)' : 'Email cá nhân'}
+                {roleTab === 'EMPLOYER' ? 'Email công việc (Company Email)' : 'Email cá nhân (Personal Email)'}
               </label>
               <input
                 type="email"
                 className="builtin-input"
-                placeholder="name@company.com"
+                placeholder={roleTab === 'EMPLOYER' ? 'name@company.com' : 'you@gmail.com'}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 required
