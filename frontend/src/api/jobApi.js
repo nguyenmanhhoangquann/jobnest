@@ -483,6 +483,21 @@ export const jobApi = {
       totalElements: savedList.length,
     };
   },
+
+  // Tin tuyển dụng của chính NTD (Tích hợp backend thực tế)
+  getMyJobs: async () => {
+    try {
+      const res = await axiosClient.get('/jobs/mine');
+      const list = Array.isArray(res) ? res : res?.content || [];
+      if (list.length > 0) return list;
+    } catch (err) {
+      console.warn('Backend /jobs/mine call notice:', err?.message);
+    }
+    // Fallback: jobs tự tạo trong phiên + mock
+    const custom = loadCustomJobs();
+    if (custom.length > 0) return custom;
+    return jobsState.slice(0, 5);
+  },
 };
 
 export default jobApi;
