@@ -536,28 +536,28 @@ export default function Login() {
                 <span className="split-divider-line" />
               </div>
 
-              {/* Nút đăng nhập Google chính thức do Google trực tiếp hiển thị */}
+              {/* Nút đăng nhập Google chính thức */}
               <div className="mb-2 text-center d-flex justify-content-center">
-                <div id="google-official-btn" style={{ minHeight: '44px' }} />
+                <div id="google-official-btn" style={{ minHeight: '44px', width: '100%' }} />
               </div>
 
               {/* Nút Tiếp tục với Google dự phòng (Duy nhất Google) */}
               <button
                 type="button"
-                className="split-google-btn mb-3"
+                className="split-google-btn mb-2"
                 style={{
-                  padding: '12px 18px',
-                  fontSize: '14.5px',
-                  fontWeight: '700',
+                  padding: '11px 18px',
+                  fontSize: '14px',
+                  fontWeight: '600',
                   background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
-                  borderRadius: '12px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
+                  border: '1.5px solid #e2e8f0',
+                  borderRadius: '10px',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
                 }}
                 onClick={handleGoogleLogin}
               >
-                <FcGoogle size={20} />
-                <span>Tiếp tục với tài khoản Google</span>
+                <FcGoogle size={19} />
+                <span>Mở cửa sổ đăng nhập Google</span>
               </button>
 
               {/* Tài khoản mẫu điền nhanh */}
