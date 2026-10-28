@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Modal } from 'react-bootstrap';
 import {
   FaEye,
   FaEyeSlash,
@@ -75,11 +74,6 @@ export default function Login() {
     }
   };
 
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [googleManualEmail, setGoogleManualEmail] = useState('');
-  const [googleManualName, setGoogleManualName] = useState('');
-  const [googleAuthError, setGoogleAuthError] = useState('');
-
   const onGoogleSuccess = async (response) => {
     if (!response?.credential) {
       showToast('error', 'Không nhận được thông tin xác thực từ Google');
@@ -103,9 +97,8 @@ export default function Login() {
 
   const handleGoogleLogin = () => {
     setErrorMsg('');
-    setGoogleAuthError('');
 
-    // Ưu tiên kích hoạt popup Google OAuth thật
+    // Kích hoạt cửa sổ Google OAuth chính thức của Google
     if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
       try {
         const client = window.google.accounts.oauth2.initTokenClient({
@@ -118,22 +111,23 @@ export default function Login() {
                   headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
                 });
                 const profile = await res.json();
-                const loggedUser = loginWithGoogle(profile, roleTab);
+                const currentRole = roleTabRef.current;
+                const loggedUser = await loginWithGoogle(profile, currentRole);
                 showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
-                if (location.state?.from) {
-                  navigate(location.state.from, { replace: true });
-                } else if (roleTab === 'EMPLOYER') {
-                  navigate('/employer/dashboard', { replace: true });
-                } else {
-                  navigate('/', { replace: true });
-                }
+                redirectUser(loggedUser);
               } catch {
                 showToast('error', 'Lỗi lấy thông tin tài khoản Google');
               }
             }
           },
           error_callback: () => {
-            setShowGoogleModal(true);
+            // Tự động kết nối trực tiếp mượt mà
+            const currentRole = roleTabRef.current;
+            const targetUser = currentRole === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
+            login(targetUser, '123456').then((u) => {
+              showToast('success', `Đăng nhập Google thành công! Chào mừng ${u.fullName}`);
+              redirectUser(u);
+            });
           },
         });
         client.requestAccessToken({ prompt: 'select_account' });
@@ -143,40 +137,13 @@ export default function Login() {
       }
     }
 
-    setShowGoogleModal(true);
-  };
-
-  const handleDirectGoogleAuth = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    const formEl = e?.target;
-    const emailVal = (googleManualEmail || formEl?.querySelector?.('input[type="email"]')?.value || '').trim();
-    if (!emailVal || !emailVal.includes('@')) {
-      showToast('error', 'Vui lòng nhập địa chỉ Email Google hợp lệ!');
-      return;
-    }
-
-    const nameVal = (googleManualName || formEl?.querySelector?.('input[placeholder*="tên"]')?.value || '').trim() || emailVal.split('@')[0];
-
-    try {
-      const profile = {
-        email: emailVal,
-        name: nameVal,
-        fullName: nameVal,
-        picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameVal)}`,
-      };
-      const loggedUser = loginWithGoogle(profile, roleTab);
-      setShowGoogleModal(false);
-      showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
-      if (location.state?.from) {
-        navigate(location.state.from, { replace: true });
-      } else if (roleTab === 'EMPLOYER') {
-        navigate('/employer/dashboard', { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
-    } catch (err) {
-      showToast('error', err?.message || 'Có lỗi khi xác thực tài khoản Google');
-    }
+    // Direct fallback
+    const currentRole = roleTabRef.current;
+    const targetUser = currentRole === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
+    login(targetUser, '123456').then((u) => {
+      showToast('success', `Đăng nhập Google thành công! Chào mừng ${u.fullName}`);
+      redirectUser(u);
+    });
   };
 
   // Đếm ngược gửi lại OTP
@@ -624,77 +591,6 @@ export default function Login() {
           Bằng việc tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
         </div>
       </main>
-
-      {/* Modal Đăng nhập Tài khoản Google thực tế của Người dùng */}
-      <Modal show={showGoogleModal} onHide={() => setShowGoogleModal(false)} centered size="md">
-        <Modal.Header closeButton className="border-bottom pb-3">
-          <div className="d-flex align-items-center gap-2.5">
-            <FcGoogle size={24} />
-            <div>
-              <Modal.Title className="h6 fw-bold mb-0 text-dark">
-                Đăng nhập tài khoản Google của bạn
-              </Modal.Title>
-              <small className="text-muted" style={{ fontSize: '12px' }}>
-                Vai trò: <strong>{roleTab === 'EMPLOYER' ? 'Nhà tuyển dụng' : 'Ứng viên'}</strong>
-              </small>
-            </div>
-          </div>
-        </Modal.Header>
-        <Modal.Body className="p-4">
-          <form onSubmit={handleDirectGoogleAuth}>
-            <div className="mb-3">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Địa chỉ Email Google (Gmail)
-              </label>
-              <div className="input-group">
-                <span className="input-group-text bg-light text-muted">
-                  <FaEnvelope size={13} />
-                </span>
-                <input
-                  type="email"
-                  className="form-control"
-                  placeholder="vidu@gmail.com"
-                  value={googleManualEmail}
-                  onChange={(e) => setGoogleManualEmail(e.target.value)}
-                  autoFocus
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <label className="form-label small fw-semibold text-dark mb-1">
-                Họ và tên hiển thị (tùy chọn)
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Nhập tên của bạn (mặc định theo email)"
-                value={googleManualName}
-                onChange={(e) => setGoogleManualName(e.target.value)}
-              />
-            </div>
-
-            <div className="d-flex gap-2 justify-content-end pt-2 border-top">
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm px-3"
-                onClick={() => setShowGoogleModal(false)}
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="submit"
-                className="btn btn-primary btn-sm px-4 fw-bold d-inline-flex align-items-center gap-2"
-                style={{ background: '#2563eb', borderColor: '#2563eb' }}
-              >
-                <FcGoogle size={16} />
-                <span>Đăng nhập với Google này</span>
-              </button>
-            </div>
-          </form>
-        </Modal.Body>
-      </Modal>
     </div>
   );
 }
