@@ -544,14 +544,22 @@ export default function ReceivedApplications() {
                         onClick={() => toggleExpand(app.id)}
                       >
                         <span className="me-1">{isExpanded ? 'Thu gọn' : 'Chi tiết'}</span>
-                        {isExpanded ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
+                        <FaChevronDown
+                          size={12}
+                          className="figma-chevron-icon"
+                          style={{
+                            transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                            transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          }}
+                        />
                       </button>
                     </div>
                   </div>
 
-                  {/* TRANG MINI BÊN TRONG CỦA ỨNG VIÊN (Chứa toàn bộ chi tiết còn lại) */}
-                  {isExpanded && (
-                    <div className="figma-candidate-mini-page">
+                  {/* TRANG MINI BÊN TRONG CỦA ỨNG VIÊN (Có hiệu ứng trượt mở/thu gọn mượt mà 60fps) */}
+                  <div className={`figma-candidate-expandable-wrapper ${isExpanded ? 'is-open' : ''}`}>
+                    <div className="figma-candidate-expandable-inner">
+                      <div className="figma-candidate-mini-page">
                       {/* 1. Header Trang Mini: Avatar, Điểm AI, Trạng thái, Toolbar */}
                       <div className="figma-mini-toolbar">
                         <div className="d-flex align-items-center gap-3 flex-wrap">
@@ -857,10 +865,11 @@ export default function ReceivedApplications() {
                         </div>
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            );
+          })}
           </div>
         )}
       </div>
