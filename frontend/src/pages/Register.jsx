@@ -24,7 +24,7 @@ import '../styles/split-auth.css';
 export default function Register() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { register: registerApi, login, loginWithGoogle } = useAuth();
+  const { register: registerApi, loginWithGoogle } = useAuth();
 
   const initialRole =
     searchParams.get('role')?.toUpperCase() === 'EMPLOYER' ? 'EMPLOYER' : 'CANDIDATE';
@@ -114,34 +114,38 @@ export default function Register() {
 
   const handleGoogleAuth = () => {
     if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
-      const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: 'email profile openid',
-        callback: async (tokenResponse) => {
-          if (tokenResponse?.access_token) {
-            try {
-              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-              });
-              const profile = await res.json();
-              const loggedUser = loginWithGoogle(profile, roleTab);
-              showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName}`);
-              navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-            } catch {
-              showToast('error', 'Lỗi kết nối tài khoản Google');
+      try {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'email profile openid',
+          callback: async (tokenResponse) => {
+            if (tokenResponse?.access_token) {
+              try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+                });
+                const profile = await res.json();
+                const loggedUser = await loginWithGoogle(profile, roleTab);
+                showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName}`);
+                navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
+              } catch {
+                showToast('error', 'Lỗi kết nối tài khoản Google');
+              }
             }
-          }
-        },
-      });
-      client.requestAccessToken();
+          },
+          error_callback: () => {
+            navigate('/login');
+            showToast('info', 'Vui lòng xác thực tài khoản Google của bạn tại trang Đăng nhập.');
+          },
+        });
+        client.requestAccessToken({ prompt: 'select_account' });
+      } catch {
+        navigate('/login');
+        showToast('info', 'Vui lòng xác thực tài khoản Google của bạn tại trang Đăng nhập.');
+      }
     } else {
-      // Fallback
-      showToast('info', 'Đang kết nối tài khoản Google...');
-      const targetUser = roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
-      login(targetUser, '123456').then((u) => {
-        showToast('success', `Đăng ký thành công! Chào mừng ${u.fullName}`);
-        navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-      });
+      navigate('/login');
+      showToast('info', 'Vui lòng xác thực tài khoản Google của bạn tại trang Đăng nhập.');
     }
   };
 

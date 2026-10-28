@@ -34,26 +34,23 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const loginWithGoogle = (googleProfile, role = 'CANDIDATE') => {
+  const loginWithGoogle = async (googleProfile, role = 'CANDIDATE') => {
     const roleUpper = role ? role.toUpperCase() : 'CANDIDATE';
-    const isEmployer = roleUpper === 'EMPLOYER';
-    const userObj = {
-      id: Math.floor(Math.random() * 10000) + 100,
-      username: googleProfile.email.split('@')[0],
-      email: googleProfile.email,
-      fullName: googleProfile.name || googleProfile.fullName || 'Người dùng Google',
-      displayName: googleProfile.name || 'Người dùng Google',
+    const email = googleProfile.email || 'user@gmail.com';
+    const payload = {
+      email,
+      fullName: googleProfile.name || googleProfile.fullName || email.split('@')[0],
       avatarUrl: googleProfile.picture || googleProfile.avatarUrl || '',
       role: roleUpper,
-      companyName: isEmployer ? (googleProfile.companyName || 'Doanh Nghiệp Tuyển Dụng') : '',
+      companyName: googleProfile.companyName || (roleUpper === 'EMPLOYER' ? 'Doanh Nghiệp Tuyển Dụng' : ''),
     };
 
-    const tokenStr = 'google_oauth_token_' + Date.now();
-    localStorage.setItem('jn_token', tokenStr);
-    localStorage.setItem('jn_user', JSON.stringify(userObj));
-    setToken(tokenStr);
-    setUser(userObj);
-    return userObj;
+    const res = await authApi.loginGoogle(payload);
+    localStorage.setItem('jn_token', res.token);
+    localStorage.setItem('jn_user', JSON.stringify(res.user));
+    setToken(res.token);
+    setUser(res.user);
+    return res.user;
   };
 
   const logout = () => {

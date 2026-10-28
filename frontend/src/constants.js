@@ -1,6 +1,9 @@
 export const APP_NAME = 'JobNest';
 
-export const GOOGLE_CLIENT_ID = '947668627962-v10e6pssk6jrq4k75q7t7aqs92fh9jvu.apps.googleusercontent.com';
+export const GOOGLE_CLIENT_ID =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) ||
+  (typeof localStorage !== 'undefined' && localStorage.getItem('jn_google_client_id')) ||
+  '947668627962-v10e6pssk6jrq4k75q7t7aqs92fh9jvu.apps.googleusercontent.com';
 
 export const ROLES = {
   CANDIDATE: 'CANDIDATE',

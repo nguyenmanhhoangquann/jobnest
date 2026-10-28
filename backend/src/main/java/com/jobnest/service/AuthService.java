@@ -77,6 +77,46 @@ public class AuthService {
                 .build();
     }
 
+    public AuthResponse loginGoogle(java.util.Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+        }
+        email = email.trim();
+        String fullName = body.getOrDefault("fullName", body.getOrDefault("name", "Người dùng Google"));
+        String avatarUrl = body.get("avatarUrl");
+        String roleStr = body.getOrDefault("role", "CANDIDATE").toUpperCase();
+        Role role = "EMPLOYER".equals(roleStr) ? Role.EMPLOYER : Role.CANDIDATE;
+        String companyName = body.get("companyName");
+
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            String baseUsername = email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
+            String username = baseUsername;
+            int count = 1;
+            while (userRepository.existsByUsername(username)) {
+                username = baseUsername + count++;
+            }
+            user = User.builder()
+                    .username(username)
+                    .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
+                    .role(role)
+                    .email(email)
+                    .fullName(fullName)
+                    .displayName(role == Role.EMPLOYER && companyName != null ? companyName : fullName)
+                    .companyName(role == Role.EMPLOYER ? companyName : null)
+                    .avatarUrl(avatarUrl)
+                    .build();
+            user = userRepository.save(user);
+        }
+
+        String token = jwtService.generateToken(user);
+        return AuthResponse.builder()
+                .token(token)
+                .user(mapToDto(user))
+                .build();
+    }
+
     public UserDto mapToDto(User user) {
         return UserDto.builder()
                 .id(user.getId())

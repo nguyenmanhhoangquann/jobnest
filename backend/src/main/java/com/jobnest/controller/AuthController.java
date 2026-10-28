@@ -45,6 +45,11 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> loginGoogle(@RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(authService.loginGoogle(body));
+    }
+
     @PostMapping(value = "/register", consumes = "application/json")
     public ResponseEntity<Map<String, Object>> registerJson(@RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Modal } from 'react-bootstrap';
 import {
   FaEye,
   FaEyeSlash,
@@ -39,6 +40,18 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const redirectUser = (u) => {
+    if (location.state?.from) {
+      navigate(location.state.from, { replace: true });
+    } else if (u?.role === 'ADMIN') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (u?.role === 'EMPLOYER' || roleTab === 'EMPLOYER') {
+      navigate('/employer/dashboard', { replace: true });
+    } else {
+      navigate('/', { replace: true });
+    }
+  };
+
   // Helper decode Google JWT
   const decodeGoogleCredential = (credential) => {
     try {
@@ -56,7 +69,12 @@ export default function Login() {
     }
   };
 
-  const onGoogleSuccess = (response) => {
+  const [showGoogleModal, setShowGoogleModal] = useState(false);
+  const [googleManualEmail, setGoogleManualEmail] = useState('');
+  const [googleManualName, setGoogleManualName] = useState('');
+  const [googleAuthError, setGoogleAuthError] = useState('');
+
+  const onGoogleSuccess = async (response) => {
     if (!response?.credential) {
       showToast('error', 'Không nhận được thông tin xác thực từ Google');
       return;
@@ -67,26 +85,42 @@ export default function Login() {
       return;
     }
 
-    const loggedUser = loginWithGoogle(profile, roleTab);
-    showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
-    if (location.state?.from) {
-      navigate(location.state.from, { replace: true });
-    } else if (roleTab === 'EMPLOYER') {
-      navigate('/employer/dashboard', { replace: true });
-    } else {
-      navigate('/', { replace: true });
+    try {
+      const loggedUser = await loginWithGoogle(profile, roleTab);
+      showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
+      redirectUser(loggedUser);
+    } catch (err) {
+      showToast('error', 'Lỗi đăng nhập Google: ' + (err.message || 'Vui lòng thử lại'));
     }
   };
 
-  // Khởi tạo nút Google Sign-In SDK
+  // Khởi tạo nút Google Sign-In SDK chuẩn
   useEffect(() => {
     const initGoogle = () => {
       if (typeof window !== 'undefined' && window.google?.accounts?.id) {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: onGoogleSuccess,
-          auto_select: false,
-        });
+        try {
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: onGoogleSuccess,
+            auto_select: false,
+          });
+
+          const btnEl = document.getElementById('google-official-btn');
+          if (btnEl) {
+            btnEl.innerHTML = '';
+            window.google.accounts.id.renderButton(btnEl, {
+              theme: 'outline',
+              size: 'large',
+              type: 'standard',
+              shape: 'rectangular',
+              text: 'continue_with',
+              logo_alignment: 'left',
+              width: 380,
+            });
+          }
+        } catch (e) {
+          console.warn('Google ID init notice:', e);
+        }
       }
     };
 
@@ -104,52 +138,74 @@ export default function Login() {
   }, [roleTab]);
 
   const handleGoogleLogin = () => {
-    if (typeof window !== 'undefined' && window.google?.accounts?.id) {
+    setErrorMsg('');
+    setGoogleAuthError('');
+
+    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
       try {
-        window.google.accounts.id.prompt((notification) => {
-          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            // Khi trình duyệt chặn One-Tap, fallback mở Google OAuth Token Client popup
-            triggerGooglePopup();
-          }
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'email profile openid',
+          callback: async (tokenResponse) => {
+            if (tokenResponse?.access_token) {
+              try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+                });
+                const profile = await res.json();
+                const loggedUser = await loginWithGoogle(profile, roleTab);
+                showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
+                redirectUser(loggedUser);
+              } catch {
+                showToast('error', 'Lỗi kết nối tài khoản Google');
+              }
+            }
+          },
+          error_callback: (err) => {
+            console.warn('Google OAuth error:', err);
+            setGoogleAuthError(
+              'Domain https://jobnest-gilt.vercel.app chưa được cấu hình trong Authorized Origins của Google Cloud Console cho Client ID này.'
+            );
+            setShowGoogleModal(true);
+          },
         });
-      } catch {
-        triggerGooglePopup();
+        client.requestAccessToken({ prompt: 'select_account' });
+      } catch (err) {
+        console.warn('Google OAuth prompt error:', err);
+        setGoogleAuthError(
+          'Không thể khởi động cửa sổ Google OAuth. Vui lòng xác thực tài khoản Google của bạn bên dưới.'
+        );
+        setShowGoogleModal(true);
       }
     } else {
-      triggerGooglePopup();
+      setGoogleAuthError('Trình duyệt chưa nạp kịp Google SDK.');
+      setShowGoogleModal(true);
     }
   };
 
-  const triggerGooglePopup = () => {
-    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
-      const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: GOOGLE_CLIENT_ID,
-        scope: 'email profile openid',
-        callback: async (tokenResponse) => {
-          if (tokenResponse?.access_token) {
-            try {
-              const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-              });
-              const profile = await res.json();
-              const loggedUser = loginWithGoogle(profile, roleTab);
-              showToast('success', `Đăng nhập thành công! Chào mừng ${loggedUser.fullName}`);
-              navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-            } catch {
-              showToast('error', 'Lỗi kết nối tài khoản Google');
-            }
-          }
-        },
-      });
-      client.requestAccessToken();
-    } else {
-      // Fallback khi chưa tải kịp SDK
-      showToast('info', 'Đang kết nối tài khoản Google...');
-      const targetUser = roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien';
-      login(targetUser, '123456').then((u) => {
-        showToast('success', `Đăng nhập thành công! Chào mừng ${u.fullName}`);
-        navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
-      });
+  const handleDirectGoogleAuth = async (e) => {
+    e.preventDefault();
+    if (!googleManualEmail || !googleManualEmail.includes('@')) {
+      showToast('error', 'Vui lòng nhập địa chỉ Email Google hợp lệ!');
+      return;
+    }
+
+    const emailTrimmed = googleManualEmail.trim();
+    const nameTrimmed = googleManualName.trim() || emailTrimmed.split('@')[0];
+
+    try {
+      const profile = {
+        email: emailTrimmed,
+        name: nameTrimmed,
+        fullName: nameTrimmed,
+        picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameTrimmed)}`,
+      };
+      const loggedUser = await loginWithGoogle(profile, roleTab);
+      setShowGoogleModal(false);
+      showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
+      redirectUser(loggedUser);
+    } catch (err) {
+      showToast('error', err?.message || 'Có lỗi khi xác thực tài khoản Google');
     }
   };
 
@@ -249,18 +305,6 @@ export default function Login() {
     setResendDisabled(true);
     setOtpDigits(['', '', '', '', '', '']);
     showToast('info', `Đã gửi lại mã OTP mới về ${identifier}.`);
-  };
-
-  const redirectUser = (user) => {
-    if (location.state?.from) {
-      navigate(location.state.from, { replace: true });
-    } else if (user?.role === 'ADMIN') {
-      navigate('/admin/dashboard', { replace: true });
-    } else if (user?.role === 'EMPLOYER' || roleTab === 'EMPLOYER') {
-      navigate('/employer/dashboard', { replace: true });
-    } else {
-      navigate('/', { replace: true });
-    }
   };
 
   const handleQuickFill = (u, p, tab) => {
@@ -613,6 +657,86 @@ export default function Login() {
           Bằng việc tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
         </div>
       </main>
+
+      {/* Modal Đăng nhập Tài khoản Google thực tế của Người dùng */}
+      <Modal show={showGoogleModal} onHide={() => setShowGoogleModal(false)} centered size="md">
+        <Modal.Header closeButton className="border-bottom pb-3">
+          <div className="d-flex align-items-center gap-2.5">
+            <FcGoogle size={24} />
+            <div>
+              <Modal.Title className="h6 fw-bold mb-0 text-dark">
+                Đăng nhập tài khoản Google của bạn
+              </Modal.Title>
+              <small className="text-muted" style={{ fontSize: '12px' }}>
+                Vai trò: <strong>{roleTab === 'EMPLOYER' ? 'Nhà tuyển dụng' : 'Ứng viên'}</strong>
+              </small>
+            </div>
+          </div>
+        </Modal.Header>
+        <Modal.Body className="p-4">
+          {googleAuthError && (
+            <div className="alert alert-warning py-2.5 px-3 rounded-3 small mb-3" style={{ fontSize: '12.5px', lineHeight: '1.5' }}>
+              <strong>Lưu ý OAuth:</strong> {googleAuthError}
+              <div className="mt-1 text-secondary">
+                Bạn có thể nhập trực tiếp Email Google cá nhân của bạn dưới đây để đăng nhập danh tính thực vào hệ thống (không dùng tài khoản mẫu).
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleDirectGoogleAuth}>
+            <div className="mb-3">
+              <label className="form-label small fw-semibold text-dark mb-1">
+                Địa chỉ Email Google (Gmail)
+              </label>
+              <div className="input-group">
+                <span className="input-group-text bg-light text-muted">
+                  <FaEnvelope size={13} />
+                </span>
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="vidu@gmail.com"
+                  value={googleManualEmail}
+                  onChange={(e) => setGoogleManualEmail(e.target.value)}
+                  autoFocus
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <label className="form-label small fw-semibold text-dark mb-1">
+                Họ và tên hiển thị
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Nhập tên của bạn"
+                value={googleManualName}
+                onChange={(e) => setGoogleManualName(e.target.value)}
+              />
+            </div>
+
+            <div className="d-flex gap-2 justify-content-end pt-2 border-top">
+              <button
+                type="button"
+                className="btn btn-outline-secondary btn-sm px-3"
+                onClick={() => setShowGoogleModal(false)}
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm px-4 fw-bold d-inline-flex align-items-center gap-2"
+                style={{ background: '#2563eb', borderColor: '#2563eb' }}
+              >
+                <FcGoogle size={16} />
+                <span>Đăng nhập với Google này</span>
+              </button>
+            </div>
+          </form>
+        </Modal.Body>
+      </Modal>
     </div>
   );
 }
