@@ -163,10 +163,16 @@ export default function Login() {
         fullName: nameVal,
         picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(nameVal)}`,
       };
-      const loggedUser = await loginWithGoogle(profile, roleTab);
+      const loggedUser = loginWithGoogle(profile, roleTab);
       setShowGoogleModal(false);
       showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
-      redirectUser(loggedUser);
+      if (location.state?.from) {
+        navigate(location.state.from, { replace: true });
+      } else if (roleTab === 'EMPLOYER') {
+        navigate('/employer/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
     } catch (err) {
       showToast('error', err?.message || 'Có lỗi khi xác thực tài khoản Google');
     }
