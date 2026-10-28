@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   FaFilePdf,
@@ -14,12 +14,8 @@ import {
   FaMapMarkerAlt,
   FaBriefcase,
   FaClock,
-  FaTimes,
-  FaEllipsisH,
-  FaUsers,
-  FaFileAlt,
-  FaChevronRight,
-  FaUndo,
+  FaChevronDown,
+  FaChevronUp,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
 import notificationApi from '../../api/notificationApi.js';
@@ -27,25 +23,46 @@ import aiApi from '../../api/aiApi.js';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
+import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
 import { sanitizeApplication } from '../../utils/textUtils.js';
 import { mockApplications } from '../../mock/applications.js';
 import '../../styles/figma-applications.css';
 
 export default function ReceivedApplications() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const appIdParam = searchParams.get('appId');
   const [applications, setApplications] = useState([]);
   const [filterStatus, setFilterStatus] = useState('ALL');
   const [selectedJob, setSelectedJob] = useState('ALL');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [reviewingId, setReviewingId] = useState(null);
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [expandedIds, setExpandedIds] = useState(() => (appIdParam ? [Number(appIdParam)] : []));
   const [candidateNotes, setCandidateNotes] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
-  const [selectedAppId, setSelectedAppId] = useState(() => (appIdParam ? Number(appIdParam) : null));
-  const [showMobileDetail, setShowMobileDetail] = useState(false);
+  const initialLoadDoneRef = useRef(false);
 
+  const handleSaveNote = async (appId) => {
+    const noteText = candidateNotes[appId] || '';
+    setSavingNoteId(appId);
+    try {
+      await applicationApi.updateNote(appId, noteText);
+      showToast('success', 'Đã lưu ghi chú nội bộ lên máy chủ thành công!');
+    } catch {
+      showToast('error', 'Có lỗi khi lưu ghi chú, vui lòng thử lại.');
+    } finally {
+      setSavingNoteId(null);
+    }
+  };
+
+  const toggleExpand = (appId) => {
+    setExpandedIds((prev) =>
+      prev.includes(appId) ? prev.filter((id) => id !== appId) : [...prev, appId]
+    );
+  };
   const [cvModal, setCvModal] = useState({
     show: false,
     url: '',
@@ -53,6 +70,7 @@ export default function ReceivedApplications() {
     jobTitle: '',
   });
 
+  // Modal Mời phỏng vấn / Gửi phản hồi
   const [interviewModal, setInterviewModal] = useState({
     show: false,
     app: null,
@@ -62,19 +80,6 @@ export default function ReceivedApplications() {
     meetingLink: '',
     message: '',
   });
-
-  const handleSaveNote = async (appId) => {
-    const noteText = candidateNotes[appId] || '';
-    setSavingNoteId(appId);
-    try {
-      await applicationApi.updateNote(appId, noteText);
-      showToast('success', 'Đã lưu ghi chú nội bộ thành công!');
-    } catch {
-      showToast('error', 'Có lỗi khi lưu ghi chú, vui lòng thử lại.');
-    } finally {
-      setSavingNoteId(null);
-    }
-  };
 
   const getCvUrl = (url) => {
     if (!url) return '/files/cv_sample.pdf';
@@ -149,6 +154,7 @@ export default function ReceivedApplications() {
         prev.map((a) => (a.id === app.id ? { ...a, status: 'ACCEPTED' } : a))
       );
 
+      // Tự động tạo bản ghi thông báo gửi trực tiếp cho ứng viên
       const notifContent = `Chúc mừng! Hồ sơ ứng tuyển vị trí "${app.jobTitle}" của bạn đã được duyệt. Lịch phỏng vấn: ${interviewModal.interviewTime} ngày ${interviewModal.interviewDate} (${interviewModal.type === 'ONLINE' ? `Online qua: ${interviewModal.meetingLink}` : 'Trực tiếp tại trụ sở'}). Lời nhắn: "${interviewModal.message}"`;
       
       await notificationApi.createNotification({
@@ -157,7 +163,7 @@ export default function ReceivedApplications() {
         type: 'APPLICATION_ACCEPTED',
       });
 
-      showToast('success', `Đã duyệt hồ sơ & gửi thư mời phỏng vấn tới ${app.candidate?.fullName || 'ứng viên'}`);
+      showToast('success', `Đã duyệt hồ sơ & gửi thư mời phỏng vấn tới ứng viên ${app.candidate?.fullName || ''}`);
       setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', message: '' });
     } catch {
       showToast('error', 'Có lỗi khi gửi lời mời phỏng vấn.');
@@ -181,39 +187,35 @@ export default function ReceivedApplications() {
     }
   };
 
-  const handleExportData = () => {
-    if (applications.length === 0) {
-      showToast('error', 'Không có dữ liệu để xuất file.');
-      return;
+  const handleAiReview = async (appId) => {
+    setReviewingId(appId);
+    try {
+      const review = await aiApi.reviewCv({ applicationId: appId });
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === appId ? { ...app, aiScore: review.score, aiReview: review } : app
+        )
+      );
+      showToast('success', `Đã phân tích CV: Mức độ phù hợp ${review.score}%`);
+    } catch {
+      showToast('error', 'Lỗi khi phân tích tiêu chí hồ sơ.');
+    } finally {
+      setReviewingId(null);
     }
-    const headers = ['Mã hồ sơ', 'Họ và tên', 'Email', 'Số điện thoại', 'Vị trí ứng tuyển', 'Ngày nộp', 'Trạng thái', 'Điểm phù hợp'];
-    const rows = applications.map((a) => [
-      a.id,
-      `"${a.candidate?.fullName || ''}"`,
-      `"${a.candidate?.email || ''}"`,
-      `"${a.candidate?.phone || ''}"`,
-      `"${a.jobTitle || ''}"`,
-      `"${a.appliedAt || ''}"`,
-      `"${a.status || 'PENDING'}"`,
-      a.aiScore ? `${a.aiScore}%` : 'N/A'
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,﻿' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `danh_sach_ung_vien_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('success', 'Đã xuất danh sách ứng viên (CSV) thành công!');
   };
+
+  const uniqueJobs = useMemo(() => {
+    const titles = new Set();
+    applications.forEach((a) => {
+      if (a.jobTitle) titles.add(a.jobTitle);
+    });
+    return Array.from(titles);
+  }, [applications]);
 
   const counts = useMemo(() => {
     return {
       ALL: applications.length,
       PENDING: applications.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length,
-      REVIEWING: applications.filter((a) => a.status === 'VIEWED').length,
       ACCEPTED: applications.filter((a) => a.status === 'ACCEPTED').length,
       REJECTED: applications.filter((a) => a.status === 'REJECTED').length,
     };
@@ -221,11 +223,11 @@ export default function ReceivedApplications() {
 
   const filtered = useMemo(() => {
     return applications.filter((app) => {
+      // Giữ lại ứng viên đang mở rộng xem chi tiết để không bị nhảy mất đột ngột khi nhà tuyển dụng đang thao tác
+      const isCurrentlyExpanded = expandedIds.includes(app.id);
       if (filterStatus === 'PENDING') {
-        if (app.status !== 'PENDING' && app.status !== 'VIEWED' && app.status) return false;
-      } else if (filterStatus === 'REVIEWING') {
-        if (app.status !== 'VIEWED') return false;
-      } else if (filterStatus !== 'ALL' && app.status !== filterStatus) {
+        if (app.status !== 'PENDING' && app.status !== 'VIEWED' && app.status && !isCurrentlyExpanded) return false;
+      } else if (filterStatus !== 'ALL' && app.status !== filterStatus && !isCurrentlyExpanded) {
         return false;
       }
       if (selectedJob !== 'ALL' && app.jobTitle !== selectedJob) return false;
@@ -239,30 +241,28 @@ export default function ReceivedApplications() {
       }
       return true;
     });
-  }, [applications, filterStatus, selectedJob, searchKeyword]);
+  }, [applications, filterStatus, selectedJob, searchKeyword, expandedIds]);
 
-  // Đồng bộ chọn ứng viên đầu tiên hoặc từ param
   useEffect(() => {
     if (appIdParam && applications.length > 0) {
       const found = applications.find((a) => String(a.id) === String(appIdParam));
       if (found) {
-        setSelectedAppId(found.id);
-        setShowMobileDetail(true);
+        setExpandedIds((prev) => (prev.includes(found.id) ? prev : [...prev, found.id]));
       }
-    } else if (filtered.length > 0 && !selectedAppId) {
-      setSelectedAppId(filtered[0].id);
+    } else if (!appIdParam && applications.length > 0 && !initialLoadDoneRef.current) {
+      initialLoadDoneRef.current = true;
+      setExpandedIds([applications[0].id]);
     }
-  }, [appIdParam, applications, filtered, selectedAppId]);
+  }, [appIdParam, applications]);
 
-  const selectedApp = applications.find((a) => a.id === selectedAppId) || filtered[0] || null;
-
+  // Màu avatar phối ngẫu nhiên theo id chuẩn Figma
   const getAvatarTheme = (id) => {
     const themes = [
-      { bg: '#ede9fe', color: '#6d28d9' }, // violet
+      { bg: '#fff7ed', color: '#c2410c' }, // warm orange
       { bg: '#fef3c7', color: '#b45309' }, // amber
-      { bg: '#e0f2fe', color: '#0369a1' }, // sky
-      { bg: '#d1fae5', color: '#047857' }, // emerald
-      { bg: '#fee2e2', color: '#b91c1c' }, // rose
+      { bg: '#f1f5f9', color: '#334155' }, // slate
+      { bg: '#ecfdf5', color: '#047857' }, // emerald
+      { bg: '#f8fafc', color: '#ea580c' }, // light orange
     ];
     return themes[(Number(id) || 0) % themes.length];
   };
@@ -283,127 +283,84 @@ export default function ReceivedApplications() {
     return dateStr;
   };
 
-  const handleSelectCandidate = (app) => {
-    setSelectedAppId(app.id);
-    setShowMobileDetail(true);
-    setSearchParams({ appId: String(app.id) });
-  };
-
   return (
     <div className="figma-app-workspace">
-      {/* 1. Header Trang chuẩn Figma Site */}
+      {/* 1. Header Trang chuẩn Figma với nút Thoát và Đăng tin */}
       <div className="mb-4">
         <div className="small text-muted mb-2 d-flex align-items-center gap-2" style={{ fontSize: '13px' }}>
           <span>Tuyển dụng</span>
           <span>›</span>
-          <span className="text-secondary fw-semibold">Ứng viên</span>
+          <span className="text-secondary fw-medium">Ứng viên</span>
         </div>
-
         <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
           <div>
-            <h1 className="h3 fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.025em' }}>
+            <h1 className="h3 fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.02em' }}>
               Quản lý ứng viên
             </h1>
             <p className="text-muted mb-0" style={{ fontSize: '14px' }}>
               Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.
             </p>
           </div>
-
           <div className="d-flex align-items-center gap-2">
-            <button
-              type="button"
+            <Link
+              to="/employer/dashboard"
               className="figma-btn-white"
-              onClick={handleExportData}
-              title="Xuất file danh sách ứng viên"
+              title="Quay về trang tổng quan"
             >
-              <FaDownload size={12} className="text-secondary" />
-              <span>Xuất dữ liệu</span>
-            </button>
+              Thoát ra
+            </Link>
             <Link
               to="/employer/post-job"
               className="figma-btn-primary"
             >
-              <FaPlus size={12} />
-              <span>Đăng tin mới</span>
+              <FaPlus size={12} /> Đăng tin mới
             </Link>
           </div>
         </div>
       </div>
 
-      {/* 2. Bốn thẻ KPI chuẩn Figma: Tổng ứng viên, Ứng viên mới, Phỏng vấn, Tỷ lệ phản hồi */}
+      {/* 2. Bốn thẻ tóm tắt số liệu chuẩn Figma */}
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100 d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-center mb-1">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Tổng ứng viên</span>
-              <div className="figma-stat-card-icon">
-                <FaUsers size={14} />
-              </div>
-            </div>
-            <div className="d-flex align-items-baseline gap-2 mt-2">
-              <span className="fs-3 fw-bold text-dark">{counts.ALL}</span>
-              <span className="small text-muted" style={{ fontSize: '12px' }}>+6 tuần này</span>
-            </div>
+          <div className="figma-stat-card h-100">
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Tổng ứng viên</span>
+            <div className="h3 fw-bold text-dark mb-1">{counts.ALL}</div>
+            <span className="text-muted" style={{ fontSize: '12px' }}>Hồ sơ trong hệ thống</span>
           </div>
         </div>
-
         <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100 d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-center mb-1">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Ứng viên mới</span>
-              <div className="figma-stat-card-icon">
-                <FaEnvelope size={14} />
-              </div>
-            </div>
-            <div className="d-flex align-items-baseline gap-2 mt-2">
-              <span className="fs-3 fw-bold text-dark">{counts.PENDING}</span>
-              <span className="small text-muted" style={{ fontSize: '12px' }}>Cần xem xét</span>
-            </div>
+          <div className="figma-stat-card h-100">
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Chưa xem</span>
+            <div className="h3 fw-bold mb-1" style={{ color: '#ea580c' }}>{counts.PENDING}</div>
+            <span style={{ fontSize: '12px', color: '#ea580c' }}>Cần xem xét phản hồi</span>
           </div>
         </div>
-
         <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100 d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-center mb-1">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Phỏng vấn</span>
-              <div className="figma-stat-card-icon">
-                <FaCalendarAlt size={14} />
-              </div>
-            </div>
-            <div className="d-flex align-items-baseline gap-2 mt-2">
-              <span className="fs-3 fw-bold text-dark">{counts.ACCEPTED}</span>
-              <span className="small text-muted" style={{ fontSize: '12px' }}>2 lịch hôm nay</span>
-            </div>
+          <div className="figma-stat-card h-100">
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Phù hợp</span>
+            <div className="h3 fw-bold text-success mb-1">{counts.ACCEPTED}</div>
+            <span className="text-success" style={{ fontSize: '12px' }}>Đã duyệt / Phỏng vấn</span>
           </div>
         </div>
-
         <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100 d-flex flex-column justify-content-between">
-            <div className="d-flex justify-content-between align-items-center mb-1">
-              <span className="text-muted fw-semibold" style={{ fontSize: '13px' }}>Tỷ lệ phản hồi</span>
-              <div className="figma-stat-card-icon">
-                <FaClock size={14} />
-              </div>
-            </div>
-            <div className="d-flex align-items-baseline gap-2 mt-2">
-              <span className="fs-3 fw-bold text-dark">83%</span>
-              <span className="small text-muted" style={{ fontSize: '12px' }}>+12% tháng này</span>
-            </div>
+          <div className="figma-stat-card h-100">
+            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Không phù hợp</span>
+            <div className="h3 fw-bold text-secondary mb-1">{counts.REJECTED}</div>
+            <span className="text-secondary" style={{ fontSize: '12px' }}>Chưa đạt tiêu chí JD</span>
           </div>
         </div>
       </div>
 
-      {/* 3. Khung Master-Detail Split Pane chuẩn Figma Make */}
+      {/* 3. Khung Master-Detail Split Pane chuẩn Figma */}
       <div className="figma-main-card mb-4">
         {/* Top Control Bar: Tabs + Filter/Search */}
-        <div className="p-3.5 border-bottom d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 bg-white">
-          <div className="figma-tabs-wrap">
+        <div className="p-3 border-bottom d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 bg-white">
+          <div className="d-flex gap-1 overflow-auto scrollbar-none pb-1 pb-lg-0">
             {[
               { key: 'ALL', label: 'Tất cả', count: counts.ALL },
-              { key: 'PENDING', label: 'Mới', count: counts.PENDING },
-              { key: 'REVIEWING', label: 'Đang xem xét', count: counts.REVIEWING },
-              { key: 'ACCEPTED', label: 'Phỏng vấn', count: counts.ACCEPTED },
-              { key: 'REJECTED', label: 'Đã loại', count: counts.REJECTED },
+              { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
+              { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
+              { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
             ].map((tab) => {
               const isActive = filterStatus === tab.key;
               return (
@@ -414,7 +371,7 @@ export default function ReceivedApplications() {
                   onClick={() => setFilterStatus(tab.key)}
                 >
                   <span>{tab.label}</span>
-                  <span className="figma-tab-count">
+                  <span style={{ opacity: isActive ? 0.75 : 0.6, fontSize: '12px' }}>
                     {tab.count}
                   </span>
                 </button>
@@ -422,8 +379,8 @@ export default function ReceivedApplications() {
             })}
           </div>
 
-          <div className="d-flex align-items-center gap-2">
-            <div className="figma-search-box flex-grow-1" style={{ minWidth: '220px', maxWidth: '300px' }}>
+          <div className="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+            <div className="figma-search-box" style={{ minWidth: '220px', maxWidth: '300px' }}>
               <FaSearch size={13} className="text-muted flex-shrink-0" />
               <input
                 type="text"
@@ -433,10 +390,26 @@ export default function ReceivedApplications() {
                 onChange={(e) => setSearchKeyword(e.target.value)}
               />
             </div>
+
+            {uniqueJobs.length > 0 && (
+              <select
+                className="form-select form-select-sm"
+                style={{ width: '220px', height: '38px', borderRadius: '10px', fontSize: '13px' }}
+                value={selectedJob}
+                onChange={(e) => setSelectedJob(e.target.value)}
+              >
+                <option value="ALL">Tất cả vị trí ({uniqueJobs.length})</option>
+                {uniqueJobs.map((title) => (
+                  <option key={title} value={title}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
-        {/* Content Body: Split Pane 2 cột chuẩn Figma Site */}
+        {/* Content Body: Danh sách ứng viên (trái) + Form chi tiết (phải) */}
         {loading ? (
           <div className="text-center py-5">
             <Spinner size="lg" className="my-4 text-primary" />
@@ -459,362 +432,440 @@ export default function ReceivedApplications() {
                     setSearchKeyword('');
                   }}
                 >
-                  <FaUndo size={11} className="me-1.5" />
-                  <span>Đặt lại bộ lọc</span>
+                  Đặt lại bộ lọc
                 </button>
               </div>
             )}
           </div>
         ) : (
-          <div className="figma-split-pane">
-            {/* Cột trái (Master List): Danh sách ứng viên */}
-            <div className={`figma-master-list ${showMobileDetail ? 'd-none d-lg-flex' : 'd-flex'}`}>
-              <div className="figma-master-header">
-                <span className="small fw-bold text-dark">{filtered.length} ứng viên</span>
-                <span className="small text-muted" style={{ fontSize: '12px' }}>
-                  Mới nhất
-                </span>
-              </div>
-
-              <div className="overflow-y-auto" style={{ maxHeight: '720px' }}>
-                {filtered.map((app) => {
-                  const candidate = app.candidate || {};
-                  const isSelected = selectedApp?.id === app.id;
-                  const initials = getInitials(candidate.fullName);
-                  const avatarTheme = getAvatarTheme(app.id);
-
-                  let statusText = 'Mới';
-                  let pillClass = 'figma-pill-blue';
-                  if (app.status === 'VIEWED') {
-                    statusText = 'Đã xem';
-                    pillClass = 'figma-pill-gray';
-                  } else if (app.status === 'ACCEPTED') {
-                    statusText = 'Phỏng vấn';
-                    pillClass = 'figma-pill-green';
-                  } else if (app.status === 'REJECTED') {
-                    statusText = 'Đã loại';
-                    pillClass = 'figma-pill-red';
-                  }
-
-                  return (
-                    <div
-                      key={app.id}
-                      className={`figma-applicant-item ${isSelected ? 'is-selected' : ''}`}
-                      onClick={() => handleSelectCandidate(app)}
-                      role="button"
-                      tabIndex={0}
-                    >
-                      <div
-                        className="figma-avatar-circle"
-                        style={{
-                          background: avatarTheme.bg,
-                          color: avatarTheme.color,
-                        }}
-                      >
-                        {initials}
-                      </div>
-
-                      <div className="min-w-0 flex-grow-1">
-                        <div className="d-flex align-items-start justify-content-between gap-2">
-                          <strong className="text-dark text-truncate" style={{ fontSize: '13.5px' }}>
-                            {candidate.fullName || 'Ứng viên'}
-                          </strong>
-                          <span className="text-muted flex-shrink-0" style={{ fontSize: '11px' }}>
-                            {formatShortDate(app.appliedAt)}
-                          </span>
-                        </div>
-
-                        <p className="text-muted text-truncate mb-1 mt-0.5" style={{ fontSize: '13px', color: '#475569' }}>
-                          {app.jobTitle}
-                        </p>
-
-                        <div className="d-flex align-items-center justify-content-between gap-2 mt-2">
-                          <span className="text-muted text-truncate" style={{ fontSize: '11.5px' }}>
-                            {app.experience || '4 năm kinh nghiệm'} · {candidate.location || 'Hà Nội'}
-                          </span>
-                          <span className={`figma-pill ${pillClass} flex-shrink-0`}>
-                            {statusText}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          <div className="figma-candidates-vertical-list">
+            <div className="d-flex justify-content-between align-items-center px-1 pb-1 mb-1 border-bottom">
+              <span className="small text-muted fw-bold">{filtered.length} ứng viên trong danh sách</span>
+              <span className="small text-muted" style={{ fontSize: '12px' }}>
+                Nhấn vào từng thanh để xem hoặc thu gọn trang mini chi tiết
+              </span>
             </div>
 
-            {/* Cột phải (Detail Pane): Chi tiết ứng viên đang chọn */}
-            {selectedApp ? (
-              <div className={`figma-detail-pane ${showMobileDetail ? 'd-flex' : 'd-none d-lg-flex'}`}>
-                {/* Toolbar chi tiết */}
-                <div className="figma-detail-toolbar">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-light d-lg-none d-inline-flex align-items-center gap-1.5"
-                    onClick={() => setShowMobileDetail(false)}
-                    style={{ borderRadius: '8px', fontSize: '12.5px' }}
+            {filtered.map((app) => {
+              const candidate = app.candidate || {};
+              const isExpanded = expandedIds.includes(app.id);
+              const initials = getInitials(candidate.fullName);
+              const avatarTheme = getAvatarTheme(app.id);
+
+              let statusText = 'Chưa xem';
+              let pillClass = 'figma-pill-pending';
+              if (app.status === 'ACCEPTED') {
+                statusText = 'Phù hợp';
+                pillClass = 'figma-pill-accepted';
+              } else if (app.status === 'REJECTED') {
+                statusText = 'Không phù hợp';
+                pillClass = 'figma-pill-rejected';
+              }
+
+              const appNote = candidateNotes[app.id] || '';
+
+              return (
+                <div
+                  key={app.id}
+                  className={`figma-candidate-card-vertical ${isExpanded ? 'is-expanded' : ''}`}
+                >
+                  {/* Thanh ứng viên nằm ngang (Header Bar tóm tắt: Tên ngành apply, Mail, SĐT, Xem CV, Chi tiết) */}
+                  <div
+                    className="figma-candidate-summary-bar"
+                    onClick={() => toggleExpand(app.id)}
+                    role="button"
+                    tabIndex={0}
                   >
-                    <span>‹ Danh sách</span>
-                  </button>
-
-                  <div className="d-flex align-items-center gap-2 ms-auto flex-wrap">
-                    <a
-                      href={`mailto:${selectedApp.candidate?.email || ''}`}
-                      className="figma-btn-white"
-                      style={{ padding: '6px 14px', fontSize: '13px' }}
-                    >
-                      <FaEnvelope size={12} className="text-secondary" />
-                      <span>Nhắn tin</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      className="figma-btn-primary"
-                      style={{ padding: '6px 16px', fontSize: '13px' }}
-                      onClick={() => handleOpenInterviewModal(selectedApp)}
-                    >
-                      <FaCalendarAlt size={12} />
-                      <span>Chuyển phỏng vấn</span>
-                    </button>
-
-                    <div className="dropdown">
-                      <button
-                        className="btn btn-sm btn-outline-secondary border d-inline-flex align-items-center justify-content-center"
-                        type="button"
-                        data-bs-toggle="dropdown"
-                        style={{ width: '36px', height: '36px', borderRadius: '10px' }}
-                        title="Đổi trạng thái hồ sơ"
-                      >
-                        <FaEllipsisH size={13} />
-                      </button>
-                      <ul className="dropdown-menu dropdown-menu-end shadow-sm" style={{ fontSize: '13px', borderRadius: '10px' }}>
-                        <li>
-                          <button
-                            className="dropdown-item py-2 text-success fw-semibold"
-                            onClick={() => handleUpdateStatus(selectedApp.id, 'ACCEPTED', 'Phù hợp')}
-                          >
-                            ✓ Duyệt hồ sơ (Phù hợp)
-                          </button>
-                        </li>
-                        <li>
-                          <button
-                            className="dropdown-item py-2 text-primary"
-                            onClick={() => handleUpdateStatus(selectedApp.id, 'VIEWED', 'Đang xem xét')}
-                          >
-                            👁 Đánh dấu Đang xem xét
-                          </button>
-                        </li>
-                        <li><hr className="dropdown-divider my-1" /></li>
-                        <li>
-                          <button
-                            className="dropdown-item py-2 text-danger"
-                            onClick={() => handleUpdateStatus(selectedApp.id, 'REJECTED', 'Không phù hợp')}
-                          >
-                            ✕ Từ chối (Không phù hợp)
-                          </button>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Body chi tiết cuộn độc lập */}
-                <div className="figma-detail-scroll flex-grow-1">
-                  {/* Khối Header ứng viên */}
-                  <div className="d-flex flex-column flex-sm-row gap-4 align-items-sm-start pb-4 border-bottom">
-                    <div
-                      className="figma-detail-avatar"
-                      style={{
-                        background: getAvatarTheme(selectedApp.id).bg,
-                        color: getAvatarTheme(selectedApp.id).color,
-                      }}
-                    >
-                      {getInitials(selectedApp.candidate?.fullName)}
+                    {/* 1. Tên ngành apply & Tên ứng viên */}
+                    <div className="figma-col-job min-w-0">
+                      <div className="figma-job-badge-label">VỊ TRÍ ỨNG TUYỂN</div>
+                      <h2 className="figma-job-apply-title text-truncate text-dark mb-1">
+                        {app.jobTitle}
+                      </h2>
+                      <div className="figma-candidate-name-sub">
+                        Ứng viên: <strong className="text-dark fw-bold">{candidate.fullName || 'Chưa cung cấp'}</strong>
+                      </div>
                     </div>
 
-                    <div className="min-w-0 flex-grow-1">
-                      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3">
-                        <div>
-                          <div className="d-flex align-items-center gap-2 flex-wrap">
-                            <h2 className="h4 fw-bold mb-0 text-dark" style={{ letterSpacing: '-0.02em' }}>
-                              {selectedApp.candidate?.fullName || 'Ứng viên'}
-                            </h2>
-                            <span className="figma-match-score">
-                              {selectedApp.aiScore || 92}% phù hợp
-                            </span>
-                          </div>
-                          <p className="text-secondary fw-medium mt-1 mb-0" style={{ fontSize: '14.5px' }}>
-                            {selectedApp.jobTitle}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          className="figma-btn-white"
-                          onClick={() =>
-                            handleOpenCv(
-                              selectedApp.cvUrl || selectedApp.cvPath,
-                              selectedApp.candidate?.fullName,
-                              selectedApp.jobTitle
-                            )
-                          }
-                          style={{ padding: '7px 16px', fontSize: '13px' }}
+                    {/* 2. Mail (Email) */}
+                    <div className="figma-col-contact-item d-none d-md-flex">
+                      <span className="figma-contact-label">EMAIL ỨNG VIÊN</span>
+                      <div className="d-flex align-items-center gap-2">
+                        <FaEnvelope className="text-secondary opacity-75 flex-shrink-0 me-1" size={15} />
+                        <a
+                          href={`mailto:${candidate.email || ''}`}
+                          className="figma-contact-value text-truncate"
+                          style={{ maxWidth: '220px' }}
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <FaFilePdf size={13} className="text-danger" />
-                          <span>Xem CV</span>
-                        </button>
+                          <strong className="text-dark fw-semibold">{candidate.email || 'Chưa có email'}</strong>
+                        </a>
                       </div>
+                    </div>
 
-                      <div className="d-flex align-items-center gap-3 gap-sm-4 text-muted mt-3 flex-wrap" style={{ fontSize: '13px' }}>
-                        <span className="d-inline-flex align-items-center gap-1.5">
-                          <FaMapMarkerAlt size={12} className="text-secondary opacity-75" />
-                          {selectedApp.candidate?.location || 'Hà Nội'}
-                        </span>
-                        <span className="d-inline-flex align-items-center gap-1.5">
-                          <FaBriefcase size={12} className="text-secondary opacity-75" />
-                          {selectedApp.experience || '5 năm kinh nghiệm'}
-                        </span>
-                        <span className="d-inline-flex align-items-center gap-1.5">
-                          <FaClock size={12} className="text-secondary opacity-75" />
-                          Ứng tuyển {formatShortDate(selectedApp.appliedAt)}
-                        </span>
+                    {/* 3. Số điện thoại */}
+                    <div className="figma-col-contact-item d-none d-lg-flex">
+                      <span className="figma-contact-label">SỐ ĐIỆN THOẠI</span>
+                      <div className="d-flex align-items-center gap-2">
+                        <FaPhone className="text-secondary opacity-75 flex-shrink-0 me-1" size={14} />
+                        <a
+                          href={`tel:${candidate.phone || ''}`}
+                          className="figma-contact-value"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <strong className="text-dark fw-bold">{candidate.phone || 'Chưa có SĐT'}</strong>
+                        </a>
                       </div>
+                    </div>
+
+                    {/* 4. Xem CV & Chi tiết */}
+                    <div
+                      className="d-flex align-items-center gap-3 flex-shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        className="figma-btn-view-cv"
+                        onClick={() =>
+                          handleOpenCv(
+                            candidate.cvUrl || app.cvUrl,
+                            candidate.fullName,
+                            app.jobTitle
+                          )
+                        }
+                      >
+                        <FaFilePdf className="text-danger flex-shrink-0 me-1.5" size={15} />
+                        <span>Xem CV</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`figma-btn-expand ${isExpanded ? 'is-active' : ''}`}
+                        onClick={() => toggleExpand(app.id)}
+                      >
+                        <span className="me-1">{isExpanded ? 'Thu gọn' : 'Chi tiết'}</span>
+                        {isExpanded ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
+                      </button>
                     </div>
                   </div>
 
-                  {/* Lưới 2 cột nội dung chi tiết */}
-                  <div className="row g-4 pt-4">
-                    {/* Cột trái (1.5fr): Tóm tắt, Kỹ năng, Kinh nghiệm */}
-                    <div className="col-12 col-xl-7">
-                      <div className="mb-4">
-                        <h3 className="section-title">Tóm tắt hồ sơ</h3>
-                        <p className="text-secondary mb-0" style={{ fontSize: '14px', lineHeight: '1.65' }}>
-                          {selectedApp.aiReview?.summary || selectedApp.coverLetter ||
-                            `${selectedApp.candidate?.fullName || 'Ứng viên'} có kinh nghiệm chuyên sâu trong lĩnh vực ${selectedApp.jobTitle}. Đã tham gia triển khai thành công nhiều dự án quy mô, khả năng phối hợp làm việc nhóm và giải quyết vấn đề độc lập tốt.`}
-                        </p>
-                      </div>
+                  {/* TRANG MINI BÊN TRONG CỦA ỨNG VIÊN (Chứa toàn bộ chi tiết còn lại) */}
+                  {isExpanded && (
+                    <div className="figma-candidate-mini-page">
+                      {/* 1. Header Trang Mini: Avatar, Điểm AI, Trạng thái, Toolbar */}
+                      <div className="figma-mini-toolbar">
+                        <div className="d-flex align-items-center gap-3 flex-wrap">
+                          <div
+                            className="figma-avatar"
+                            style={{
+                              width: '46px',
+                              height: '46px',
+                              fontSize: '16px',
+                              borderRadius: '12px',
+                              background: avatarTheme.bg,
+                              color: avatarTheme.color,
+                            }}
+                          >
+                            {initials}
+                          </div>
 
-                      <div className="mb-4">
-                        <h3 className="section-title">Kỹ năng nổi bật</h3>
-                        <div className="d-flex flex-wrap gap-2 mt-2">
-                          {(selectedApp.aiReview?.strengths?.length > 0
-                            ? selectedApp.aiReview.strengths
-                            : ['Figma', 'Design System', 'UX Research', 'ReactJS', 'Spring Boot', 'RESTful API']
-                          ).map((skill, idx) => (
-                            <span key={idx} className="figma-skill-chip">
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mb-3">
-                        <h3 className="section-title">Kinh nghiệm gần nhất</h3>
-                        <div className="figma-exp-card mt-3">
-                          <div className="d-flex justify-content-between align-items-start gap-2 flex-wrap">
-                            <div>
-                              <strong className="text-dark" style={{ fontSize: '14px' }}>
-                                {selectedApp.jobTitle}
-                              </strong>
-                              <p className="mb-0 fw-semibold" style={{ fontSize: '13.5px', color: '#2557d6' }}>
-                                Nexa Technologies & Global Solutions
-                              </p>
+                          <div>
+                            <div className="d-flex align-items-center gap-3 flex-wrap">
+                              <h2 className="h5 fw-bold mb-0 text-dark" style={{ fontSize: '18px', letterSpacing: '-0.02em' }}>
+                                <strong className="text-dark">{candidate.fullName || 'Ứng viên'}</strong>
+                              </h2>
+                              {app.aiScore && (
+                                <div className={`figma-match-score-badge ms-1 ${app.aiScore >= 80 ? 'is-high' : ''}`}>
+                                  <span className="figma-match-score-dot me-1" />
+                                  <strong className="figma-match-score-val me-1">{app.aiScore}%</strong>
+                                  <span className="figma-match-score-text">phù hợp</span>
+                                </div>
+                              )}
+                              <span className={`figma-status-pill ${pillClass}`}>
+                                {statusText}
+                              </span>
                             </div>
-                            <span className="small text-muted" style={{ fontSize: '12px' }}>
-                              2022 – Hiện tại
+
+                            <div className="d-flex align-items-center gap-2 mt-1 text-secondary" style={{ fontSize: '13px' }}>
+                              <span>Mã hồ sơ: <strong className="text-dark">#{app.id}</strong></span>
+                              <span>•</span>
+                              <span className="d-inline-flex align-items-center">
+                                <FaMapMarkerAlt size={12} className="opacity-75 me-1.5" />
+                                Hà Nội
+                              </span>
+                              <span>•</span>
+                              <span className="d-inline-flex align-items-center">
+                                <FaClock size={12} className="opacity-75 me-1.5" />
+                                Nộp ngày: <strong className="text-dark ms-1">{formatShortDate(app.appliedAt)}</strong>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-3 flex-wrap">
+                          <div className="d-flex align-items-center gap-2">
+                            <span className="small text-muted fw-bold" style={{ fontSize: '13px' }}>
+                              Đổi trạng thái:
                             </span>
+                            <div className="figma-segmented-control" role="group">
+                              <button
+                                type="button"
+                                className={`figma-segmented-btn ${
+                                  app.status === 'PENDING' || app.status === 'VIEWED' || !app.status
+                                    ? 'is-active-pending'
+                                    : ''
+                                }`}
+                                onClick={() => handleUpdateStatus(app.id, 'PENDING', 'Chưa xem')}
+                              >
+                                Chưa xem
+                              </button>
+                              <button
+                                type="button"
+                                className={`figma-segmented-btn ${
+                                  app.status === 'ACCEPTED' ? 'is-active-accepted' : ''
+                                }`}
+                                onClick={() => handleUpdateStatus(app.id, 'ACCEPTED', 'Phù hợp')}
+                              >
+                                Phù hợp
+                              </button>
+                              <button
+                                type="button"
+                                className={`figma-segmented-btn ${
+                                  app.status === 'REJECTED' ? 'is-active-rejected' : ''
+                                }`}
+                                onClick={() => handleUpdateStatus(app.id, 'REJECTED', 'Không phù hợp')}
+                              >
+                                Không phù hợp
+                              </button>
+                            </div>
                           </div>
-                          <p className="text-muted mt-2 mb-0" style={{ fontSize: '13.5px', lineHeight: '1.6' }}>
-                            Phụ trách thiết kế và phát triển tính năng cho nền tảng quản trị doanh nghiệp, tối ưu hóa quy trình làm việc và cải thiện 28% hiệu suất vận hành hệ thống.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
 
-                    {/* Cột phải (1fr): Thông tin nhanh, Liên hệ, Ghi chú nội bộ */}
-                    <div className="col-12 col-xl-5">
-                      {/* Box 1: Thông tin nhanh */}
-                      <div className="figma-side-box figma-side-box-gray mb-3">
-                        <h3 className="section-title mb-3">Thông tin nhanh</h3>
-                        <div className="d-flex flex-column gap-3 text-secondary" style={{ fontSize: '13.5px' }}>
-                          <div>
-                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Mức lương mong muốn</span>
-                            <strong className="text-dark" style={{ fontSize: '14px' }}>25 – 30 triệu</strong>
-                          </div>
-                          <div>
-                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Học vấn</span>
-                            <strong className="text-dark" style={{ fontSize: '14px' }}>ĐH FPT · Kỹ thuật Phần mềm</strong>
-                          </div>
-                          <div>
-                            <span className="text-muted small d-block" style={{ fontSize: '12px' }}>Có thể bắt đầu</span>
-                            <strong className="text-dark" style={{ fontSize: '14px' }}>Sau 30 ngày (hoặc sẵn sàng ngay)</strong>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Box 2: Liên hệ */}
-                      <div className="figma-side-box bg-white mb-3">
-                        <h3 className="section-title mb-3">Liên hệ trực tiếp</h3>
-                        <div className="d-flex flex-column gap-3" style={{ fontSize: '13.5px' }}>
-                          <div className="d-flex align-items-center gap-2.5">
-                            <FaEnvelope className="text-secondary opacity-75 flex-shrink-0" size={14} />
-                            <a
-                              href={`mailto:${selectedApp.candidate?.email || ''}`}
-                              className="text-dark fw-bold text-decoration-none text-truncate"
-                            >
-                              {selectedApp.candidate?.email || 'minh.anh@email.com'}
-                            </a>
-                          </div>
-                          <div className="d-flex align-items-center gap-2.5">
-                            <FaPhone className="text-secondary opacity-75 flex-shrink-0" size={14} />
-                            <a
-                              href={`tel:${selectedApp.candidate?.phone || ''}`}
-                              className="text-dark fw-bold text-decoration-none"
-                            >
-                              {selectedApp.candidate?.phone || '090 123 4567'}
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Box 3: Ghi chú nội bộ */}
-                      <div className="figma-side-box bg-white">
-                        <h3 className="section-title mb-2">Ghi chú nội bộ</h3>
-                        <textarea
-                          className="form-control border p-2.5 text-dark"
-                          style={{ fontSize: '13px', resize: 'none', borderRadius: '10px', minHeight: '80px' }}
-                          rows={3}
-                          placeholder="Thêm nhận xét cho đội tuyển dụng..."
-                          value={candidateNotes[selectedApp.id] || ''}
-                          onChange={(e) =>
-                            setCandidateNotes({
-                              ...candidateNotes,
-                              [selectedApp.id]: e.target.value,
-                            })
-                          }
-                        />
-                        <div className="d-flex justify-content-end mt-2">
                           <button
                             type="button"
-                            className="btn btn-link p-0 text-decoration-none fw-bold"
-                            style={{ color: '#2557d6', fontSize: '12.5px' }}
-                            onClick={() => handleSaveNote(selectedApp.id)}
-                            disabled={savingNoteId === selectedApp.id}
+                            className="figma-btn-primary py-2 px-3.5"
+                            style={{ fontSize: '13px' }}
+                            onClick={() => handleOpenInterviewModal(app)}
                           >
-                            {savingNoteId === selectedApp.id ? 'Đang lưu...' : 'Lưu ghi chú'}
+                            <FaCalendarAlt size={13} className="me-2" /> Chuyển phỏng vấn
+                          </button>
+
+                          <button
+                            type="button"
+                            className="figma-btn-white py-2 px-3"
+                            style={{ fontSize: '13px' }}
+                            onClick={() => toggleExpand(app.id)}
+                            title="Thu gọn trang chi tiết này"
+                          >
+                            <FaChevronUp size={12} className="me-1.5" /> Thu gọn
                           </button>
                         </div>
                       </div>
+
+                      {/* 2. Mini Page Two-Column Content */}
+                      <div className="row g-4">
+                        {/* Cột trái: Tóm tắt & Kỹ năng & Lưu ý */}
+                        <div className="col-12 col-xl-7">
+                          {/* Tóm tắt hồ sơ */}
+                          <div className="figma-section-card mb-3">
+                            <div className="d-flex align-items-center justify-content-between mb-2">
+                              <h2 className="figma-section-title mb-0">Tóm tắt hồ sơ ứng viên</h2>
+                              <span className="figma-section-badge">Giới thiệu</span>
+                            </div>
+                            <p className="figma-summary-text mb-0">
+                              {app.coverLetter ||
+                                app.aiReview?.summary ||
+                                'Ứng viên sở hữu nền tảng kiến thức vững chắc và các kỹ năng chuyên môn phù hợp cao với yêu cầu vị trí công việc.'}
+                            </p>
+                          </div>
+
+                          {/* Kỹ năng & Điểm nổi bật */}
+                          <div className="figma-section-card mb-3">
+                            <div className="d-flex align-items-center justify-content-between mb-3">
+                              <h2 className="figma-section-title mb-0">Kỹ năng & Điểm nổi bật</h2>
+                              <span className="figma-section-badge">Đánh giá CV</span>
+                            </div>
+                            <div className="d-flex flex-column gap-2.5">
+                              {(app.aiReview?.strengths?.length > 0
+                                ? app.aiReview.strengths
+                                : ['Có nền tảng chuyên môn vững vàng', 'Thành thạo các công cụ và quy trình làm việc']
+                              ).map((str, idx) => (
+                                <div key={idx} className="figma-strength-row">
+                                  <FaCheckCircle className="figma-check-icon flex-shrink-0 me-2.5" size={16} />
+                                  <span className="figma-strength-text">{str}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Điểm cần lưu ý */}
+                          {app.aiReview?.weaknesses?.length > 0 && (
+                            <div className="figma-notice-card mb-3">
+                              <div className="d-flex align-items-center gap-2 mb-2">
+                                <span className="badge bg-warning text-dark px-2 py-0.5" style={{ fontSize: '11px' }}>
+                                  Lưu ý
+                                </span>
+                                <h2 className="figma-section-title mb-0" style={{ color: '#b45309' }}>
+                                  Điểm cần phỏng vấn & trao đổi thêm
+                                </h2>
+                              </div>
+                              <ul className="figma-notice-list mb-0">
+                                {app.aiReview.weaknesses.map((w, idx) => (
+                                  <li key={idx}>{w}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Nút Chấm điểm AI nếu chưa có */}
+                          {!app.aiReview && (
+                            <div className="p-3 rounded-3 border bg-white d-flex align-items-center justify-content-between">
+                              <span className="small text-muted">Chưa chạy phân tích AI cho ứng viên này.</span>
+                              <button
+                                type="button"
+                                className="figma-btn-primary py-1 px-3"
+                                style={{ fontSize: '12px' }}
+                                onClick={() => handleAiReview(app.id)}
+                                disabled={reviewingId === app.id}
+                              >
+                                {reviewingId === app.id ? <Spinner size="sm" /> : 'Chấm điểm AI'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Cột phải: Thông tin nhanh & Liên hệ & Ghi chú */}
+                        <div className="col-12 col-xl-5">
+                          {/* Box 1: Thông tin nhanh */}
+                          <div className="figma-info-box mb-3 bg-white">
+                            <h3 className="figma-box-heading">Thông tin hồ sơ</h3>
+                            <dl className="figma-info-field mb-0">
+                              <div>
+                                <dt>Vị trí ứng tuyển</dt>
+                                <dd className="d-flex align-items-center">
+                                  <FaBriefcase size={13} className="text-muted flex-shrink-0 me-2" />
+                                  <strong className="text-dark">{app.jobTitle}</strong>
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Mã hồ sơ & Địa điểm</dt>
+                                <dd>#{app.id} • Hà Nội</dd>
+                              </div>
+                              <div>
+                                <dt>Thời gian nộp đơn</dt>
+                                <dd><strong className="text-dark">{formatShortDate(app.appliedAt)}</strong></dd>
+                              </div>
+                              <div>
+                                <dt>Trạng thái xét duyệt</dt>
+                                <dd>
+                                  <span className={`figma-status-pill ${pillClass}`}>
+                                    {statusText}
+                                  </span>
+                                </dd>
+                              </div>
+                            </dl>
+                          </div>
+
+                          {/* Box 2: Liên hệ trực tiếp */}
+                          <div className="figma-info-box mb-3 bg-white">
+                            <h3 className="figma-box-heading">Liên hệ trực tiếp</h3>
+                            <div className="d-flex flex-column gap-3 text-secondary" style={{ fontSize: '14px' }}>
+                              <div className="d-flex align-items-center gap-3">
+                                <div
+                                  className="d-flex align-items-center justify-content-center rounded-circle bg-light border flex-shrink-0"
+                                  style={{ width: '36px', height: '36px' }}
+                                >
+                                  <FaEnvelope size={15} className="text-secondary opacity-75" />
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px', marginBottom: '2px' }}>
+                                    Email ứng viên
+                                  </span>
+                                  <a
+                                    href={`mailto:${candidate.email || ''}`}
+                                    className="text-break fw-bold text-dark text-decoration-none"
+                                  >
+                                    {candidate.email || 'Chưa cung cấp'}
+                                  </a>
+                                </div>
+                              </div>
+
+                              <div className="d-flex align-items-center gap-3">
+                                <div
+                                  className="d-flex align-items-center justify-content-center rounded-circle bg-light border flex-shrink-0"
+                                  style={{ width: '36px', height: '36px' }}
+                                >
+                                  <FaPhone size={14} className="text-secondary opacity-75" />
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="text-muted small d-block" style={{ fontSize: '11.5px', marginBottom: '2px' }}>
+                                    Số điện thoại
+                                  </span>
+                                  <a
+                                    href={`tel:${candidate.phone || ''}`}
+                                    className="fw-bold text-dark text-decoration-none"
+                                  >
+                                    {candidate.phone || 'Chưa cung cấp'}
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Box 3: Ghi chú nội bộ */}
+                          <div className="figma-info-box bg-white">
+                            <div className="d-flex align-items-center justify-content-between mb-2">
+                              <h3 className="figma-box-heading mb-0">Ghi chú nội bộ</h3>
+                              <span className="badge bg-light text-secondary border px-2 py-0.5" style={{ fontSize: '11px' }}>
+                                Lưu trên máy chủ
+                              </span>
+                            </div>
+                            <textarea
+                              className="form-control border p-2.5 text-dark"
+                              style={{ fontSize: '13.5px', resize: 'none', borderRadius: '8px', lineHeight: '1.5' }}
+                              rows={3}
+                              placeholder="Thêm nhận xét, ghi chú nội bộ cho ứng viên này..."
+                              value={appNote}
+                              onChange={(e) =>
+                                setCandidateNotes({
+                                  ...candidateNotes,
+                                  [app.id]: e.target.value,
+                                })
+                              }
+                            />
+                            <div className="d-flex justify-content-between align-items-center mt-2.5 pt-2 border-top">
+                              <span className="text-muted" style={{ fontSize: '12px' }}>
+                                Tự động đồng bộ backend
+                              </span>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-dark fw-bold px-3 py-1"
+                                style={{ fontSize: '12.5px', borderRadius: '6px' }}
+                                onClick={() => handleSaveNote(app.id)}
+                                disabled={savingNoteId === app.id}
+                              >
+                                {savingNoteId === app.id ? (
+                                  <>
+                                    <Spinner size="sm" className="me-1.5" />
+                                    <span>Đang lưu...</span>
+                                  </>
+                                ) : (
+                                  'Lưu ghi chú'
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
-              </div>
-            ) : null}
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Modal xem CV trực tuyến */}
+      {/* Modal xem CV trực tuyến tiện lợi */}
       <Modal
         show={cvModal.show}
         onHide={() => setCvModal({ ...cvModal, show: false })}
@@ -864,7 +915,7 @@ export default function ReceivedApplications() {
         </Modal.Footer>
       </Modal>
 
-      {/* Modal Lên lịch phỏng vấn */}
+      {/* Modal Lên lịch phỏng vấn & Gửi phản hồi trực tiếp cho ứng viên */}
       <Modal
         show={interviewModal.show}
         onHide={() => setInterviewModal({ ...interviewModal, show: false })}
@@ -872,80 +923,94 @@ export default function ReceivedApplications() {
       >
         <form onSubmit={handleSendInterview}>
           <Modal.Header closeButton>
-            <Modal.Title className="h6 fw-bold mb-0 text-dark">
-              Lên lịch phỏng vấn: {interviewModal.app?.candidate?.fullName}
+            <Modal.Title className="h6 fw-bold mb-0">
+              Mời phỏng vấn: {interviewModal.app?.candidate?.fullName || 'Ứng viên'}
             </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
-            <div className="mb-3">
-              <label className="form-label small fw-semibold text-muted">Hình thức phỏng vấn</label>
-              <div className="d-flex gap-3">
-                <label className="d-flex align-items-center gap-1.5 small cursor-pointer">
-                  <input
-                    type="radio"
-                    name="type"
-                    value="ONLINE"
-                    checked={interviewModal.type === 'ONLINE'}
-                    onChange={(e) => setInterviewModal({ ...interviewModal, type: e.target.value })}
-                  />
-                  <span>Trực tuyến (Google Meet / Zoom)</span>
-                </label>
-                <label className="d-flex align-items-center gap-1.5 small cursor-pointer">
-                  <input
-                    type="radio"
-                    name="type"
-                    value="OFFLINE"
-                    checked={interviewModal.type === 'OFFLINE'}
-                    onChange={(e) => setInterviewModal({ ...interviewModal, type: e.target.value })}
-                  />
-                  <span>Tại văn phòng</span>
-                </label>
-              </div>
+          <Modal.Body className="small">
+            <div className="mb-2 text-muted">
+              Vị trí tuyển dụng: <strong className="text-dark">{interviewModal.app?.jobTitle}</strong>
             </div>
 
             <div className="row g-2 mb-3">
               <div className="col-6">
-                <label className="form-label small fw-semibold text-muted">Ngày phỏng vấn</label>
+                <label className="form-label fw-semibold mb-1">Ngày phỏng vấn:</label>
                 <input
                   type="date"
                   className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
                   required
                   value={interviewModal.interviewDate}
-                  onChange={(e) => setInterviewModal({ ...interviewModal, interviewDate: e.target.value })}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, interviewDate: e.target.value })
+                  }
                 />
               </div>
               <div className="col-6">
-                <label className="form-label small fw-semibold text-muted">Giờ phỏng vấn</label>
+                <label className="form-label fw-semibold mb-1">Giờ phỏng vấn:</label>
                 <input
                   type="time"
                   className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
                   required
                   value={interviewModal.interviewTime}
-                  onChange={(e) => setInterviewModal({ ...interviewModal, interviewTime: e.target.value })}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, interviewTime: e.target.value })
+                  }
                 />
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold mb-1">Hình thức phỏng vấn:</label>
+              <div className="d-flex gap-3">
+                <label className="d-flex align-items-center gap-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="interviewType"
+                    checked={interviewModal.type === 'ONLINE'}
+                    onChange={() => setInterviewModal({ ...interviewModal, type: 'ONLINE' })}
+                  />
+                  <span>Online (Google Meet / Zoom)</span>
+                </label>
+                <label className="d-flex align-items-center gap-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="interviewType"
+                    checked={interviewModal.type === 'OFFLINE'}
+                    onChange={() => setInterviewModal({ ...interviewModal, type: 'OFFLINE' })}
+                  />
+                  <span>Trực tiếp tại văn phòng</span>
+                </label>
               </div>
             </div>
 
             {interviewModal.type === 'ONLINE' && (
               <div className="mb-3">
-                <label className="form-label small fw-semibold text-muted">Link phòng họp</label>
+                <label className="form-label fw-semibold mb-1">Đường link phòng họp trực tuyến:</label>
                 <input
                   type="url"
                   className="form-control form-control-sm"
-                  placeholder="https://meet.google.com/..."
+                  style={{ borderRadius: '6px' }}
+                  required
                   value={interviewModal.meetingLink}
-                  onChange={(e) => setInterviewModal({ ...interviewModal, meetingLink: e.target.value })}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, meetingLink: e.target.value })
+                  }
                 />
               </div>
             )}
 
             <div className="mb-2">
-              <label className="form-label small fw-semibold text-muted">Tin nhắn gửi ứng viên</label>
+              <label className="form-label fw-semibold mb-1">Lời nhắn gửi kèm ứng viên:</label>
               <textarea
-                className="form-control form-control-sm"
                 rows={3}
+                className="form-control form-control-sm"
+                style={{ borderRadius: '6px' }}
                 value={interviewModal.message}
-                onChange={(e) => setInterviewModal({ ...interviewModal, message: e.target.value })}
+                onChange={(e) =>
+                  setInterviewModal({ ...interviewModal, message: e.target.value })
+                }
               />
             </div>
           </Modal.Body>
@@ -961,11 +1026,19 @@ export default function ReceivedApplications() {
               type="submit"
               className="figma-btn-primary py-1 px-3"
             >
-              Gửi lời mời & Phê duyệt
+              <FaCheck size={11} className="me-1" /> Xác nhận duyệt & Gửi thư mời
             </button>
           </Modal.Footer>
         </form>
       </Modal>
+
+      {/* Modal chi tiết đánh giá tiêu chí */}
+      <AiReviewModal
+        show={!!selectedReview}
+        onHide={() => setSelectedReview(null)}
+        review={selectedReview}
+        candidateName={selectedReview?.candidateName}
+      />
     </div>
   );
 }
