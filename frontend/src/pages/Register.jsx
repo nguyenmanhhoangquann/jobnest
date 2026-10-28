@@ -374,9 +374,9 @@ export default function Register() {
                   )}
                 </div>
 
-                {/* Nhà tuyển dụng: Tên công ty & Điện thoại */}
-                {roleTab === 'EMPLOYER' && (
-                  <>
+                {/* Nhà tuyển dụng: Tên công ty & Điện thoại (Smooth Accordion Slide) */}
+                <div className={`split-employer-fields ${roleTab === 'EMPLOYER' ? 'is-open' : ''}`}>
+                  <div className="split-employer-fields-inner">
                     <div className="mb-3">
                       <label className="split-input-label">Tên công ty / Doanh nghiệp</label>
                       <div className="split-input-wrap">
@@ -387,7 +387,9 @@ export default function Register() {
                           type="text"
                           className="split-input"
                           placeholder="Tập đoàn Công nghệ FPT..."
-                          {...register('companyName', { required: 'Vui lòng nhập tên công ty' })}
+                          {...register('companyName', {
+                            required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
+                          })}
                         />
                       </div>
                     </div>
@@ -402,12 +404,14 @@ export default function Register() {
                           type="tel"
                           className="split-input"
                           placeholder="0912 345 678"
-                          {...register('phone', { required: 'Vui lòng nhập số điện thoại' })}
+                          {...register('phone', {
+                            required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
+                          })}
                         />
                       </div>
                     </div>
-                  </>
-                )}
+                  </div>
+                </div>
 
                 {/* Mật khẩu */}
                 <div className="mb-4">

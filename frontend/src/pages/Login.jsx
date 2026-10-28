@@ -26,6 +26,9 @@ import '../styles/split-auth.css';
 
 export default function Login() {
   const [roleTab, setRoleTab] = useState('CANDIDATE'); // CANDIDATE | EMPLOYER
+  const roleTabRef = React.useRef(roleTab);
+  roleTabRef.current = roleTab;
+
   const [identifier, setIdentifier] = useState(''); // Email hoặc tên đăng nhập
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -43,11 +46,12 @@ export default function Login() {
   const location = useLocation();
 
   const redirectUser = (u) => {
+    const currentRole = roleTabRef.current;
     if (location.state?.from) {
       navigate(location.state.from, { replace: true });
     } else if (u?.role === 'ADMIN') {
       navigate('/admin/dashboard', { replace: true });
-    } else if (u?.role === 'EMPLOYER' || roleTab === 'EMPLOYER') {
+    } else if (u?.role === 'EMPLOYER' || currentRole === 'EMPLOYER') {
       navigate('/employer/dashboard', { replace: true });
     } else {
       navigate('/', { replace: true });
@@ -88,7 +92,8 @@ export default function Login() {
     }
 
     try {
-      const loggedUser = await loginWithGoogle(profile, roleTab);
+      const currentRole = roleTabRef.current;
+      const loggedUser = await loginWithGoogle(profile, currentRole);
       showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
       redirectUser(loggedUser);
     } catch (err) {
@@ -96,8 +101,9 @@ export default function Login() {
     }
   };
 
-  // Khởi tạo nút Google Sign-In SDK chuẩn
+  // Khởi tạo nút Google Sign-In SDK chuẩn (Chỉ khởi tạo 1 lần - không wipe out DOM khi chuyển tab)
   useEffect(() => {
+    let timer;
     const initGoogle = () => {
       if (typeof window !== 'undefined' && window.google?.accounts?.id) {
         try {
@@ -108,8 +114,7 @@ export default function Login() {
           });
 
           const btnEl = document.getElementById('google-official-btn');
-          if (btnEl) {
-            btnEl.innerHTML = '';
+          if (btnEl && !btnEl.hasChildNodes()) {
             window.google.accounts.id.renderButton(btnEl, {
               theme: 'outline',
               size: 'large',
@@ -129,15 +134,17 @@ export default function Login() {
     if (window.google?.accounts?.id) {
       initGoogle();
     } else {
-      const timer = setInterval(() => {
+      timer = setInterval(() => {
         if (window.google?.accounts?.id) {
           initGoogle();
           clearInterval(timer);
         }
       }, 300);
-      return () => clearInterval(timer);
     }
-  }, [roleTab]);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, []);
 
   const handleGoogleLogin = () => {
     setErrorMsg('');
