@@ -2939,37 +2939,6 @@ export default function Companies() {
                         <img src="/images/bg-top-emp.svg" alt="" aria-hidden="true" />
                       </div>
 
-                      {/* Nút Quan tâm công ty góc trên phải */}
-                      <button
-                        type="button"
-                        className={`top-employer-follow-btn ${
-                          followedIds.some((id) => Number(id) === Number(comp.id))
-                            ? 'top-employer-follow-btn--active'
-                            : ''
-                        }`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleToggleFollowCard(comp.id, comp.name);
-                        }}
-                        title={
-                          followedIds.some((id) => Number(id) === Number(comp.id))
-                            ? 'Bỏ quan tâm công ty'
-                            : 'Quan tâm công ty này'
-                        }
-                      >
-                        {followedIds.some((id) => Number(id) === Number(comp.id)) ? (
-                          <FaBookmark size={11} />
-                        ) : (
-                          <FaRegBookmark size={11} />
-                        )}
-                        <span>
-                          {followedIds.some((id) => Number(id) === Number(comp.id))
-                            ? 'Đã quan tâm'
-                            : 'Quan tâm'}
-                        </span>
-                      </button>
-
                       {/* Fallback initials nếu ảnh logo bị lỗi */}
                       <div className="top-employer-img-wrap">
                         {resolveCompanyLogo(comp) ? (

@@ -262,25 +262,6 @@ export default function Navbar() {
   const [savedJobs, setSavedJobs] = useState([]);
   const [savedDrawerTab, setSavedDrawerTab] = useState('jobs');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [topBarHidden, setTopBarHidden] = useState(false);
-
-  useEffect(() => {
-    let lastScrollY = window.scrollY;
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      // Khi vuốt lên / cuộn trang xuống quá 70px và đang cuộn xuống -> trượt ẩn tầng 1
-      if (currentScrollY > 70 && currentScrollY > lastScrollY) {
-        setTopBarHidden(true);
-      } else if (currentScrollY < lastScrollY || currentScrollY < 30) {
-        // Khi cuộn ngược lên hoặc ở đầu trang -> trượt hiện lại tầng 1
-        setTopBarHidden(false);
-      }
-      lastScrollY = currentScrollY;
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
   const [savedCount, setSavedCount] = useState(() => {
     try {
       return jobApi.getSavedJobsList().length;
@@ -346,7 +327,7 @@ export default function Navbar() {
   return (
     <header className="jobnest-two-tier-header">
       {/* ==================== TẦNG 1: TOP ROW ==================== */}
-      <div className={`jobnest-header-top ${topBarHidden ? 'jobnest-header-top--hidden' : ''}`}>
+      <div className="jobnest-header-top">
         <div className="jobnest-header-top-inner">
           {/* Logo bên trái */}
           <Link to="/" className="d-flex align-items-center text-decoration-none">
