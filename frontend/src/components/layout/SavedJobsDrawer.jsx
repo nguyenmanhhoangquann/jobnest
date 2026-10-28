@@ -400,6 +400,7 @@ export default function SavedJobsDrawer({
           )}
         </div>
       </aside>
-    </>
+    </>,
+    document.body
   );
 }
