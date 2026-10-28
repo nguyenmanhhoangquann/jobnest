@@ -419,7 +419,7 @@ export default function Navbar() {
                   className={`jobnest-nav-item ${isActive ? 'active' : ''}`}
                 >
                   <span>{item.label}</span>
-                  {item.isHot && <span className="jobnest-hot-badge">HOT</span>}
+                  {item.isHot && <span className="jobnest-hot-badge-red">HOT</span>}
                 </NavLink>
               );
             })}
