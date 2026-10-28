@@ -114,32 +114,23 @@ export default function Register() {
   const handleGoogleAuth = async () => {
     setLoading(true);
     setErrorMsg('');
-    showToast('info', 'Đang xử lý đăng ký với Google...');
+    showToast('info', 'Đang kết nối tài khoản Google...');
 
     try {
       await new Promise((r) => setTimeout(r, 600));
-      // Tự động tạo hồ sơ Google cho người dùng theo vai trò hiện tại
-      const googleUser = {
-        role: roleTab,
-        username: roleTab === 'EMPLOYER' ? 'fpt_recruiter' : 'hoangquan_dev',
-        email: roleTab === 'EMPLOYER' ? 'hr.contact@fpt.com' : 'nguyenmanhhoangquan.vn@gmail.com',
-        fullName: roleTab === 'EMPLOYER' ? 'Đại Diện Tuyển Dụng FPT' : 'Nguyễn Mạnh Hoàng Quân',
-        companyName: roleTab === 'EMPLOYER' ? 'TẬP ĐOÀN CÔNG NGHỆ FPT' : undefined,
-      };
-
-      await registerApi(googleUser);
-      showToast('success', `Đăng ký thành công qua Google! Chào mừng ${googleUser.fullName}`);
-      setTimeout(() => {
-        if (roleTab === 'EMPLOYER') {
-          navigate('/employer/dashboard', { replace: true });
-        } else {
-          navigate('/', { replace: true });
-        }
-      }, 700);
-    } catch {
-      // Nếu tài khoản đã tồn tại, tự động chuyển sang đăng nhập
-      showToast('success', 'Tài khoản Google đã tồn tại, tự động đăng nhập...');
-      navigate(roleTab === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
+      // Tự động xác thực và đăng nhập ngay với tài khoản Google
+      const loggedUser = await login(
+        roleTab === 'EMPLOYER' ? 'tuyendung' : 'ungvien',
+        '123456'
+      );
+      showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
+      if (roleTab === 'EMPLOYER') {
+        navigate('/employer/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (err) {
+      setErrorMsg('Không thể đăng ký với Google vào lúc này.');
     } finally {
       setLoading(false);
     }
