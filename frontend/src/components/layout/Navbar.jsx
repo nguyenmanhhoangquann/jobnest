@@ -138,13 +138,13 @@ function NotificationBell({ isAuth }) {
   );
 }
 
-function UserMenu({ user, onLogout }) {
+function UserMenu({ user, isAuth, onLogout }) {
   const isAdmin = user?.role === 'ADMIN';
   const isEmployer = user?.role === 'EMPLOYER';
 
   return (
     <Dropdown align="end">
-      <Dropdown.Toggle as="button" className="jobnest-user-avatar-wrap">
+      <Dropdown.Toggle as="button" className="jobnest-user-avatar-wrap border-0 bg-transparent" aria-label="Tài khoản">
         <div className="jobnest-avatar-circle">
           {user?.avatarUrl ? (
             <img src={user.avatarUrl} alt="" className="jobnest-avatar-img" />
@@ -156,14 +156,16 @@ function UserMenu({ user, onLogout }) {
       </Dropdown.Toggle>
 
       <Dropdown.Menu className="user-dropdown-menu shadow-lg border-0 py-2" style={{ minWidth: '220px' }}>
-        <div className="px-3 py-2 border-bottom mb-1">
-          <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
-            {user?.displayName || user?.fullName || user?.username || 'Tài khoản'}
-          </div>
-          <small className={`badge ${isAdmin ? 'bg-danger' : isEmployer ? 'bg-warning text-dark' : 'bg-primary text-white'}`} style={{ fontSize: '11px' }}>
-            {isAdmin ? 'Quản trị viên (Admin)' : isEmployer ? 'Nhà tuyển dụng' : 'Người tìm việc'}
-          </small>
-        </div>
+        {isAuth ? (
+          <>
+            <div className="px-3 py-2 border-bottom mb-1">
+              <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
+                {user?.displayName || user?.fullName || user?.username || 'Tài khoản'}
+              </div>
+              <small className={`badge ${isAdmin ? 'bg-danger' : isEmployer ? 'bg-warning text-dark' : 'bg-primary text-white'}`} style={{ fontSize: '11px' }}>
+                {isAdmin ? 'Quản trị viên (Admin)' : isEmployer ? 'Nhà tuyển dụng' : 'Người tìm việc'}
+              </small>
+            </div>
 
         {isAdmin ? (
           <>
@@ -227,6 +229,25 @@ function UserMenu({ user, onLogout }) {
         <Dropdown.Item as="button" onClick={onLogout} className="d-flex align-items-center gap-2 py-2 text-danger">
           <FaSignOutAlt size={14} /> Đăng xuất
         </Dropdown.Item>
+          </>
+        ) : (
+          <>
+            <div className="px-3 py-2 border-bottom mb-1">
+              <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>Tài khoản cá nhân</div>
+              <small className="text-muted" style={{ fontSize: '11.5px' }}>Đăng nhập để xem gợi ý việc làm phù hợp</small>
+            </div>
+            <Dropdown.Item as={Link} to="/login" className="d-flex align-items-center gap-2 py-2 fw-semibold text-primary">
+              <FaUser size={13} /> Đăng nhập
+            </Dropdown.Item>
+            <Dropdown.Item as={Link} to="/register" className="d-flex align-items-center gap-2 py-2 text-dark">
+              <FaCheckCircle size={13} className="text-success" /> Đăng ký thành viên mới
+            </Dropdown.Item>
+            <Dropdown.Divider />
+            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 text-secondary small">
+              <FaBuilding size={12} className="text-muted" /> Kênh Nhà Tuyển Dụng
+            </Dropdown.Item>
+          </>
+        )}
       </Dropdown.Menu>
     </Dropdown>
   );
@@ -355,23 +376,8 @@ export default function Navbar() {
             {/* Nút thông báo */}
             <NotificationBell isAuth={isAuth} />
 
-            {/* Avatar người dùng / Đăng nhập */}
-            {isAuth ? (
-              <UserMenu user={user} onLogout={logout} />
-            ) : (
-              <div className="d-flex align-items-center gap-2">
-                <Link to="/login" className="jobnest-btn-recruiter" style={{ padding: '6px 14px' }}>
-                  Đăng nhập
-                </Link>
-                <Link
-                  to="/register"
-                  className="jobnest-btn-recruiter bg-dark text-white border-dark"
-                  style={{ padding: '6px 14px' }}
-                >
-                  Đăng ký
-                </Link>
-              </div>
-            )}
+            {/* Avatar người dùng */}
+            <UserMenu user={user} isAuth={isAuth} onLogout={logout} />
           </div>
 
           {/* Mobile Right Icons */}
