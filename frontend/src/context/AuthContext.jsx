@@ -89,8 +89,9 @@ export function useAuth() {
       isAuthenticated: false,
       isCandidate: false,
       isEmployer: false,
-      login: () => {},
-      register: () => {},
+      isAdmin: false,
+      login: async () => {},
+      register: async () => {},
       logout: () => {},
     };
   }

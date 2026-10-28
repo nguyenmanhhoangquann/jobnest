@@ -23,7 +23,7 @@ import '../styles/split-auth.css';
 export default function Register() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { register: registerApi } = useAuth();
+  const { register: registerApi, login } = useAuth();
 
   const initialRole =
     searchParams.get('role')?.toUpperCase() === 'EMPLOYER' ? 'EMPLOYER' : 'CANDIDATE';
