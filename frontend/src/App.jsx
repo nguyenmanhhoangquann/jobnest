@@ -66,14 +66,8 @@ export default function App() {
             <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
 
-          {/* Tuyến đường giao diện chính (Bắt buộc đăng nhập - Auth Wall) */}
-          <Route
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
+          {/* Tuyến đường giao diện chính (Mở tự do như các trang web bình thường) */}
+          <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/jobs" element={<JobList />} />
             <Route path="/jobs/search" element={<JobList />} />

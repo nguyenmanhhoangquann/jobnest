@@ -372,8 +372,32 @@ export default function Navbar() {
             {/* Nút thông báo */}
             <NotificationBell isAuth={isAuth} />
 
-            {/* Avatar người dùng */}
-            <UserMenu user={user} isAuth={isAuth} onLogout={logout} />
+            {/* Nút Đăng nhập / Đăng ký nếu chưa đăng nhập */}
+            {!isAuth ? (
+              <div className="d-flex align-items-center gap-2">
+                <Link
+                  to="/login"
+                  className="btn btn-sm btn-outline-secondary px-3 py-1.5 fw-semibold"
+                  style={{ borderRadius: '8px', fontSize: '13px' }}
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  className="btn btn-sm btn-brand px-3 py-1.5 fw-semibold text-white"
+                  style={{
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    background: '#ea580c',
+                    borderColor: '#ea580c',
+                  }}
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            ) : (
+              <UserMenu user={user} isAuth={isAuth} onLogout={logout} />
+            )}
           </div>
 
           {/* Mobile Right Icons */}

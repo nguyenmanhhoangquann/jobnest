@@ -446,49 +446,9 @@ export default function Login() {
             </div>
           )}
 
-          {/* FORM 1: NHẬP EMAIL/USERNAME & PASSWORD */}
+          {/* FORM 1: NHẬP EMAIL/USERNAME & PASSWORD (CHÍNH) */}
           {!verifyingOtp ? (
             <>
-              {/* Nút đăng nhập Google */}
-              <button
-                type="button"
-                className="split-google-btn"
-                style={{
-                  padding: '13px 18px',
-                  fontSize: '15px',
-                  fontWeight: '700',
-                  background: '#ffffff',
-                  border: '1.5px solid #cbd5e1',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)'
-                }}
-                onClick={handleGoogleLogin}
-                disabled={loading}
-              >
-                <FcGoogle size={20} />
-                <span>Đăng nhập nhanh với Google</span>
-              </button>
-
-              <div className="text-center mt-1 mb-2">
-                <button
-                  type="button"
-                  className="btn btn-link p-0 text-decoration-none small text-secondary"
-                  style={{ fontSize: '12px' }}
-                  onClick={() => {
-                    setGoogleAuthError('');
-                    setShowGoogleModal(true);
-                  }}
-                >
-                  <FcGoogle className="me-1" size={13} />
-                  <span>Xác thực bằng Email Google của bạn</span>
-                </button>
-              </div>
-
-              <div className="split-divider">
-                <span className="split-divider-line" />
-                <span className="split-divider-text">hoặc dùng email / username</span>
-                <span className="split-divider-line" />
-              </div>
-
               <form onSubmit={handleIdentifierSubmit}>
                 {/* Input: Email hoặc Tên đăng nhập */}
                 <div className="mb-3">
@@ -562,6 +522,30 @@ export default function Login() {
                   )}
                 </button>
               </form>
+
+              <div className="split-divider">
+                <span className="split-divider-line" />
+                <span className="split-divider-text">hoặc đăng nhập nhanh</span>
+                <span className="split-divider-line" />
+              </div>
+
+              {/* Nút đăng nhập Google dự phòng */}
+              <button
+                type="button"
+                className="split-google-btn mb-3"
+                style={{
+                  padding: '11px 16px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  background: '#ffffff',
+                  border: '1.5px solid #e2e8f0',
+                }}
+                onClick={handleGoogleLogin}
+                disabled={loading}
+              >
+                <FcGoogle size={18} />
+                <span>Tiếp tục với Google</span>
+              </button>
 
               {/* Tài khoản mẫu điền nhanh */}
               <div className="split-quick-box">
