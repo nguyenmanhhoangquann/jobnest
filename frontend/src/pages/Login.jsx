@@ -1,308 +1,229 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { FaArrowLeft } from 'react-icons/fa';
-import { FcGoogle } from 'react-icons/fc';
+import {
+  FaEye,
+  FaEyeSlash,
+  FaUser,
+  FaLock,
+  FaBolt,
+  FaArrowLeft,
+  FaArrowRight,
+  FaShieldAlt,
+  FaBuilding,
+  FaGraduationCap,
+  FaCheckCircle,
+} from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
-import { GOOGLE_CLIENT_ID } from '../constants.js';
-import '../styles/builtin-auth.css';
+import '../styles/auth.css';
 
 export default function Login() {
-  const [roleTab, setRoleTab] = useState('CANDIDATE'); // CANDIDATE | EMPLOYER
-  const [emailInput, setEmailInput] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [activeQuickRole, setActiveQuickRole] = useState('');
 
-  const { loginWithGoogle } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectUser = (u) => {
-    if (location.state?.from) {
-      navigate(location.state.from, { replace: true });
-    } else if (u?.role === 'ADMIN') {
-      navigate('/admin/dashboard', { replace: true });
-    } else if (u?.role === 'EMPLOYER' || roleTab === 'EMPLOYER') {
-      navigate('/employer/dashboard', { replace: true });
-    } else {
-      navigate('/', { replace: true });
-    }
-  };
-
-  const decodeGoogleCredential = (credential) => {
-    try {
-      const base64Url = credential.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      return JSON.parse(jsonPayload);
-    } catch {
-      return null;
-    }
-  };
-
-  const onGoogleSuccess = async (response) => {
-    if (!response?.credential) {
-      showToast('error', 'Không nhận được thông tin xác thực từ Google');
-      return;
-    }
-    const profile = decodeGoogleCredential(response.credential);
-    if (!profile) {
-      showToast('error', 'Lỗi giải mã tài khoản Google');
-      return;
-    }
-
-    try {
-      const loggedUser = await loginWithGoogle(profile, roleTab);
-      showToast('success', `Đăng nhập Google thành công! Chào mừng ${loggedUser.fullName}`);
-      redirectUser(loggedUser);
-    } catch (err) {
-      showToast('error', 'Lỗi đăng nhập Google: ' + (err.message || 'Vui lòng thử lại'));
-    }
-  };
-
-  useEffect(() => {
-    const initGoogle = () => {
-      if (typeof window !== 'undefined' && window.google?.accounts?.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: onGoogleSuccess,
-            auto_select: false,
-          });
-
-          const mount = document.getElementById('builtin-google-mount');
-          if (mount) {
-            mount.innerHTML = '';
-            window.google.accounts.id.renderButton(mount, {
-              theme: 'outline',
-              size: 'large',
-              type: 'standard',
-              shape: 'pill',
-              text: 'continue_with',
-              logo_alignment: 'left',
-              width: 380,
-            });
-          }
-        } catch (e) {
-          console.warn('Google SDK init error:', e);
-        }
-      }
-    };
-
-    if (window.google?.accounts?.id) {
-      initGoogle();
-    } else {
-      const timer = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          initGoogle();
-          clearInterval(timer);
-        }
-      }, 300);
-      return () => clearInterval(timer);
-    }
-  }, [roleTab]);
-
-  const handleGooglePopupClick = () => {
-    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
-      try {
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'email profile openid',
-          callback: async (tokenResponse) => {
-            if (tokenResponse?.access_token) {
-              try {
-                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
-                });
-                const profile = await res.json();
-                const loggedUser = loginWithGoogle(profile, roleTab);
-                showToast('success', `Đăng nhập thành công! Chào mừng ${loggedUser.fullName}`);
-                redirectUser(loggedUser);
-              } catch {
-                showToast('error', 'Lỗi kết nối tài khoản Google');
-              }
-            }
-          },
-        });
-        client.requestAccessToken({ prompt: 'select_account' });
-        return;
-      } catch (e) {
-        console.warn('Google popup error:', e);
-      }
-    }
-  };
-
-  const handleMagicEmailSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const email = emailInput.trim();
-    if (!email || !email.includes('@')) {
-      showToast('error', 'Vui lòng nhập email hợp lệ!');
+    if (!username.trim() || !password) {
+      setErrorMsg('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
       return;
     }
 
     setLoading(true);
+    setErrorMsg('');
+
     try {
-      await new Promise((r) => setTimeout(r, 500));
-      const profileName = email.split('@')[0];
-      const profile = {
-        email,
-        name: profileName,
-        fullName: profileName,
-        picture: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(profileName)}`,
-      };
-      const loggedUser = loginWithGoogle(profile, roleTab);
-      showToast('success', `Đăng nhập thành công với ${email}!`);
-      redirectUser(loggedUser);
-    } catch {
-      showToast('error', 'Không thể hoàn tất đăng nhập vào lúc này.');
+      const loggedUser = await login(username.trim(), password);
+      showToast('success', `Đăng nhập thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
+      if (location.state?.from) {
+        navigate(location.state.from, { replace: true });
+      } else if (loggedUser.role === 'ADMIN') {
+        navigate('/admin/dashboard', { replace: true });
+      } else if (loggedUser.role === 'EMPLOYER') {
+        navigate('/employer/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Tên đăng nhập hoặc mật khẩu không chính xác.');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleQuickLogin = (quickUser, quickPass, roleKey) => {
+    setUsername(quickUser);
+    setPassword(quickPass);
+    setActiveQuickRole(roleKey);
+    setErrorMsg('');
+  };
+
   return (
-    <div className="builtin-auth-page">
-      <div className="builtin-auth-bg-layer" />
-      <div className="builtin-auth-bg-ambient" />
+    <div className="auth-ambient-wrapper">
+      {/* Background Ambience Layers */}
+      <div className="auth-ambient-grid" />
+      <div className="auth-glow-orb-1" />
+      <div className="auth-glow-orb-2" />
 
-      <Link to="/" className="builtin-auth-back-link">
-        <FaArrowLeft size={12} />
-        <span>Trang chủ</span>
-      </Link>
-
-      <div className="builtin-auth-wrapper">
-        <div className="builtin-form-card">
-          <div className="builtin-brand-logo-wrap">
-            <Link to="/" className="d-inline-block">
+      {/* Main Double-Bezel Card */}
+      <div className="auth-shell">
+        <div className="auth-core">
+          {/* Logo & Brand Identity */}
+          <div className="text-center mb-4">
+            <Link to="/" className="auth-logo-frame text-decoration-none">
               <img
                 src="/images/jobnest-logo.png"
                 alt="JobNest"
-                className="builtin-brand-logo"
+                style={{ height: '38px', width: 'auto', objectFit: 'contain' }}
               />
             </Link>
+
+            <div className="d-flex align-items-center justify-content-center gap-1.5 mb-1.5">
+              <span className="badge bg-warning-subtle text-warning-emphasis px-2.5 py-1 rounded-pill small fw-bold">
+                XÁC THỰC BẢO MẬT
+              </span>
+            </div>
+            <h1 className="h4 fw-bold text-dark mb-1" style={{ letterSpacing: '-0.02em' }}>
+              Chào mừng bạn trở lại
+            </h1>
+            <p className="text-muted small mb-0">Đăng nhập tài khoản JobNest để tiếp tục hành trình sự nghiệp</p>
           </div>
 
-          <h1 className="builtin-form-title">
-            {roleTab === 'EMPLOYER' ? 'Đăng nhập Nhà tuyển dụng' : 'Đăng nhập Ứng viên'}
-          </h1>
+          {/* Error Banner */}
+          {errorMsg && (
+            <div className="alert alert-danger py-2.5 px-3 rounded-3 small mb-3.5 d-flex align-items-center gap-2">
+              <span className="flex-grow-1">{errorMsg}</span>
+            </div>
+          )}
 
-          <div className="builtin-form-switch-prompt">
-            Chưa có tài khoản?{' '}
-            <Link to={`/register?role=${roleTab}`}>
-              Đăng ký ngay
-            </Link>
-          </div>
-
-          <div className="builtin-role-toggle">
-            <button
-              type="button"
-              className={`builtin-role-btn ${roleTab === 'CANDIDATE' ? 'is-active builtin-role-btn--orange' : ''}`}
-              onClick={() => setRoleTab('CANDIDATE')}
-            >
-              CANDIDATE (Ứng viên)
-            </button>
-            <button
-              type="button"
-              className={`builtin-role-btn ${roleTab === 'EMPLOYER' ? 'is-active builtin-role-btn--orange' : ''}`}
-              onClick={() => setRoleTab('EMPLOYER')}
-            >
-              EMPLOYER (Nhà tuyển dụng)
-            </button>
-          </div>
-
-          {/* Vùng nút đăng nhập Google chính thức duy nhất */}
-          <div className="builtin-google-btn-wrap">
-            <div id="builtin-google-mount" />
-          </div>
-
-          <div className="auth-or-divider">
-            <span className="auth-or-divider-line" />
-            <span className="auth-or-divider-text">HOẶC DÙNG EMAIL</span>
-            <span className="auth-or-divider-line" />
-          </div>
-
-          <form onSubmit={handleMagicEmailSubmit}>
-            <div className="builtin-input-group">
-              <label className="builtin-input-label">
-                {roleTab === 'EMPLOYER' ? 'Email công việc (Company Email)' : 'Email cá nhân (Personal Email)'}
+          {/* Login Form */}
+          <form onSubmit={handleSubmit}>
+            {/* Input: Username */}
+            <div className="mb-3">
+              <label className="form-label small fw-semibold text-secondary mb-1.5">
+                Tên đăng nhập hoặc Email
               </label>
-              <input
-                type="email"
-                className="builtin-input"
-                placeholder={roleTab === 'EMPLOYER' ? 'name@company.com' : 'you@gmail.com'}
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                required
-                disabled={loading}
-              />
-              <p className="builtin-input-hint">
-                Nhập email của bạn để tiếp tục hoặc đăng nhập tức thì.
-              </p>
+              <div className="auth-input-group">
+                <span className="auth-input-icon">
+                  <FaUser size={13} />
+                </span>
+                <input
+                  type="text"
+                  className="auth-input"
+                  placeholder="Ví dụ: ungvien, tuyendung..."
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    setActiveQuickRole('');
+                  }}
+                  disabled={loading}
+                />
+              </div>
             </div>
 
-            <button type="submit" className="builtin-submit-btn" disabled={loading}>
+            {/* Input: Password */}
+            <div className="mb-3.5">
+              <div className="d-flex justify-content-between align-items-center mb-1.5">
+                <label className="form-label small fw-semibold text-secondary mb-0">
+                  Mật khẩu
+                </label>
+              </div>
+              <div className="auth-input-group">
+                <span className="auth-input-icon">
+                  <FaLock size={13} />
+                </span>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  className="auth-input pe-5"
+                  placeholder="Nhập mật khẩu của bạn"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showPassword ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
+                </button>
+              </div>
+            </div>
+
+            {/* Submit Action */}
+            <button type="submit" className="auth-submit-btn mb-4" disabled={loading}>
               {loading ? (
                 <>
                   <Spinner size="sm" />
-                  <span>ĐANG XỬ LÝ...</span>
+                  <span>Đang xác thực...</span>
                 </>
               ) : (
-                <span>ĐĂNG NHẬP / TIẾP TỤC</span>
+                <>
+                  <span>Đăng nhập hệ thống</span>
+                  <FaArrowRight size={13} />
+                </>
               )}
             </button>
           </form>
 
-          <p className="builtin-terms-note">
-            Bằng việc tiếp tục, bạn đồng ý với <Link to="/about">Chính sách bảo mật</Link> và{' '}
-            <Link to="/about">Điều khoản sử dụng</Link> của JobNest.
-          </p>
-        </div>
+          {/* Quick Login Segmented Control (Hỗ trợ kiểm thử chấm bài) */}
+          <div className="quick-login-container mb-3.5">
+            <div className="d-flex align-items-center justify-content-between mb-2">
+              <span className="small fw-bold text-dark d-flex align-items-center gap-1.5" style={{ fontSize: '12px' }}>
+                <FaBolt size={11} className="text-warning" /> Tài khoản mẫu (Bấm để điền nhanh):
+              </span>
+            </div>
+            <div className="d-flex gap-2">
+              <button
+                type="button"
+                className={`quick-login-chip ${activeQuickRole === 'candidate' ? 'quick-login-chip--active' : ''}`}
+                onClick={() => handleQuickLogin('ungvien', '123456', 'candidate')}
+              >
+                <FaGraduationCap size={12} />
+                <span>Ứng viên</span>
+              </button>
 
-        <div className="builtin-proof-section">
-          <div className="builtin-proof-badge-wrap">
-            <div className="builtin-proof-badge">
-              <span className="builtin-proof-badge-dot" />
-              <span>Các Đội Ngũ Tuyển Dụng Hàng Đầu Tin Chọn JobNest</span>
+              <button
+                type="button"
+                className={`quick-login-chip ${activeQuickRole === 'employer' ? 'quick-login-chip--active' : ''}`}
+                onClick={() => handleQuickLogin('tuyendung', '123456', 'employer')}
+              >
+                <FaBuilding size={11} />
+                <span>Nhà tuyển dụng (FPT)</span>
+              </button>
+
+              <button
+                type="button"
+                className={`quick-login-chip ${activeQuickRole === 'admin' ? 'quick-login-chip--active' : ''}`}
+                onClick={() => handleQuickLogin('admin', '123456', 'admin')}
+              >
+                <FaShieldAlt size={11} />
+                <span>Admin</span>
+              </button>
             </div>
           </div>
 
-          <div className="builtin-logo-grid">
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/fpt.png" alt="FPT Software" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">FPT Software</span>'; }} />
-            </div>
+          {/* Registration Redirect & Return Home */}
+          <div className="text-center small text-muted pt-2 border-top">
+            Chưa có tài khoản JobNest?{' '}
+            <Link to="/register" className="fw-bold text-dark text-decoration-none">
+              Đăng ký ngay <FaArrowRight size={10} className="ms-0.5 text-warning" />
+            </Link>
+          </div>
 
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/viettel.svg" alt="Viettel Group" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">Viettel</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/vinhomes.svg" alt="Vinhomes" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">Vinhomes</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/vinamilk.svg" alt="Vinamilk" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">Vinamilk</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/vib.svg" alt="VIB Bank" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">VIB Bank</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/toshiba.svg" alt="Toshiba" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">Toshiba</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <img src="/images/companies/sunhouse.svg" alt="Sunhouse" onError={(e) => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<span class="builtin-logo-tile-text">Sunhouse</span>'; }} />
-            </div>
-
-            <div className="builtin-logo-tile">
-              <span className="builtin-logo-tile-text" style={{ color: '#0f172a' }}>MB Bank</span>
-            </div>
+          <div className="text-center mt-3">
+            <Link to="/" className="text-secondary small text-decoration-none d-inline-flex align-items-center gap-1">
+              <FaArrowLeft size={11} /> Quay về Trang chủ
+            </Link>
           </div>
         </div>
       </div>
