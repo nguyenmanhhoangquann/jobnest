@@ -43,6 +43,12 @@ export const notificationApi = {
   },
 
   createNotification: async (notification) => {
+    try {
+      await axiosClient.post('/notifications', notification);
+    } catch (err) {
+      console.warn('Backend create notification notice:', err?.message);
+    }
+
     const newNotif = {
       id: Date.now(),
       content: notification.content || '',

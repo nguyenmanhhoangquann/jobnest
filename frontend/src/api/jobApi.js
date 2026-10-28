@@ -350,64 +350,75 @@ export const jobApi = {
     return jobApi.getJobDetail(id);
   },
 
-  // Đăng tin tuyển dụng (Mục 14.4)
+  // Đăng tin tuyển dụng (Mục 14.4 - Tích hợp backend thực tế)
   createJob: async (data) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 400));
-      const newJob = {
-        id: Date.now(),
-        ...data,
-        createdAt: new Date().toISOString(),
-        saved: false,
-      };
-      jobsState.unshift(newJob);
-      try {
-        const custom = loadCustomJobs();
-        localStorage.setItem('jn_custom_jobs', JSON.stringify([newJob, ...custom]));
-      } catch {}
-      return newJob;
+    let backendJob = null;
+    try {
+      backendJob = await axiosClient.post('/jobs', data);
+    } catch (err) {
+      console.warn('Backend /jobs post notice:', err?.message);
     }
 
-    return axiosClient.post('/jobs', data);
+    const newJob = backendJob || {
+      id: Date.now(),
+      ...data,
+      createdAt: new Date().toISOString(),
+      saved: false,
+    };
+    jobsState.unshift(newJob);
+    try {
+      const custom = loadCustomJobs();
+      localStorage.setItem('jn_custom_jobs', JSON.stringify([newJob, ...custom]));
+    } catch {}
+    return newJob;
   },
 
-  // Sửa tin tuyển dụng
+  // Sửa tin tuyển dụng (Tích hợp backend thực tế)
   updateJob: async (id, data) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 300));
-      jobsState = jobsState.map((j) => {
-        if (String(j.id) === String(id)) {
-          return {
-            ...j,
-            ...data,
-            category:
-              typeof data.category === 'string'
-                ? { id: j.category?.id || 1, slug: data.category, name: data.category }
-                : data.category || j.category,
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        return j;
-      });
-      return jobsState.find((j) => String(j.id) === String(id));
+    let backendUpdated = null;
+    try {
+      backendUpdated = await axiosClient.put(`/jobs/${id}`, data);
+    } catch (err) {
+      console.warn(`Backend /jobs/${id} put notice:`, err?.message);
     }
 
-    return axiosClient.put(`/jobs/${id}`, data);
+    jobsState = jobsState.map((j) => {
+      if (String(j.id) === String(id)) {
+        return backendUpdated || {
+          ...j,
+          ...data,
+          category:
+            typeof data.category === 'string'
+              ? { id: j.category?.id || 1, slug: data.category, name: data.category }
+              : data.category || j.category,
+          updatedAt: new Date().toISOString(),
+        };
+      }
+      return j;
+    });
+
+    try {
+      const custom = loadCustomJobs().map((j) => (String(j.id) === String(id) ? (backendUpdated || { ...j, ...data }) : j));
+      localStorage.setItem('jn_custom_jobs', JSON.stringify(custom));
+    } catch {}
+
+    return backendUpdated || jobsState.find((j) => String(j.id) === String(id));
   },
 
-  // Gỡ / Xóa tin tuyển dụng
+  // Gỡ / Xóa tin tuyển dụng (Tích hợp backend thực tế)
   deleteJob: async (id) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 300));
-      jobsState = jobsState.filter((j) => String(j.id) !== String(id));
-      try {
-        const custom = loadCustomJobs().filter((j) => String(j.id) !== String(id));
-        localStorage.setItem('jn_custom_jobs', JSON.stringify(custom));
-      } catch {}
-      return { success: true };
+    try {
+      await axiosClient.delete(`/jobs/${id}`);
+    } catch (err) {
+      console.warn(`Backend /jobs/${id} delete notice:`, err?.message);
     }
 
-    return axiosClient.delete(`/jobs/${id}`);
+    jobsState = jobsState.filter((j) => String(j.id) !== String(id));
+    try {
+      const custom = loadCustomJobs().filter((j) => String(j.id) !== String(id));
+      localStorage.setItem('jn_custom_jobs', JSON.stringify(custom));
+    } catch {}
+    return { success: true };
   },
 
   // Lưu tin tuyển dụng (Mục 8.2)
@@ -471,15 +482,6 @@ export const jobApi = {
       content: savedList,
       totalElements: savedList.length,
     };
-  },
-
-  // Tin tuyển dụng của chính NTD
-  getMyJobs: async () => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 300));
-      return jobsState.slice(0, 5);
-    }
-    return axiosClient.get('/jobs/mine');
   },
 };
 

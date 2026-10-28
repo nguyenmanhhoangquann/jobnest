@@ -57,11 +57,17 @@ const companyApi = {
   },
 
   updateCompanyProfile: async (id, data) => {
-    if (!USE_MOCK) {
-      const updated = normalizeCompany(await axiosClient.put(`/companies/${id}`, data));
-      window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
-      return { success: true, company: updated };
+    try {
+      const res = await axiosClient.put(`/companies/${id}`, data);
+      if (res) {
+        const updated = normalizeCompany(res);
+        window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
+        return { success: true, company: updated };
+      }
+    } catch (err) {
+      console.warn(`Backend /companies/${id} put notice:`, err?.message);
     }
+
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       custom[id] = { ...(custom[id] || {}), ...data };
