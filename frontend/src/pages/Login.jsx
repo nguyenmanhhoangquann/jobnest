@@ -467,6 +467,21 @@ export default function Login() {
                 <span>Đăng nhập nhanh với Google</span>
               </button>
 
+              <div className="text-center mt-1 mb-2">
+                <button
+                  type="button"
+                  className="btn btn-link p-0 text-decoration-none small text-secondary"
+                  style={{ fontSize: '12px' }}
+                  onClick={() => {
+                    setGoogleAuthError('');
+                    setShowGoogleModal(true);
+                  }}
+                >
+                  <FcGoogle className="me-1" size={13} />
+                  <span>Xác thực bằng Email Google của bạn</span>
+                </button>
+              </div>
+
               <div className="split-divider">
                 <span className="split-divider-line" />
                 <span className="split-divider-text">hoặc dùng email / username</span>
