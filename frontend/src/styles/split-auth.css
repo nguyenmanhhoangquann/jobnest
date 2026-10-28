@@ -1,0 +1,517 @@
+/* ==========================================================================
+   JobNest Split-Screen Auth Layout (Figma Node 3-2789 Inspired)
+   Branded with JobNest Logo, Orange/Navy Colors, & Be Vietnam Pro Font
+   ========================================================================== */
+
+.split-auth-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
+  background: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   LEFT PANEL: BRAND SHOWCASE (Navy & Gradient)
+   -------------------------------------------------------------------------- */
+.split-auth-brand {
+  flex: 0 0 44%;
+  max-width: 44%;
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+  color: #ffffff;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ambient glow & pattern in left panel */
+.split-auth-brand-glow {
+  position: absolute;
+  top: -120px;
+  left: -100px;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.split-auth-brand-glow-2 {
+  position: absolute;
+  bottom: -100px;
+  right: -80px;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+}
+
+.split-auth-brand-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.split-auth-brand-content {
+  position: relative;
+  z-index: 2;
+  margin: auto 0;
+}
+
+.split-auth-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fb923c;
+  margin-bottom: 20px;
+}
+
+.split-auth-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 2px;
+  background: #ea580c;
+  border-radius: 2px;
+}
+
+.split-auth-headline {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+  margin-bottom: 16px;
+  letter-spacing: -0.025em;
+}
+
+.split-auth-headline span {
+  color: #fb923c;
+}
+
+.split-auth-subtext {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #94a3b8;
+  max-width: 440px;
+  margin-bottom: 32px;
+}
+
+.split-auth-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.split-auth-bullet-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.split-auth-bullet-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(234, 88, 12, 0.18);
+  border: 1px solid rgba(234, 88, 12, 0.35);
+  color: #fb923c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.split-auth-brand-footer {
+  position: relative;
+  z-index: 2;
+  font-size: 12.5px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   RIGHT PANEL: FORM & VERIFICATION
+   -------------------------------------------------------------------------- */
+.split-auth-form-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 64px;
+  background: #ffffff;
+  overflow-y: auto;
+}
+
+.split-auth-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.split-auth-step-pill {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.split-auth-home-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+}
+
+.split-auth-home-link:hover {
+  color: #ea580c;
+}
+
+.split-auth-form-card {
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Kicker & Title */
+.split-form-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ea580c;
+  margin-bottom: 6px;
+}
+
+.split-form-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.split-form-desc {
+  font-size: 13.5px;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+/* 2 Role Tabs: Ứng viên & Nhà tuyển dụng (Figma style) */
+.split-role-tabs {
+  display: flex;
+  border-bottom: 2px solid #f1f5f9;
+  margin-bottom: 24px;
+  gap: 28px;
+}
+
+.split-role-tab {
+  background: transparent;
+  border: none;
+  padding: 10px 0 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s ease;
+}
+
+.split-role-tab:hover {
+  color: #0f172a;
+}
+
+.split-role-tab.is-active {
+  color: #ea580c;
+  font-weight: 700;
+}
+
+.split-role-tab.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: #ea580c;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Google OAuth Button */
+.split-google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 11px 16px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.split-google-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Divider: hoặc dùng email */
+.split-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.split-divider-line {
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.split-divider-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+/* Input Fields */
+.split-input-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.split-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.split-input-icon {
+  position: absolute;
+  left: 14px;
+  color: #94a3b8;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.split-input {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+  transition: all 0.18s ease;
+  outline: none;
+}
+
+.split-input:focus {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.14);
+}
+
+.split-input.is-invalid {
+  border-color: #ef4444;
+}
+
+.split-eye-btn {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.split-eye-btn:hover {
+  color: #334155;
+}
+
+/* Submit Action Button */
+.split-submit-btn {
+  width: 100%;
+  padding: 12px 18px;
+  background: #ea580c;
+  border: 1px solid #ea580c;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+}
+
+.split-submit-btn:hover:not(:disabled) {
+  background: #c2410c;
+  border-color: #c2410c;
+}
+
+.split-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* OTP 6-Digit Verification Screen */
+.split-otp-box {
+  background: #fff7ed;
+  border: 1.5px solid #ffedd5;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.split-otp-email-chip {
+  display: inline-block;
+  background: #ffffff;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin: 10px 0 16px;
+}
+
+.split-otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.split-otp-digit {
+  width: 44px;
+  height: 52px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.split-otp-digit:focus {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+}
+
+.split-otp-resend {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.split-otp-resend-btn {
+  background: transparent;
+  border: none;
+  color: #ea580c;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 4px;
+  text-decoration: underline;
+}
+
+.split-otp-resend-btn:disabled {
+  color: #94a3b8;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* Quick Fill Sample Roles */
+.split-quick-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 16px 0;
+}
+
+.split-quick-chip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.split-quick-chip:hover {
+  background: #ffedd5;
+  border-color: #ea580c;
+  color: #c2410c;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .split-auth-container {
+    flex-direction: column;
+  }
+  .split-auth-brand {
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 32px 24px;
+  }
+  .split-auth-headline {
+    font-size: 26px;
+  }
+  .split-auth-form-panel {
+    padding: 32px 20px;
+  }
+}
