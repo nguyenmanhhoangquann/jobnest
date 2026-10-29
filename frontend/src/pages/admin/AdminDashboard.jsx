@@ -186,6 +186,34 @@ export default function AdminDashboard() {
     setMobileMenuOpen(false);
   };
 
+  // Kết quả tìm kiếm nhanh toàn hệ thống
+  const globalSearchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return [];
+    const res = [];
+    records.jobs.forEach((j) => {
+      if (`${j.primary} ${j.secondary} ${j.category}`.toLowerCase().includes(q)) {
+        res.push({ ...j, tab: 'jobs', typeLabel: 'Tin tuyển dụng' });
+      }
+    });
+    records.companies.forEach((c) => {
+      if (`${c.primary} ${c.secondary} ${c.category}`.toLowerCase().includes(q)) {
+        res.push({ ...c, tab: 'companies', typeLabel: 'Doanh nghiệp' });
+      }
+    });
+    records.users.forEach((u) => {
+      if (`${u.primary} ${u.secondary} ${u.category}`.toLowerCase().includes(q)) {
+        res.push({ ...u, tab: 'users', typeLabel: 'Thành viên' });
+      }
+    });
+    records.reports.forEach((r) => {
+      if (`${r.primary} ${r.secondary} ${r.category}`.toLowerCase().includes(q)) {
+        res.push({ ...r, tab: 'reports', typeLabel: 'Báo cáo' });
+      }
+    });
+    return res.slice(0, 6);
+  }, [search, records]);
+
   // Tính toán số lượng kiểm duyệt thật
   const pendingJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Chờ duyệt').length, [records.jobs]);
   const activeJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Đang tuyển').length, [records.jobs]);
@@ -423,27 +451,173 @@ export default function AdminDashboard() {
           </div>
 
           <div className="jn-admin-header-right">
-            <div className="jn-admin-header-search">
+            {/* Thanh tìm kiếm toàn cục hoạt động thực tế */}
+            <div className="jn-admin-header-search" style={{ position: 'relative' }}>
               <LuSearch className="jn-admin-search-icon" />
               <input
                 type="text"
-                placeholder="Tìm nhanh..."
+                placeholder="Tìm nhanh dữ liệu..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+              {search.trim().length > 0 && (
+                <div className="jn-admin-search-dropdown">
+                  <div className="d-flex align-items-center justify-content-between px-2 py-1 border-bottom mb-1">
+                    <span className="small fw-bold text-muted">Kết quả tìm kiếm ({globalSearchResults.length})</span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-link p-0 text-muted small text-decoration-none"
+                      onClick={() => setSearch('')}
+                    >
+                      <LuX size={12} />
+                    </button>
+                  </div>
+                  {globalSearchResults.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="jn-admin-search-result-item"
+                      onClick={() => {
+                        setTab(item.tab);
+                        setSearch(item.primary);
+                      }}
+                    >
+                      <div className="text-truncate me-2" style={{ maxWidth: '240px' }}>
+                        <div className="small fw-semibold text-dark text-truncate">{item.primary}</div>
+                        <div className="text-muted" style={{ fontSize: '11px' }}>{item.secondary}</div>
+                      </div>
+                      <span className="badge bg-light text-secondary border" style={{ fontSize: '10px' }}>
+                        {item.typeLabel}
+                      </span>
+                    </button>
+                  ))}
+                  {globalSearchResults.length === 0 && (
+                    <div className="p-3 text-center text-muted small">
+                      Không tìm thấy mục nào khớp với "{search}"
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
-            <button
-              type="button"
-              className="jn-admin-icon-btn"
-              onClick={() => setNotificationsOpen(!notificationsOpen)}
-              title="Thông báo hệ thống"
-            >
-              <LuBell />
-              {pendingReportsCount > 0 && (
-                <span className="jn-admin-notification-badge">{pendingReportsCount}</span>
+            {/* Nút chuông thông báo & Dropdown xử lý nhanh */}
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="jn-admin-icon-btn"
+                onClick={() => setNotificationsOpen(!notificationsOpen)}
+                title="Thông báo hệ thống"
+              >
+                <LuBell />
+                {totalModerationCount > 0 && (
+                  <span className="jn-admin-notification-badge">{totalModerationCount}</span>
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div className="jn-admin-notif-dropdown">
+                  <div className="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
+                    <div className="fw-bold text-dark small">Thông báo quản trị</div>
+                    <span className="badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c', border: '1px solid #fed7aa', fontSize: '11px' }}>
+                      {totalModerationCount} việc cần xử lý
+                    </span>
+                  </div>
+
+                  <div className="d-flex flex-column gap-1">
+                    {/* Báo cáo vi phạm */}
+                    {records.reports.filter((r) => r.status !== 'Đã xử lý').map((rep) => (
+                      <button
+                        key={rep.id}
+                        type="button"
+                        className="jn-admin-notif-item"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          setTab('reports');
+                        }}
+                      >
+                        <div className="p-1 rounded bg-danger text-white mt-0.5" style={{ fontSize: '10px' }}>
+                          <LuCircleAlert size={12} />
+                        </div>
+                        <div className="text-truncate flex-grow-1">
+                          <div className="small fw-semibold text-dark text-truncate">{rep.primary}</div>
+                          <div className="text-muted" style={{ fontSize: '11px' }}>{rep.secondary} · {rep.date}</div>
+                        </div>
+                      </button>
+                    ))}
+
+                    {/* Doanh nghiệp chờ xác minh */}
+                    {records.companies.filter((c) => c.status === 'Chờ xác minh').slice(0, 2).map((co) => (
+                      <button
+                        key={co.id}
+                        type="button"
+                        className="jn-admin-notif-item"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          setTab('companies');
+                        }}
+                      >
+                        <div className="p-1 rounded mt-0.5" style={{ backgroundColor: '#fff7ed', color: '#ea580c', fontSize: '10px' }}>
+                          <LuBuilding2 size={12} />
+                        </div>
+                        <div className="text-truncate flex-grow-1">
+                          <div className="small fw-semibold text-dark text-truncate">Doanh nghiệp chờ duyệt: {co.primary}</div>
+                          <div className="text-muted" style={{ fontSize: '11px' }}>{co.secondary} · {co.date}</div>
+                        </div>
+                      </button>
+                    ))}
+
+                    {/* Tin tuyển dụng chờ duyệt */}
+                    {records.jobs.filter((j) => j.status === 'Chờ duyệt').slice(0, 2).map((job) => (
+                      <button
+                        key={job.id}
+                        type="button"
+                        className="jn-admin-notif-item"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          setTab('jobs');
+                        }}
+                      >
+                        <div className="p-1 rounded mt-0.5" style={{ backgroundColor: '#fff7ed', color: '#ea580c', fontSize: '10px' }}>
+                          <LuBriefcase size={12} />
+                        </div>
+                        <div className="text-truncate flex-grow-1">
+                          <div className="small fw-semibold text-dark text-truncate">Tin chờ duyệt: {job.primary}</div>
+                          <div className="text-muted" style={{ fontSize: '11px' }}>{job.secondary} · {job.date}</div>
+                        </div>
+                      </button>
+                    ))}
+
+                    {totalModerationCount === 0 && (
+                      <div className="p-3 text-center text-muted small">
+                        Không có cảnh báo tồn đọng. Hệ thống ổn định.
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 mt-2 border-top d-flex justify-content-between align-items-center">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-link p-0 text-decoration-none small"
+                      style={{ color: '#ea580c', fontWeight: 600 }}
+                      onClick={() => {
+                        setNotificationsOpen(false);
+                        setTab(pendingReportsCount > 0 ? 'reports' : 'jobs');
+                      }}
+                    >
+                      Đến trang kiểm duyệt →
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary py-0.5 px-2"
+                      style={{ fontSize: '11px' }}
+                      onClick={() => setNotificationsOpen(false)}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
 
             {/* User Dropdown */}
             <div className="jn-admin-user-profile">
