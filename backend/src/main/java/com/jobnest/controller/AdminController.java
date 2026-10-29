@@ -97,8 +97,26 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tin tuyển dụng thành công"));
     }
 
+    @PatchMapping("/jobs/{id}/toggle-hot")
+    public ResponseEntity<Map<String, Object>> toggleJobHot(@PathVariable Long id) {
+        com.jobnest.entity.Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng"));
+        job.setIsHot(job.getIsHot() == null || !job.getIsHot());
+        jobRepository.save(job);
+        return ResponseEntity.ok(Map.of("success", true, "isHot", job.getIsHot(), "message", "Đã cập nhật trạng thái tin HOT"));
+    }
+
     @GetMapping("/companies")
     public ResponseEntity<List<com.jobnest.entity.Company>> getCompanies() {
         return ResponseEntity.ok(companyRepository.findAll());
+    }
+
+    @DeleteMapping("/companies/{id}")
+    public ResponseEntity<Map<String, Object>> deleteCompany(@PathVariable Long id) {
+        if (!companyRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp");
+        }
+        companyRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa doanh nghiệp thành công"));
     }
 }

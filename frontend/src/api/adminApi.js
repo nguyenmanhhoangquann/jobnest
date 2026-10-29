@@ -63,6 +63,22 @@ export const adminApi = {
     }
     return axiosClient.get('/admin/companies');
   },
+
+  deleteCompany: async (id) => {
+    if (USE_MOCK) {
+      await new Promise((r) => setTimeout(r, 200));
+      return { success: true };
+    }
+    return axiosClient.delete(`/admin/companies/${id}`);
+  },
+
+  toggleJobHot: async (id) => {
+    if (USE_MOCK) {
+      await new Promise((r) => setTimeout(r, 200));
+      return { success: true };
+    }
+    return axiosClient.patch(`/admin/jobs/${id}/toggle-hot`);
+  },
 };
 
 export default adminApi;

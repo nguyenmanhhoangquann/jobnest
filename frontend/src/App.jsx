@@ -78,7 +78,15 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/notifications" element={<Notifications />} />
 
-            {/* Tuyến đường Quản trị viên (ADMIN) */}
+            {/* Tuyến đường Quản trị viên (ADMIN) - Bố cục Control Room toàn màn hình */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRole="ADMIN">
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/admin/dashboard"
               element={
