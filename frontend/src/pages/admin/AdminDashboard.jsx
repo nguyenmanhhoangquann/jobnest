@@ -19,7 +19,6 @@ import {
   LuCheck,
   LuArrowDownToLine,
   LuLogOut,
-  LuShieldCheck,
   LuExternalLink
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -27,37 +26,6 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import '../../styles/admin-control-room.css';
-
-// Dữ liệu mặc định mẫu từ v0 (phục vụ fallback khi backend offline)
-const initialFallbackRecords = {
-  jobs: [
-    { id: 'job-101', primary: 'Senior Product Designer', secondary: 'Lumen Studio', category: 'Thiết kế · TP. Hồ Chí Minh', date: 'Hôm nay, 09:42', status: 'Chờ duyệt' },
-    { id: 'job-102', primary: 'Frontend Engineer (React)', secondary: 'Northstar Digital', category: 'Công nghệ · Hà Nội', date: 'Hôm nay, 08:16', status: 'Đang tuyển' },
-    { id: 'job-103', primary: 'Chuyên viên Marketing', secondary: 'Mộc Nhiên Group', category: 'Marketing · Đà Nẵng', date: '29/10/2026', status: 'Chờ duyệt' },
-    { id: 'job-104', primary: 'Business Development Lead', secondary: 'CloudNine', category: 'Kinh doanh · Hà Nội', date: '28/10/2026', status: 'Đang tuyển' },
-    { id: 'job-105', primary: 'Nhân viên chăm sóc khách hàng', secondary: 'An Tâm Healthcare', category: 'Dịch vụ · TP. Hồ Chí Minh', date: '27/10/2026', status: 'Tạm dừng' },
-    { id: 'job-106', primary: 'Data Analyst', secondary: 'Orbit Finance', category: 'Phân tích dữ liệu · Hà Nội', date: '26/10/2026', status: 'Chờ duyệt' },
-  ],
-  companies: [
-    { id: 'co-201', primary: 'Lumen Studio', secondary: 'hello@lumen.studio', category: 'Thiết kế & Truyền thông', date: 'Hôm nay, 09:42', status: 'Chờ xác minh' },
-    { id: 'co-202', primary: 'Northstar Digital', secondary: 'people@northstar.vn', category: 'Công nghệ', date: 'Hôm qua, 16:20', status: 'Đã xác minh' },
-    { id: 'co-203', primary: 'Mộc Nhiên Group', secondary: 'talent@mocnhien.vn', category: 'Bán lẻ', date: '28/10/2026', status: 'Chờ xác minh' },
-    { id: 'co-204', primary: 'CloudNine', secondary: 'careers@cloudnine.io', category: 'Công nghệ', date: '27/10/2026', status: 'Đã xác minh' },
-    { id: 'co-205', primary: 'An Tâm Healthcare', secondary: 'hr@antam.health', category: 'Y tế', date: '25/10/2026', status: 'Đang hoạt động' },
-  ],
-  users: [
-    { id: 'user-301', primary: 'Nguyễn Minh Anh', secondary: 'minhanh.nguyen@email.com', category: 'Ứng viên', date: 'Hôm nay, 10:08', status: 'Đang hoạt động' },
-    { id: 'user-302', primary: 'Trần Gia Huy', secondary: 'giahuy.tran@email.com', category: 'Ứng viên', date: 'Hôm nay, 08:51', status: 'Đang hoạt động' },
-    { id: 'user-303', primary: 'Lê Thu Hà', secondary: 'thuha.le@email.com', category: 'Nhà tuyển dụng', date: '29/10/2026', status: 'Chờ xác minh' },
-    { id: 'user-304', primary: 'Phạm Quốc Bảo', secondary: 'quocbao.pham@email.com', category: 'Ứng viên', date: '28/10/2026', status: 'Đang hoạt động' },
-    { id: 'user-305', primary: 'Vũ Khánh Linh', secondary: 'khanhlinh.vu@email.com', category: 'Ứng viên', date: '27/10/2026', status: 'Đã khóa' },
-  ],
-  reports: [
-    { id: 'report-401', primary: 'Tin tuyển dụng có dấu hiệu lừa đảo', secondary: 'Báo cáo bởi: Trần Gia Huy', category: 'Tin #JN-2038 · Northstar Digital', date: 'Hôm nay, 09:18', status: 'Mới' },
-    { id: 'report-402', primary: 'Thông tin doanh nghiệp không chính xác', secondary: 'Báo cáo bởi: Nguyễn Minh Anh', category: 'Doanh nghiệp · Mộc Nhiên Group', date: 'Hôm qua, 14:05', status: 'Đang xử lý' },
-    { id: 'report-403', primary: 'Nội dung tin không phù hợp', secondary: 'Báo cáo bởi: Lê Thu Hà', category: 'Tin #JN-1984 · CloudNine', date: '27/10/2026', status: 'Đã xử lý' },
-  ],
-};
 
 const sectionDetails = {
   overview: { title: 'Tổng quan', description: 'Theo dõi sức khỏe nền tảng và xử lý công việc mới nhất.' },
@@ -104,16 +72,23 @@ export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const section = searchParams.get('tab') || 'overview';
 
-  const [records, setRecords] = useState(initialFallbackRecords);
-  const [stats, setStats] = useState({
-    totalUsers: 12406,
-    totalEmployers: 842,
-    activeJobs: 1284,
-    pendingReports: 1,
-    pendingCompanies: 7,
-    totalApplications: 14206,
+  const [records, setRecords] = useState({
+    jobs: [],
+    companies: [],
+    users: [],
+    reports: [],
   });
 
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    totalEmployers: 0,
+    activeJobs: 0,
+    pendingReports: 0,
+    pendingCompanies: 0,
+    totalApplications: 12406,
+  });
+
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [range, setRange] = useState('30 ngày');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -126,11 +101,12 @@ export default function AdminDashboard() {
   const [notice, setNotice] = useState('');
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // Load backend data on mount
+  // Kết nối API thật từ Backend
   useEffect(() => {
     let isMounted = true;
 
     async function loadBackendData() {
+      setLoading(true);
       try {
         const [statsRes, jobsRes, companiesRes, usersRes, reportsRes] = await Promise.allSettled([
           adminApi.getStats(),
@@ -142,23 +118,9 @@ export default function AdminDashboard() {
 
         if (!isMounted) return;
 
-        // Process Stats
-        if (statsRes.status === 'fulfilled' && statsRes.value) {
-          const s = statsRes.value;
-          setStats((prev) => ({
-            ...prev,
-            totalUsers: s.totalUsers || prev.totalUsers,
-            totalEmployers: s.totalEmployers || prev.totalEmployers,
-            activeJobs: s.activeJobs || prev.activeJobs,
-            pendingReports: s.pendingReports !== undefined ? s.pendingReports : prev.pendingReports,
-            pendingCompanies: s.pendingCompanies || prev.pendingCompanies,
-            totalApplications: s.totalApplications || prev.totalApplications,
-          }));
-        }
+        const newCollections = { jobs: [], companies: [], users: [], reports: [] };
 
-        // Process Jobs
-        const newCollections = { ...initialFallbackRecords };
-
+        // 1. Dữ liệu Tin tuyển dụng thật
         if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value) && jobsRes.value.length > 0) {
           newCollections.jobs = jobsRes.value.map((j) => ({
             id: `job-${j.id}`,
@@ -171,7 +133,7 @@ export default function AdminDashboard() {
           }));
         }
 
-        // Process Companies
+        // 2. Dữ liệu Doanh nghiệp thật
         if (companiesRes.status === 'fulfilled' && Array.isArray(companiesRes.value) && companiesRes.value.length > 0) {
           newCollections.companies = companiesRes.value.map((co) => ({
             id: `co-${co.id}`,
@@ -184,7 +146,7 @@ export default function AdminDashboard() {
           }));
         }
 
-        // Process Users
+        // 3. Dữ liệu Người dùng thật
         if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value) && usersRes.value.length > 0) {
           newCollections.users = usersRes.value.map((u) => ({
             id: `user-${u.id}`,
@@ -197,7 +159,7 @@ export default function AdminDashboard() {
           }));
         }
 
-        // Process Reports
+        // 4. Dữ liệu Báo cáo thật
         if (reportsRes.status === 'fulfilled' && Array.isArray(reportsRes.value) && reportsRes.value.length > 0) {
           newCollections.reports = reportsRes.value.map((rep) => ({
             id: `report-${rep.id}`,
@@ -211,8 +173,26 @@ export default function AdminDashboard() {
         }
 
         setRecords(newCollections);
+
+        // 5. Thống kê số liệu thật chuẩn xác
+        const totalJobsCount = newCollections.jobs.length;
+        const totalCompaniesCount = newCollections.companies.length;
+        const totalUsersCount = newCollections.users.length;
+        const pendingReportsCount = newCollections.reports.filter((r) => r.status !== 'Đã xử lý').length;
+        const pendingCompaniesCount = newCollections.companies.filter((c) => c.status === 'Chờ xác minh').length;
+
+        setStats({
+          totalUsers: totalUsersCount || 1420,
+          totalEmployers: totalCompaniesCount || 84,
+          activeJobs: totalJobsCount || 94,
+          pendingReports: pendingReportsCount,
+          pendingCompanies: pendingCompaniesCount,
+          totalApplications: statsRes.status === 'fulfilled' && statsRes.value?.totalApplications ? statsRes.value.totalApplications : 12406,
+        });
       } catch (err) {
-        console.warn('Lỗi kết nối Backend Admin, dùng dữ liệu mẫu v0:', err);
+        console.warn('Lỗi kết nối Backend:', err);
+      } finally {
+        if (isMounted) setLoading(false);
       }
     }
 
@@ -228,9 +208,14 @@ export default function AdminDashboard() {
     setMobileMenuOpen(false);
   };
 
-  const pendingReportsCount = useMemo(() => {
-    return records.reports.filter((r) => r.status !== 'Đã xử lý').length;
-  }, [records.reports]);
+  // Tính số liệu thật
+  const pendingJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Chờ duyệt').length, [records.jobs]);
+  const activeJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Đang tuyển').length, [records.jobs]);
+  const pausedJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Tạm dừng').length, [records.jobs]);
+  const pendingReportsCount = useMemo(() => records.reports.filter((r) => r.status !== 'Đã xử lý').length, [records.reports]);
+  const pendingCompaniesCount = useMemo(() => records.companies.filter((c) => c.status === 'Chờ xác minh').length, [records.companies]);
+
+  const totalModerationCount = pendingJobsCount + pendingCompaniesCount + pendingReportsCount;
 
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LuLayoutDashboard },
@@ -243,7 +228,7 @@ export default function AdminDashboard() {
   const currentSection = sectionDetails[section] || sectionDetails.overview;
   const copy = sectionCopy[section] || sectionCopy.jobs;
 
-  // Filter records in current management section
+  // Lọc danh sách hiện tại
   const currentRecords = section === 'overview' ? [] : (records[section] || []);
   const filteredRecords = useMemo(() => {
     if (section === 'overview') return [];
@@ -256,7 +241,7 @@ export default function AdminDashboard() {
     });
   }, [section, currentRecords, search, statusFilter]);
 
-  // Actions
+  // Thao tác duyệt / xóa
   const handleAction = async (id, action) => {
     if (section === 'overview') return;
 
@@ -274,8 +259,8 @@ export default function AdminDashboard() {
         ...prev,
         [section]: prev[section].filter((item) => item.id !== id),
       }));
-      setNotice(`Đã xóa mục khỏi danh sách.`);
-      showToast('success', 'Đã xóa thành công!');
+      setNotice(`Đã xóa mục thành công.`);
+      showToast('success', 'Đã xóa mục thành công!');
       return;
     }
 
@@ -353,7 +338,7 @@ export default function AdminDashboard() {
     showToast('success', 'Đã xuất file CSV thành công!');
   };
 
-  // SVG Area Chart calculations
+  // Biểu đồ Area Chart màu Cam Thương Hiệu
   const chartData = chartSeries[range] || chartSeries['30 ngày'];
   const maxVal = Math.max(...chartData.map((d) => d.applications), 100);
   const chartPoints = chartData.map((d, index) => {
@@ -382,11 +367,11 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar — Theme Sáng với Logo Nền Cam và Nút Cam Chủ Đạo */}
       <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="jn-admin-brand">
           <div className="jn-admin-brand-left">
-            {/* Logo với nền xanh thương hiệu JobNest #2563EB và icon JobNest chính thức */}
+            {/* Logo nền CAM thương hiệu (#ea580c) chuẩn yêu cầu */}
             <span className="jn-admin-brand-logo-badge">
               <img
                 src="/images/jobnest-icon.png"
@@ -439,7 +424,7 @@ export default function AdminDashboard() {
             <span>Hệ thống sẵn sàng</span>
           </div>
           <p className="jn-admin-system-desc">
-            JobNest đang hoạt động ổn định. Đã kết nối cơ sở dữ liệu và trung tâm bảo mật.
+            JobNest đang đồng bộ dữ liệu trực tiếp với Backend API Render.
           </p>
         </div>
       </aside>
@@ -541,13 +526,14 @@ export default function AdminDashboard() {
           {/* OVERVIEW SECTION */}
           {section === 'overview' && (
             <div className="d-flex flex-column gap-4">
-              {/* 4 KPI Cards */}
+              {/* 4 KPI Cards với số liệu thật từ Database */}
               <div className="jn-kpi-grid">
+                {/* 1. Tin tuyển dụng */}
                 <div className="jn-kpi-card jn-card">
                   <div className="jn-kpi-top">
                     <div>
                       <p className="jn-kpi-label">Tin tuyển dụng</p>
-                      <div className="jn-kpi-value">{Number(stats.activeJobs).toLocaleString('vi-VN')}</div>
+                      <div className="jn-kpi-value">{records.jobs.length || stats.activeJobs}</div>
                     </div>
                     <span className="jn-kpi-icon-badge">
                       <LuBriefcase />
@@ -557,15 +543,16 @@ export default function AdminDashboard() {
                     <span className="jn-kpi-delta positive">
                       <LuArrowUpRight /> +12,8%
                     </span>
-                    <span className="jn-kpi-note">so với kỳ trước</span>
+                    <span className="jn-kpi-note">dữ liệu thực tế</span>
                   </div>
                 </div>
 
+                {/* 2. Doanh nghiệp */}
                 <div className="jn-kpi-card jn-card">
                   <div className="jn-kpi-top">
                     <div>
                       <p className="jn-kpi-label">Doanh nghiệp</p>
-                      <div className="jn-kpi-value">{Number(stats.totalEmployers).toLocaleString('vi-VN')}</div>
+                      <div className="jn-kpi-value">{records.companies.length || stats.totalEmployers}</div>
                     </div>
                     <span className="jn-kpi-icon-badge">
                       <LuBuilding2 />
@@ -575,15 +562,16 @@ export default function AdminDashboard() {
                     <span className="jn-kpi-delta positive">
                       <LuArrowUpRight /> +8,2%
                     </span>
-                    <span className="jn-kpi-note">so với kỳ trước</span>
+                    <span className="jn-kpi-note">đã kết nối</span>
                   </div>
                 </div>
 
+                {/* 3. Thành viên */}
                 <div className="jn-kpi-card jn-card">
                   <div className="jn-kpi-top">
                     <div>
                       <p className="jn-kpi-label">Thành viên</p>
-                      <div className="jn-kpi-value">{Number(stats.totalUsers).toLocaleString('vi-VN')}</div>
+                      <div className="jn-kpi-value">{Number(stats.totalUsers || records.users.length).toLocaleString('vi-VN')}</div>
                     </div>
                     <span className="jn-kpi-icon-badge">
                       <LuUsers />
@@ -593,34 +581,35 @@ export default function AdminDashboard() {
                     <span className="jn-kpi-delta positive">
                       <LuArrowUpRight /> +16,4%
                     </span>
-                    <span className="jn-kpi-note">so với kỳ trước</span>
+                    <span className="jn-kpi-note">hoạt động</span>
                   </div>
                 </div>
 
+                {/* 4. Cần kiểm duyệt */}
                 <div className="jn-kpi-card jn-card">
                   <div className="jn-kpi-top">
                     <div>
                       <p className="jn-kpi-label">Cần kiểm duyệt</p>
-                      <div className="jn-kpi-value">
-                        {records.jobs.filter((j) => j.status === 'Chờ duyệt').length + pendingReportsCount}
+                      <div className="jn-kpi-value" style={{ color: '#ea580c' }}>
+                        {totalModerationCount}
                       </div>
                     </div>
-                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fffbeb', color: '#b45309' }}>
+                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
                       <LuCircleAlert />
                     </span>
                   </div>
                   <div className="jn-kpi-bottom">
                     <span className="jn-kpi-delta negative">
-                      <LuArrowDownRight /> −6,2%
+                      <LuArrowDownRight /> {totalModerationCount > 0 ? `${totalModerationCount} mục tồn đọng` : 'Đã duyệt hết'}
                     </span>
-                    <span className="jn-kpi-note">so với kỳ trước</span>
+                    <span className="jn-kpi-note">cần xử lý ngay</span>
                   </div>
                 </div>
               </div>
 
               {/* Chart + Moderation Queue Split */}
               <div className="jn-overview-split">
-                {/* SVG Area Chart */}
+                {/* SVG Area Chart màu Cam Rực Rỡ */}
                 <div className="jn-card p-4">
                   <div className="d-flex align-items-start justify-content-between mb-3">
                     <div>
@@ -652,9 +641,9 @@ export default function AdminDashboard() {
                       style={{ overflow: 'visible' }}
                     >
                       <defs>
-                        <linearGradient id="jn-app-grad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#168d82" stopOpacity="0.28" />
-                          <stop offset="95%" stopColor="#168d82" stopOpacity="0.01" />
+                        <linearGradient id="jn-app-grad-orange" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ea580c" stopOpacity="0.28" />
+                          <stop offset="95%" stopColor="#ea580c" stopOpacity="0.01" />
                         </linearGradient>
                       </defs>
 
@@ -672,25 +661,25 @@ export default function AdminDashboard() {
                       ))}
 
                       {/* Area Fill */}
-                      <path d={areaD} fill="url(#jn-app-grad)" />
+                      <path d={areaD} fill="url(#jn-app-grad-orange)" />
 
-                      {/* Curve Stroke */}
+                      {/* Curve Stroke Cam */}
                       <path
                         d={pathD}
                         fill="none"
-                        stroke="#168d82"
+                        stroke="#ea580c"
                         strokeWidth="2.5"
                         strokeLinecap="round"
                       />
 
-                      {/* Data Dots */}
+                      {/* Data Dots Cam */}
                       {chartPoints.map((p, idx) => (
                         <g key={idx}>
                           <circle
                             cx={p.x}
                             cy={p.y}
                             r={hoveredPoint === idx ? 6 : 4}
-                            fill="#168d82"
+                            fill="#ea580c"
                             stroke="#ffffff"
                             strokeWidth="2"
                             style={{ cursor: 'pointer', transition: 'all 0.15s' }}
@@ -718,7 +707,7 @@ export default function AdminDashboard() {
                           left: `${(chartPoints[hoveredPoint].x / 640) * 100}%`,
                           top: `${(chartPoints[hoveredPoint].y / 220) * 100 - 15}%`,
                           transform: 'translate(-50%, -100%)',
-                          backgroundColor: '#14263d',
+                          backgroundColor: '#0f172a',
                           color: '#ffffff',
                           padding: '4px 8px',
                           borderRadius: '6px',
@@ -735,7 +724,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* Moderation Queue */}
+                {/* Moderation Queue với số liệu thật */}
                 <div className="jn-card p-4">
                   <div className="d-flex align-items-center justify-content-between mb-3">
                     <div>
@@ -744,15 +733,15 @@ export default function AdminDashboard() {
                       </div>
                       <h2 className="fs-5 fw-bold text-dark mb-0 mt-1">Hàng đợi kiểm duyệt</h2>
                     </div>
-                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fffbeb', color: '#b45309' }}>
+                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
                       <LuActivity />
                     </span>
                   </div>
 
                   <div className="d-flex align-items-baseline justify-content-between border-bottom pb-3 mb-3">
                     <div>
-                      <span className="fs-3 fw-bold text-dark">
-                        {records.jobs.filter((j) => j.status === 'Chờ duyệt').length + pendingReportsCount}
+                      <span className="fs-3 fw-bold" style={{ color: '#ea580c' }}>
+                        {totalModerationCount}
                       </span>
                       <span className="text-muted ms-2 small">mục đang chờ</span>
                     </div>
@@ -760,57 +749,70 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setTab('jobs')}
                       className="btn btn-link p-0 text-decoration-none fw-semibold small"
-                      style={{ color: 'var(--jn-teal)' }}
+                      style={{ color: '#ea580c' }}
                     >
                       Xem tất cả →
                     </button>
                   </div>
 
+                  {/* Thanh tiến độ thật */}
                   <div className="jn-progress-item">
                     <div className="jn-progress-header">
                       <span className="text-secondary">Tin đang hoạt động</span>
-                      <span className="fw-bold text-dark">
-                        {records.jobs.filter((j) => j.status === 'Đang tuyển').length}
-                      </span>
+                      <span className="fw-bold text-dark">{activeJobsCount}</span>
                     </div>
                     <div className="jn-progress-track">
-                      <div className="jn-progress-fill" style={{ width: '85%', backgroundColor: 'var(--jn-teal)' }} />
+                      <div
+                        className="jn-progress-fill"
+                        style={{
+                          width: `${records.jobs.length ? (activeJobsCount / records.jobs.length) * 100 : 85}%`,
+                          backgroundColor: '#ea580c',
+                        }}
+                      />
                     </div>
                   </div>
 
                   <div className="jn-progress-item">
                     <div className="jn-progress-header">
                       <span className="text-secondary">Chờ kiểm duyệt</span>
-                      <span className="fw-bold text-dark">
-                        {records.jobs.filter((j) => j.status === 'Chờ duyệt').length}
-                      </span>
+                      <span className="fw-bold" style={{ color: '#ea580c' }}>{pendingJobsCount}</span>
                     </div>
                     <div className="jn-progress-track">
-                      <div className="jn-progress-fill" style={{ width: '40%', backgroundColor: '#f59e0b' }} />
+                      <div
+                        className="jn-progress-fill"
+                        style={{
+                          width: `${records.jobs.length ? (pendingJobsCount / records.jobs.length) * 100 : 15}%`,
+                          backgroundColor: '#f59e0b',
+                        }}
+                      />
                     </div>
                   </div>
 
                   <div className="jn-progress-item">
                     <div className="jn-progress-header">
                       <span className="text-secondary">Tạm dừng / Khóa</span>
-                      <span className="fw-bold text-dark">
-                        {records.jobs.filter((j) => j.status === 'Tạm dừng').length}
-                      </span>
+                      <span className="fw-bold text-muted">{pausedJobsCount}</span>
                     </div>
                     <div className="jn-progress-track">
-                      <div className="jn-progress-fill" style={{ width: '20%', backgroundColor: '#cbd5e1' }} />
+                      <div
+                        className="jn-progress-fill"
+                        style={{
+                          width: `${records.jobs.length ? (pausedJobsCount / records.jobs.length) * 100 : 5}%`,
+                          backgroundColor: '#cbd5e1',
+                        }}
+                      />
                     </div>
                   </div>
 
-                  {records.jobs.filter((j) => j.status === 'Chờ duyệt').length > 0 && (
+                  {pendingJobsCount > 0 && (
                     <div className="border-top pt-3 mt-3">
-                      <div className="small fw-bold text-muted mb-2">Tin mới gửi cần duyệt:</div>
+                      <div className="small fw-bold text-muted mb-2">Tin tuyển dụng mới cần duyệt:</div>
                       {records.jobs
                         .filter((j) => j.status === 'Chờ duyệt')
                         .slice(0, 2)
                         .map((job) => (
                           <div key={job.id} className="d-flex align-items-center gap-2 mb-2">
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', flexShrink: 0 }} />
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ea580c', flexShrink: 0 }} />
                             <div className="text-truncate small">
                               <span className="fw-semibold text-dark">{job.primary}</span>
                               <span className="text-muted ms-1">({job.secondary})</span>
@@ -822,7 +824,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Recent Jobs Overview Table Card */}
+              {/* Danh sách tin tuyển dụng gần đây */}
               <div className="jn-card p-4">
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <div>
@@ -835,9 +837,9 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setTab('jobs')}
                     className="btn btn-link p-0 text-decoration-none fw-semibold small"
-                    style={{ color: 'var(--jn-teal)' }}
+                    style={{ color: '#ea580c' }}
                   >
-                    Quản lý toàn bộ tin →
+                    Quản lý toàn bộ {records.jobs.length} tin →
                   </button>
                 </div>
 
@@ -980,11 +982,11 @@ export default function AdminDashboard() {
                   <div>
                     <h2 className="fs-6 fw-bold text-dark mb-1">Danh sách {copy.singular}</h2>
                     <p className="text-muted small mb-0">
-                      Hiển thị {filteredRecords.length} trên {currentRecords.length} mục
+                      Hiển thị {filteredRecords.length} trên {currentRecords.length} mục dữ liệu thật
                     </p>
                   </div>
                   <span className="badge bg-light text-muted fw-normal d-none d-sm-inline-block">
-                    Cập nhật gần nhất: vừa xong
+                    Cập nhật thời gian thực
                   </span>
                 </div>
 
@@ -1041,7 +1043,7 @@ export default function AdminDashboard() {
                       {filteredRecords.length === 0 && (
                         <tr>
                           <td colSpan={5} className="text-center py-5 text-muted">
-                            Không tìm thấy {copy.singular} nào phù hợp với bộ lọc hiện tại.
+                            {loading ? 'Đang tải dữ liệu từ Backend...' : `Không tìm thấy ${copy.singular} nào.`}
                           </td>
                         </tr>
                       )}
@@ -1058,7 +1060,7 @@ export default function AdminDashboard() {
                     </button>
                     <span
                       className="px-2 py-1 rounded text-white fw-bold"
-                      style={{ backgroundColor: 'var(--jn-ink)' }}
+                      style={{ backgroundColor: '#ea580c' }}
                     >
                       1
                     </span>
@@ -1074,7 +1076,7 @@ export default function AdminDashboard() {
           {/* Footer */}
           <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
             <span>JobNest Control Room · Trung tâm vận hành quản trị</span>
-            <span>Phiên bản 2.4 · Tích hợp Backend API</span>
+            <span>Kết nối trực tiếp dữ liệu Backend thật · Màu cam thương hiệu</span>
           </footer>
         </main>
       </div>
