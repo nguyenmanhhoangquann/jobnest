@@ -250,6 +250,20 @@ export default function Login() {
     setRoleTab(tab);
     setErrorMsg('');
     setVerifyingOtp(false);
+
+    // Tự động kích hoạt đăng nhập ngay lập tức cho trải nghiệm 1-chạm
+    setLoading(true);
+    login(u, p)
+      .then((loggedUser) => {
+        showToast('success', `Đăng nhập thành công! Chào mừng ${loggedUser.fullName || loggedUser.username}`);
+        redirectUser(loggedUser);
+      })
+      .catch((err) => {
+        setErrorMsg(err.message || 'Lỗi đăng nhập.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -485,7 +499,7 @@ export default function Login() {
               <div className="split-quick-box">
                 <div className="d-flex align-items-center justify-content-between mb-1">
                   <span className="small fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: '11px' }}>
-                    <FaBolt size={9} className="text-warning" /> Tài khoản mẫu:
+                    <FaBolt size={9} className="text-warning" /> Đăng nhập nhanh tài khoản mẫu (1-Chạm):
                   </span>
                 </div>
                 <div className="d-flex gap-1.5 flex-wrap">
@@ -493,6 +507,7 @@ export default function Login() {
                     type="button"
                     className="split-quick-chip"
                     onClick={() => handleQuickFill('ungvien@gmail.com', '123456', 'CANDIDATE')}
+                    title="Đăng nhập tài khoản Ứng viên (ungvien / 123456)"
                   >
                     Ứng viên
                   </button>
@@ -500,15 +515,18 @@ export default function Login() {
                     type="button"
                     className="split-quick-chip"
                     onClick={() => handleQuickFill('tuyendung@fpt.com', '123456', 'EMPLOYER')}
+                    title="Đăng nhập tài khoản NTD FPT (tuyendung / 123456)"
                   >
                     NTD FPT
                   </button>
                   <button
                     type="button"
                     className="split-quick-chip"
+                    style={{ borderColor: '#ea580c', color: '#ea580c', background: '#fff7ed', fontWeight: 'bold' }}
                     onClick={() => handleQuickFill('admin', '123456', 'CANDIDATE')}
+                    title="Đăng nhập tài khoản Quản trị Admin (admin / 123456)"
                   >
-                    Admin
+                    ⚡ Admin (Quản trị)
                   </button>
                 </div>
               </div>
