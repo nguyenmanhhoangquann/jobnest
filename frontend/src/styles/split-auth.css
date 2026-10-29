@@ -21,7 +21,7 @@
   max-width: 42%;
   background: #0f172a;
   color: #ffffff;
-  padding: 28px 40px;
+  padding: 24px 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -96,29 +96,29 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #fb923c;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .split-auth-kicker::before {
   content: '';
   display: inline-block;
-  width: 18px;
+  width: 16px;
   height: 2px;
   background: #ea580c;
   border-radius: 2px;
 }
 
 .split-auth-headline {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
   line-height: 1.25;
   color: #ffffff;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   letter-spacing: -0.02em;
 }
 
@@ -127,11 +127,11 @@
 }
 
 .split-auth-subtext {
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   color: #94a3b8;
   max-width: 380px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .split-auth-bullets {
@@ -140,20 +140,20 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .split-auth-bullet-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 12.5px;
   color: #cbd5e1;
 }
 
 .split-auth-bullet-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: rgba(234, 88, 12, 0.18);
   border: 1px solid rgba(234, 88, 12, 0.35);
@@ -161,18 +161,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9.5px;
+  font-size: 9px;
   flex-shrink: 0;
 }
 
 .split-auth-brand-footer {
   position: relative;
   z-index: 2;
-  font-size: 12px;
+  font-size: 11px;
   color: #64748b;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* --------------------------------------------------------------------------
@@ -183,7 +183,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 48px;
+  padding: 14px 40px;
   background: #ffffff;
   height: 100vh;
   max-height: 100vh;
@@ -194,28 +194,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   flex-shrink: 0;
 }
 
 .split-auth-step-pill {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   color: #64748b;
   background: #f1f5f9;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
   letter-spacing: 0.04em;
 }
 
 .split-auth-home-link {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #64748b;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: color 0.15s ease;
 }
 
@@ -234,7 +234,7 @@
 
 /* Kicker & Title */
 .split-form-kicker {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -243,40 +243,40 @@
 }
 
 .split-form-title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   color: #0f172a;
   letter-spacing: -0.02em;
   margin-bottom: 2px;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .split-form-desc {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64748b;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 /* 2 Role Tabs */
 .split-role-tabs {
   display: flex;
-  border-bottom: 2px solid #f1f5f9;
-  margin-bottom: 12px;
-  gap: 24px;
+  border-bottom: 1.5px solid #f1f5f9;
+  margin-bottom: 8px;
+  gap: 20px;
 }
 
 .split-role-tab {
   background: transparent;
   border: none;
-  padding: 4px 0 8px;
-  font-size: 13.5px;
+  padding: 2px 0 6px;
+  font-size: 13px;
   font-weight: 700;
   color: #64748b;
   cursor: pointer;
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: color 0.18s ease;
   user-select: none;
 }
@@ -292,7 +292,7 @@
 .split-role-tab::after {
   content: '';
   position: absolute;
-  bottom: -2px;
+  bottom: -1.5px;
   left: 0;
   right: 0;
   height: 2.5px;
@@ -312,29 +312,29 @@
 /* Standard Google Sign-In Button */
 .btn-google-standard {
   width: 100%;
-  height: 40px;
+  height: 38px;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   color: #1e293b;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   font-family: inherit;
   outline: none;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .btn-google-standard:hover:not(:disabled) {
   background: #f8fafc;
   border-color: #94a3b8;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
 }
 
 .btn-google-standard:disabled {
@@ -346,8 +346,8 @@
 .split-divider {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 8px 0;
+  gap: 8px;
+  margin: 6px 0;
 }
 
 .split-divider-line {
@@ -357,7 +357,7 @@
 }
 
 .split-divider-text {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   color: #94a3b8;
   white-space: nowrap;
@@ -366,7 +366,7 @@
 /* Input Fields */
 .split-input-label {
   display: block;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #334155;
   margin-bottom: 2px;
@@ -380,7 +380,7 @@
 
 .split-input-icon {
   position: absolute;
-  left: 11px;
+  left: 10px;
   color: #94a3b8;
   pointer-events: none;
   display: flex;
@@ -389,11 +389,11 @@
 
 .split-input {
   width: 100%;
-  height: 38px;
-  padding: 6px 12px 6px 34px;
+  height: 36px;
+  padding: 5px 10px 5px 32px;
   border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
   color: #0f172a;
   background: #ffffff;
   transition: all 0.18s ease;
@@ -411,7 +411,7 @@
 
 .split-eye-btn {
   position: absolute;
-  right: 10px;
+  right: 8px;
   background: transparent;
   border: none;
   color: #94a3b8;
@@ -428,22 +428,22 @@
 /* Submit Action Button */
 .split-submit-btn {
   width: 100%;
-  height: 40px;
-  padding: 8px 16px;
+  height: 38px;
+  padding: 7px 14px;
   background: #ea580c;
   border: 1px solid #ea580c;
   border-radius: 8px;
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   transition: all 0.18s ease;
-  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
-  margin-bottom: 8px;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.22);
+  margin-bottom: 6px;
 }
 
 .split-submit-btn:hover:not(:disabled) {
@@ -460,17 +460,17 @@
 .split-quick-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 5px 10px;
-  margin: 6px 0 8px;
+  border-radius: 7px;
+  padding: 4px 8px;
+  margin: 4px 0 6px;
 }
 
 .split-quick-chip {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 11px;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #475569;
   cursor: pointer;
@@ -485,18 +485,18 @@
 
 /* Bottom redirect & terms */
 .split-auth-switch-link {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #64748b;
   text-align: center;
-  padding-top: 5px;
+  padding-top: 4px;
   border-top: 1px solid #f1f5f9;
 }
 
 .split-auth-terms-note {
-  font-size: 11px;
+  font-size: 10.5px;
   color: #94a3b8;
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
   margin-bottom: 0;
   flex-shrink: 0;
 }
@@ -506,7 +506,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 /* Responsive */
@@ -521,12 +521,12 @@
     height: auto;
     flex: 0 0 auto;
     max-width: 100%;
-    padding: 24px 20px;
+    padding: 20px 16px;
   }
   .split-auth-form-panel {
     height: auto;
     max-height: none;
     overflow-y: visible;
-    padding: 24px 20px;
+    padding: 20px 16px;
   }
 }
