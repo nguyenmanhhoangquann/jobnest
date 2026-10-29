@@ -6,10 +6,11 @@
   width: 100%;
   background: #ffffff;
   position: sticky;
-  top: -65px;
+  top: 0;
   z-index: 1040;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
+  transition: all 0.25s ease;
 }
 
 /* ==================== TẦNG 1: TOP ROW (TRẮNG TINH TẾ) ==================== */
@@ -17,6 +18,17 @@
   border-bottom: 1px solid #f1f5f9;
   padding: 12px 0;
   background: #ffffff;
+  max-height: 80px;
+  opacity: 1;
+  transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding 0.25s ease;
+  overflow: hidden;
+}
+
+.jobnest-two-tier-header.scrolled .jobnest-header-top {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+  border-bottom: none;
 }
 
 .jobnest-header-top-inner {

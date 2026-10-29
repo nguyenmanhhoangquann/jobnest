@@ -262,6 +262,15 @@ export default function Navbar() {
   const [savedJobs, setSavedJobs] = useState([]);
   const [savedDrawerTab, setSavedDrawerTab] = useState('jobs');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 40);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
   const [savedCount, setSavedCount] = useState(() => {
     try {
       return jobApi.getSavedJobsList().length;
@@ -325,7 +334,8 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="jobnest-two-tier-header">
+    <header className={`jobnest-two-tier-header ${isScrolled ? "scrolled" : ""}`}>
+
       {/* ==================== TẦNG 1: TOP ROW ==================== */}
       <div className="jobnest-header-top">
         <div className="jobnest-header-top-inner">
