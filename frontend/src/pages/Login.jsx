@@ -392,11 +392,11 @@ export default function Login() {
             <>
               <form onSubmit={handleIdentifierSubmit}>
                 {/* Input: Email hoặc Tên đăng nhập */}
-                <div className="mb-3">
+                <div className="mb-2">
                   <label className="split-input-label">Email hoặc Tên đăng nhập</label>
                   <div className="split-input-wrap">
                     <span className="split-input-icon">
-                      <FaEnvelope size={14} />
+                      <FaEnvelope size={13} />
                     </span>
                     <input
                       type="text"
@@ -415,20 +415,20 @@ export default function Login() {
                 </div>
 
                 {/* Input: Password */}
-                <div className="mb-4">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
+                <div className="mb-2.5">
+                  <div className="d-flex justify-content-between align-items-center mb-0.5">
                     <label className="split-input-label mb-0">Mật khẩu</label>
                     <Link
                       to="/support"
-                      className="text-decoration-none small"
-                      style={{ color: '#ea580c', fontSize: '12px' }}
+                      className="text-decoration-none"
+                      style={{ color: '#ea580c', fontSize: '11.5px' }}
                     >
                       Quên mật khẩu?
                     </Link>
                   </div>
                   <div className="split-input-wrap">
                     <span className="split-input-icon">
-                      <FaLock size={14} />
+                      <FaLock size={13} />
                     </span>
                     <input
                       type={showPassword ? 'text' : 'password'}
@@ -443,13 +443,13 @@ export default function Login() {
                       className="split-eye-btn"
                       onClick={() => setShowPassword(!showPassword)}
                     >
-                      {showPassword ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
+                      {showPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
                     </button>
                   </div>
                 </div>
 
                 {/* Submit button */}
-                <button type="submit" className="split-submit-btn mb-3" disabled={loading}>
+                <button type="submit" className="split-submit-btn" disabled={loading}>
                   {loading ? (
                     <>
                       <Spinner size="sm" />
@@ -458,7 +458,7 @@ export default function Login() {
                   ) : (
                     <>
                       <span>Đăng nhập hệ thống</span>
-                      <FaArrowRight size={13} />
+                      <FaArrowRight size={12} />
                     </>
                   )}
                 </button>
@@ -470,22 +470,22 @@ export default function Login() {
                 <span className="split-divider-line" />
               </div>
 
-              {/* Nút Đăng nhập bằng Google tiêu chuẩn như các trang web lớn */}
+              {/* Nút Đăng nhập bằng Google tiêu chuẩn */}
               <button
                 type="button"
-                className="btn-google-standard mb-3"
+                className="btn-google-standard"
                 onClick={handleGoogleLogin}
                 disabled={loading}
               >
-                <FcGoogle size={20} />
+                <FcGoogle size={18} />
                 <span>Đăng nhập bằng Google</span>
               </button>
 
               {/* Tài khoản mẫu điền nhanh */}
               <div className="split-quick-box">
-                <div className="d-flex align-items-center justify-content-between mb-1.5">
-                  <span className="small fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: '11.5px' }}>
-                    <FaBolt size={10} className="text-warning" /> Tài khoản mẫu (Bấm để điền):
+                <div className="d-flex align-items-center justify-content-between mb-1">
+                  <span className="small fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: '11px' }}>
+                    <FaBolt size={9} className="text-warning" /> Tài khoản mẫu:
                   </span>
                 </div>
                 <div className="d-flex gap-1.5 flex-wrap">
@@ -494,14 +494,14 @@ export default function Login() {
                     className="split-quick-chip"
                     onClick={() => handleQuickFill('ungvien@gmail.com', '123456', 'CANDIDATE')}
                   >
-                    Ứng viên (Email)
+                    Ứng viên
                   </button>
                   <button
                     type="button"
                     className="split-quick-chip"
                     onClick={() => handleQuickFill('tuyendung@fpt.com', '123456', 'EMPLOYER')}
                   >
-                    NTD FPT (Email)
+                    NTD FPT
                   </button>
                   <button
                     type="button"
@@ -514,14 +514,14 @@ export default function Login() {
               </div>
 
               {/* Chuyển sang Đăng ký */}
-              <div className="text-center small text-muted pt-2 border-top">
+              <div className="split-auth-switch-link">
                 Chưa có tài khoản JobNest?{' '}
                 <Link
                   to={`/register?role=${roleTab}`}
                   className="fw-bold text-decoration-none"
                   style={{ color: '#ea580c' }}
                 >
-                  Đăng ký ngay <FaArrowRight size={10} />
+                  Đăng ký ngay <FaArrowRight size={9} />
                 </Link>
               </div>
             </>

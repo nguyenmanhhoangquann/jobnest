@@ -303,143 +303,147 @@ export default function Register() {
               </div>
 
               <form onSubmit={handleSubmit(onRegisterSubmit)}>
-                {/* Họ tên đầy đủ */}
-                <div className="mb-3">
-                  <label className="split-input-label">Họ và tên</label>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaUser size={13} />
-                    </span>
-                    <input
-                      type="text"
-                      className="split-input"
-                      placeholder="Nguyễn Văn A"
-                      {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
-                    />
+                {/* Hàng 1: Họ tên + Tên đăng nhập (2 cột gọn gàng) */}
+                <div className="split-reg-grid">
+                  <div>
+                    <label className="split-input-label">Họ và tên</label>
+                    <div className="split-input-wrap">
+                      <span className="split-input-icon">
+                        <FaUser size={12} />
+                      </span>
+                      <input
+                        type="text"
+                        className="split-input"
+                        placeholder="Nguyễn Văn A"
+                        {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
+                      />
+                    </div>
+                    {errors.fullName && (
+                      <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>{errors.fullName.message}</span>
+                    )}
                   </div>
-                  {errors.fullName && (
-                    <span className="text-danger small mt-1 d-block">{errors.fullName.message}</span>
-                  )}
+
+                  <div>
+                    <label className="split-input-label">Tên đăng nhập</label>
+                    <div className="split-input-wrap">
+                      <span className="split-input-icon">
+                        <FaUser size={12} />
+                      </span>
+                      <input
+                        type="text"
+                        className="split-input"
+                        placeholder="VD: hoangquan"
+                        {...register('username', {
+                          required: 'Vui lòng nhập username',
+                          minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
+                        })}
+                      />
+                    </div>
+                    {errors.username && (
+                      <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>{errors.username.message}</span>
+                    )}
+                  </div>
                 </div>
 
-                {/* Email công việc / cá nhân */}
-                <div className="mb-3">
-                  <label className="split-input-label">
-                    {roleTab === 'EMPLOYER' ? 'Email công việc' : 'Địa chỉ Email'}
-                  </label>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaEnvelope size={13} />
-                    </span>
-                    <input
-                      type="email"
-                      className="split-input"
-                      placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@email.com'}
-                      {...register('email', {
-                        required: 'Vui lòng nhập email',
-                        pattern: {
-                          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: 'Email không đúng định dạng',
-                        },
-                      })}
-                    />
+                {/* Hàng 2: Email + Mật khẩu (2 cột gọn gàng) */}
+                <div className="split-reg-grid">
+                  <div>
+                    <label className="split-input-label">
+                      {roleTab === 'EMPLOYER' ? 'Email công ty' : 'Email'}
+                    </label>
+                    <div className="split-input-wrap">
+                      <span className="split-input-icon">
+                        <FaEnvelope size={12} />
+                      </span>
+                      <input
+                        type="email"
+                        className="split-input"
+                        placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@email.com'}
+                        {...register('email', {
+                          required: 'Vui lòng nhập email',
+                          pattern: {
+                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                            message: 'Email không hợp lệ',
+                          },
+                        })}
+                      />
+                    </div>
+                    {errors.email && (
+                      <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>{errors.email.message}</span>
+                    )}
                   </div>
-                  {errors.email && (
-                    <span className="text-danger small mt-1 d-block">{errors.email.message}</span>
-                  )}
+
+                  <div>
+                    <label className="split-input-label">Mật khẩu</label>
+                    <div className="split-input-wrap">
+                      <span className="split-input-icon">
+                        <FaLock size={12} />
+                      </span>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        className="split-input pe-4"
+                        placeholder="Tối thiểu 6 ký tự"
+                        {...register('password', {
+                          required: 'Vui lòng nhập mật khẩu',
+                          minLength: { value: 6, message: 'Tối thiểu 6 ký tự' },
+                        })}
+                      />
+                      <button
+                        type="button"
+                        className="split-eye-btn"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
+                      </button>
+                    </div>
+                    {errors.password && (
+                      <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>{errors.password.message}</span>
+                    )}
+                  </div>
                 </div>
 
-                {/* Tên đăng nhập */}
-                <div className="mb-3">
-                  <label className="split-input-label">Tên đăng nhập (Username)</label>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaUser size={13} />
-                    </span>
-                    <input
-                      type="text"
-                      className="split-input"
-                      placeholder="VD: hoangquan2026"
-                      {...register('username', {
-                        required: 'Vui lòng nhập username',
-                        minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
-                      })}
-                    />
-                  </div>
-                  {errors.username && (
-                    <span className="text-danger small mt-1 d-block">{errors.username.message}</span>
-                  )}
-                </div>
-
-                {/* Nhà tuyển dụng: Tên công ty & Điện thoại (Smooth Accordion Slide) */}
+                {/* Nhà tuyển dụng: Tên công ty & Điện thoại (2 cột mượt mà) */}
                 <div className={`split-employer-fields ${roleTab === 'EMPLOYER' ? 'is-open' : ''}`}>
                   <div className="split-employer-fields-inner">
-                    <div className="mb-3">
-                      <label className="split-input-label">Tên công ty / Doanh nghiệp</label>
-                      <div className="split-input-wrap">
-                        <span className="split-input-icon">
-                          <FaBuilding size={13} />
-                        </span>
-                        <input
-                          type="text"
-                          className="split-input"
-                          placeholder="Tập đoàn Công nghệ FPT..."
-                          {...register('companyName', {
-                            required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
-                          })}
-                        />
+                    <div className="split-reg-grid">
+                      <div>
+                        <label className="split-input-label">Tên công ty / Doanh nghiệp</label>
+                        <div className="split-input-wrap">
+                          <span className="split-input-icon">
+                            <FaBuilding size={12} />
+                          </span>
+                          <input
+                            type="text"
+                            className="split-input"
+                            placeholder="FPT Software..."
+                            {...register('companyName', {
+                              required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
+                            })}
+                          />
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="mb-3">
-                      <label className="split-input-label">Số điện thoại liên hệ</label>
-                      <div className="split-input-wrap">
-                        <span className="split-input-icon">
-                          <FaPhone size={13} />
-                        </span>
-                        <input
-                          type="tel"
-                          className="split-input"
-                          placeholder="0912 345 678"
-                          {...register('phone', {
-                            required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
-                          })}
-                        />
+                      <div>
+                        <label className="split-input-label">Số điện thoại</label>
+                        <div className="split-input-wrap">
+                          <span className="split-input-icon">
+                            <FaPhone size={12} />
+                          </span>
+                          <input
+                            type="tel"
+                            className="split-input"
+                            placeholder="0912 345 678"
+                            {...register('phone', {
+                              required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
+                            })}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Mật khẩu */}
-                <div className="mb-4">
-                  <label className="split-input-label">Mật khẩu</label>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaLock size={13} />
-                    </span>
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      className="split-input pe-5"
-                      placeholder="Tối thiểu 6 ký tự"
-                      {...register('password', {
-                        required: 'Vui lòng nhập mật khẩu',
-                        minLength: { value: 6, message: 'Mật khẩu tối thiểu 6 ký tự' },
-                      })}
-                    />
-                    <button
-                      type="button"
-                      className="split-eye-btn"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
-                    </button>
-                  </div>
-                  {errors.password && (
-                    <span className="text-danger small mt-1 d-block">{errors.password.message}</span>
-                  )}
-                </div>
-
-                <button type="submit" className="split-submit-btn mb-3" disabled={loading}>
+                <button type="submit" className="split-submit-btn" disabled={loading}>
                   {loading ? (
                     <>
                       <Spinner size="sm" />
@@ -448,20 +452,20 @@ export default function Register() {
                   ) : (
                     <>
                       <span>Tiếp tục xác thực Email</span>
-                      <FaArrowRight size={13} />
+                      <FaArrowRight size={12} />
                     </>
                   )}
                 </button>
               </form>
 
-              <div className="text-center small text-muted pt-2 border-top">
+              <div className="split-auth-switch-link">
                 Đã có tài khoản JobNest?{' '}
                 <Link
                   to="/login"
                   className="fw-bold text-decoration-none"
                   style={{ color: '#ea580c' }}
                 >
-                  Đăng nhập ngay <FaArrowRight size={10} />
+                  Đăng nhập ngay <FaArrowRight size={9} />
                 </Link>
               </div>
             </>

@@ -1,33 +1,36 @@
 /* ==========================================================================
-   JobNest Split-Screen Auth Layout (Figma Node 3-2789 Inspired)
+   JobNest Split-Screen Auth Layout (100vh Zero-Scroll Screen)
    Branded with JobNest Logo, Orange/Navy Colors, & Be Vietnam Pro Font
    ========================================================================== */
 
 .split-auth-container {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
   width: 100%;
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
   background: #ffffff;
+  overflow: hidden;
 }
 
 /* --------------------------------------------------------------------------
    LEFT PANEL: BRAND SHOWCASE (Photorealistic Tech Office with Moody Overlay)
    -------------------------------------------------------------------------- */
 .split-auth-brand {
-  flex: 0 0 46%;
-  max-width: 46%;
+  flex: 0 0 42%;
+  max-width: 42%;
   background: #0f172a;
   color: #ffffff;
-  padding: 48px 56px;
+  padding: 28px 40px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
+  height: 100vh;
 }
 
-/* Photorealistic AI Tech Workspace Image Background (Static GPU Layer - No Lag) */
+/* Background Image Layer */
 .split-auth-brand-bg-image {
   position: absolute;
   inset: 0;
@@ -40,7 +43,7 @@
   will-change: auto;
 }
 
-/* Subtle Gradient Mesh Overlay */
+/* Subtle Gradient Overlay */
 .split-auth-brand-overlay {
   position: absolute;
   inset: 0;
@@ -53,24 +56,24 @@
   pointer-events: none;
 }
 
-/* Ambient glow & pattern in left panel (Lightweight CSS - No heavy blur filters) */
+/* Ambient glow & pattern */
 .split-auth-brand-glow {
   position: absolute;
-  top: -120px;
-  left: -100px;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, transparent 65%);
+  top: -100px;
+  left: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.25) 0%, transparent 65%);
   pointer-events: none;
 }
 
 .split-auth-brand-glow-2 {
   position: absolute;
-  bottom: -100px;
-  right: -80px;
-  width: 380px;
-  height: 380px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, transparent 65%);
+  bottom: -80px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.18) 0%, transparent 65%);
   pointer-events: none;
 }
 
@@ -87,39 +90,36 @@
   position: relative;
   z-index: 2;
   margin: auto 0;
-  min-height: 270px;
 }
 
 .split-auth-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #fb923c;
-  margin-bottom: 16px;
-  min-height: 18px;
+  margin-bottom: 10px;
 }
 
 .split-auth-kicker::before {
   content: '';
   display: inline-block;
-  width: 20px;
+  width: 18px;
   height: 2px;
   background: #ea580c;
   border-radius: 2px;
 }
 
 .split-auth-headline {
-  font-size: 34px;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1.25;
   color: #ffffff;
-  margin-bottom: 14px;
-  letter-spacing: -0.025em;
-  min-height: 86px;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
 }
 
 .split-auth-headline span {
@@ -127,12 +127,11 @@
 }
 
 .split-auth-subtext {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: #94a3b8;
-  max-width: 440px;
-  margin-bottom: 28px;
-  min-height: 72px;
+  max-width: 380px;
+  margin-bottom: 20px;
 }
 
 .split-auth-bullets {
@@ -141,20 +140,20 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 9px;
 }
 
 .split-auth-bullet-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
+  gap: 10px;
+  font-size: 13px;
   color: #cbd5e1;
 }
 
 .split-auth-bullet-icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: rgba(234, 88, 12, 0.18);
   border: 1px solid rgba(234, 88, 12, 0.35);
@@ -162,52 +161,55 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 9.5px;
   flex-shrink: 0;
 }
 
 .split-auth-brand-footer {
   position: relative;
   z-index: 2;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64748b;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* --------------------------------------------------------------------------
-   RIGHT PANEL: FORM & VERIFICATION
+   RIGHT PANEL: FORM & VERIFICATION (Strict 100vh Zero-Scroll)
    -------------------------------------------------------------------------- */
 .split-auth-form-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding: 24px 48px 36px;
+  justify-content: space-between;
+  padding: 20px 48px;
   background: #ffffff;
-  overflow-y: auto;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
 }
 
 .split-auth-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
 }
 
 .split-auth-step-pill {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
   background: #f1f5f9;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   letter-spacing: 0.04em;
 }
 
 .split-auth-home-link {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #64748b;
   text-decoration: none;
@@ -222,57 +224,59 @@
 }
 
 .split-auth-form-card {
-  max-width: 480px;
+  max-width: 440px;
   width: 100%;
-  margin: 0 auto;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* Kicker & Title */
 .split-form-kicker {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #ea580c;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .split-form-title {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
   color: #0f172a;
   letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   line-height: 1.25;
-  min-height: 34px;
 }
 
 .split-form-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: #64748b;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
-/* 2 Role Tabs: Ứng viên & Nhà tuyển dụng (Figma style) */
+/* 2 Role Tabs */
 .split-role-tabs {
   display: flex;
   border-bottom: 2px solid #f1f5f9;
-  margin-bottom: 16px;
-  gap: 28px;
+  margin-bottom: 12px;
+  gap: 24px;
 }
 
 .split-role-tab {
   background: transparent;
   border: none;
-  padding: 6px 0 10px;
-  font-size: 14.5px;
+  padding: 4px 0 8px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #64748b;
   cursor: pointer;
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   transition: color 0.18s ease;
   user-select: none;
 }
@@ -305,55 +309,32 @@
   transform: scaleX(1);
 }
 
-/* Smooth Accordion for Employer Fields in Register */
-.split-employer-fields {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-  overflow: hidden;
-}
-
-.split-employer-fields.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.split-employer-fields-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* Google OAuth Button */
-/* Nút Đăng nhập Google tiêu chuẩn như các trang web lớn (TopCV, Canva, Spotify) */
+/* Standard Google Sign-In Button */
 .btn-google-standard {
   width: 100%;
-  height: 48px;
+  height: 40px;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   color: #1e293b;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   font-family: inherit;
   outline: none;
+  margin-bottom: 8px;
 }
 
 .btn-google-standard:hover:not(:disabled) {
   background: #f8fafc;
   border-color: #94a3b8;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-}
-
-.btn-google-standard:active:not(:disabled) {
-  background: #f1f5f9;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .btn-google-standard:disabled {
@@ -361,69 +342,12 @@
   cursor: not-allowed;
 }
 
-.split-google-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 11px 16px;
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1e293b;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-}
-
-/* Social Login Options Grid (Google, GitHub, Facebook) */
-.split-social-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.split-social-item-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #1e293b;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.split-social-item-btn:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-}
-
-.split-social-item-btn--fb:hover {
-  color: #1877f2;
-  border-color: #1877f2;
-}
-
-.split-social-item-btn--git:hover {
-  color: #0f172a;
-  border-color: #0f172a;
-}
-
-/* Divider: hoặc dùng email */
+/* Divider */
 .split-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 14px 0 12px;
+  gap: 10px;
+  margin: 8px 0;
 }
 
 .split-divider-line {
@@ -433,7 +357,7 @@
 }
 
 .split-divider-text {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: #94a3b8;
   white-space: nowrap;
@@ -442,10 +366,10 @@
 /* Input Fields */
 .split-input-label {
   display: block;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .split-input-wrap {
@@ -456,7 +380,7 @@
 
 .split-input-icon {
   position: absolute;
-  left: 14px;
+  left: 11px;
   color: #94a3b8;
   pointer-events: none;
   display: flex;
@@ -465,10 +389,11 @@
 
 .split-input {
   width: 100%;
-  padding: 11px 14px 11px 40px;
+  height: 38px;
+  padding: 6px 12px 6px 34px;
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: 8px;
+  font-size: 13px;
   color: #0f172a;
   background: #ffffff;
   transition: all 0.18s ease;
@@ -477,7 +402,7 @@
 
 .split-input:focus {
   border-color: #ea580c;
-  box-shadow: 0 0 0 3.5px rgba(234, 88, 12, 0.14);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12);
 }
 
 .split-input.is-invalid {
@@ -486,7 +411,7 @@
 
 .split-eye-btn {
   position: absolute;
-  right: 12px;
+  right: 10px;
   background: transparent;
   border: none;
   color: #94a3b8;
@@ -503,12 +428,13 @@
 /* Submit Action Button */
 .split-submit-btn {
   width: 100%;
-  padding: 12px 18px;
+  height: 40px;
+  padding: 8px 16px;
   background: #ea580c;
   border: 1px solid #ea580c;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #ffffff;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -516,7 +442,8 @@
   justify-content: center;
   gap: 8px;
   transition: all 0.18s ease;
-  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25);
+  margin-bottom: 8px;
 }
 
 .split-submit-btn:hover:not(:disabled) {
@@ -529,90 +456,21 @@
   cursor: not-allowed;
 }
 
-/* OTP 6-Digit Verification Screen */
-.split-otp-box {
-  background: #fff7ed;
-  border: 1.5px solid #ffedd5;
-  border-radius: 14px;
-  padding: 24px;
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.split-otp-email-chip {
-  display: inline-block;
-  background: #ffffff;
-  border: 1px solid #fed7aa;
-  color: #c2410c;
-  font-weight: 700;
-  font-size: 13.5px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  margin: 10px 0 16px;
-}
-
-.split-otp-inputs {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.split-otp-digit {
-  width: 44px;
-  height: 52px;
-  text-align: center;
-  font-size: 20px;
-  font-weight: 800;
-  color: #0f172a;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
-  background: #ffffff;
-  outline: none;
-  transition: all 0.15s ease;
-}
-
-.split-otp-digit:focus {
-  border-color: #ea580c;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
-}
-
-.split-otp-resend {
-  font-size: 12.5px;
-  color: #64748b;
-}
-
-.split-otp-resend-btn {
-  background: transparent;
-  border: none;
-  color: #ea580c;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0 4px;
-  text-decoration: underline;
-}
-
-.split-otp-resend-btn:disabled {
-  color: #94a3b8;
-  text-decoration: none;
-  cursor: not-allowed;
-}
-
 /* Quick Fill Sample Roles */
 .split-quick-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin: 16px 0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  margin: 6px 0 8px;
 }
 
 .split-quick-chip {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11.5px;
+  padding: 3px 8px;
+  font-size: 11px;
   font-weight: 600;
   color: #475569;
   cursor: pointer;
@@ -625,20 +483,50 @@
   color: #c2410c;
 }
 
+/* Bottom redirect & terms */
+.split-auth-switch-link {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  padding-top: 5px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.split-auth-terms-note {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 6px;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+/* 2-Column Register Grid */
+.split-reg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 /* Responsive */
 @media (max-width: 991px) {
   .split-auth-container {
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
     flex-direction: column;
   }
   .split-auth-brand {
+    height: auto;
     flex: 0 0 auto;
     max-width: 100%;
-    padding: 32px 24px;
-  }
-  .split-auth-headline {
-    font-size: 26px;
+    padding: 24px 20px;
   }
   .split-auth-form-panel {
-    padding: 32px 20px;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    padding: 24px 20px;
   }
 }
