@@ -66,6 +66,24 @@ export default function App() {
             <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
 
+          {/* Tuyến đường Quản trị viên (ADMIN) - Bố cục Control Room độc lập, KHÔNG lồng trong MainLayout */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRole="ADMIN">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRole="ADMIN">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Tuyến đường giao diện chính (Mở tự do như các trang web bình thường) */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
@@ -77,24 +95,6 @@ export default function App() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/about" element={<About />} />
             <Route path="/notifications" element={<Notifications />} />
-
-            {/* Tuyến đường Quản trị viên (ADMIN) - Bố cục Control Room toàn màn hình */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute allowedRole="ADMIN">
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/dashboard"
-              element={
-                <ProtectedRoute allowedRole="ADMIN">
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
 
             {/* Tuyến đường ứng viên (CANDIDATE) */}
             <Route path="/profile/job-preferences" element={<JobPreferences />} />
