@@ -370,20 +370,15 @@ export default function AdminDashboard() {
       {/* Sidebar — Theme Sáng với Logo Nền Cam và Nút Cam Chủ Đạo */}
       <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="jn-admin-brand">
-          <div className="jn-admin-brand-left">
-            {/* Logo nền CAM thương hiệu (#ea580c) chuẩn yêu cầu */}
-            <span className="jn-admin-brand-logo-badge">
-              <img
-                src="/images/jobnest-icon.png"
-                alt="JobNest Icon"
-                className="jn-admin-brand-logo-img"
-              />
-            </span>
-            <div className="jn-admin-brand-text">
-              <span className="jn-admin-brand-name">jobnest</span>
-              <span className="jn-admin-brand-tag">CONTROL ROOM</span>
-            </div>
-          </div>
+          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
+            {/* Sử dụng đúng logo JobNest chính thức ở trang Home */}
+            <img
+              src="/images/jobnest-logo.png"
+              alt="JobNest - Nền tảng tuyển dụng thông minh"
+              className="jn-admin-home-logo"
+            />
+            <span className="jn-admin-brand-tag">ADMIN</span>
+          </Link>
           <button
             type="button"
             className="jn-admin-close-btn d-lg-none"
