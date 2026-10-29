@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaSearch, FaMapMarkerAlt, FaChevronDown } from 'react-icons/fa';
+import jobApi from '../../api/jobApi.js';
 
 const SUGGESTED_TAGS = [
   'AI',
@@ -26,7 +27,25 @@ const CITIES = [
 export default function Hero() {
   const [keyword, setKeyword] = useState('');
   const [area, setArea] = useState('all');
+  const [totalJobs, setTotalJobs] = useState(132);
   const navigate = useNavigate();
+
+  // Tích hợp dữ liệu số lượng việc làm chính thức từ hệ thống
+  useEffect(() => {
+    let isMounted = true;
+    jobApi
+      .getJobs({ size: 1 })
+      .then((data) => {
+        if (!isMounted) return;
+        if (data && typeof data.totalElements === 'number' && data.totalElements > 0) {
+          setTotalJobs(data.totalElements);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -43,12 +62,13 @@ export default function Hero() {
   return (
     <section className="hero-section--itsearch">
       <div className="itsearch-container">
-        {/* 1. Tiêu đề chính chuẩn ITviec */}
+        {/* Tiêu đề chính với con số việc làm chính thức từ Backend / Database */}
         <h1 className="itsearch-headline">
-          1.250+ Việc làm IT dành cho Developer <span className="itsearch-headline-highlight">"Chất"</span>
+          {Number(totalJobs).toLocaleString('vi-VN')}+ Việc làm IT dành cho Developer{' '}
+          <span className="itsearch-headline-highlight">"Chất"</span>
         </h1>
 
-        {/* 2. Thanh tìm kiếm khung chuẩn ITviec (K tròn, bo góc kỹ thuật 6px) */}
+        {/* Thanh tìm kiếm khung chuẩn ITviec bo góc kỹ thuật 6px */}
         <form className="itsearch-bar itsearch-bar--tech" onSubmit={handleSearch}>
           {/* Dropdown địa điểm */}
           <div className="itsearch-location-wrap itsearch-location-wrap--tech">
@@ -82,14 +102,14 @@ export default function Hero() {
             />
           </div>
 
-          {/* Nút Tìm kiếm cam chuẩn ITviec bo góc nhẹ 6px (K tròn) */}
+          {/* Nút Tìm kiếm cam chuẩn ITviec */}
           <button type="submit" className="itsearch-btn itsearch-btn--tech">
             <FaSearch size={14} />
             <span>Tìm kiếm</span>
           </button>
         </form>
 
-        {/* 4. Dải từ khóa gợi ý (Suggestions for you dạng Tech Chips k tròn) */}
+        {/* Dải từ khóa gợi ý */}
         <div className="itsearch-suggestions">
           <span className="itsearch-suggestions-label">Gợi ý dành cho bạn:</span>
           <div className="d-flex flex-wrap gap-2">

@@ -21,11 +21,8 @@ import {
   FaExternalLinkAlt,
   FaBars,
   FaTimes,
-  FaSearch,
 } from 'react-icons/fa';
-import { NAV_ITEMS } from '../../constants.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { showToast } from '../common/ToastHost.jsx';
 import notificationApi from '../../api/notificationApi.js';
 import jobApi from '../../api/jobApi.js';
 import NotificationDrawer from './NotificationDrawer.jsx';
@@ -38,7 +35,7 @@ function NotificationBell({ isAuth }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  useEffect(() => {
+  const fetchNotifications = useCallback(() => {
     if (!isAuth) return;
     notificationApi
       .getNotifications()
@@ -47,92 +44,72 @@ function NotificationBell({ isAuth }) {
           setNotifications(data);
           const unread = data.filter((n) => !n.isRead);
           setUnreadCount(unread.length);
-
-          // Tự động hiển thị thông báo mới nhất trượt từ phải sang trái
-          const sessionKey = 'jn_notif_alert_shown';
-          if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
-            sessionStorage.setItem(sessionKey, 'true');
-            const latest = unread[0];
-            const tag = latest.content.toLowerCase().includes('ứng tuyển')
-              ? 'HỒ SƠ ỨNG TUYỂN'
-              : 'THÔNG BÁO MỚI';
-            showToast('info', latest.content, tag, 5000);
-          }
         }
       })
       .catch(() => {});
   }, [isAuth]);
 
-  if (!isAuth) {
-    return (
-      <button
-        type="button"
-        className="jobnest-btn-notif"
-        aria-label="Thông báo"
-        title="Thông báo tuyển dụng"
-        onClick={() => navigate('/login')}
-      >
-        <FaBell size={15} />
-      </button>
-    );
-  }
+  useEffect(() => {
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 45000);
+    return () => clearInterval(interval);
+  }, [fetchNotifications]);
+
+  const handleMarkAsRead = async (id) => {
+    try {
+      await notificationApi.markAsRead(id);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      await notificationApi.markAllAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    }
+  };
+
+  const handleItemClick = (notif) => {
+    handleMarkAsRead(notif.id);
+    setIsDrawerOpen(false);
+    if (notif.actionUrl) {
+      navigate(notif.actionUrl);
+    }
+  };
 
   return (
     <>
-      <Dropdown align="end">
-        <Dropdown.Toggle as="button" className="jobnest-btn-notif" aria-label="Thông báo" title="Thông báo tuyển dụng">
-          <FaBell size={15} />
-          {unreadCount > 0 && <span className="jobnest-notif-dot" aria-label={`${unreadCount} thông báo chưa đọc`} />}
-        </Dropdown.Toggle>
+      <button
+        type="button"
+        className="jobnest-btn-notif"
+        onClick={() => setIsDrawerOpen(true)}
+        aria-label="Thông báo"
+        title="Thông báo hệ thống"
+      >
+        <FaBell size={15} />
+        {unreadCount > 0 && <span className="jobnest-notif-dot" />}
+      </button>
 
-        <Dropdown.Menu className="notif-menu shadow-lg border-0 py-2">
-          <div className="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-            <span className="fw-bold" style={{ fontSize: '15px' }}>
-              Thông báo
-            </span>
-            {unreadCount > 0 && (
-              <span className="badge rounded-pill bg-warning text-dark font-monospace" style={{ fontSize: '11px' }}>
-                {unreadCount} mới
-              </span>
-            )}
-          </div>
-          <div className="notif-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-            {notifications.slice(0, 5).map((item) => (
-              <Dropdown.Item
-                key={item.id}
-                onClick={() => setIsDrawerOpen(true)}
-                className={`px-3 py-2 text-wrap ${!item.isRead ? 'notif-unread' : ''}`}
-                style={{ fontSize: '13.5px', borderBottom: '1px solid #f3f4f6' }}
-              >
-                <div className="text-dark mb-1">{item.content}</div>
-                <small className="text-muted" style={{ fontSize: '11px' }}>
-                  {item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : (item.time || 'Gần đây')}
-                </small>
-              </Dropdown.Item>
-            ))}
-          </div>
-          <div className="px-3 pt-2 text-center">
-            <button
-              type="button"
-              onClick={() => setIsDrawerOpen(true)}
-              className="btn btn-link p-0 text-decoration-none fw-semibold"
-              style={{ fontSize: '13px', color: 'var(--color-primary-dark)' }}
-            >
-              Xem tất cả ({notifications.length}) →
-            </button>
-          </div>
-        </Dropdown.Menu>
-      </Dropdown>
-
-      {/* Right-Side Slide-Over Notification Drawer */}
       <NotificationDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         notifications={notifications}
-        onUpdateList={(updated) => {
-          setNotifications(updated);
-          setUnreadCount(updated.filter((n) => !n.isRead).length);
-        }}
+        unreadCount={unreadCount}
+        onMarkAsRead={handleMarkAsRead}
+        onMarkAllAsRead={handleMarkAllAsRead}
+        onItemClick={handleItemClick}
       />
     </>
   );
@@ -167,68 +144,68 @@ function UserMenu({ user, isAuth, onLogout }) {
               </small>
             </div>
 
-        {isAdmin ? (
-          <>
-            <Dropdown.Item as={Link} to="/admin/dashboard" className="d-flex align-items-center gap-2 py-2">
-              <FaChartBar size={14} className="text-muted" /> Tổng quan Admin
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=users" className="d-flex align-items-center gap-2 py-2">
-              <FaUsers size={14} className="text-muted" /> Quản lý User & NTD
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckDouble size={14} className="text-muted" /> Duyệt tin & Doanh nghiệp
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=reports" className="d-flex align-items-center gap-2 py-2">
-              <FaShieldAlt size={14} className="text-muted" /> Giám sát vi phạm / CV
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBuilding size={13} className="text-muted" /> Xem Kênh Nhà Tuyển Dụng
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBriefcase size={13} className="text-muted" /> Xem Giao diện Tìm việc
-            </Dropdown.Item>
-          </>
-        ) : isEmployer ? (
-          <>
-            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2">
-              <FaChartBar size={14} className="text-muted" /> Bảng điều khiển NTD
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/applications" className="d-flex align-items-center gap-2 py-2">
-              <FaUsers size={14} className="text-muted" /> Hồ sơ ứng tuyển (CV)
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/post-job" className="d-flex align-items-center gap-2 py-2">
-              <FaPlusCircle size={14} className="text-muted" /> Đăng bài tuyển dụng
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBriefcase size={14} className="text-muted" /> Tin đã đăng
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBriefcase size={13} className="text-muted" /> Xem việc làm phía Ứng viên
-            </Dropdown.Item>
-          </>
-        ) : (
-          <>
-            <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckCircle className="text-secondary" /> Việc làm đã ứng tuyển
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/candidate/resumes" className="d-flex align-items-center gap-2 py-2">
-              <FaFileAlt className="text-secondary" /> Kho CV ứng tuyển (1-Click)
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/candidate/saved-jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBookmark size={14} className="text-muted" /> Công việc đã lưu
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBriefcase size={14} className="text-muted" /> Khám phá việc làm mới
-            </Dropdown.Item>
-          </>
-        )}
+            {isAdmin ? (
+              <>
+                <Dropdown.Item as={Link} to="/admin/dashboard" className="d-flex align-items-center gap-2 py-2">
+                  <FaChartBar size={14} className="text-muted" /> Tổng quan Admin
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/admin/dashboard?tab=users" className="d-flex align-items-center gap-2 py-2">
+                  <FaUsers size={14} className="text-muted" /> Quản lý User & NTD
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/admin/dashboard?tab=jobs" className="d-flex align-items-center gap-2 py-2">
+                  <FaCheckDouble size={14} className="text-muted" /> Duyệt tin & Doanh nghiệp
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/admin/dashboard?tab=reports" className="d-flex align-items-center gap-2 py-2">
+                  <FaShieldAlt size={14} className="text-muted" /> Giám sát vi phạm / CV
+                </Dropdown.Item>
+                <Dropdown.Divider />
+                <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 small text-secondary">
+                  <FaBuilding size={13} className="text-muted" /> Xem Kênh Nhà Tuyển Dụng
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
+                  <FaBriefcase size={13} className="text-muted" /> Xem Giao diện Tìm việc
+                </Dropdown.Item>
+              </>
+            ) : isEmployer ? (
+              <>
+                <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2">
+                  <FaChartBar size={14} className="text-muted" /> Bảng điều khiển NTD
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/applications" className="d-flex align-items-center gap-2 py-2">
+                  <FaUsers size={14} className="text-muted" /> Hồ sơ ứng tuyển (CV)
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/post-job" className="d-flex align-items-center gap-2 py-2">
+                  <FaPlusCircle size={14} className="text-muted" /> Đăng bài tuyển dụng
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/jobs" className="d-flex align-items-center gap-2 py-2">
+                  <FaBriefcase size={14} className="text-muted" /> Tin đã đăng
+                </Dropdown.Item>
+                <Dropdown.Divider />
+                <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
+                  <FaBriefcase size={13} className="text-muted" /> Xem việc làm phía Ứng viên
+                </Dropdown.Item>
+              </>
+            ) : (
+              <>
+                <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="d-flex align-items-center gap-2 py-2">
+                  <FaCheckCircle className="text-secondary" /> Việc làm đã ứng tuyển
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/candidate/resumes" className="d-flex align-items-center gap-2 py-2">
+                  <FaFileAlt className="text-secondary" /> Kho CV ứng tuyển (1-Click)
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/candidate/saved-jobs" className="d-flex align-items-center gap-2 py-2">
+                  <FaBookmark size={14} className="text-muted" /> Công việc đã lưu
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2">
+                  <FaBriefcase size={14} className="text-muted" /> Khám phá việc làm mới
+                </Dropdown.Item>
+              </>
+            )}
 
-        <Dropdown.Divider />
-        <Dropdown.Item as="button" onClick={onLogout} className="d-flex align-items-center gap-2 py-2 text-danger">
-          <FaSignOutAlt size={14} /> Đăng xuất
-        </Dropdown.Item>
+            <Dropdown.Divider />
+            <Dropdown.Item as="button" onClick={onLogout} className="d-flex align-items-center gap-2 py-2 text-danger">
+              <FaSignOutAlt size={14} /> Đăng xuất
+            </Dropdown.Item>
           </>
         ) : (
           <>
@@ -255,13 +232,14 @@ function UserMenu({ user, isAuth, onLogout }) {
 
 export default function Navbar() {
   const { user, isAuth, logout } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [savedJobsOpen, setSavedJobsOpen] = useState(false);
   const [savedJobs, setSavedJobs] = useState([]);
   const [savedDrawerTab, setSavedDrawerTab] = useState('jobs');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Số lượng thực tế từ backend & local storage
   const [savedCount, setSavedCount] = useState(() => {
     try {
       return jobApi.getSavedJobsList().length;
@@ -272,7 +250,16 @@ export default function Navbar() {
 
   const updateCounts = useCallback(() => {
     try {
-      setSavedCount(jobApi.getSavedJobsList().length);
+      const localCount = jobApi.getSavedJobsList().length;
+      jobApi
+        .getSavedJobs()
+        .then((data) => {
+          const list = data?.content || (Array.isArray(data) ? data : []);
+          setSavedCount(Math.max(localCount, list.length));
+        })
+        .catch(() => {
+          setSavedCount(localCount);
+        });
     } catch {
       setSavedCount(0);
     }
@@ -305,6 +292,7 @@ export default function Navbar() {
         })
         .catch(() => {});
     };
+
     window.addEventListener('open-saved-jobs', handleOpenEvent);
     window.addEventListener('saved-jobs-updated', updateCounts);
     window.addEventListener('followed-companies-updated', updateCounts);
@@ -325,110 +313,20 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="jobnest-two-tier-header">
-      {/* ==================== TẦNG 1: TOP ROW ==================== */}
-      <div className="jobnest-header-top">
-        <div className="jobnest-header-top-inner">
-          {/* Logo bên trái */}
+    <header className="jobnest-header-sticky-wrap">
+      <div className="jobnest-nav-container">
+        {/* Bên trái: Logo + Menu chính */}
+        <div className="jobnest-nav-left">
           <Link to="/" className="d-flex align-items-center text-decoration-none">
             <img
               src="/images/jobnest-logo.png"
-              alt="JobNest - Kết nối tài năng, nâng tầm sự nghiệp"
+              alt="JobNest - Nền tảng tuyển dụng thông minh"
               className="jobnest-nav-logo"
             />
           </Link>
 
-          {/* Cụm hành động bên phải tầng trên */}
-          <div className="jobnest-top-actions d-none d-md-flex">
-            {/* Nút Kênh Nhà Tuyển Dụng */}
-            <Link
-              to={user?.role === 'EMPLOYER' ? '/employer/dashboard' : '/register?role=employer'}
-              className="jobnest-btn-recruiter"
-            >
-              <FaBriefcase className="jobnest-recruiter-icon" size={13} />
-              <span>Kênh Nhà Tuyển Dụng</span>
-              <FaExternalLinkAlt className="jobnest-recruiter-arrow" size={10} />
-            </Link>
-
-            {/* Vạch chia dọc */}
-            <div className="jobnest-top-divider" />
-
-            {/* Mục quan tâm */}
-            <button
-              type="button"
-              className="jobnest-btn-saved"
-              onClick={() => handleOpenSavedJobs('jobs')}
-              title="Danh sách việc làm & công ty đã lưu"
-            >
-              <FaBookmark size={13} className="text-secondary" />
-              <span>Mục quan tâm</span>
-              {savedCount > 0 && (
-                <span className="jobnest-saved-counter">
-                  {savedCount > 99 ? '99+' : savedCount}
-                </span>
-              )}
-            </button>
-
-            {/* Nút thông báo */}
-            <NotificationBell isAuth={isAuth} />
-
-            {/* Nút Đăng nhập / Đăng ký nếu chưa đăng nhập */}
-            {!isAuth ? (
-              <div className="d-flex align-items-center gap-2">
-                <Link
-                  to="/login"
-                  className="btn btn-sm btn-outline-secondary px-3 py-1.5 fw-semibold"
-                  style={{ borderRadius: '8px', fontSize: '13px' }}
-                >
-                  Đăng nhập
-                </Link>
-                <Link
-                  to="/register"
-                  className="btn btn-sm btn-brand px-3 py-1.5 fw-semibold text-white"
-                  style={{
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    background: '#ea580c',
-                    borderColor: '#ea580c',
-                  }}
-                >
-                  Đăng ký
-                </Link>
-              </div>
-            ) : (
-              <UserMenu user={user} isAuth={isAuth} onLogout={logout} />
-            )}
-          </div>
-
-          {/* Mobile Right Icons */}
-          <div className="d-flex d-md-none align-items-center gap-2">
-            <button
-              type="button"
-              className="jobnest-btn-saved"
-              onClick={() => handleOpenSavedJobs('jobs')}
-            >
-              <FaBookmark size={14} />
-              {savedCount > 0 && <span className="jobnest-saved-counter">{savedCount}</span>}
-            </button>
-            <NotificationBell isAuth={isAuth} />
-            {isAuth && <UserMenu user={user} onLogout={logout} />}
-            <button
-              type="button"
-              className="jobnest-btn-notif"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? <FaTimes size={15} /> : <FaBars size={15} />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ==================== TẦNG 2: BOTTOM ROW (MENU BAR) ==================== */}
-      <div className="jobnest-header-bottom">
-        <div className="jobnest-header-bottom-inner">
-          {/* Menu liên kết bên trái */}
-          <nav className="jobnest-nav-links">
+          {/* Menu links trên desktop */}
+          <nav className="jobnest-nav-menu d-none d-lg-flex">
             {menuLinks.map((item) => {
               const isActive = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
               return (
@@ -436,7 +334,7 @@ export default function Navbar() {
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
-                  className={`jobnest-nav-item ${isActive ? 'active' : ''}`}
+                  className={`jobnest-nav-link ${isActive ? 'active' : ''}`}
                 >
                   <span>{item.label}</span>
                   {item.isHot && (
@@ -449,27 +347,99 @@ export default function Navbar() {
               );
             })}
           </nav>
+        </div>
 
-          {/* Nút Mini Game 1 Triệu bên phải */}
-          <div className="d-none d-sm-block">
-            <Link to="/flappy-bird" className="jobnest-minigame-chip">
-              <div className="jobnest-minigame-left">
-                <FaGift className="jobnest-minigame-gift-icon" size={14} />
-                <span>Mini Game 1 Triệu</span>
-              </div>
-              <div className="jobnest-minigame-divider" />
-              <div className="jobnest-minigame-right">
-                <span>1.000.000đ</span>
-                <FaArrowRight size={10} className="jobnest-minigame-arrow" />
-              </div>
-            </Link>
-          </div>
+        {/* Bên phải: Mini Game + Kênh NTD + Bookmark + Chuông + User/Auth */}
+        <div className="jobnest-nav-right d-none d-md-flex">
+          {/* Nút Mini Game 1 Triệu */}
+          <Link to="/flappy-bird" className="jobnest-minigame-chip">
+            <div className="jobnest-minigame-left">
+              <FaGift className="jobnest-minigame-gift-icon" />
+              <span>Mini Game</span>
+            </div>
+            <div className="jobnest-minigame-divider" />
+            <div className="jobnest-minigame-right">
+              <span>1.000.000đ</span>
+              <FaArrowRight size={10} className="jobnest-minigame-arrow" />
+            </div>
+          </Link>
+
+          {/* Nút Kênh Nhà Tuyển Dụng */}
+          <Link
+            to={user?.role === 'EMPLOYER' ? '/employer/dashboard' : '/register?role=employer'}
+            className="jobnest-btn-recruiter"
+          >
+            <FaBriefcase className="jobnest-recruiter-icon" size={13} />
+            <span>Kênh Nhà Tuyển Dụng</span>
+            <FaExternalLinkAlt className="jobnest-recruiter-arrow" size={10} />
+          </Link>
+
+          <div className="jobnest-nav-divider" />
+
+          {/* Mục quan tâm (Con số chính thức) */}
+          <button
+            type="button"
+            className="jobnest-btn-saved"
+            onClick={() => handleOpenSavedJobs('jobs')}
+            title="Danh sách việc làm & công ty đã lưu"
+          >
+            <FaBookmark size={14} className="text-secondary" />
+            <span className="d-none d-xl-inline">Mục quan tâm</span>
+            {savedCount > 0 && (
+              <span className="jobnest-saved-counter">
+                {savedCount > 99 ? '99+' : savedCount}
+              </span>
+            )}
+          </button>
+
+          {/* Nút thông báo */}
+          <NotificationBell isAuth={isAuth} />
+
+          {/* Đăng nhập / Đăng ký hoặc User Menu */}
+          {!isAuth ? (
+            <div className="d-flex align-items-center gap-2">
+              <Link to="/login" className="jobnest-btn-login">
+                Đăng nhập
+              </Link>
+              <Link to="/register" className="jobnest-btn-register">
+                Đăng ký
+              </Link>
+            </div>
+          ) : (
+            <UserMenu user={user} isAuth={isAuth} onLogout={logout} />
+          )}
+        </div>
+
+        {/* Mobile / Tablet Header Controls */}
+        <div className="d-flex d-md-none align-items-center gap-2">
+          <button
+            type="button"
+            className="jobnest-btn-saved"
+            onClick={() => handleOpenSavedJobs('jobs')}
+            aria-label="Mục quan tâm"
+          >
+            <FaBookmark size={15} />
+            {savedCount > 0 && <span className="jobnest-saved-counter">{savedCount}</span>}
+          </button>
+
+          <NotificationBell isAuth={isAuth} />
+
+          {isAuth && <UserMenu user={user} onLogout={logout} />}
+
+          <button
+            type="button"
+            className="jobnest-btn-notif"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <FaTimes size={16} /> : <FaBars size={16} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu khi bấm toggle */}
+      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="d-md-none bg-white border-bottom p-3 shadow-sm">
+        <div className="jobnest-mobile-menu d-md-none">
           <div className="d-flex flex-column gap-2 mb-3">
             {menuLinks.map((item) => (
               <Link
@@ -479,20 +449,27 @@ export default function Navbar() {
                 className="py-2 text-decoration-none text-dark fw-semibold d-flex align-items-center justify-content-between"
               >
                 <span>{item.label}</span>
-                {item.isHot && <span className="jobnest-hot-badge">HOT</span>}
+                {item.isHot && (
+                  <span className="jobnest-hot-badge-red">
+                    <span className="jobnest-hot-dot" />
+                    HOT
+                  </span>
+                )}
               </Link>
             ))}
+
             <Link
               to="/flappy-bird"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2 text-decoration-none text-dark fw-bold d-flex align-items-center gap-2 text-danger"
+              className="py-2 text-decoration-none text-dark fw-bold d-flex align-items-center gap-2"
+              style={{ color: '#ea580c' }}
             >
               <FaGift />
               <span>Mini Game 1.000.000đ</span>
             </Link>
           </div>
 
-          <div className="pt-2 border-top">
+          <div className="pt-2 border-top d-flex flex-column gap-2">
             <Link
               to={user?.role === 'EMPLOYER' ? '/employer/dashboard' : '/register?role=employer'}
               onClick={() => setMobileMenuOpen(false)}
@@ -501,11 +478,30 @@ export default function Navbar() {
               <FaBriefcase className="jobnest-recruiter-icon" size={13} />
               <span>Kênh Nhà Tuyển Dụng</span>
             </Link>
+
+            {!isAuth && (
+              <div className="d-flex gap-2 mt-1">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="jobnest-btn-login flex-grow-1"
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="jobnest-btn-register flex-grow-1"
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Saved Jobs / Items Drawer */}
+      {/* Saved Jobs Drawer */}
       <SavedJobsDrawer
         isOpen={savedJobsOpen}
         onClose={() => setSavedJobsOpen(false)}
