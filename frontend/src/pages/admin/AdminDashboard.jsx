@@ -40,6 +40,21 @@ const sectionCopy = {
   reports: { singular: 'báo cáo', primaryLabel: 'Nội dung báo cáo', detailLabel: 'Người gửi', actionLabel: 'Đánh dấu đã xử lý' },
 };
 
+const chartSeries = {
+  '7 ngày': [
+    { date: 'T2', applications: 162 }, { date: 'T3', applications: 204 }, { date: 'T4', applications: 178 },
+    { date: 'T5', applications: 236 }, { date: 'T6', applications: 218 }, { date: 'T7', applications: 281 }, { date: 'CN', applications: 252 },
+  ],
+  '30 ngày': [
+    { date: '01/10', applications: 510 }, { date: '05/10', applications: 628 }, { date: '10/10', applications: 588 },
+    { date: '15/10', applications: 744 }, { date: '20/10', applications: 692 }, { date: '25/10', applications: 860 }, { date: '29/10', applications: 932 },
+  ],
+  '90 ngày': [
+    { date: 'Tháng 8', applications: 5820 }, { date: '15/08', applications: 6310 }, { date: 'Tháng 9', applications: 7120 },
+    { date: '15/09', applications: 6900 }, { date: 'Tháng 10', applications: 8410 }, { date: '15/10', applications: 8950 }, { date: 'Hiện tại', applications: 10120 },
+  ],
+};
+
 const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý']);
 
 function getStatusBadgeClass(status) {
@@ -64,6 +79,8 @@ export default function AdminDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [range, setRange] = useState('30 ngày');
+  const [hoveredPoint, setHoveredPoint] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -178,23 +195,23 @@ export default function AdminDashboard() {
 
   const totalModerationCount = pendingJobsCount + pendingCompaniesCount + pendingReportsCount;
 
-  // Thống kê phân bố ngành nghề thực tế từ 94 tin tuyển dụng trong database
-  const categoryStats = useMemo(() => {
-    if (!records.jobs || records.jobs.length === 0) return [];
-    const map = {};
-    records.jobs.forEach((j) => {
-      const cat = j.category ? j.category.split('·')[0].trim() : 'Chưa phân loại';
-      map[cat] = (map[cat] || 0) + 1;
-    });
-    const total = records.jobs.length;
-    return Object.entries(map)
-      .map(([name, count]) => ({
-        name,
-        count,
-        percent: Math.round((count / total) * 100),
-      }))
-      .sort((a, b) => b.count - a.count);
-  }, [records.jobs]);
+  // Biểu đồ Area Chart SVG màu Cam Thương Hiệu (Khôi phục chuẩn bản cũ)
+  const chartData = chartSeries[range] || chartSeries['30 ngày'];
+  const maxVal = Math.max(...chartData.map((d) => d.applications), 100);
+  const chartPoints = chartData.map((d, index) => {
+    const x = 50 + (index / (chartData.length - 1)) * 540;
+    const y = 200 - (d.applications / maxVal) * 160;
+    return { ...d, x, y };
+  });
+
+  const pathD = chartPoints.reduce((acc, p, i) => {
+    if (i === 0) return `M ${p.x} ${p.y}`;
+    const prev = chartPoints[i - 1];
+    const cx = (prev.x + p.x) / 2;
+    return `${acc} C ${cx} ${prev.y}, ${cx} ${p.y}, ${p.x} ${p.y}`;
+  }, '');
+
+  const areaD = `${pathD} L ${chartPoints[chartPoints.length - 1].x} 200 L ${chartPoints[0].x} 200 Z`;
 
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LuLayoutDashboard },
@@ -253,7 +270,7 @@ export default function AdminDashboard() {
         try { await adminApi.toggleJobHot(rawId); } catch {}
       } else if (section === 'companies') {
         const item = records.companies.find((c) => c.id === id);
-        nextStatus = item?.status === 'Đã xác minh' ? 'Chờ xác minh' : 'Đã xác minh';
+        nextStatus = item?.status === 'Đang hoạt động' || item?.status === 'Đã xác minh' ? 'Chờ xác minh' : 'Đã xác minh';
       } else if (section === 'users') {
         const item = records.users.find((u) => u.id === id);
         nextStatus = item?.status === 'Đang hoạt động' ? 'Đã khóa' : 'Đang hoạt động';
@@ -553,47 +570,118 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Split Section: Biểu đồ phân bố ngành nghề THỰC TẾ + Hàng đợi kiểm duyệt */}
+              {/* Split Section: Biểu đồ đường AreaChart CŨ + Hàng đợi xử lý */}
               <div className="jn-overview-split">
-                {/* Biểu đồ phân bố ngành nghề thật 100% từ Database */}
+                {/* SVG Area Chart màu Cam Rực Rỡ (Bản cũ phục hồi) */}
                 <div className="jn-card p-4">
-                  <div className="d-flex align-items-start justify-content-between mb-3 border-bottom pb-3">
+                  <div className="d-flex align-items-start justify-content-between mb-3">
                     <div>
-                      <div className="text-uppercase fw-bold" style={{ fontSize: '11px', letterSpacing: '0.12em', color: '#ea580c' }}>
-                        Dữ liệu thực tế từ Database
+                      <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.12em' }}>
+                        Hiệu suất nền tảng
                       </div>
-                      <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Phân bố tin theo ngành nghề</h2>
-                      <p className="text-muted small mb-0">Thống kê trực tiếp từ {records.jobs.length} tin tuyển dụng đang hoạt động</p>
+                      <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Lượt ứng tuyển</h2>
+                      <p className="text-muted small mb-0">Tăng trưởng tương tác của ứng viên</p>
                     </div>
-                    <span className="badge bg-light text-dark fw-semibold px-2.5 py-1.5 border">
-                      {categoryStats.length} nhóm ngành
-                    </span>
+
+                    <div className="jn-range-pills">
+                      {['7 ngày', '30 ngày', '90 ngày'].map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`jn-range-pill ${range === item ? 'active' : ''}`}
+                          onClick={() => setRange(item)}
+                        >
+                          {item}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="d-flex flex-column gap-3 py-1">
-                    {categoryStats.map((item) => (
-                      <div key={item.name}>
-                        <div className="d-flex align-items-center justify-content-between small mb-1">
-                          <span className="fw-semibold text-dark">{item.name}</span>
-                          <span className="text-muted fw-bold">
-                            <span style={{ color: '#ea580c' }}>{item.count}</span> tin ({item.percent}%)
-                          </span>
-                        </div>
-                        <div className="jn-progress-track" style={{ height: '7px' }}>
-                          <div
-                            className="jn-progress-fill"
-                            style={{
-                              width: `${item.percent}%`,
-                              backgroundColor: '#ea580c',
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
+                  <div style={{ position: 'relative', width: '100%', height: '230px' }}>
+                    <svg
+                      viewBox="0 0 640 220"
+                      className="w-100 h-100"
+                      style={{ overflow: 'visible' }}
+                    >
+                      <defs>
+                        <linearGradient id="jn-app-grad-orange" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ea580c" stopOpacity="0.28" />
+                          <stop offset="95%" stopColor="#ea580c" stopOpacity="0.01" />
+                        </linearGradient>
+                      </defs>
 
-                    {categoryStats.length === 0 && (
-                      <div className="text-center py-4 text-muted small">
-                        Đang đồng bộ dữ liệu ngành nghề từ máy chủ...
+                      {/* Horizontal Grid lines */}
+                      {[40, 90, 140, 190].map((y) => (
+                        <line
+                          key={y}
+                          x1="40"
+                          y1={y}
+                          x2="600"
+                          y2={y}
+                          stroke="#f1f5f9"
+                          strokeDasharray="4 4"
+                        />
+                      ))}
+
+                      {/* Area Fill */}
+                      <path d={areaD} fill="url(#jn-app-grad-orange)" />
+
+                      {/* Curve Stroke Cam */}
+                      <path
+                        d={pathD}
+                        fill="none"
+                        stroke="#ea580c"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Data Dots Cam */}
+                      {chartPoints.map((p, idx) => (
+                        <g key={idx}>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={hoveredPoint === idx ? 6 : 4}
+                            fill="#ea580c"
+                            stroke="#ffffff"
+                            strokeWidth="2"
+                            style={{ cursor: 'pointer', transition: 'all 0.15s' }}
+                            onMouseEnter={() => setHoveredPoint(idx)}
+                            onMouseLeave={() => setHoveredPoint(null)}
+                          />
+                          <text
+                            x={p.x}
+                            y="215"
+                            textAnchor="middle"
+                            fontSize="11"
+                            fill="#94a3b8"
+                            fontWeight="500"
+                          >
+                            {p.date}
+                          </text>
+                        </g>
+                      ))}
+                    </svg>
+
+                    {hoveredPoint !== null && chartPoints[hoveredPoint] && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: `${(chartPoints[hoveredPoint].x / 640) * 100}%`,
+                          top: `${(chartPoints[hoveredPoint].y / 220) * 100 - 15}%`,
+                          transform: 'translate(-50%, -100%)',
+                          backgroundColor: '#0f172a',
+                          color: '#ffffff',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          pointerEvents: 'none',
+                          whiteSpace: 'nowrap',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                        }}
+                      >
+                        {chartPoints[hoveredPoint].date}: {chartPoints[hoveredPoint].applications} lượt
                       </div>
                     )}
                   </div>
