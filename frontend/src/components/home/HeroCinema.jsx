@@ -1,32 +1,60 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useScrollProgress } from '../../hooks/useScrollProgress.js';
 
-export default function HeroCinema() {
-  const videoRef = React.useRef(null);
-  const ref = useScrollProgress();
+const FRAMES_20 = [
+  '/media/frames20/anh_01_0.00s.png',
+  '/media/frames20/anh_02_0.21s.png',
+  '/media/frames20/anh_03_0.42s.png',
+  '/media/frames20/anh_04_0.62s.png',
+  '/media/frames20/anh_05_0.83s.png',
+  '/media/frames20/anh_06_1.04s.png',
+  '/media/frames20/anh_07_1.25s.png',
+  '/media/frames20/anh_08_1.46s.png',
+  '/media/frames20/anh_09_1.67s.png',
+  '/media/frames20/anh_10_1.88s.png',
+  '/media/frames20/anh_11_2.04s.png',
+  '/media/frames20/anh_12_2.25s.png',
+  '/media/frames20/anh_13_2.46s.png',
+  '/media/frames20/anh_14_2.67s.png',
+  '/media/frames20/anh_15_2.88s.png',
+  '/media/frames20/anh_16_3.08s.png',
+  '/media/frames20/anh_17_3.29s.png',
+  '/media/frames20/anh_18_3.50s.png',
+  '/media/frames20/anh_19_3.71s.png',
+  '/media/frames20/anh_20_3.92s.png',
+];
 
-  React.useEffect(() => {
-    // Luôn đảm bảo video bắt đầu phát từ giây 0 mỗi khi F5
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
-    }
+export default function HeroCinema() {
+  const [frameIndex, setFrameIndex] = useState(0);
+  const imagesRef = useRef([]);
+
+  // Preload toàn bộ 20 frames vào memory để người dùng cuộn mượt không bị nháy
+  useEffect(() => {
+    imagesRef.current = FRAMES_20.map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
   }, []);
+
+  const ref = useScrollProgress((progress) => {
+    // Map tiến độ cuộn 0.0 -> 1.0 tương ứng chính xác 20 frame lát cắt
+    const idx = Math.min(
+      FRAMES_20.length - 1,
+      Math.floor(progress * FRAMES_20.length)
+    );
+    setFrameIndex(idx);
+  });
 
   return (
     <section className="cinema" ref={ref} aria-label="Giới thiệu JobNest">
       <div className="cinema-stage">
-        {/* Video nhân vật sạch: phát 1 lần rồi tự dừng ở khung hình cuối */}
-        <video
-          ref={videoRef}
-          className="cinema-video"
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          src="/media/video_nhan_vat_khong_logo.mp4"
+        {/* Render ảnh theo 20 frame cuộn chuột mượt mà */}
+        <img
+          className="cinema-frame-seq"
+          src={FRAMES_20[frameIndex]}
+          alt=""
           aria-hidden="true"
-          tabIndex={-1}
         />
 
         <div className="cinema-vignette" aria-hidden="true" />
