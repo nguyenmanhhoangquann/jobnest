@@ -3,17 +3,17 @@ import { ArrowLeft } from 'lucide-react';
 import { useScrollProgress } from '../../hooks/useScrollProgress.js';
 
 const partners = [
-  { name: 'MISA', industry: 'Phần mềm & công nghệ', x: 26, y: 20, size: 70, style: 'wm-bold' },
-  { name: 'HSC', industry: 'Bán lẻ thông minh', x: 50, y: 15, size: 62, style: 'wm-serif' },
-  { name: 'MAC', industry: 'Marketing', x: 72, y: 26, size: 80, style: 'wm-wide' },
-  { name: 'Intron', industry: 'Khoa học đời sống', x: 28, y: 43, size: 88, style: 'wm-light' },
-  { name: 'Motif', industry: 'Vật liệu nội thất', x: 50, y: 37, size: 86, style: 'wm-italic' },
-  { name: 'BIA Tech', industry: 'Tự động hóa', x: 59, y: 58, size: 62, style: 'wm-mono' },
-  { name: 'NestPay', industry: 'Ngân hàng số', x: 81, y: 52, size: 120, style: 'wm-bold' },
-  { name: 'Lumen', industry: 'Thương mại điện tử', x: 42, y: 66, size: 94, style: 'wm-ring' },
-  { name: 'Orbit', industry: 'Logistics', x: 17, y: 69, size: 98, style: 'wm-wide' },
-  { name: 'Vina AI', industry: 'Trí tuệ nhân tạo', x: 48, y: 85, size: 86, style: 'wm-mono' },
-  { name: 'Halo', industry: 'Truyền thông', x: 70, y: 80, size: 98, style: 'wm-light' },
+  { name: 'FPT', fullName: 'FPT Software & Telecom', industry: 'Công nghệ & Chuyển đổi số', x: 26, y: 20, size: 76, style: 'wm-bold' },
+  { name: 'Viettel', fullName: 'Tập đoàn Viettel', industry: 'Viễn thông & Giải pháp số', x: 50, y: 15, size: 78, style: 'wm-serif' },
+  { name: 'Vinamilk', fullName: 'Công ty Cổ phần Vinamilk', industry: 'Hàng tiêu dùng & Bán lẻ', x: 74, y: 25, size: 84, style: 'wm-wide' },
+  { name: 'MB Bank', fullName: 'Ngân hàng TMCP Quân Đội', industry: 'Tài chính - Ngân hàng số', x: 27, y: 43, size: 88, style: 'wm-bold' },
+  { name: 'MISA', fullName: 'Công ty Cổ phần MISA', industry: 'Phần mềm kế toán & SaaS', x: 50, y: 37, size: 82, style: 'wm-italic' },
+  { name: 'Toshiba', fullName: 'Toshiba Software Việt Nam', industry: 'Hệ thống nhúng & IoT', x: 60, y: 58, size: 74, style: 'wm-mono' },
+  { name: 'VIB', fullName: 'Ngân hàng Quốc Tế VIB', industry: 'Ngân hàng bán lẻ số', x: 81, y: 52, size: 90, style: 'wm-bold' },
+  { name: 'Vinhomes', fullName: 'Tập đoàn Vinhomes', industry: 'Bất động sản & Đô thị', x: 42, y: 66, size: 92, style: 'wm-ring' },
+  { name: 'Hòa Phát', fullName: 'Tập đoàn Hòa Phát', industry: 'Sản xuất công nghiệp', x: 17, y: 69, size: 94, style: 'wm-wide' },
+  { name: 'SSI', fullName: 'Chứng khoán SSI', industry: 'Tài chính & Quản lý quỹ', x: 48, y: 85, size: 82, style: 'wm-mono' },
+  { name: 'Concentrix', fullName: 'Concentrix Vietnam', industry: 'Dịch vụ BPO & Trải nghiệm KH', x: 70, y: 80, size: 96, style: 'wm-light' },
 ];
 
 export default function PartnerOrbit() {
@@ -92,7 +92,12 @@ export default function PartnerOrbit() {
                       }}
                       onClick={() => setActive(index)}
                     >
-                      <span>{partner.industry}</span>
+                      <div className="d-flex flex-column gap-0.5">
+                        <strong style={{ fontSize: '15px', color: index === active ? '#ffffff' : '#e2e8f0' }}>
+                          {partner.fullName || partner.name}
+                        </strong>
+                        <span style={{ fontSize: '12px', color: '#94a3b8' }}>{partner.industry}</span>
+                      </div>
                       <b className={partner.style}>{partner.name}</b>
                     </button>
                   </li>
