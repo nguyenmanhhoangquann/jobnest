@@ -7,6 +7,12 @@ import './styles/responsive.css';
 import './styles/home.css';
 import App from './App.jsx';
 
+// Đảm bảo mỗi khi F5 / tải lại trang luôn cuộn về đầu trang (y: 0)
+if ('scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+}
+window.scrollTo(0, 0);
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
