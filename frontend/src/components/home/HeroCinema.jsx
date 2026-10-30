@@ -1,24 +1,50 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useScrollProgress } from '../../hooks/useScrollProgress.js';
 
+const FRAMES = [
+  '/media/frames/anh_01_0.0s.png',
+  '/media/frames/anh_02_0.5s.png',
+  '/media/frames/anh_03_1.0s.png',
+  '/media/frames/anh_04_1.5s.png',
+  '/media/frames/anh_05_2.0s.png',
+  '/media/frames/anh_06_2.5s.png',
+  '/media/frames/anh_07_3.0s.png',
+  '/media/frames/anh_08_3.5s.png',
+];
+
 export default function HeroCinema() {
-  const ref = useScrollProgress();
+  const [frameIndex, setFrameIndex] = useState(0);
+  const imagesRef = useRef([]);
+
+  // Preload toàn bộ 8 frames vào memory để cuộn tức thì không lag
+  useEffect(() => {
+    imagesRef.current = FRAMES.map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+  }, []);
+
+  const ref = useScrollProgress((progress) => {
+    // Map scroll progress (0.0 -> 1.0) trực tiếp tới 8 lát cắt ảnh
+    const idx = Math.min(
+      FRAMES.length - 1,
+      Math.floor(progress * FRAMES.length)
+    );
+    setFrameIndex(idx);
+  });
 
   return (
     <section className="cinema" ref={ref} aria-label="Giới thiệu JobNest">
       <div className="cinema-stage">
-        <video
-          className="cinema-video"
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          poster="/media/jobnest-pedestal.jpg"
-          src="/media/jobnest-stage.mp4"
+        {/* Render ảnh theo frame cuộn mượt mà */}
+        <img
+          className="cinema-frame-seq"
+          src={FRAMES[frameIndex]}
+          alt=""
           aria-hidden="true"
-          tabIndex={-1}
         />
-        <img className="cinema-still" src="/media/jobnest-pedestal.jpg" alt="" aria-hidden="true" />
+
         <div className="cinema-vignette" aria-hidden="true" />
 
         <div className="cinema-copy cinema-copy-one">
