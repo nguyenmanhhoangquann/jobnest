@@ -1,46 +1,32 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useScrollProgress } from '../../hooks/useScrollProgress.js';
 
-const FRAMES = [
-  '/media/frames/anh_01_0.0s.png',
-  '/media/frames/anh_02_0.5s.png',
-  '/media/frames/anh_03_1.0s.png',
-  '/media/frames/anh_04_1.5s.png',
-  '/media/frames/anh_05_2.0s.png',
-  '/media/frames/anh_06_2.5s.png',
-  '/media/frames/anh_07_3.0s.png',
-  '/media/frames/anh_08_3.5s.png',
-];
-
 export default function HeroCinema() {
-  const [frameIndex, setFrameIndex] = useState(0);
-  const imagesRef = useRef([]);
+  const [videoEnded, setVideoEnded] = useState(false);
 
-  // Preload toàn bộ 8 frames vào memory để cuộn tức thì không lag
-  useEffect(() => {
-    imagesRef.current = FRAMES.map((src) => {
-      const img = new Image();
-      img.src = src;
-      return img;
-    });
-  }, []);
-
-  const ref = useScrollProgress((progress) => {
-    // Map scroll progress (0.0 -> 1.0) trực tiếp tới 8 lát cắt ảnh
-    const idx = Math.min(
-      FRAMES.length - 1,
-      Math.floor(progress * FRAMES.length)
-    );
-    setFrameIndex(idx);
-  });
+  const ref = useScrollProgress();
 
   return (
     <section className="cinema" ref={ref} aria-label="Giới thiệu JobNest">
       <div className="cinema-stage">
-        {/* Render ảnh theo frame cuộn mượt mà */}
+        {/* Video nhân vật sạch không logo: chạy tự động 1 lần đầu */}
+        <video
+          className={`cinema-video ${videoEnded ? 'cinema-video--ended' : ''}`}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          poster="/media/anh_khong_logo.png"
+          src="/media/video_nhan_vat_khong_logo.mp4"
+          onEnded={() => setVideoEnded(true)}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+
+        {/* Ảnh tĩnh sạch không logo: đứng im cố định phía sau/khi video kết thúc */}
         <img
-          className="cinema-frame-seq"
-          src={FRAMES[frameIndex]}
+          className={`cinema-still ${videoEnded ? 'cinema-still--visible' : ''}`}
+          src="/media/anh_khong_logo.png"
           alt=""
           aria-hidden="true"
         />
