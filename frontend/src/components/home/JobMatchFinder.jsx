@@ -193,17 +193,17 @@ export default function JobMatchFinder() {
   const [showResults, setShowResults] = useState(false);
   const [apiJobs, setApiJobs] = useState([]);
 
-  // Tải danh sách job thực từ hệ thống để tăng độ chính xác
+  // Tải danh sách job thực từ hệ thống (kết hợp cả database mock/backend và tin NTD tạo)
   useEffect(() => {
     jobApi
-      .getJobs({ page: 1, limit: 50 })
+      .getJobs({ page: 1, limit: 100 })
       .then((res) => {
         const list = res?.content || (Array.isArray(res) ? res : []);
         if (list.length > 0) {
           const adapted = list.map((j, idx) => ({
             id: j.id,
             title: j.title,
-            company: j.company?.name || j.companyName || 'Doanh nghiệp JobNest',
+            company: j.company?.shortName || j.company?.name || j.companyName || 'Doanh nghiệp JobNest',
             city: j.location || (j.area === 'ho-chi-minh' ? 'TP. Hồ Chí Minh' : j.area === 'da-nang' ? 'Đà Nẵng' : 'Hà Nội'),
             salary: j.salaryText || 'Thỏa thuận',
             category: j.category?.slug || (j.department?.toLowerCase().includes('it') ? 'cntt' : 'all'),
@@ -219,7 +219,7 @@ export default function JobMatchFinder() {
   }, []);
 
   const allJobsPool = useMemo(() => {
-    return apiJobs.length > 0 ? [...apiJobs, ...fallbackJobs] : fallbackJobs;
+    return apiJobs.length > 0 ? apiJobs : fallbackJobs;
   }, [apiJobs]);
 
   const recommendations = useMemo(() => {
