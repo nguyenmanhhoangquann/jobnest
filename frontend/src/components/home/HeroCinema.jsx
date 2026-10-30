@@ -2,33 +2,31 @@ import React, { useState } from 'react';
 import { useScrollProgress } from '../../hooks/useScrollProgress.js';
 
 export default function HeroCinema() {
-  const [videoEnded, setVideoEnded] = useState(false);
-
+  const videoRef = React.useRef(null);
   const ref = useScrollProgress();
+
+  React.useEffect(() => {
+    // Luôn đảm bảo video bắt đầu phát từ giây 0 mỗi khi F5
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      videoRef.current.play().catch(() => {});
+    }
+  }, []);
 
   return (
     <section className="cinema" ref={ref} aria-label="Giới thiệu JobNest">
       <div className="cinema-stage">
-        {/* Video nhân vật sạch không logo: chạy tự động 1 lần đầu */}
+        {/* Video nhân vật sạch: phát 1 lần rồi tự dừng ở khung hình cuối */}
         <video
-          className={`cinema-video ${videoEnded ? 'cinema-video--ended' : ''}`}
+          ref={videoRef}
+          className="cinema-video"
           autoPlay
           muted
           playsInline
           preload="auto"
-          poster="/media/anh_khong_logo.png"
           src="/media/video_nhan_vat_khong_logo.mp4"
-          onEnded={() => setVideoEnded(true)}
           aria-hidden="true"
           tabIndex={-1}
-        />
-
-        {/* Ảnh tĩnh sạch không logo: đứng im cố định phía sau/khi video kết thúc */}
-        <img
-          className={`cinema-still ${videoEnded ? 'cinema-still--visible' : ''}`}
-          src="/media/anh_khong_logo.png"
-          alt=""
-          aria-hidden="true"
         />
 
         <div className="cinema-vignette" aria-hidden="true" />
