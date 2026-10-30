@@ -51,6 +51,9 @@
   width: auto;
   object-fit: contain;
   display: block;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* Cụm hành động bên phải tầng trên */
