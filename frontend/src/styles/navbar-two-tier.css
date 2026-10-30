@@ -20,7 +20,7 @@
   max-height: 80px;
   opacity: 1;
   transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding 0.25s ease;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .jobnest-two-tier-header.scrolled .jobnest-header-top {
@@ -28,6 +28,7 @@
   opacity: 0;
   padding: 0;
   border-bottom: none;
+  overflow: hidden;
 }
 
 .jobnest-header-top-inner {
@@ -369,4 +370,11 @@
 .jobnest-minigame-arrow {
   font-size: 11px;
   color: #ea580c;
+}
+
+/* Đảm bảo dropdown Thông báo & User Menu nổi lên trên mọi thành phần */
+.notif-menu,
+.user-dropdown-menu {
+  z-index: 1060 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
 }
