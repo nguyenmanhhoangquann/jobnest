@@ -1,214 +1,216 @@
 /* ==========================================================================
-   Swiss Architectural Toast Notification (Anti-AI, Sharp Corners, Slide-in)
+   JobNest Modern Glassmorphism Toast Notification
+   - Bo góc mềm mại (10px - 12px) hài hòa với thương hiệu JobNest
+   - Nền kính mờ bóng bẩy, bóng đổ tinh tế, icon tròn thanh lịch
+   - Slide-in nhẹ nhàng mượt mà từ góc phải
    ========================================================================== */
 
 .swiss-toast-container {
   position: fixed;
-  top: 82px;
+  top: 86px;
   right: 24px;
   z-index: 10000;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   pointer-events: none;
-  max-width: 390px;
+  max-width: 400px;
   width: calc(100vw - 48px);
 }
 
 .swiss-toast-card {
   pointer-events: auto;
   position: relative;
-  background: #090D16;
-  color: #F8FAFC;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 3.5px solid #F59E0B;
-  border-radius: 0px !important; /* STRICTLY SQUARE CORNERS */
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #ea580c;
+  border-radius: 12px !important;
   box-shadow: 
-    0 1px 1px rgba(0, 0, 0, 0.1),
-    0 8px 24px -4px rgba(0, 0, 0, 0.45),
-    0 20px 40px -10px rgba(0, 0, 0, 0.3);
-  padding: 13px 15px 14px;
-  font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  animation: swissSlideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 12px 30px -4px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  padding: 14px 16px;
+  font-family: var(--font-main, 'Be Vietnam Pro', system-ui, sans-serif);
+  animation: jobnestToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
   overflow: hidden;
 }
 
 .swiss-toast-card--closing {
-  animation: swissSlideOutRight 0.25s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation: jobnestToastOut 0.24s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 
-/* Type variations */
+/* Biến thể loại thông báo */
 .swiss-toast-card--success {
-  border-left-color: #10B981;
+  border-left-color: #10b981;
 }
 
 .swiss-toast-card--error {
-  border-left-color: #EF4444;
+  border-left-color: #ef4444;
 }
 
 .swiss-toast-card--info {
-  border-left-color: #F59E0B;
+  border-left-color: #ea580c;
 }
 
-/* Header line (Eyebrow Tag + Close button) */
+/* Header line (Tag trạng thái + Nút đóng) */
 .swiss-toast-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 
 .swiss-toast-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #94A3B8;
 }
 
 .swiss-toast-tag-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 0px; /* Square dot */
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: currentColor;
+  box-shadow: 0 0 8px currentColor;
 }
 
 .swiss-toast-tag--success {
-  color: #34D399;
+  color: #34d399;
 }
 
 .swiss-toast-tag--error {
-  color: #F87171;
+  color: #f87171;
 }
 
 .swiss-toast-tag--info {
-  color: #FBBF24;
+  color: #fb923c;
 }
 
 .swiss-toast-close {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #94A3B8;
-  width: 20px;
-  height: 20px;
-  border-radius: 0px !important;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  width: 22px;
+  height: 22px;
+  border-radius: 50% !important;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  font-size: 13px;
-  line-height: 1;
-  transition: all 0.12s ease;
+  font-size: 11px;
+  transition: all 0.15s ease;
 }
 
 .swiss-toast-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: scale(1.05);
 }
 
-/* Body line */
+/* Thân thông báo */
 .swiss-toast-body {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 
 .swiss-toast-icon-square {
-  width: 24px;
-  height: 24px;
-  border-radius: 0px !important; /* SQUARE */
+  width: 28px;
+  height: 28px;
+  border-radius: 8px !important;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .swiss-toast-icon-square--success {
-  color: #34D399;
+  color: #34d399;
   border-color: rgba(52, 211, 153, 0.3);
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(16, 185, 129, 0.15);
 }
 
 .swiss-toast-icon-square--error {
-  color: #F87171;
+  color: #f87171;
   border-color: rgba(248, 113, 113, 0.3);
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(239, 68, 68, 0.15);
 }
 
 .swiss-toast-icon-square--info {
-  color: #FBBF24;
-  border-color: rgba(251, 191, 36, 0.3);
-  background: rgba(245, 158, 11, 0.1);
+  color: #fb923c;
+  border-color: rgba(251, 146, 60, 0.3);
+  background: rgba(234, 88, 12, 0.15);
 }
 
 .swiss-toast-message {
   font-size: 13.5px;
   line-height: 1.5;
-  color: #F1F5F9;
+  color: #f1f5f9;
   font-weight: 500;
-  letter-spacing: -0.01em;
   word-break: break-word;
 }
 
-/* Progress countdown bar */
+/* Thanh thời gian đếm ngược dưới đáy */
 .swiss-toast-progress {
   position: absolute;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 2.5px;
   width: 100%;
   background: rgba(255, 255, 255, 0.2);
   transform-origin: left;
-  animation: swissToastProgress linear forwards;
+  animation: jobnestToastProgress linear forwards;
 }
 
 .swiss-toast-progress--success {
-  background: #10B981;
+  background: #10b981;
 }
 
 .swiss-toast-progress--error {
-  background: #EF4444;
+  background: #ef4444;
 }
 
 .swiss-toast-progress--info {
-  background: #F59E0B;
+  background: #ea580c;
 }
 
-/* Animation keyframes (From Right to Left) */
-@keyframes swissSlideInRight {
+/* Animations */
+@keyframes jobnestToastIn {
   0% {
-    transform: translateX(110%);
+    transform: translateX(115%) scale(0.96);
     opacity: 0;
   }
   100% {
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
     opacity: 1;
   }
 }
 
-@keyframes swissSlideOutRight {
+@keyframes jobnestToastOut {
   0% {
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateX(110%);
+    transform: translateX(115%) scale(0.96);
     opacity: 0;
   }
 }
 
-@keyframes swissToastProgress {
+@keyframes jobnestToastProgress {
   0% {
     width: 100%;
   }
