@@ -370,3 +370,86 @@
   font-size: 11px;
   color: #ea580c;
 }
+
+/* ==================== CHỈ ÁP DỤNG TRANG HOME (NỀN TRONG SUỐT CHO NAV) ==================== */
+.jobnest-two-tier-header.is-home {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.jobnest-two-tier-header.is-home .jobnest-header-top {
+  background: rgba(5, 5, 5, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.jobnest-two-tier-header.is-home .jobnest-header-bottom {
+  background: rgba(234, 88, 12, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Các thành phần ở tầng 1 trên trang Home nổi bật rõ chữ */
+.jobnest-two-tier-header.is-home .jobnest-btn-recruiter {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+}
+.jobnest-two-tier-header.is-home .jobnest-btn-recruiter:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+.jobnest-two-tier-header.is-home .jobnest-recruiter-icon {
+  color: #fed7aa;
+}
+.jobnest-two-tier-header.is-home .jobnest-recruiter-arrow {
+  color: #f1f5f9;
+}
+
+.jobnest-two-tier-header.is-home .jobnest-top-divider {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.jobnest-two-tier-header.is-home .jobnest-btn-saved {
+  color: #ffffff;
+}
+.jobnest-two-tier-header.is-home .jobnest-btn-saved svg {
+  color: #fed7aa !important;
+}
+.jobnest-two-tier-header.is-home .jobnest-btn-saved:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffedd5;
+}
+
+.jobnest-two-tier-header.is-home .jobnest-btn-notif {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.jobnest-two-tier-header.is-home .jobnest-btn-notif:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.jobnest-two-tier-header.is-home .btn-outline-secondary {
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.jobnest-two-tier-header.is-home .btn-outline-secondary:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Khi cuộn ở Home, tầng 2 có nền bóng bẩy dễ đọc */
+.jobnest-two-tier-header.is-home.scrolled .jobnest-header-bottom {
+  background: rgba(217, 72, 15, 0.88);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
