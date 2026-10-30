@@ -345,10 +345,8 @@ export default function Navbar() {
     { label: 'Về chúng tôi', to: '/about' },
   ];
 
-  const isHomePage = location.pathname === '/';
-
   return (
-    <header className={`jobnest-two-tier-header ${isScrolled ? "scrolled" : ""} ${isHomePage ? "is-home" : ""}`}>
+    <header className={`jobnest-two-tier-header ${isScrolled ? "scrolled" : ""}`}>
 
       {/* ==================== TẦNG 1: TOP ROW ==================== */}
       <div className="jobnest-header-top">
@@ -356,8 +354,7 @@ export default function Navbar() {
           {/* Logo bên trái */}
           <Link to="/" className="d-flex align-items-center text-decoration-none">
             <img
-              src={isHomePage && !isScrolled ? "/images/jobnest-logo-white.png" : "/images/jobnest-logo.png"}
-              onError={(e) => { e.currentTarget.src = "/images/jobnest-logo.png"; }}
+              src="/images/jobnest-logo.png"
               alt="JobNest - Kết nối tài năng, nâng tầm sự nghiệp"
               className="jobnest-nav-logo"
             />

@@ -1,30 +1,26 @@
 import React from 'react';
-import HeroCinema from '../components/home/HeroCinema.jsx';
-import DualSpheres from '../components/home/DualSpheres.jsx';
-import MatchMeter from '../components/home/MatchMeter.jsx';
-import PartnerOrbit from '../components/home/PartnerOrbit.jsx';
-import JobMatchFinder from '../components/home/JobMatchFinder.jsx';
-import '../styles/cinema.css';
+import Hero from '../components/home/Hero.jsx';
+import StrategicPartners from '../components/home/StrategicPartners.jsx';
+import FeaturedJobs from '../components/home/FeaturedJobs.jsx';
+import TopCompanies from '../components/home/TopCompanies.jsx';
 
 export default function Home() {
   return (
-    <div className="jobnest-page">
-      <HeroCinema />
-      <DualSpheres />
-      <MatchMeter />
-      <PartnerOrbit />
+    <div className="home-page">
+      {/* 1. Khối Hero Banner + Cột Danh mục nhanh (Hình 1) */}
+      <Hero />
 
-      <section className="finder-section" id="job-finder" aria-labelledby="finder-title">
-        <header className="section-head">
-          <span className="section-index">04</span>
-          <span className="section-stem" aria-hidden="true" />
-          <h2 id="finder-title">Hỗ trợ tìm việc</h2>
-          <p>
-            Chọn lĩnh vực, kinh nghiệm, địa điểm và kiểu làm việc. JobNest gợi ý ngay những cơ hội hợp với bạn, không cần CV.
-          </p>
-        </header>
-        <JobMatchFinder />
-      </section>
+      {/* Đối tác chiến lược - Được tin chọn bởi những thương hiệu dẫn đầu */}
+      <StrategicPartners />
+
+      {/* 2. Toàn bộ phần thân dưới: Nền xám nhạt dịu mắt (#F4F5F7) */}
+      <div className="home-main-content-bg pb-5">
+        {/* 2. Khối Việc làm nổi bật (Hình 3) */}
+        <FeaturedJobs />
+
+        {/* 3. Khối Thương hiệu lớn tiêu biểu */}
+        <TopCompanies />
+      </div>
     </div>
   );
 }
