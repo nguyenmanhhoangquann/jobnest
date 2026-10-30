@@ -28,6 +28,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
 }
 .cinema-video {
   transform: scale(calc(1.02 + var(--p) * 0.2));
