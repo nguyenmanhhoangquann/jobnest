@@ -10,7 +10,6 @@ export default function HeroCinema() {
         <video
           className="cinema-video"
           autoPlay
-          loop
           muted
           playsInline
           preload="auto"
