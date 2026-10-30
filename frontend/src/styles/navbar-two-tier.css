@@ -12,6 +12,21 @@
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
 }
 
+.jobnest-two-tier-header.is-home {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+.jobnest-two-tier-header.is-home * {
+  pointer-events: auto;
+}
+
 /* ==================== TẦNG 1: TOP ROW (TRẮNG TINH TẾ) ==================== */
 .jobnest-header-top {
   border-bottom: 1px solid #f1f5f9;
