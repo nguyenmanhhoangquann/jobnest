@@ -35,9 +35,6 @@ export default function DualSpheres() {
           <div className="sphere-beam" />
           <div className="sphere-pedestal" />
         </div>
-
-        <a className="sphere-label sphere-label-left" href="#job-finder">Ứng viên</a>
-        <a className="sphere-label sphere-label-right" href="#doi-tac">Nhà tuyển dụng</a>
       </div>
     </section>
   );
