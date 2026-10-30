@@ -22,15 +22,6 @@ export default function HeroCinema() {
         <img className="cinema-still" src="/media/jobnest-pedestal.jpg" alt="" aria-hidden="true" />
         <div className="cinema-vignette" aria-hidden="true" />
 
-        <a className="switch-pill switch-pill-orange" href="#hai-phia">
-          <span className="switch-orb" aria-hidden="true" />
-          <span><small>Chuyển sang</small>Ứng viên</span>
-        </a>
-        <a className="switch-pill switch-pill-blue" href="#doi-tac">
-          <span><small>Chuyển sang</small>Nhà tuyển dụng</span>
-          <span className="switch-orb" aria-hidden="true" />
-        </a>
-
         <div className="cinema-copy cinema-copy-one">
           <h1>Đi tìm công việc đúng gu và tìm thấy nó</h1>
           <p>
