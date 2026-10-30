@@ -10,7 +10,6 @@
   z-index: 1040;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif);
-  transition: all 0.25s ease;
 }
 
 /* ==================== TẦNG 1: TOP ROW (TRẮNG TINH TẾ) ==================== */
