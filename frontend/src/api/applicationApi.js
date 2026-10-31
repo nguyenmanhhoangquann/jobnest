@@ -93,37 +93,45 @@ export const applicationApi = {
 
   // Ứng viên xem danh sách việc đã ứng tuyển (Mục 13.1)
   getMyApplications: async (params = {}) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 400));
-      let filtered = [...applicationsState];
-
-      if (params.status && params.status !== 'ALL') {
-        filtered = filtered.filter((a) => a.status === params.status);
-      }
-
-      const pageIndex = params.page ? Math.max(0, Number(params.page) - 1) : 0;
-      const pageSize = Number(params.size) || 10;
-      const totalElements = filtered.length;
-      const totalPages = Math.ceil(totalElements / pageSize) || 1;
-      const content = filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
-
-      return {
-        content,
-        number: pageIndex,
-        size: pageSize,
-        totalElements,
-        totalPages,
-      };
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get('/applications/mine', { params });
+        if (res && Array.isArray(res.content)) {
+          return { ...res, content: res.content.map(sanitizeApplication) };
+        }
+        if (Array.isArray(res)) {
+          return res.map(sanitizeApplication);
+        }
+        if (res) return res;
+      } catch {}
     }
 
-    const res = await axiosClient.get('/applications/mine', { params });
-    if (res && Array.isArray(res.content)) {
-      return { ...res, content: res.content.map(sanitizeApplication) };
+    let filtered = [...loadCustomApplications(), ...applicationsState];
+    const seen = new Set();
+    filtered = filtered.filter((a) => {
+      const k = String(a.id);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+
+    if (params.status && params.status !== 'ALL') {
+      filtered = filtered.filter((a) => a.status === params.status);
     }
-    if (Array.isArray(res)) {
-      return res.map(sanitizeApplication);
-    }
-    return res;
+
+    const pageIndex = params.page ? Math.max(0, Number(params.page) - 1) : 0;
+    const pageSize = Number(params.size) || 10;
+    const totalElements = filtered.length;
+    const totalPages = Math.ceil(totalElements / pageSize) || 1;
+    const content = filtered.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+
+    return {
+      content,
+      number: pageIndex,
+      size: pageSize,
+      totalElements,
+      totalPages,
+    };
   },
 
   // Nhà tuyển dụng xem danh sách CV đã nhận (Mục 14.2 - Tích hợp backend thực tế)

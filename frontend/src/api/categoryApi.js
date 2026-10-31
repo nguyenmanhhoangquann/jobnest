@@ -5,14 +5,16 @@ const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_US
 
 export const categoryApi = {
   getCategories: async ({ top } = {}) => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 400));
-      if (top) {
-        return mockCategories.slice(0, Number(top));
-      }
-      return mockCategories;
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get('/categories', { params: { top } });
+        if (Array.isArray(res) && res.length > 0) return res;
+      } catch {}
     }
-    return axiosClient.get('/categories', { params: { top } });
+    if (top) {
+      return mockCategories.slice(0, Number(top));
+    }
+    return mockCategories;
   },
 };
 

@@ -394,7 +394,7 @@ export default function ReceivedApplications() {
             {uniqueJobs.length > 0 && (
               <select
                 className="form-select form-select-sm"
-                style={{ width: '220px', height: '38px', borderRadius: '10px', fontSize: '13px' }}
+                style={{ width: '220px', height: '38px', borderRadius: '2px', fontSize: '13px' }}
                 value={selectedJob}
                 onChange={(e) => setSelectedJob(e.target.value)}
               >
@@ -569,7 +569,7 @@ export default function ReceivedApplications() {
                               width: '46px',
                               height: '46px',
                               fontSize: '16px',
-                              borderRadius: '12px',
+                              borderRadius: '2px',
                               background: avatarTheme.bg,
                               color: avatarTheme.color,
                             }}
@@ -829,7 +829,7 @@ export default function ReceivedApplications() {
                             </div>
                             <textarea
                               className="form-control border p-2.5 text-dark"
-                              style={{ fontSize: '13.5px', resize: 'none', borderRadius: '8px', lineHeight: '1.5' }}
+                              style={{ fontSize: '13.5px', resize: 'none', borderRadius: '2px', lineHeight: '1.5' }}
                               rows={3}
                               placeholder="Thêm nhận xét, ghi chú nội bộ cho ứng viên này..."
                               value={appNote}
@@ -847,7 +847,7 @@ export default function ReceivedApplications() {
                               <button
                                 type="button"
                                 className="btn btn-sm btn-outline-dark fw-bold px-3 py-1"
-                                style={{ fontSize: '12.5px', borderRadius: '6px' }}
+                                style={{ fontSize: '12.5px', borderRadius: '2px' }}
                                 onClick={() => handleSaveNote(app.id)}
                                 disabled={savingNoteId === app.id}
                               >

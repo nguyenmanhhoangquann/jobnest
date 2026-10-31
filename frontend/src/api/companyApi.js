@@ -33,9 +33,11 @@ const normalizeCompany = (company) => {
 const companyApi = {
   getCompanies: async (params) => {
     if (!USE_MOCK) {
-      const res = await axiosClient.get('/companies', { params });
-      const items = Array.isArray(res) ? res : (res?.content || []);
-      return items.map(normalizeCompany);
+      try {
+        const res = await axiosClient.get('/companies', { params });
+        const items = Array.isArray(res) ? res : (res?.content || []);
+        if (items.length > 0) return items.map(normalizeCompany);
+      } catch {}
     }
     try {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');

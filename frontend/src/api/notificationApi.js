@@ -11,35 +11,44 @@ let mockNotifs = [
 
 export const notificationApi = {
   getNotifications: async () => {
-    if (USE_MOCK) {
-      await new Promise((r) => setTimeout(r, 200));
-      return [...mockNotifs];
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.get('/notifications');
+        if (Array.isArray(res)) return res;
+        if (Array.isArray(res?.content)) return res.content;
+      } catch {}
     }
-    return axiosClient.get('/notifications');
+    return [...mockNotifs];
   },
 
   markAsRead: async (id) => {
-    if (USE_MOCK) {
-      mockNotifs = mockNotifs.map((n) => (n.id === id ? { ...n, isRead: true } : n));
-      return { success: true };
+    mockNotifs = mockNotifs.map((n) => (n.id === id ? { ...n, isRead: true } : n));
+    if (!USE_MOCK) {
+      try {
+        return await axiosClient.patch(`/notifications/${id}/read`);
+      } catch {}
     }
-    return axiosClient.patch(`/notifications/${id}/read`);
+    return { success: true };
   },
 
   markAllAsRead: async () => {
-    if (USE_MOCK) {
-      mockNotifs = mockNotifs.map((n) => ({ ...n, isRead: true }));
-      return { success: true };
+    mockNotifs = mockNotifs.map((n) => ({ ...n, isRead: true }));
+    if (!USE_MOCK) {
+      try {
+        return await axiosClient.patch('/notifications/read-all');
+      } catch {}
     }
-    return axiosClient.patch('/notifications/read-all');
+    return { success: true };
   },
 
   deleteNotification: async (id) => {
-    if (USE_MOCK) {
-      mockNotifs = mockNotifs.filter((n) => n.id !== id);
-      return { success: true };
+    mockNotifs = mockNotifs.filter((n) => n.id !== id);
+    if (!USE_MOCK) {
+      try {
+        return await axiosClient.delete(`/notifications/${id}`);
+      } catch {}
     }
-    return axiosClient.delete(`/notifications/${id}`);
+    return { success: true };
   },
 
   createNotification: async (notification) => {

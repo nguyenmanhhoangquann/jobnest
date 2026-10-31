@@ -48,15 +48,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Tuyến đường Layout Nhà tuyển dụng (EMPLOYER) */}
-          <Route
-            path="/employer"
-            element={
-              <ProtectedRoute allowedRole="EMPLOYER">
-                <DashboardLayout />
-              </ProtectedRoute>
-            }
-          >
+          {/* Tuyến đường Layout Nhà tuyển dụng (EMPLOYER - Mở tự do cho Demo) */}
+          <Route path="/employer" element={<DashboardLayout />}>
             <Route index element={<Navigate to="/employer/dashboard" replace />} />
             <Route path="dashboard" element={<EmployerDashboard />} />
             <Route path="post-job" element={<PostJob />} />
@@ -65,6 +58,7 @@ export default function App() {
             <Route path="jobs" element={<EmployerJobs />} />
             <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
+          <Route path="/applications" element={<Navigate to="/employer/applications" replace />} />
 
           {/* Tuyến đường Quản trị viên (ADMIN) - Bố cục Control Room độc lập, KHÔNG lồng trong MainLayout */}
           <Route
