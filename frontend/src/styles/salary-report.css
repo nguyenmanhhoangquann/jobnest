@@ -1,0 +1,1063 @@
+/* ==========================================================================
+   JOBNEST — EDITORIAL SALARY REPORT 2025–2026 STYLES
+   Based on the high-end editorial redesign template
+   ========================================================================== */
+
+.salary-report-page {
+  --background: #fbfaf7;
+  --foreground: #20251f;
+  --primary: #e95716;
+  --muted: #74756f;
+  --line: #e2e1da;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  overflow-x: hidden;
+  padding-bottom: 0;
+}
+
+.salary-report-page * {
+  box-sizing: border-box;
+}
+
+.salary-report-page a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.salary-report-page button,
+.salary-report-page input,
+.salary-report-page select {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.salary-report-page button {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.salary-report-page .section-wrap {
+  padding-left: max(5.4vw, 24px);
+  padding-right: max(5.4vw, 24px);
+}
+
+.salary-report-page .eyebrow {
+  display: block;
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.salary-report-page .live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--primary);
+  flex-shrink: 0;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.salary-report-page .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 24px;
+  background: var(--primary);
+  color: #fff !important;
+  font-size: 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 4px 14px rgba(233, 87, 22, 0.25);
+}
+
+.salary-report-page .primary-button:hover {
+  background: #c64108;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 87, 22, 0.35);
+}
+
+.salary-report-page .text-button {
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--foreground);
+  background: transparent;
+  border: none;
+  padding: 10px 0;
+}
+
+.salary-report-page .text-button:hover {
+  color: var(--primary);
+  transform: translateX(4px);
+}
+
+/* --------------------------------------------------------------------------
+   HERO SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .editorial-hero {
+  padding: 36px 5.6vw 0;
+  max-width: 1700px;
+  margin: 0 auto;
+}
+
+.salary-report-page .edition-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 23px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: #63665e;
+}
+
+.salary-report-page .edition-line > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--foreground);
+}
+
+.salary-report-page .editorial-title {
+  padding: 50px 0 36px;
+}
+
+.salary-report-page .editorial-title h1 {
+  font-size: clamp(48px, 7.5vw, 115px);
+  line-height: 1.15;
+  letter-spacing: -0.065em;
+  font-weight: 700;
+  margin: 20px 0 32px;
+  color: var(--foreground);
+}
+
+.salary-report-page .editorial-title h1 > span {
+  color: var(--primary);
+}
+
+.salary-report-page .editorial-subline {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.salary-report-page .edition-number {
+  display: flex;
+  align-items: center;
+  font-size: clamp(44px, 5.5vw, 78px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -6px;
+  color: var(--primary);
+}
+
+.salary-report-page .edition-number > span {
+  font-size: 0.55em;
+  margin: 0 10px;
+  color: var(--foreground);
+  font-weight: 400;
+}
+
+.salary-report-page .editorial-subline > p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 30px;
+  margin: 0;
+}
+
+.salary-report-page .hero-round-link {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  color: var(--primary);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.salary-report-page .hero-round-link:hover {
+  background: var(--primary);
+  color: #fff;
+  transform: translateY(3px);
+}
+
+.salary-report-page .editorial-bottom {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr;
+  gap: 38px;
+  border-top: 1px solid var(--foreground);
+  padding: 32px 0 38px;
+  align-items: center;
+}
+
+.salary-report-page .editorial-context .eyebrow {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.salary-report-page .editorial-context > p {
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+
+.salary-report-page .editorial-context strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.salary-report-page .editorial-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.salary-report-page .editorial-source {
+  border-left: 1px solid var(--line);
+  padding-left: 30px;
+}
+
+.salary-report-page .editorial-source > span {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.salary-report-page .editorial-source > strong {
+  display: block;
+  font-size: 44px;
+  line-height: 1.25;
+  letter-spacing: -2px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.salary-report-page .editorial-source > strong > span {
+  color: var(--primary);
+  font-size: 30px;
+  padding-left: 4px;
+}
+
+.salary-report-page .editorial-source > p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 6px 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   INSIGHTS SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .insights {
+  background: #f0f0e9;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 38px 5.4%;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: 25px;
+  max-width: 100%;
+}
+
+.salary-report-page .insight-intro {
+  padding: 6px 0;
+}
+
+.salary-report-page .insight-intro .eyebrow {
+  font-size: 8px;
+}
+
+.salary-report-page .insight-intro h2 {
+  font-size: 22px;
+  line-height: 1.45;
+  letter-spacing: -0.7px;
+  font-weight: 600;
+  margin: 12px 0 0;
+  color: var(--foreground);
+}
+
+.salary-report-page .insight-stat {
+  border-left: 1px solid #d8dbcf;
+  padding: 0 0 0 29px;
+}
+
+.salary-report-page .stat-index {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #87897c;
+  font-weight: 600;
+}
+
+.salary-report-page .insight-stat > strong {
+  display: flex;
+  align-items: baseline;
+  font-size: 42px;
+  letter-spacing: -2px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 8px 0 3px;
+  color: var(--foreground);
+}
+
+.salary-report-page .insight-stat > strong > span {
+  color: var(--primary);
+  font-size: 24px;
+  margin-left: 4px;
+}
+
+.salary-report-page .insight-stat p {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0 0 6px;
+}
+
+.salary-report-page .insight-stat small {
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.7;
+  display: block;
+}
+
+.salary-report-page .stat-arrow {
+  display: inline-flex;
+  align-items: center;
+}
+
+.salary-report-page .stat-arrow svg {
+  width: 28px;
+  height: 28px;
+  color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   SALARY EXPLORER SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .salary-section {
+  padding-top: 80px;
+  padding-bottom: 75px;
+}
+
+.salary-report-page .section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.salary-report-page .section-heading h2,
+.salary-report-page .methodology h2 {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  line-height: 1.35;
+  margin: 16px 0 0;
+  color: var(--foreground);
+}
+
+.salary-report-page .section-heading h2 > span {
+  color: #92958a;
+}
+
+.salary-report-page .section-heading > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.9;
+  margin-bottom: 3px;
+}
+
+.salary-report-page .salary-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 55px;
+}
+
+.salary-report-page .salary-sidebar > label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-weight: 700;
+  color: #55584f;
+}
+
+.salary-report-page .select-wrap {
+  position: relative;
+}
+
+.salary-report-page .select-wrap svg {
+  pointer-events: none;
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  color: #888;
+}
+
+.salary-report-page .salary-sidebar select,
+.salary-report-page .salary-sidebar input {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #dedfd7;
+  border-radius: 4px;
+  padding: 13px 15px;
+  font-size: 12px;
+  color: var(--foreground);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.salary-report-page .salary-sidebar select:focus,
+.salary-report-page .salary-sidebar input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(233, 87, 22, 0.12);
+}
+
+.salary-report-page .salary-sidebar select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.salary-report-page .salary-sidebar input {
+  margin-top: 12px;
+}
+
+.salary-report-page .salary-note {
+  background: #f1f0e8;
+  padding: 24px;
+  margin-top: 24px;
+  border-radius: 4px;
+  border: 1px solid #e5e5dc;
+}
+
+.salary-report-page .salary-note > svg {
+  color: var(--primary);
+}
+
+.salary-report-page .salary-note h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 14px 0 8px;
+  color: var(--foreground);
+}
+
+.salary-report-page .salary-note p {
+  font-size: 11px;
+  line-height: 1.95;
+  color: var(--muted);
+  margin: 0;
+}
+
+.salary-report-page .salary-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-top: 20px;
+}
+
+.salary-report-page .table-caption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+  padding: 0 0 14px;
+  border-bottom: 2px solid var(--foreground);
+}
+
+.salary-report-page .salary-row-container {
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s ease;
+}
+
+.salary-report-page .salary-row-container:hover {
+  background: rgba(233, 87, 22, 0.02);
+}
+
+.salary-report-page .salary-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.salary-report-page .row-index {
+  font-size: 10px;
+  font-weight: 600;
+  color: #a0a397;
+  align-self: flex-start;
+  padding-top: 3px;
+  min-width: 22px;
+}
+
+.salary-report-page .salary-row-content {
+  flex: 1;
+}
+
+.salary-report-page .salary-row h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 5px;
+  color: var(--foreground);
+}
+
+.salary-report-page .salary-row small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.salary-report-page .salary-row strong {
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+  margin-left: auto;
+  color: var(--primary);
+}
+
+.salary-report-page .salary-row-badge {
+  font-size: 9px;
+  color: var(--muted);
+  margin-left: 6px;
+  font-weight: 500;
+}
+
+.salary-report-page .salary-row .row-arrow-icon {
+  margin-left: 14px;
+  color: #aaa99c;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.salary-report-page .salary-row:hover .row-arrow-icon {
+  color: var(--primary);
+  transform: translateX(2px) translateY(-2px);
+}
+
+/* Expandable matrix inside salary row */
+.salary-report-page .salary-breakdown-panel {
+  padding: 0 12px 18px 40px;
+  animation: fadeInDown 0.25s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.salary-report-page .matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  background: #f5f4ed;
+  padding: 14px 18px;
+  border-radius: 6px;
+  border: 1px solid #e7e6dc;
+}
+
+.salary-report-page .matrix-col {
+  text-align: center;
+}
+
+.salary-report-page .matrix-col span {
+  display: block;
+  font-size: 9px;
+  color: #797c72;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.salary-report-page .matrix-col strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.salary-report-page .table-footnote {
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 18px;
+  line-height: 1.8;
+}
+
+.salary-report-page .empty-result {
+  padding: 40px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   CHAPTERS SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .chapters {
+  padding-top: 75px;
+  padding-bottom: 85px;
+  background: #f0f0e9;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.salary-report-page .chapter-count {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1.2px;
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+
+.salary-report-page .chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.salary-report-page .chapter-card {
+  border: 1px solid #dedfd4;
+  padding: 28px 26px;
+  background: #faf9f4;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.salary-report-page .chapter-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 24px rgba(37, 37, 26, 0.08);
+  border-color: #d1d2c6;
+}
+
+.salary-report-page .chapter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #7d8076;
+}
+
+.salary-report-page .chapter-top svg {
+  color: #a0a397;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.salary-report-page .chapter-card:hover .chapter-top svg {
+  color: var(--primary);
+  transform: translate(2px, -2px);
+}
+
+.salary-report-page .chapter-art {
+  height: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+}
+
+.salary-report-page .steps {
+  height: 90px;
+  display: flex;
+  gap: 7px;
+  align-items: flex-end;
+  transform: skewY(-8deg);
+}
+
+.salary-report-page .steps i {
+  width: 29px;
+  height: 30%;
+  background: #f6c2a6;
+  border-radius: 2px 2px 0 0;
+}
+
+.salary-report-page .steps i:nth-child(2) {
+  height: 52%;
+  background: #f5a47b;
+}
+
+.salary-report-page .steps i:nth-child(3) {
+  height: 76%;
+  background: #ec7b44;
+}
+
+.salary-report-page .steps i:nth-child(4) {
+  height: 100%;
+  background: var(--primary);
+}
+
+.salary-report-page .ai-symbol {
+  font-size: 110px;
+  color: var(--primary);
+  line-height: 1;
+  font-weight: 300;
+  animation: rotate-spark 12s linear infinite;
+}
+
+@keyframes rotate-spark {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.salary-report-page .chapter-1 {
+  background: #f6eee5;
+  border-color: #e8dcd0;
+}
+
+.salary-report-page .circles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.salary-report-page .circles i {
+  height: 84px;
+  width: 84px;
+  border: 1px solid #727c68;
+  border-radius: 50%;
+  margin-left: -35px;
+  background: rgba(199, 205, 184, 0.4);
+}
+
+.salary-report-page .circles i:first-child {
+  margin-left: 0;
+}
+
+.salary-report-page .circles i:nth-child(2) {
+  background: rgba(170, 182, 157, 0.5);
+}
+
+.salary-report-page .circles i:nth-child(3) {
+  background: rgba(131, 150, 117, 0.6);
+}
+
+.salary-report-page .chapter-tag {
+  font-size: 8px;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.salary-report-page .chapter-card h3 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  margin: 10px 0 8px;
+  color: var(--foreground);
+}
+
+.salary-report-page .chapter-card p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin: 0;
+  max-width: 290px;
+}
+
+/* --------------------------------------------------------------------------
+   METHODOLOGY SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .methodology {
+  padding-top: 75px;
+  padding-bottom: 75px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 90px;
+}
+
+.salary-report-page .methodology > div > p {
+  font-size: 13px;
+  line-height: 2.1;
+  color: var(--muted);
+  margin: 12px 0 22px;
+}
+
+.salary-report-page .method-toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-align: left;
+}
+
+.salary-report-page .method-toggle:hover {
+  color: var(--primary);
+}
+
+.salary-report-page .methodology p.method-detail {
+  font-size: 11.5px;
+  line-height: 1.95;
+  color: #55584f;
+  background: #f4f3ec;
+  padding: 16px 20px;
+  border-radius: 4px;
+  border-left: 3px solid var(--primary);
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   DOWNLOAD CTA SECTION
+   -------------------------------------------------------------------------- */
+.salary-report-page .download-section {
+  position: relative;
+  background: #242c23;
+  color: #f7f5e9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  padding-top: 58px;
+  padding-bottom: 60px;
+  overflow: hidden;
+}
+
+.salary-report-page .download-section .eyebrow {
+  color: #f6b28c;
+  font-size: 8.5px;
+}
+
+.salary-report-page .download-section h2 {
+  font-size: 42px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  margin: 18px 0 14px;
+  color: #fff;
+}
+
+.salary-report-page .download-section h2 span {
+  color: #ff7a3e;
+}
+
+.salary-report-page .download-section p {
+  font-size: 11px;
+  color: #bcc1b6;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.salary-report-page .download-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  background: #f9f6eb;
+  color: #242c23 !important;
+  padding: 18px 26px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  position: relative;
+  z-index: 2;
+  border: none;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.salary-report-page .download-button:hover {
+  background: #ffccb0;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
+}
+
+.salary-report-page .download-year {
+  position: absolute;
+  right: 60px;
+  bottom: -85px;
+  font-size: 310px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -35px;
+  color: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE DESIGN
+   -------------------------------------------------------------------------- */
+@media (min-width: 1600px) {
+  .salary-report-page .section-wrap,
+  .salary-report-page .insights {
+    padding-left: calc((100vw - 1427px) / 2);
+    padding-right: calc((100vw - 1427px) / 2);
+  }
+}
+
+@media (max-width: 1100px) {
+  .salary-report-page .editorial-title h1 {
+    font-size: clamp(40px, 6.5vw, 75px);
+  }
+  .salary-report-page .salary-layout {
+    grid-template-columns: 240px 1fr;
+    gap: 35px;
+  }
+  .salary-report-page .insights {
+    gap: 18px;
+  }
+  .salary-report-page .insight-stat {
+    padding-left: 20px;
+  }
+  .salary-report-page .insight-intro h2 {
+    font-size: 18px;
+  }
+  .salary-report-page .insight-stat > strong {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .salary-report-page .edition-line {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+    padding-bottom: 16px;
+  }
+  .salary-report-page .edition-line > span:nth-child(2) {
+    display: none;
+  }
+  .salary-report-page .editorial-title {
+    padding: 32px 0 24px;
+  }
+  .salary-report-page .editorial-title h1 {
+    font-size: clamp(34px, 8.5vw, 54px);
+    margin: 16px 0 24px;
+    letter-spacing: -0.06em;
+  }
+  .salary-report-page .editorial-subline {
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .salary-report-page .edition-number {
+    font-size: 46px;
+    letter-spacing: -3px;
+  }
+  .salary-report-page .editorial-subline > p {
+    font-size: 11px;
+    padding-left: 16px;
+  }
+  .salary-report-page .hero-round-link {
+    width: 44px;
+    height: 44px;
+  }
+  .salary-report-page .hero-round-link svg {
+    width: 22px;
+    height: 22px;
+  }
+  .salary-report-page .editorial-bottom {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 16px;
+    padding: 24px 0;
+  }
+  .salary-report-page .editorial-context {
+    grid-column: 1 / -1;
+  }
+  .salary-report-page .editorial-source {
+    padding-left: 15px;
+  }
+  .salary-report-page .editorial-source > strong {
+    font-size: 34px;
+  }
+  .salary-report-page .insights {
+    padding: 28px 24px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+  .salary-report-page .insight-stat:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .salary-report-page .salary-section {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+  .salary-report-page .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+  .salary-report-page .section-heading h2,
+  .salary-report-page .methodology h2 {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .salary-report-page .salary-layout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .salary-report-page .salary-note {
+    display: none;
+  }
+  .salary-report-page .matrix-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .salary-report-page .chapters {
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+  .salary-report-page .chapter-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .salary-report-page .methodology {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+  .salary-report-page .download-section {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 40px;
+    padding-bottom: 40px;
+    gap: 24px;
+  }
+  .salary-report-page .download-section h2 {
+    font-size: 32px;
+  }
+  .salary-report-page .download-year {
+    font-size: 160px;
+    right: 20px;
+    bottom: -40px;
+  }
+}
