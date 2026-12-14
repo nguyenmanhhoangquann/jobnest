@@ -353,8 +353,8 @@
 .dashboard-container .btn-brand,
 .figma-btn-primary,
 .company-profile-page .company-profile__save {
-  background: var(--sg-ink) !important;
-  border: 1px solid var(--sg-ink) !important;
+  background: var(--sg-accent) !important;
+  border: 1px solid var(--sg-accent) !important;
   color: #ffffff !important;
 }
 
@@ -362,8 +362,8 @@
 .dashboard-container .btn-brand:hover:not(:disabled),
 .figma-btn-primary:hover:not(:disabled),
 .company-profile-page .company-profile__save:hover:not(:disabled) {
-  background: var(--sg-accent) !important;
-  border-color: var(--sg-accent) !important;
+  background: var(--sg-accent-hover) !important;
+  border-color: var(--sg-accent-hover) !important;
   color: #ffffff !important;
 }
 
@@ -485,6 +485,6 @@
 }
 
 .jn-filter-tab.active {
-  background-color: var(--sg-ink) !important;
+  background-color: var(--sg-accent) !important;
   color: #ffffff !important;
 }
