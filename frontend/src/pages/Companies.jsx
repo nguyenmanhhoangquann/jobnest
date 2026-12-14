@@ -2158,7 +2158,7 @@ export default function Companies() {
                     <iframe
                       title="Bản đồ vị trí trụ sở"
                       src={`https://www.google.com/maps?q=${encodeURIComponent(
-                        `${selectedCompany.name}, ${preciseQueryLocation}`
+                        selectedCompany.location || preciseQueryLocation || selectedCompany.name
                       )}&output=embed`}
                       className="builtin-map-iframe"
                       loading="lazy"
@@ -2172,7 +2172,7 @@ export default function Companies() {
                       </div>
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          `${selectedCompany.name}, ${preciseQueryLocation}`
+                          selectedCompany.location || preciseQueryLocation || selectedCompany.name
                         )}`}
                         target="_blank"
                         rel="noreferrer"

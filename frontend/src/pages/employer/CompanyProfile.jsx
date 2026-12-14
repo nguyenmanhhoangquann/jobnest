@@ -616,9 +616,23 @@ export default function CompanyProfile() {
               </div>
 
               <div className="col-12">
-                <label className="form-label fw-semibold small">
-                  Địa chỉ trụ sở chính (Hiển thị định vị ghim Google Maps):
-                </label>
+                <div className="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
+                  <label className="form-label fw-semibold small mb-0">
+                    Địa chỉ trụ sở chính (Hiển thị định vị ghim Google Maps):
+                  </label>
+                  {formData.location?.trim() && (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formData.location.trim())}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                      style={{ color: '#ea580c', fontSize: '12px' }}
+                    >
+                      <span>Mở trên Google Maps</span>
+                      <FaExternalLinkAlt size={10} />
+                    </a>
+                  )}
+                </div>
                 <div className="input-group input-group-sm">
                   <span className="input-group-text bg-white">
                     <FaMapMarkerAlt className="text-danger" />
@@ -629,11 +643,24 @@ export default function CompanyProfile() {
                     className="form-control"
                     style={{ borderRadius: '0 6px 6px 0' }}
                     required
-                    placeholder="VD: Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội"
+                    placeholder="VD: Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội (hoặc tọa độ 21.0285, 105.8542)"
                     value={formData.location}
                     onChange={handleChange}
                   />
                 </div>
+                {formData.location?.trim() && (
+                  <div
+                    className="mt-2 overflow-hidden"
+                    style={{ height: '210px', borderRadius: '6px', border: '1px solid #e4e4e7' }}
+                  >
+                    <iframe
+                      title="Xem trước vị trí trụ sở trên Google Maps"
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(formData.location.trim())}&output=embed`}
+                      style={{ width: '100%', height: '100%', border: 'none' }}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="col-12">
