@@ -259,23 +259,31 @@ export default function ReceivedApplications() {
 
       showToast('success', `Đã duyệt hồ sơ & gửi thư mời phỏng vấn tới ứng viên ${app.candidate?.fullName || ''}`);
       setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', message: '' });
-    } catch {
-      showToast('error', 'Có lỗi khi gửi lời mời phỏng vấn.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || 'Có lỗi khi gửi lời mời phỏng vấn.';
+      showToast('error', msg);
     }
   };
 
   const handleUpdateStatus = async (id, newStatus, label) => {
     if (updatingStatusId === id) return;
     setUpdatingStatusId(id);
+    const prevApp = applications.find((a) => a.id === id);
+    const prevStatus = prevApp?.status;
     try {
+      await applicationApi.updateStatus(id, newStatus);
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
       );
-      await applicationApi.updateStatus(id, newStatus);
       showToast('success', `Đã chuyển hồ sơ sang "${label || newStatus}"`);
     } catch (err) {
-      console.warn('Update status notice:', err);
-      showToast('error', 'Không thể cập nhật trạng thái hồ sơ.');
+      if (prevStatus !== undefined) {
+        setApplications((prev) =>
+          prev.map((app) => (app.id === id ? { ...app, status: prevStatus } : app))
+        );
+      }
+      const msg = err?.response?.data?.message || err?.message || 'Không thể cập nhật trạng thái hồ sơ.';
+      showToast('error', msg);
     } finally {
       setUpdatingStatusId(null);
     }

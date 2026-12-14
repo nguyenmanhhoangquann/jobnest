@@ -43,8 +43,9 @@ export default function EmployerJobs() {
       await jobApi.deleteJob(jobId);
       setJobs((prev) => prev.filter((j) => j.id !== jobId));
       showToast('success', `Đã gỡ tin tuyển dụng #${jobId} khỏi cộng đồng.`);
-    } catch {
-      showToast('error', 'Không thể gỡ bài đăng lúc này.');
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || 'Không thể gỡ bài đăng lúc này.';
+      showToast('error', msg);
     }
   };
 

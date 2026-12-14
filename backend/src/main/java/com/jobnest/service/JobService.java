@@ -36,6 +36,7 @@ public class JobService {
     private final CategoryRepository categoryRepository;
     private final CompanyRepository companyRepository;
     private final SavedJobRepository savedJobRepository;
+    private final com.jobnest.repository.ApplicationRepository applicationRepository;
 
     public Page<JobDto> getJobs(String keyword, String category, String area, String jobType,
                                String experience, String position, Integer salaryMin, Integer salaryMax,
@@ -242,10 +243,15 @@ public class JobService {
         }
 
         if (employer.getRole() != com.jobnest.entity.Role.ADMIN) {
-            if (job.getEmployer() == null || !job.getEmployer().getId().equals(employer.getId())) {
+            boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(employer.getId());
+            boolean isCompanyMatch = employer.getCompanyName() != null && !employer.getCompanyName().isBlank()
+                    && job.getCompany() != null && job.getCompany().getName() != null
+                    && employer.getCompanyName().equalsIgnoreCase(job.getCompany().getName());
+            if (!isOwner && !isCompanyMatch) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa tin của công ty khác");
             }
         }
+        applicationRepository.deleteByJobId(id);
         jobRepository.delete(job);
     }
 

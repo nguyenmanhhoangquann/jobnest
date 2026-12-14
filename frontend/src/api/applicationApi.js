@@ -174,14 +174,10 @@ export const applicationApi = {
 
   // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2 - Tích hợp backend thực tế)
   updateStatus: async (id, status) => {
-    // 1. Luôn gửi request lên backend thực tế
-    try {
+    if (!USE_MOCK) {
       await axiosClient.patch(`/applications/${id}/status`, { status });
-    } catch (err) {
-      console.warn('Backend patch status notice:', err?.message);
     }
 
-    // 2. Đồng thời cập nhật bộ nhớ phiên và localStorage
     applicationsState = applicationsState.map((a) =>
       String(a.id) === String(id) ? { ...a, status } : a
     );
@@ -197,10 +193,8 @@ export const applicationApi = {
 
   // Nhà tuyển dụng cập nhật ghi chú nội bộ (Tích hợp backend thực tế)
   updateNote: async (id, note) => {
-    try {
+    if (!USE_MOCK) {
       await axiosClient.patch(`/applications/${id}/note`, { note });
-    } catch (err) {
-      console.warn('Backend patch note notice:', err?.message);
     }
 
     applicationsState = applicationsState.map((a) =>
