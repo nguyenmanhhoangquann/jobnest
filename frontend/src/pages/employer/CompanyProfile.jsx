@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
-import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
+import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck, FaSearch, FaTimes } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 export default function CompanyProfile() {
@@ -15,6 +15,24 @@ export default function CompanyProfile() {
   // Default to company id 1 (or matched by name/user id)
   const [companyId, setCompanyId] = useState(1);
   const [allCompanies, setAllCompanies] = useState([]);
+  const [companySearch, setCompanySearch] = useState('');
+
+  const filteredCompanies = useMemo(() => {
+    const q = companySearch.trim().toLowerCase();
+    if (!q) return allCompanies;
+    const normalize = (str) =>
+      String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const normQ = normalize(q).replace(/^#/, '');
+    return allCompanies.filter((c) => {
+      const idMatch = String(c.id).includes(normQ);
+      const nameMatch = normalize(c.name).includes(normQ);
+      const shortMatch = normalize(c.shortName).includes(normQ);
+      return idMatch || nameMatch || shortMatch;
+    });
+  }, [allCompanies, companySearch]);
   const [formData, setFormData] = useState({
     name: '',
     shortName: '',
@@ -297,30 +315,80 @@ export default function CompanyProfile() {
         </Link>
       </div>
 
-      {/* Bộ chọn Doanh nghiệp nếu quản lý nhiều công ty */}
-      <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px' }}>
-        <div className="card-body p-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-          <div className="d-flex align-items-center gap-2">
-            <span className="fw-semibold small text-muted">Đang quản trị hồ sơ:</span>
-            <select
-              className="form-select form-select-sm fw-bold"
-              style={{ minWidth: '260px', color: '#ea580c' }}
-              value={companyId}
-              onChange={(e) => {
-                const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
-                if (target) selectCompany(target);
-              }}
-            >
-              {allCompanies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  #{c.id} - {c.shortName || c.name}
-                </option>
-              ))}
-            </select>
+      {/* Bộ chọn & Tìm kiếm Doanh nghiệp */}
+      <div className="card border-0 shadow-sm mb-4">
+        <div className="card-body p-3">
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
+            <span className="fw-semibold small text-dark">Đang quản trị hồ sơ doanh nghiệp</span>
+            <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
+              {companySearch.trim()
+                ? `Tìm thấy ${filteredCompanies.length} / ${allCompanies.length} công ty`
+                : `${allCompanies.length} công ty`}{' '}
+              · ID #{companyId}
+            </span>
           </div>
-          <span className="badge bg-light text-muted border" style={{ fontSize: '11px' }}>
-            ID Doanh nghiệp: {companyId}
-          </span>
+          <div className="row g-2 align-items-center">
+            <div className="col-12 col-md-5">
+              <div className="input-group input-group-sm">
+                <span className="input-group-text">
+                  <FaSearch size={12} />
+                </span>
+                <input
+                  type="text"
+                  className="form-control form-control-sm"
+                  placeholder="Tìm công ty theo tên hoặc ID (VD: FPT, MB, 10)..."
+                  value={companySearch}
+                  onChange={(e) => setCompanySearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && filteredCompanies.length > 0) {
+                      e.preventDefault();
+                      selectCompany(filteredCompanies[0]);
+                    }
+                  }}
+                />
+                {companySearch && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm"
+                    title="Xóa tìm kiếm"
+                    onClick={() => setCompanySearch('')}
+                  >
+                    <FaTimes size={11} />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="col-12 col-md-7">
+              <select
+                className="form-select form-select-sm fw-bold"
+                style={{ color: '#ea580c' }}
+                value={filteredCompanies.some((c) => String(c.id) === String(companyId)) ? companyId : ''}
+                onChange={(e) => {
+                  const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
+                  if (target) selectCompany(target);
+                }}
+              >
+                {filteredCompanies.length === 0 ? (
+                  <option value="" disabled>
+                    Không tìm thấy công ty khớp "{companySearch}"
+                  </option>
+                ) : (
+                  <>
+                    {!filteredCompanies.some((c) => String(c.id) === String(companyId)) && (
+                      <option value="" disabled>
+                        -- Chọn công ty ({filteredCompanies.length} kết quả, hoặc nhấn Enter) --
+                      </option>
+                    )}
+                    {filteredCompanies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        #{c.id} - {c.shortName || c.name}
+                      </option>
+                    ))}
+                  </>
+                )}
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
