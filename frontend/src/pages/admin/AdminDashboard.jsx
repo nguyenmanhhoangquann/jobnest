@@ -968,11 +968,19 @@ export default function AdminDashboard() {
                         const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
                         return (
                           <div key={co.id} className="it-company-card">
-                            <div className="min-w-0">
-                              <div className="fw-bold text-dark text-truncate" style={{ fontSize: '13.5px' }}>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div
+                                className="fw-bold text-dark text-truncate"
+                                style={{ fontSize: '13.5px' }}
+                                title={co.primary}
+                              >
                                 {co.primary}
                               </div>
-                              <div className="text-muted text-truncate" style={{ fontSize: '12px' }}>
+                              <div
+                                className="text-muted text-truncate"
+                                style={{ fontSize: '12px' }}
+                                title={`${co.category} · ${co.date}`}
+                              >
                                 {co.category} · {co.date}
                               </div>
                             </div>
