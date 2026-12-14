@@ -59,15 +59,21 @@ const companyApi = {
   },
 
   updateCompanyProfile: async (id, data) => {
-    try {
-      const res = await axiosClient.put(`/companies/${id}`, data);
-      if (res) {
-        const updated = normalizeCompany(res);
-        window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
-        return { success: true, company: updated };
+    if (!USE_MOCK) {
+      try {
+        const res = await axiosClient.put(`/companies/${id}`, data);
+        if (res) {
+          const updated = normalizeCompany(res);
+          window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
+          return { success: true, company: updated };
+        }
+      } catch (err) {
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          return { success: false, error: 'Phiên đăng nhập đã hết hạn hoặc bạn chưa đăng nhập tài khoản Nhà tuyển dụng.' };
+        }
+        return { success: false, error: err?.response?.data?.message || err?.message || 'Không thể lưu hồ sơ công ty lên máy chủ.' };
       }
-    } catch (err) {
-      console.warn(`Backend /companies/${id} put notice:`, err?.message);
     }
 
     try {

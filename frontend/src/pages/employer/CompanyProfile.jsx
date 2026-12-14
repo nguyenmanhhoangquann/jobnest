@@ -223,6 +223,14 @@ export default function CompanyProfile() {
     try {
       const res = await companyApi.updateCompanyProfile(companyId, updatePayload);
       if (res.success) {
+        if (res.company) {
+          setAllCompanies((prev) => prev.map((c) => (String(c.id) === String(companyId) ? { ...c, ...res.company } : c)));
+          setFormData((prev) => ({
+            ...prev,
+            cover: res.company.cover ?? prev.cover,
+            logo: res.company.logo ?? prev.logo,
+          }));
+        }
         setSavedSuccess(true);
         showToast('success', 'Đã lưu và cập nhật hồ sơ công ty.');
         setTimeout(() => setSavedSuccess(false), 4000);

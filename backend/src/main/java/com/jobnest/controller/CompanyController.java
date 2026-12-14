@@ -290,24 +290,8 @@ public class CompanyController {
             if (logoValue.isEmpty()) {
                 c.setLogoUrl(null);
             } else if (logoValue.startsWith("data:image/")) {
-                try {
-                    int comma = logoValue.indexOf(',');
-                    if (comma < 0) return ResponseEntity.badRequest().build();
-                    String metadata = logoValue.substring(0, comma).toLowerCase(Locale.ROOT);
-                    String extension = metadata.contains("image/png") ? ".png"
-                            : metadata.contains("image/webp") ? ".webp"
-                            : (metadata.contains("image/jpeg") || metadata.contains("image/jpg")) ? ".jpg" : null;
-                    if (extension == null) return ResponseEntity.badRequest().build();
-                    byte[] bytes = Base64.getDecoder().decode(logoValue.substring(comma + 1));
-                    if (bytes.length > 5 * 1024 * 1024) return ResponseEntity.status(413).build();
-                    Path directory = Paths.get(uploadDir, "company-logos").toAbsolutePath().normalize();
-                    Files.createDirectories(directory);
-                    String filename = "company-" + id + "-" + UUID.randomUUID() + extension;
-                    Files.write(directory.resolve(filename), bytes);
-                    c.setLogoUrl("/files/company-logos/" + filename);
-                } catch (IllegalArgumentException | java.io.IOException ex) {
-                    return ResponseEntity.badRequest().build();
-                }
+                if (logoValue.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();
+                c.setLogoUrl(logoValue);
             } else if (logoValue.startsWith("/files/") || logoValue.startsWith("/images/")
                     || logoValue.startsWith("https://") || logoValue.startsWith("http://")) {
                 c.setLogoUrl(logoValue);
@@ -319,25 +303,12 @@ public class CompanyController {
         if (payload.containsKey("description") && payload.get("description") != null) c.setDescription(String.valueOf(payload.get("description")));
         if (payload.containsKey("website") && payload.get("website") != null) c.setWebsite(String.valueOf(payload.get("website")));
         if (payload.containsKey("cover") && payload.get("cover") != null) {
-            String value = String.valueOf(payload.get("cover"));
-            if (value.startsWith("data:image/")) {
-                try {
-                    int comma = value.indexOf(',');
-                    if (comma < 0) return ResponseEntity.badRequest().build();
-                    String meta = value.substring(0, comma).toLowerCase(Locale.ROOT);
-                    String ext = meta.contains("image/png") ? ".png" : meta.contains("image/webp") ? ".webp"
-                            : (meta.contains("image/jpeg") || meta.contains("image/jpg")) ? ".jpg" : null;
-                    if (ext == null) return ResponseEntity.badRequest().build();
-                    byte[] bytes = Base64.getDecoder().decode(value.substring(comma + 1));
-                    if (bytes.length > 5 * 1024 * 1024) return ResponseEntity.status(413).build();
-                    Path dir = Paths.get(uploadDir, "company-covers").toAbsolutePath().normalize();
-                    Files.createDirectories(dir);
-                    String filename = "company-" + id + "-" + UUID.randomUUID() + ext;
-                    Files.write(dir.resolve(filename), bytes);
-                    c.setCoverUrl("/files/company-covers/" + filename);
-                } catch (IllegalArgumentException | java.io.IOException ex) {
-                    return ResponseEntity.badRequest().build();
-                }
+            String value = String.valueOf(payload.get("cover")).trim();
+            if (value.isEmpty()) {
+                c.setCoverUrl(null);
+            } else if (value.startsWith("data:image/")) {
+                if (value.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();
+                c.setCoverUrl(value);
             } else if (value.startsWith("/files/") || value.startsWith("/images/")
                     || value.startsWith("https://") || value.startsWith("http://")) {
                 c.setCoverUrl(value);

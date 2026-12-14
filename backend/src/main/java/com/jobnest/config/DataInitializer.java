@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,11 +32,17 @@ public class DataInitializer implements CommandLineRunner {
     private final ReportRepository reportRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     @Transactional
     public void run(String... args) throws Exception {
         log.info("Checking database initialization...");
+
+        try {
+            jdbcTemplate.execute("ALTER TABLE companies MODIFY COLUMN cover_url LONGTEXT");
+            jdbcTemplate.execute("ALTER TABLE companies MODIFY COLUMN logo_url LONGTEXT");
+        } catch (Exception ignored) {}
 
         // 1. Seed Users
         User admin = userRepository.findByUsername("admin").orElse(null);

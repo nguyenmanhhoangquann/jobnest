@@ -19,7 +19,7 @@ public class Company {
     @Column(nullable = false, length = 200)
     private String name;
 
-    @Column(length = 500)
+    @Column(columnDefinition = "LONGTEXT")
     private String logoUrl;
 
     @Column(length = 200)
@@ -31,7 +31,7 @@ public class Company {
     @Column(length = 255)
     private String website;
 
-    @Column(name = "cover_url", length = 1000)
+    @Column(name = "cover_url", columnDefinition = "LONGTEXT")
     private String coverUrl;
 
     @Column(length = 255)
