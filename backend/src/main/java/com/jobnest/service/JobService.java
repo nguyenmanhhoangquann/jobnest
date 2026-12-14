@@ -44,6 +44,8 @@ public class JobService {
 
         Specification<Job> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            // Chỉ hiển thị tin đang tuyển (ACTIVE hoặc null) ra sàn công khai
+            predicates.add(cb.or(cb.isNull(root.get("status")), cb.equal(cb.upper(root.get("status")), "ACTIVE")));
 
             if (keyword != null && !keyword.trim().isEmpty()) {
                 String kw = "%" + keyword.trim().toLowerCase() + "%";

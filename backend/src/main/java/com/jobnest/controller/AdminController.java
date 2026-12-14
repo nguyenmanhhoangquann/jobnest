@@ -231,7 +231,53 @@ public class AdminController {
         return ResponseEntity.ok(Map.of(
                 "success", true,
                 "enabled", nextEnabled,
+                "status", nextEnabled ? "ACTIVE" : "LOCKED",
                 "message", nextEnabled ? "Đã mở khóa tài khoản thành công" : "Đã khóa tài khoản thành công"
+        ));
+    }
+
+    @PatchMapping("/users/{id}/status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateUserStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng #" + id));
+        String status = body.get("status") != null ? body.get("status").trim().toUpperCase() : "";
+        boolean enabled = "ACTIVE".equals(status);
+        if (!enabled && user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể khóa tài khoản Quản trị viên");
+        }
+        user.setEnabled(enabled);
+        userRepository.save(user);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "enabled", enabled,
+                "status", enabled ? "ACTIVE" : "LOCKED",
+                "message", enabled ? "Đã chuyển tài khoản sang Đang hoạt động" : "Đã khóa tài khoản thành công"
+        ));
+    }
+
+    @PatchMapping("/companies/{id}/status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateCompanyStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        com.jobnest.entity.Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp #" + id));
+        String status = body.get("status") != null ? body.get("status").trim().toUpperCase() : "VERIFIED";
+        company.setStatus(status);
+        company.setVerified("VERIFIED".equals(status));
+        companyRepository.save(company);
+        String label = "VERIFIED".equals(status) ? "Đã xác minh"
+                : ("SUSPENDED".equals(status) ? "Tạm khóa" : "Chờ xác minh");
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "status", status,
+                "verified", company.getVerified(),
+                "message", "Đã chuyển doanh nghiệp sang trạng thái " + label
         ));
     }
 

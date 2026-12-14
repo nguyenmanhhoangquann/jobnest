@@ -123,8 +123,16 @@ export const adminApi = {
     return await axiosClient.patch(`/admin/users/${id}/toggle-lock`);
   },
 
+  updateUserStatus: async (id, status) => {
+    return await axiosClient.patch(`/admin/users/${id}/status`, { status });
+  },
+
   toggleCompanyVerify: async (id) => {
     return await axiosClient.patch(`/admin/companies/${id}/toggle-verify`);
+  },
+
+  updateCompanyStatus: async (id, status) => {
+    return await axiosClient.patch(`/admin/companies/${id}/status`, { status });
   },
 
   updateJobStatus: async (id, status) => {

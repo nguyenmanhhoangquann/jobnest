@@ -60,6 +60,44 @@ const buildEmptySeries = () => {
 
 const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý']);
 
+const SECTION_STATUS_OPTIONS = {
+  jobs: [
+    { value: 'ACTIVE', label: 'Đang tuyển' },
+    { value: 'PENDING', label: 'Chờ duyệt' },
+    { value: 'PAUSED', label: 'Tạm ẩn' },
+  ],
+  companies: [
+    { value: 'VERIFIED', label: 'Đã xác minh' },
+    { value: 'PENDING', label: 'Chờ xác minh' },
+    { value: 'SUSPENDED', label: 'Tạm khóa' },
+  ],
+  users: [
+    { value: 'ACTIVE', label: 'Đang hoạt động' },
+    { value: 'LOCKED', label: 'Đã khóa' },
+  ],
+  reports: [
+    { value: 'PENDING', label: 'Mới' },
+    { value: 'REVIEWING', label: 'Đang xử lý' },
+    { value: 'RESOLVED', label: 'Đã xử lý' },
+  ],
+};
+
+function statusLabelToCode(section, label) {
+  const opts = SECTION_STATUS_OPTIONS[section] || [];
+  const found = opts.find((o) => o.label === label);
+  return found ? found.value : opts[0]?.value || '';
+}
+
+function getStatusSelectTone(label) {
+  if (label === 'Đang tuyển' || label === 'Đã xác minh' || label === 'Đang hoạt động' || label === 'Đã xử lý') {
+    return 'sg-status-select--ok';
+  }
+  if (label === 'Đã khóa' || label === 'Tạm khóa' || label === 'Tạm ẩn') {
+    return 'sg-status-select--danger';
+  }
+  return 'sg-status-select--warn';
+}
+
 function getStatusBadgeClass(status) {
   if (pendingStatuses.has(status)) return 'jn-badge jn-badge-pending';
   if (status === 'Đã khóa' || status === 'Tạm dừng') return 'jn-badge jn-badge-locked';
@@ -149,15 +187,24 @@ export default function AdminDashboard() {
 
         // 2. Dữ liệu Doanh nghiệp thật
         if (companiesRes.status === 'fulfilled' && Array.isArray(companiesRes.value) && companiesRes.value.length > 0) {
-          newCollections.companies = companiesRes.value.map((co) => ({
-            id: `co-${co.id}`,
-            primary: co.name || 'Doanh nghiệp',
-            secondary: co.email || 'contact@jobnest.vn',
-            category: co.industry || co.field || 'Công nghệ & Dịch vụ',
-            date: co.createdAt ? new Date(co.createdAt).toLocaleDateString('vi-VN') : getDeterministicDate(co.id, '2026-01-10'),
-            status: co.verified === false ? 'Chờ xác minh' : 'Đã xác minh',
-            raw: co,
-          }));
+          newCollections.companies = companiesRes.value.map((co) => {
+            const st = String(co.status || '').toUpperCase();
+            const label =
+              st === 'SUSPENDED'
+                ? 'Tạm khóa'
+                : st === 'PENDING' || co.verified === false
+                ? 'Chờ xác minh'
+                : 'Đã xác minh';
+            return {
+              id: `co-${co.id}`,
+              primary: co.name || 'Doanh nghiệp',
+              secondary: co.email || 'contact@jobnest.vn',
+              category: co.industry || co.field || 'Công nghệ & Dịch vụ',
+              date: co.createdAt ? new Date(co.createdAt).toLocaleDateString('vi-VN') : getDeterministicDate(co.id, '2026-01-10'),
+              status: label,
+              raw: co,
+            };
+          });
         }
 
         // 3. Dữ liệu Người dùng thật
@@ -324,6 +371,42 @@ export default function AdminDashboard() {
       return 'Mục này không còn tồn tại trên hệ thống (có thể đã bị xóa trước đó).';
     }
     return raw || fallback;
+  };
+
+  const handleStatusChange = async (id, nextCode) => {
+    if (section === 'overview') return;
+    setErrorNotice('');
+    setNotice('');
+
+    const rawId = id.replace(/^(job|co|user|report)-/, '');
+    const opts = SECTION_STATUS_OPTIONS[section] || [];
+    const matchedOpt = opts.find((o) => o.value === nextCode);
+    const nextLabel = matchedOpt?.label || nextCode;
+
+    try {
+      let res = null;
+      if (section === 'jobs') {
+        res = await adminApi.updateJobStatus(rawId, nextCode);
+      } else if (section === 'companies') {
+        res = await adminApi.updateCompanyStatus(rawId, nextCode);
+      } else if (section === 'users') {
+        res = await adminApi.updateUserStatus(rawId, nextCode);
+      } else if (section === 'reports') {
+        res = await reportApi.updateStatus(rawId, nextCode, `Admin chuyển sang ${nextLabel}`);
+      }
+
+      setRecords((prev) => ({
+        ...prev,
+        [section]: prev[section].map((item) => (item.id === id ? { ...item, status: nextLabel } : item)),
+      }));
+      const okMsg = res?.message || `Đã chuyển trạng thái ${copy.singular} sang "${nextLabel}".`;
+      setNotice(okMsg);
+      showToast('success', okMsg);
+    } catch (e) {
+      const msg = extractErrorMessage(e, `Không thể cập nhật trạng thái ${copy.singular}.`);
+      setErrorNotice(`Lỗi cập nhật ${copy.singular}: ${msg}`);
+      showToast('error', msg);
+    }
   };
 
   // Thao tác duyệt / khóa / xóa (đồng bộ 100% với BE, hiển thị rõ mọi lỗi nếu thất bại)
@@ -1243,7 +1326,18 @@ export default function AdminDashboard() {
                           <td className="text-secondary">{record.category}</td>
                           <td className="text-muted">{record.date}</td>
                           <td>
-                            <span className={getStatusBadgeClass(record.status)}>{record.status}</span>
+                            <select
+                              className={`sg-status-select ${getStatusSelectTone(record.status)}`}
+                              value={statusLabelToCode(section, record.status)}
+                              onChange={(e) => handleStatusChange(record.id, e.target.value)}
+                              aria-label={`Trạng thái ${record.primary}`}
+                            >
+                              {(SECTION_STATUS_OPTIONS[section] || []).map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
                           </td>
                           <td className="text-end">
                             <div className="d-inline-flex gap-1">
@@ -1256,14 +1350,6 @@ export default function AdminDashboard() {
                                   <LuPencil />
                                 </Link>
                               )}
-                              <button
-                                type="button"
-                                className="jn-btn-icon"
-                                title={copy.actionLabel}
-                                onClick={() => handleAction(record.id, 'approve')}
-                              >
-                                <LuCheck />
-                              </button>
                               <button
                                 type="button"
                                 className="jn-btn-icon text-danger"

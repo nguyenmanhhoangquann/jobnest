@@ -59,4 +59,7 @@ public class Company {
     private String photos;
 
     private Boolean verified;
+
+    @Column(length = 30)
+    private String status;
 }
