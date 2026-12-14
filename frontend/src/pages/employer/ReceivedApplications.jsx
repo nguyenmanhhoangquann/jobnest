@@ -81,10 +81,33 @@ export default function ReceivedApplications() {
     message: '',
   });
 
+  const BACKEND_ORIGIN = (
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+    (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+      ? 'https://jobnest-backend-8n3w.onrender.com/api'
+      : 'http://localhost:8080/api')
+  ).replace(/\/api\/?$/, '');
+
+  const STATIC_SAMPLE_CVS = new Set([
+    '/files/cv_sample.pdf',
+    '/files/cv_hung_nguyen.pdf',
+    '/files/cv_bao_pham.pdf',
+    '/files/cv_linh_do.pdf',
+    '/files/cv_mai_tran.pdf',
+    '/files/cv_tuan_le.pdf',
+  ]);
+
   const getCvUrl = (url) => {
     if (!url) return '/files/cv_sample.pdf';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return url.startsWith('/') ? url : `/${url}`;
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
+      return url;
+    }
+    const normalized = url.startsWith('/') ? url : `/${url}`;
+    if (STATIC_SAMPLE_CVS.has(normalized)) return normalized;
+    if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/')) {
+      return `${BACKEND_ORIGIN}${normalized}`;
+    }
+    return normalized;
   };
 
   const handleOpenCv = (url, name, jobTitle) => {

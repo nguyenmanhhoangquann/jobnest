@@ -6,6 +6,33 @@ import StatusBadge from '../../components/common/StatusBadge.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
 
+const BACKEND_ORIGIN = (
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+  (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? 'https://jobnest-backend-8n3w.onrender.com/api'
+    : 'http://localhost:8080/api')
+).replace(/\/api\/?$/, '');
+
+const STATIC_SAMPLE_CVS = new Set([
+  '/files/cv_sample.pdf',
+  '/files/cv_hung_nguyen.pdf',
+  '/files/cv_bao_pham.pdf',
+  '/files/cv_linh_do.pdf',
+  '/files/cv_mai_tran.pdf',
+  '/files/cv_tuan_le.pdf',
+]);
+
+function resolveCvUrl(url) {
+  if (!url) return '/files/cv_sample.pdf';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
+  const normalized = url.startsWith('/') ? url : `/${url}`;
+  if (STATIC_SAMPLE_CVS.has(normalized)) return normalized;
+  if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/')) {
+    return `${BACKEND_ORIGIN}${normalized}`;
+  }
+  return normalized;
+}
+
 export default function AppliedJobs() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +106,7 @@ export default function AppliedJobs() {
                       </td>
                       <td>
                         <a
-                          href={app.cvUrl || '/files/cv_sample.pdf'}
+                          href={resolveCvUrl(app.cvUrl)}
                           target="_blank"
                           rel="noreferrer"
                           className="badge bg-light text-primary border text-decoration-none d-inline-flex align-items-center gap-1 py-1 px-2"
