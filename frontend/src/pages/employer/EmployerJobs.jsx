@@ -63,32 +63,23 @@ export default function EmployerJobs() {
       {/* 1. Header Trang */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
         <div>
-          <div className="d-flex align-items-center gap-2 mb-1">
-            <span className="badge bg-warning-subtle text-warning-emphasis px-2.5 py-1 fw-semibold">
-              <FaBriefcase className="me-1" size={11} /> CHIẾN DỊCH TUYỂN DỤNG
-            </span>
-            <span className="small text-muted">Quản lý bài đăng cộng đồng</span>
-          </div>
-          <h1 className="h4 fw-bold mb-0 text-dark">Tin tuyển dụng của bạn</h1>
+          <h1 className="h4 fw-bold mb-1 text-dark">Tin tuyển dụng của bạn</h1>
+          <p className="small text-muted mb-0">
+            Quản lý, chỉnh sửa và theo dõi hiệu quả các bài đăng tuyển dụng đang hoạt động ({jobs.length} tin).
+          </p>
         </div>
 
         <div className="d-flex gap-2">
-          <Link to="/employer/post-job" className="btn btn-brand btn-sm px-3 fw-semibold">
-            <FaPlus className="me-1" /> Đăng tin mới
+          <Link to="/employer/post-job" className="btn btn-brand btn-sm px-3 d-inline-flex align-items-center gap-1">
+            <FaPlus size={11} /> <span>Đăng tin mới</span>
           </Link>
         </div>
       </div>
 
       {/* 2. Thanh tìm kiếm và tóm tắt số lượng */}
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
-        <div className="d-flex align-items-center gap-3">
-          <span className="small text-muted">
-            Tất cả: <strong className="text-dark">{jobs.length}</strong> tin
-          </span>
-          <span className="text-muted small">•</span>
-          <span className="small text-muted">
-            Đang hiển thị: <strong className="text-success">{jobs.length}</strong>
-          </span>
+        <div className="small text-muted">
+          Đang hiển thị <strong className="text-dark">{filteredJobs.length}</strong> / {jobs.length} tin tuyển dụng
         </div>
 
         <div className="input-group" style={{ maxWidth: '300px' }}>
@@ -222,30 +213,30 @@ export default function EmployerJobs() {
                     </td>
 
                     <td className="text-end pe-4 text-nowrap">
-                      <div className="btn-group btn-group-sm">
+                      <div className="emp-action-group">
                         <Link
                           to={`/jobs/${job.id}`}
                           state={{ from: '/employer/jobs' }}
-                          className="btn btn-outline-secondary"
+                          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
                           title="Xem trên cộng đồng"
                         >
-                          <FaEye className="me-1" /> Xem
+                          <FaEye size={11} /> <span>Xem</span>
                         </Link>
                         <Link
                           to={`/employer/edit-job/${job.id}`}
                           state={{ from: '/employer/jobs' }}
-                          className="btn btn-outline-primary"
+                          className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1"
                           title="Chỉnh sửa nội dung tin"
                         >
-                          <FaEdit className="me-1" /> Sửa
+                          <FaEdit size={11} /> <span>Sửa</span>
                         </Link>
                         <button
                           type="button"
-                          className="btn btn-outline-danger"
+                          className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
                           onClick={() => handleRemoveJob(job.id, job.title)}
                           title="Gỡ tin này khỏi cộng đồng"
                         >
-                          <FaTrash className="me-1" /> Gỡ
+                          <FaTrash size={11} /> <span>Gỡ</span>
                         </button>
                       </div>
                     </td>

@@ -239,7 +239,7 @@ export default function CompanyProfile() {
   if (loading) {
     return (
       <div className="text-center py-5">
-        <div className="spinner-border text-primary" role="status" />
+        <div className="spinner-border" style={{ color: '#ea580c' }} role="status" />
         <p className="text-muted mt-2">Đang tải hồ sơ thương hiệu...</p>
       </div>
     );
@@ -248,24 +248,25 @@ export default function CompanyProfile() {
   return (
     <div className="company-profile-page container-fluid p-0" style={{ maxWidth: '1000px' }}>
       <style>{`
-        .company-profile-page { --cp-ink: #172554; --cp-blue: #2563eb; --cp-teal: #0f766e; color: #334155; font-family: var(--font-main) !important; }
-        .company-profile-page .company-profile__title { color: var(--cp-ink); font-size: clamp(1.35rem, 2.3vw, 1.75rem); letter-spacing: -.035em; }
-        .company-profile-page .company-profile__title-mark { color: var(--cp-blue); }
-        .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 1rem; letter-spacing: -.01em; }
-        .company-profile-page .card { border: 1px solid #e2e8f0 !important; border-radius: 2px !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important; background: #fff !important; }
-        .company-profile-page .card-header { padding: 14px 20px !important; background: #f8fafc !important; border-bottom: 1px solid #e2e8f0 !important; }
-        .company-profile-page .form-label { color: #334155 !important; font-weight: 650; }
-        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #cbd5e1; border-radius: 2px !important; color: #1e293b; transition: border-color .16s, box-shadow .16s; }
-        .company-profile-page .form-control:focus, .company-profile-page .form-select:focus { border-color: #6a9cf8; box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12); }
-        .company-profile-page .company-profile__tech-grid { background: #f8fafc !important; border-color: #e2e8f0 !important; border-radius: 2px !important; }
-        .company-profile-page .company-profile__tech-card { min-height: 54px; border-radius: 2px !important; transition: border-color .16s, background-color .16s, color .16s; }
-        .company-profile-page .company-profile__tech-card:hover { border-color: #91b4f7 !important; background: #eff6ff !important; }
-        .company-profile-page .company-profile__tech-card.is-selected { background: #eaf2ff !important; border-color: #77a4f5 !important; color: #1d4ed8 !important; }
-        .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #1d4ed8; }
+        .company-profile-page { --cp-ink: #0f172a; --cp-primary: #ea580c; --cp-primary-hover: #c2410c; color: #334155; font-family: var(--font-main) !important; }
+        .company-profile-page .company-profile__title { color: var(--cp-ink); font-size: clamp(1.3rem, 2.1vw, 1.65rem); letter-spacing: -.025em; }
+        .company-profile-page .company-profile__title-mark { color: var(--cp-primary); }
+        .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+        .company-profile-page .card { border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(15, 23, 42, .04) !important; background: #fff !important; }
+        .company-profile-page .card-header { padding: 15px 20px !important; background: #ffffff !important; border-bottom: 1px solid #f1f5f9 !important; }
+        .company-profile-page .form-label { color: #334155 !important; font-weight: 600; font-size: 13px; }
+        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #cbd5e1; border-radius: 8px !important; color: #0f172a; transition: border-color .16s, box-shadow .16s; }
+        .company-profile-page .form-control:focus, .company-profile-page .form-select:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, .14); }
+        .company-profile-page .company-profile__tech-grid { background: #f8fafc !important; border-color: #e2e8f0 !important; border-radius: 10px !important; }
+        .company-profile-page .company-profile__tech-card { min-height: 50px; border-radius: 8px !important; transition: border-color .16s, background-color .16s, color .16s; }
+        .company-profile-page .company-profile__tech-card:hover { border-color: #fdba74 !important; background: #fff7ed !important; }
+        .company-profile-page .company-profile__tech-card.is-selected { background: #fff7ed !important; border-color: #ea580c !important; color: #c2410c !important; }
+        .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #c2410c; }
         .company-profile-page .company-profile__pillar { border-radius: 8px !important; }
-        .company-profile-page .company-profile__save { border: 0; border-radius: 9px !important; background: linear-gradient(105deg, #1d4ed8, #2563eb); box-shadow: 0 5px 14px rgba(37, 99, 235, .2); }
-        .company-profile-page .company-profile__save:hover:not(:disabled) { background: linear-gradient(105deg, #1e40af, #1d4ed8); }
-        .company-profile-page .company-profile__preview { color: #1d4ed8; border-color: #bfdbfe; border-radius: 8px !important; }
+        .company-profile-page .company-profile__save { border: 1px solid #ea580c; border-radius: 8px !important; background: #ea580c; color: #ffffff; box-shadow: 0 2px 6px rgba(234, 88, 12, .22); }
+        .company-profile-page .company-profile__save:hover:not(:disabled) { background: #c2410c; border-color: #c2410c; }
+        .company-profile-page .company-profile__preview { color: #c2410c; background: #fff7ed; border-color: #fed7aa; border-radius: 8px !important; }
+        .company-profile-page .company-profile__preview:hover { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
         .company-profile-page .company-profile__muted { color: #64748b !important; }
         @media (max-width: 576px) { .company-profile-page .card-body { padding: 1rem !important; } .company-profile-page .company-profile__tech-toolbar { flex-wrap: wrap; } }
       `}</style>
@@ -294,8 +295,8 @@ export default function CompanyProfile() {
           <div className="d-flex align-items-center gap-2">
             <span className="fw-semibold small text-muted">Đang quản trị hồ sơ:</span>
             <select
-              className="form-select form-select-sm fw-bold text-primary"
-              style={{ minWidth: '260px', borderRadius: '6px' }}
+              className="form-select form-select-sm fw-bold"
+              style={{ minWidth: '260px', color: '#ea580c' }}
               value={companyId}
               onChange={(e) => {
                 const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
@@ -413,8 +414,8 @@ export default function CompanyProfile() {
                   </span>
                 </div>
                 <label
-                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
-                  style={{ borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+                  className="btn btn-brand-soft btn-sm d-inline-flex align-items-center gap-1"
+                  style={{ cursor: 'pointer', fontSize: '12.5px' }}
                 >
                   <FaCamera size={12} /> Thêm ảnh vào bộ sưu tập
                   <input
@@ -607,7 +608,7 @@ export default function CompanyProfile() {
                       key={tab.key}
                       type="button"
                       className={`company-profile__pillar btn btn-sm py-1 px-3 fw-semibold ${
-                        techPillar === tab.key ? 'btn-primary text-white shadow-sm' : 'btn-light border text-secondary'
+                        techPillar === tab.key ? 'btn-brand' : 'btn-outline-secondary'
                       }`}
                       style={{ fontSize: '12px' }}
                       onClick={() => setTechPillar(tab.key)}
@@ -707,7 +708,7 @@ export default function CompanyProfile() {
         <div className="d-flex justify-content-end gap-2 pb-5">
           <button
             type="submit"
-            className="company-profile__save btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2"
+            className="company-profile__save btn btn-brand d-inline-flex align-items-center gap-2 px-4 py-2"
             style={{ fontWeight: 600 }}
             disabled={saving}
           >

@@ -522,9 +522,34 @@
 .jn-card {
   background-color: #ffffff;
   border: 1px solid var(--jn-border);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   overflow: hidden;
+}
+
+/* Unified Form Controls inside Admin Workspace */
+.jn-admin-root .form-control,
+.jn-admin-root .form-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--jn-ink);
+  padding: 8px 12px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jn-admin-root .form-control:focus,
+.jn-admin-root .form-select:focus {
+  border-color: var(--jn-primary);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+  outline: none;
+}
+
+.jn-admin-root .form-label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
 }
 
 /* Overview: KPI Grid */

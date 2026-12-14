@@ -156,9 +156,9 @@ export default function PostJob() {
         </button>
       </div>
 
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-          <h1 className="fs-4 fw-bold mb-1">
+          <h1 className="h4 fw-bold mb-1">
             {isEdit ? 'Chỉnh sửa tin tuyển dụng' : 'Đăng tin tuyển dụng mới'}
           </h1>
           <p className="text-muted small mb-0">
@@ -167,23 +167,31 @@ export default function PostJob() {
         </div>
         <button
           type="button"
-          className="btn btn-outline-warning text-dark fw-semibold d-inline-flex align-items-center gap-2"
+          className="btn btn-brand-soft d-inline-flex align-items-center gap-2"
           onClick={handleGenerateAiJd}
           disabled={generatingAi}
         >
-          {generatingAi ? <Spinner size="sm" /> : <FaMagic className="text-warning" />}
+          {generatingAi ? <Spinner size="sm" /> : <FaMagic />}
           <span>Gợi ý JD nhanh bằng AI</span>
         </button>
       </div>
 
       {loadingJob ? (
         <div className="text-center py-5 card border shadow-sm bg-white">
-          <Spinner size="lg" className="my-4 text-warning" />
+          <Spinner size="lg" className="my-4" />
           <p className="text-muted">Đang tải thông tin tin tuyển dụng...</p>
         </div>
       ) : (
-        <div className="card border shadow-sm p-4 bg-white">
-          <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* Phần 1: Thông tin cơ bản & Kỹ năng */}
+          <div className="emp-form-section">
+            <div className="emp-form-section__header">
+              <h2 className="emp-form-section__title">
+                <span className="emp-form-section__step">1</span>
+                <span>Thông tin vị trí &amp; Kỹ năng</span>
+              </h2>
+              <span className="text-muted small">Các trường có dấu * là bắt buộc</span>
+            </div>
           {/* Hàng 1: Tiêu đề & Ngành nghề */}
           <div className="row g-3 mb-3">
             <div className="col-12 col-md-8">
@@ -244,10 +252,10 @@ export default function PostJob() {
                   <button
                     key={t.key}
                     type="button"
-                    className={`btn btn-sm py-0.5 px-2 ${
-                      techPillar === t.key ? 'btn-primary text-white shadow-sm' : 'btn-light border text-muted'
+                    className={`btn btn-sm py-1 px-2.5 ${
+                      techPillar === t.key ? 'btn-brand' : 'btn-outline-secondary'
                     }`}
-                    style={{ fontSize: '11px', borderRadius: '4px' }}
+                    style={{ fontSize: '12px' }}
                     onClick={() => setTechPillar(t.key)}
                   >
                     {t.label}
@@ -311,6 +319,17 @@ export default function PostJob() {
               />
             </div>
           </div>
+
+          </div>
+
+          {/* Phần 2: Mức lương, Địa điểm & Yêu cầu chung */}
+          <div className="emp-form-section">
+            <div className="emp-form-section__header">
+              <h2 className="emp-form-section__title">
+                <span className="emp-form-section__step">2</span>
+                <span>Mức lương, Địa điểm &amp; Điều kiện tuyển dụng</span>
+              </h2>
+            </div>
 
           {/* Hàng 3: Mức lương & Tỉnh thành & Hạn nộp */}
           <div className="row g-3 mb-3">
@@ -394,6 +413,26 @@ export default function PostJob() {
             </div>
           </div>
 
+          </div>
+
+          {/* Phần 3: Nội dung chi tiết JD */}
+          <div className="emp-form-section">
+            <div className="emp-form-section__header">
+              <h2 className="emp-form-section__title">
+                <span className="emp-form-section__step">3</span>
+                <span>Mô tả chi tiết công việc (JD)</span>
+              </h2>
+              <button
+                type="button"
+                className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1"
+                onClick={handleGenerateAiJd}
+                disabled={generatingAi}
+              >
+                {generatingAi ? <Spinner size="sm" /> : <FaMagic size={11} />}
+                <span>Điền nhanh bằng AI</span>
+              </button>
+            </div>
+
           {/* Mô tả công việc */}
           <div className="mb-3">
             <label className="form-label small fw-semibold">Mô tả công việc *</label>
@@ -428,17 +467,17 @@ export default function PostJob() {
           </div>
 
           {/* Nút hành động */}
-          <div className="d-flex justify-content-end gap-3 pt-3 border-top">
+          <div className="d-flex justify-content-end gap-2 pt-3 border-top">
             <button
               type="button"
-              className="btn btn-outline-secondary"
+              className="btn btn-outline-secondary px-4"
               onClick={() => navigate(-1)}
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
-              className="btn btn-brand px-4 py-2 fw-bold"
+              className="btn btn-brand px-4 py-2"
               disabled={submitting}
             >
               {submitting ? (
@@ -451,8 +490,8 @@ export default function PostJob() {
               )}
             </button>
           </div>
+          </div>
         </form>
-      </div>
       )}
     </div>
   );

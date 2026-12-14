@@ -85,6 +85,8 @@ export default function AdminDashboard() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 15;
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDetail, setNewDetail] = useState('');
@@ -183,6 +185,7 @@ export default function AdminDashboard() {
     setSearchParams({ tab: newTab });
     setSearch('');
     setStatusFilter('all');
+    setPage(1);
     setShowCreate(false);
     setMobileMenuOpen(false);
   };
@@ -265,6 +268,13 @@ export default function AdminDashboard() {
       return matchSearch && matchStatus;
     });
   }, [section, currentRecords, search, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedRecords = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredRecords.slice(start, start + PAGE_SIZE);
+  }, [filteredRecords, safePage]);
 
   // Thao tác duyệt / xóa
   const handleAction = async (id, action) => {
@@ -1144,7 +1154,7 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredRecords.map((record) => (
+                      {paginatedRecords.map((record) => (
                         <tr key={record.id}>
                           <td>
                             <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '300px' }}>
@@ -1195,18 +1205,30 @@ export default function AdminDashboard() {
 
                 {/* Table Pagination Footer */}
                 <div className="d-flex align-items-center justify-content-between p-3 border-top small text-muted">
-                  <span>{filteredRecords.length} kết quả</span>
-                  <div className="d-flex align-items-center gap-1">
-                    <button type="button" className="jn-btn jn-btn-outline py-1 px-2" disabled>
+                  <span>
+                    Hiển thị {filteredRecords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredRecords.length)} trên {filteredRecords.length} kết quả
+                  </span>
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      className="jn-btn jn-btn-outline py-1 px-2"
+                      disabled={safePage <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
                       Trước
                     </button>
                     <span
                       className="px-2 py-1 rounded text-white fw-bold"
-                      style={{ backgroundColor: '#ea580c' }}
+                      style={{ backgroundColor: '#ea580c', fontSize: '12px' }}
                     >
-                      1
+                      {safePage} / {totalPages}
                     </span>
-                    <button type="button" className="jn-btn jn-btn-outline py-1 px-2" disabled>
+                    <button
+                      type="button"
+                      className="jn-btn jn-btn-outline py-1 px-2"
+                      disabled={safePage >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    >
                       Sau
                     </button>
                   </div>
@@ -1218,7 +1240,7 @@ export default function AdminDashboard() {
           {/* Footer */}
           <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
             <span>JobNest Control Room · Trung tâm vận hành quản trị</span>
-            <span>Dữ liệu thực tế 100% từ Database · Màu cam thương hiệu</span>
+            <span>Đồng bộ dữ liệu thời gian thực</span>
           </footer>
         </main>
       </div>
