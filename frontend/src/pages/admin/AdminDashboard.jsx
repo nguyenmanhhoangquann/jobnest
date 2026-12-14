@@ -764,327 +764,252 @@ export default function AdminDashboard() {
             <p className="jn-admin-page-desc">{currentSection.description}</p>
           </div>
 
-          {/* OVERVIEW SECTION */}
-          {section === 'overview' && (
-            <div className="d-flex flex-column gap-4">
-              {/* 4 KPI Cards với Dữ Liệu Thật 100% - Đã xóa bỏ các số phần trăm ảo */}
-              <div className="jn-kpi-grid">
-                {/* 1. Tin tuyển dụng */}
-                <div className="jn-kpi-card jn-card">
-                  <div className="jn-kpi-top">
-                    <div>
-                      <p className="jn-kpi-label">Tin tuyển dụng</p>
-                      <div className="jn-kpi-value">{records.jobs.length}</div>
-                    </div>
-                    <span className="jn-kpi-icon-badge">
-                      <LuBriefcase />
-                    </span>
-                  </div>
-                  <div className="jn-kpi-bottom">
-                    <span className="jn-kpi-note">{activeJobsCount} tin đang tuyển dụng công khai</span>
-                  </div>
-                </div>
+          {/* OVERVIEW SECTION — Stripe / Linear Operational Layout */}
+          {section === 'overview' && (() => {
+            const last7Data = trendsSeries['7 ngày'] || buildEmptySeries()['7 ngày'];
+            const last7Total = last7Data.reduce((sum, d) => sum + Number(d.applications || 0), 0);
+            const last7Max = Math.max(...last7Data.map((d) => Number(d.applications || 0)), 1);
+            const candidateCount = records.users.filter((u) => u.category === 'Ứng viên').length;
+            const employerCount = records.users.filter((u) => u.category === 'Nhà tuyển dụng').length;
+            const pendingReportsList = records.reports.filter((r) => r.status !== 'Đã xử lý');
 
-                {/* 2. Doanh nghiệp */}
-                <div className="jn-kpi-card jn-card">
-                  <div className="jn-kpi-top">
-                    <div>
-                      <p className="jn-kpi-label">Doanh nghiệp</p>
-                      <div className="jn-kpi-value">{records.companies.length}</div>
+            return (
+              <div className="d-flex flex-column gap-4">
+                {/* 1. Compact Stripe-style Top Metric Strip (No icon boxes, no filler copy) */}
+                <div className="sg-metric-strip">
+                  <button type="button" className="sg-metric-cell" onClick={() => setTab('jobs')}>
+                    <span className="sg-metric-label">Tin tuyển dụng</span>
+                    <div className="sg-metric-row">
+                      <span className="sg-metric-num">{records.jobs.length}</span>
+                      <span className="sg-metric-meta">{activeJobsCount} đang mở</span>
                     </div>
-                    <span className="jn-kpi-icon-badge">
-                      <LuBuilding2 />
-                    </span>
-                  </div>
-                  <div className="jn-kpi-bottom">
-                    <span className="jn-kpi-note">{records.companies.length} đối tác tuyển dụng đã xác thực</span>
-                  </div>
-                </div>
+                  </button>
 
-                {/* 3. Thành viên */}
-                <div className="jn-kpi-card jn-card">
-                  <div className="jn-kpi-top">
-                    <div>
-                      <p className="jn-kpi-label">Thành viên</p>
-                      <div className="jn-kpi-value">{records.users.length}</div>
+                  <button type="button" className="sg-metric-cell" onClick={() => setTab('companies')}>
+                    <span className="sg-metric-label">Doanh nghiệp</span>
+                    <div className="sg-metric-row">
+                      <span className="sg-metric-num">{records.companies.length}</span>
+                      <span className="sg-metric-meta">{records.companies.length - pendingCompaniesCount} xác minh</span>
                     </div>
-                    <span className="jn-kpi-icon-badge">
-                      <LuUsers />
-                    </span>
-                  </div>
-                  <div className="jn-kpi-bottom">
-                    <span className="jn-kpi-note">Tài khoản thành viên trên hệ thống</span>
-                  </div>
-                </div>
+                  </button>
 
-                {/* 4. Cần kiểm duyệt (Đã sửa chính xác theo số mục pending thực tế) */}
-                <div className="jn-kpi-card jn-card">
-                  <div className="jn-kpi-top">
-                    <div>
-                      <p className="jn-kpi-label">Cần kiểm duyệt</p>
-                      <div className="jn-kpi-value" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#10b981' }}>
-                        {totalModerationCount}
-                      </div>
+                  <button type="button" className="sg-metric-cell" onClick={() => setTab('users')}>
+                    <span className="sg-metric-label">Thành viên</span>
+                    <div className="sg-metric-row">
+                      <span className="sg-metric-num">{records.users.length}</span>
+                      <span className="sg-metric-meta">{candidateCount} UV · {employerCount} NTD</span>
                     </div>
-                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
-                      <LuCircleAlert />
-                    </span>
-                  </div>
-                  <div className="jn-kpi-bottom">
-                    <span className="jn-kpi-note" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#10b981', fontWeight: 600 }}>
-                      {totalModerationCount > 0 ? `${totalModerationCount} mục tồn đọng cần xử lý` : 'Đã kiểm duyệt hoàn tất'}
-                    </span>
-                  </div>
-                </div>
-              </div>
+                  </button>
 
-              {/* Split Section: Biểu đồ đường AreaChart CŨ + Hàng đợi xử lý */}
-              <div className="jn-overview-split">
-                {/* Tổng hợp lượt ứng tuyển & phân bổ hệ thống (Swiss Grid dễ nhìn, 100% dữ liệu thật) */}
-                <div className="jn-card p-4 d-flex flex-column justify-content-between gap-4">
-                  <div className="d-flex align-items-start justify-content-between gap-2 flex-wrap">
-                    <div>
-                      <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.1em' }}>
-                        Thống kê ứng tuyển
-                      </div>
-                      <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Tình hình nộp hồ sơ</h2>
-                      <p className="text-muted small mb-0">
-                        Dữ liệu thực tế tổng hợp theo mốc thời gian từ hệ thống
-                      </p>
-                    </div>
-
-                    <div className="jn-range-pills">
-                      {['7 ngày', '30 ngày', '90 ngày'].map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          className={`jn-range-pill ${range === item ? 'active' : ''}`}
-                          onClick={() => setRange(item)}
-                        >
-                          {item}
-                        </button>
-                      ))}
+                  <div className="sg-metric-cell" style={{ cursor: 'default' }}>
+                    <span className="sg-metric-label">Hồ sơ ứng tuyển</span>
+                    <div className="sg-metric-row">
+                      <span className="sg-metric-num">{totalApplicationsCount}</span>
+                      <span className="sg-metric-meta">{last7Total} trong 7 ngày</span>
                     </div>
                   </div>
 
-                  {/* 3 ô tóm tắt nhanh kiểu Swiss Hairline */}
-                  <div
-                    className="d-grid"
-                    style={{
-                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                      border: '1px solid #e4e4e7',
-                      borderRadius: '6px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <div className="p-3" style={{ borderRight: '1px solid #e4e4e7' }}>
-                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
-                        Tổng hồ sơ
-                      </div>
-                      <div className="fs-4 fw-bold text-dark mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {totalApplicationsCount}
-                      </div>
-                    </div>
-                    <div className="p-3" style={{ borderRight: '1px solid #e4e4e7' }}>
-                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
-                        Trong {range}
-                      </div>
-                      <div className="fs-4 fw-bold mt-1" style={{ color: '#ea580c', fontVariantNumeric: 'tabular-nums' }}>
-                        {rangeTotalApps}
-                      </div>
-                    </div>
-                    <div className="p-3">
-                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
-                        Phân bổ thành viên
-                      </div>
-                      <div className="small fw-semibold text-dark mt-2">
-                        {records.users.filter((u) => u.category === 'Ứng viên').length} Ứng viên ·{' '}
-                        {records.users.filter((u) => u.category === 'Nhà tuyển dụng').length} NTD
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Danh sách thanh ngang theo từng mốc ngày (dễ đọc, không cần rê chuột tìm chấm nhỏ) */}
-                  <div className="d-flex flex-column gap-2">
-                    {chartData.map((row, idx) => {
-                      const val = Number(row.applications || 0);
-                      const widthPct = maxVal > 0 ? Math.round((val / maxVal) * 100) : 0;
-                      return (
-                        <div key={idx} className="d-flex align-items-center gap-3" style={{ fontSize: '13px' }}>
-                          <span className="text-muted fw-medium" style={{ width: '54px', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
-                            {row.date}
-                          </span>
-                          <div className="flex-grow-1" style={{ height: '8px', backgroundColor: '#f4f4f5', borderRadius: '4px', overflow: 'hidden' }}>
-                            <div
-                              style={{
-                                width: `${val > 0 ? Math.max(widthPct, 6) : 0}%`,
-                                height: '100%',
-                                backgroundColor: '#ea580c',
-                                borderRadius: '4px',
-                                transition: 'width 0.25s ease',
-                              }}
-                            />
-                          </div>
-                          <span className="fw-semibold text-end" style={{ width: '68px', flexShrink: 0, color: val > 0 ? '#09090b' : '#a1a1aa', fontVariantNumeric: 'tabular-nums' }}>
-                            {val} hồ sơ
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Moderation Queue với số liệu thật */}
-                <div className="jn-card p-4">
-                  <div className="d-flex align-items-center justify-content-between mb-3">
-                    <div>
-                      <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.12em' }}>
-                        Hàng đợi xử lý
-                      </div>
-                      <h2 className="fs-5 fw-bold text-dark mb-0 mt-1">Trạng thái hệ thống</h2>
-                    </div>
-                    <span className="jn-kpi-icon-badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c' }}>
-                      <LuActivity />
-                    </span>
-                  </div>
-
-                  <div className="d-flex align-items-baseline justify-content-between border-bottom pb-3 mb-3">
-                    <div>
-                      <span className="fs-3 fw-bold" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#10b981' }}>
+                  <button type="button" className="sg-metric-cell" onClick={() => setTab(pendingReportsCount > 0 ? 'reports' : 'jobs')}>
+                    <span className="sg-metric-label">Cần kiểm duyệt</span>
+                    <div className="sg-metric-row">
+                      <span className="sg-metric-num" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#09090b' }}>
                         {totalModerationCount}
                       </span>
-                      <span className="text-muted ms-2 small">mục cần kiểm tra</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTab(pendingReportsCount > 0 ? 'reports' : 'jobs')}
-                      className="btn btn-link p-0 text-decoration-none fw-semibold small"
-                      style={{ color: '#ea580c' }}
-                    >
-                      Xem chi tiết →
-                    </button>
-                  </div>
-
-                  {/* Thanh tiến độ thật */}
-                  <div className="jn-progress-item">
-                    <div className="jn-progress-header">
-                      <span className="text-secondary">Tin đang hoạt động</span>
-                      <span className="fw-bold text-dark">{activeJobsCount} / {records.jobs.length}</span>
-                    </div>
-                    <div className="jn-progress-track">
-                      <div
-                        className="jn-progress-fill"
-                        style={{
-                          width: `${records.jobs.length ? (activeJobsCount / records.jobs.length) * 100 : 100}%`,
-                          backgroundColor: '#ea580c',
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="jn-progress-item">
-                    <div className="jn-progress-header">
-                      <span className="text-secondary">Tin chờ kiểm duyệt</span>
-                      <span className="fw-bold" style={{ color: '#ea580c' }}>{pendingJobsCount}</span>
-                    </div>
-                    <div className="jn-progress-track">
-                      <div
-                        className="jn-progress-fill"
-                        style={{
-                          width: `${records.jobs.length ? (pendingJobsCount / records.jobs.length) * 100 : 0}%`,
-                          backgroundColor: '#f59e0b',
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="jn-progress-item">
-                    <div className="jn-progress-header">
-                      <span className="text-secondary">Báo cáo vi phạm chờ xử lý</span>
-                      <span className="fw-bold" style={{ color: pendingReportsCount > 0 ? '#ef4444' : '#10b981' }}>
-                        {pendingReportsCount}
+                      <span className="sg-metric-meta">
+                        {totalModerationCount > 0 ? `${pendingReportsCount} báo cáo` : 'Ổn định'}
                       </span>
                     </div>
-                    <div className="jn-progress-track">
-                      <div
-                        className="jn-progress-fill"
-                        style={{
-                          width: `${pendingReportsCount > 0 ? 100 : 0}%`,
-                          backgroundColor: '#ef4444',
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {pendingReportsCount > 0 && (
-                    <div className="border-top pt-3 mt-3">
-                      <div className="small fw-bold text-muted mb-2">Báo cáo mới nhất:</div>
-                      {records.reports
-                        .filter((r) => r.status !== 'Đã xử lý')
-                        .slice(0, 2)
-                        .map((rep) => (
-                          <div key={rep.id} className="d-flex align-items-center gap-2 mb-2">
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444', flexShrink: 0 }} />
-                            <div className="text-truncate small">
-                              <span className="fw-semibold text-dark">{rep.primary}</span>
-                              <span className="text-muted ms-1">({rep.category})</span>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Danh sách tin tuyển dụng gần đây */}
-              <div className="jn-card p-4">
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <div>
-                    <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.12em' }}>
-                      Mới cập nhật
-                    </div>
-                    <h2 className="fs-5 fw-bold text-dark mb-0 mt-1">Tin tuyển dụng thực tế</h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTab('jobs')}
-                    className="btn btn-link p-0 text-decoration-none fw-semibold small"
-                    style={{ color: '#ea580c' }}
-                  >
-                    Quản lý toàn bộ {records.jobs.length} tin →
                   </button>
                 </div>
 
-                <div className="jn-table-wrapper">
-                  <table className="jn-table">
-                    <thead>
-                      <tr>
-                        <th>Tên vị trí</th>
-                        <th>Danh mục & Địa điểm</th>
-                        <th>Ngày gửi</th>
-                        <th>Trạng thái</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {records.jobs.slice(0, 6).map((job) => (
-                        <tr key={job.id}>
-                          <td>
-                            <div className="fw-semibold text-dark">{job.primary}</div>
-                            <div className="text-muted small">{job.secondary}</div>
-                          </td>
-                          <td className="text-secondary">{job.category}</td>
-                          <td className="text-muted">{job.date}</td>
-                          <td>
-                            <span className={getStatusBadgeClass(job.status)}>{job.status}</span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                {/* 2. Asymmetric 2-Column Operational Grid (65% Jobs Table / 35% Right Rail) */}
+                <div className="sg-overview-layout">
+                  {/* Left: Dense Linear-style Recent Jobs Table */}
+                  <div className="sg-panel">
+                    <div className="sg-panel-head">
+                      <h2 className="sg-panel-title">Tin tuyển dụng mới nhất</h2>
+                      <button type="button" className="sg-panel-link" onClick={() => setTab('jobs')}>
+                        Xem tất cả ({records.jobs.length}) →
+                      </button>
+                    </div>
+                    <div className="jn-table-wrapper">
+                      <table className="jn-table">
+                        <thead>
+                          <tr>
+                            <th style={{ width: '64px' }}>ID</th>
+                            <th>Vị trí &amp; Doanh nghiệp</th>
+                            <th>Ngày đăng</th>
+                            <th>Trạng thái</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {records.jobs.slice(0, 8).map((job) => {
+                            const rawJobId = job.raw?.id || job.id.replace(/^job-/, '');
+                            const isPending = job.status === 'Chờ duyệt';
+                            return (
+                              <tr key={job.id}>
+                                <td className="text-muted" style={{ fontFamily: 'monospace', fontSize: '12px' }}>
+                                  #{rawJobId}
+                                </td>
+                                <td>
+                                  <Link
+                                    to={`/jobs/${rawJobId}`}
+                                    target="_blank"
+                                    className="fw-semibold text-dark text-decoration-none d-block text-truncate"
+                                    style={{ maxWidth: '340px' }}
+                                  >
+                                    {job.primary}
+                                  </Link>
+                                  <div className="text-muted text-truncate" style={{ fontSize: '12px', maxWidth: '340px' }}>
+                                    {job.secondary}
+                                  </div>
+                                </td>
+                                <td className="text-muted" style={{ fontSize: '12.5px', whiteSpace: 'nowrap' }}>
+                                  {job.date}
+                                </td>
+                                <td style={{ whiteSpace: 'nowrap' }}>
+                                  <span className="d-inline-flex align-items-center gap-2" style={{ fontSize: '12.5px', fontWeight: 500 }}>
+                                    <span
+                                      className="sg-status-dot"
+                                      style={{ backgroundColor: isPending ? '#f59e0b' : '#10b981' }}
+                                    />
+                                    <span>{job.status}</span>
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                          {records.jobs.length === 0 && (
+                            <tr>
+                              <td colSpan={4} className="text-center py-4 text-muted small">
+                                {loading ? 'Đang tải dữ liệu...' : 'Chưa có tin tuyển dụng nào.'}
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Right Rail: Action Required + 7-Day Micro-Bars + Recent Users */}
+                  <div className="d-flex flex-column gap-4">
+                    {/* Panel 1: Action Required */}
+                    <div className="sg-panel">
+                      <div className="sg-panel-head">
+                        <h2 className="sg-panel-title">Cần xử lý ({totalModerationCount})</h2>
+                        {pendingReportsCount > 0 && (
+                          <button type="button" className="sg-panel-link" onClick={() => setTab('reports')}>
+                            Mở danh sách →
+                          </button>
+                        )}
+                      </div>
+                      <div>
+                        {totalModerationCount === 0 ? (
+                          <div className="p-3 text-muted" style={{ fontSize: '13px' }}>
+                            Không có báo cáo hay mục kiểm duyệt nào tồn đọng.
+                          </div>
+                        ) : (
+                          <>
+                            {pendingReportsList.slice(0, 3).map((rep) => (
+                              <button
+                                key={rep.id}
+                                type="button"
+                                className="sg-rail-row"
+                                onClick={() => setTab('reports')}
+                              >
+                                <div className="min-w-0">
+                                  <div className="fw-semibold text-dark text-truncate">{rep.primary}</div>
+                                  <div className="text-muted text-truncate" style={{ fontSize: '11.5px' }}>
+                                    {rep.category} · {rep.date}
+                                  </div>
+                                </div>
+                                <span style={{ color: '#ea580c', fontSize: '12px', fontWeight: 600, flexShrink: 0 }}>
+                                  Xử lý →
+                                </span>
+                              </button>
+                            ))}
+                            {pendingJobsCount > 0 && (
+                              <button type="button" className="sg-rail-row" onClick={() => setTab('jobs')}>
+                                <span className="text-dark fw-medium">{pendingJobsCount} tin tuyển dụng chờ duyệt</span>
+                                <span style={{ color: '#ea580c', fontSize: '12px', fontWeight: 600 }}>Xem →</span>
+                              </button>
+                            )}
+                            {pendingCompaniesCount > 0 && (
+                              <button type="button" className="sg-rail-row" onClick={() => setTab('companies')}>
+                                <span className="text-dark fw-medium">{pendingCompaniesCount} doanh nghiệp chờ xác minh</span>
+                                <span style={{ color: '#ea580c', fontSize: '12px', fontWeight: 600 }}>Xem →</span>
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Panel 2: 7-Day Vertical Micro-Bars (Vercel / GitHub style) */}
+                    <div className="sg-panel">
+                      <div className="sg-panel-head">
+                        <h2 className="sg-panel-title">Hồ sơ nộp (7 ngày qua)</h2>
+                        <span className="text-muted" style={{ fontSize: '12px', fontWeight: 600 }}>
+                          {last7Total} lượt
+                        </span>
+                      </div>
+                      <div className="sg-spark-bars">
+                        {last7Data.map((d, idx) => {
+                          const v = Number(d.applications || 0);
+                          const hPct = v > 0 ? Math.max(Math.round((v / last7Max) * 100), 14) : 8;
+                          return (
+                            <div key={idx} className="sg-spark-col">
+                              <span className="sg-spark-val" style={{ color: v > 0 ? '#09090b' : '#a1a1aa' }}>
+                                {v}
+                              </span>
+                              <div className="sg-spark-bar-wrap">
+                                <div
+                                  className="sg-spark-bar"
+                                  style={{
+                                    height: `${hPct}%`,
+                                    backgroundColor: v > 0 ? '#ea580c' : '#e4e4e7',
+                                  }}
+                                />
+                              </div>
+                              <span className="sg-spark-day">{d.date}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Panel 3: Recent Users */}
+                    <div className="sg-panel">
+                      <div className="sg-panel-head">
+                        <h2 className="sg-panel-title">Thành viên hệ thống</h2>
+                        <button type="button" className="sg-panel-link" onClick={() => setTab('users')}>
+                          Quản lý →
+                        </button>
+                      </div>
+                      <div>
+                        {records.users.slice(0, 5).map((u) => (
+                          <div key={u.id} className="sg-rail-row">
+                            <div className="min-w-0">
+                              <div className="fw-medium text-dark text-truncate">{u.primary}</div>
+                              <div className="text-muted text-truncate" style={{ fontSize: '11.5px' }}>
+                                {u.secondary}
+                              </div>
+                            </div>
+                            <span
+                              className="text-muted flex-shrink-0"
+                              style={{ fontSize: '11.5px', fontWeight: 600 }}
+                            >
+                              {u.category}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* MANAGEMENT SECTION (Jobs, Companies, Users, Reports) */}
           {section !== 'overview' && (
