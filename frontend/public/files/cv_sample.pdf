@@ -1,32 +1,61 @@
 %PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << /Length 174 >> stream
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 705 >>
+stream
 BT
-/F1 20 Tf
-50 720 Td
+/F1 18 Tf
+50 740 Td
 (CV UNG VIEN - JOBNEST PLATFORM) Tj
-/F1 12 Tf
-0 -35 Td
+/F1 11 Tf
+0 -28 Td
 (Ho va ten: Nguyen Van Hung) Tj
-0 -20 Td
-(Email: hung.nguyen@gmail.com | Phone: 0987654321) Tj
-0 -20 Td
-(Chuyen mon: Java Spring Boot / ReactJS Frontend) Tj
+0 -18 Td
+(Email: hung.nguyen@gmail.com | Dien thoai: 0987654321) Tj
+0 -18 Td
+(Vi tri mong muon: Fullstack Software Engineer \(Java / ReactJS\)) Tj
+0 -18 Td
+( ) Tj
+0 -18 Td
+(TOM TAT CHUYEN MON:) Tj
+0 -18 Td
+(- 3+ nam kinh nghiem phat trien he thong Web voi Java Spring Boot va ReactJS.) Tj
+0 -18 Td
+(- Thanh thao MySQL, RESTful API, Docker, Git va quy trinh Agile/Scrum.) Tj
+0 -18 Td
+(- Co kinh nghiem toi uu hieu nang giao dien va trien khai CI/CD.) Tj
+0 -18 Td
+( ) Tj
+0 -18 Td
+(HOC VAN:) Tj
+0 -18 Td
+(- Dai hoc Bach Khoa Ha Noi - Chuyen nganh Cong nghe Thong tin \(GPA 3.4/4.0\)) Tj
+0 -18 Td
 ET
 endstream
 endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
 xref
 0 6
 0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000244 00000 n 
-0000000469 00000 n 
-trailer << /Size 6 /Root 1 0 R >>
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001003 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
 startxref
-538
+1073
 %%EOF

@@ -122,6 +122,62 @@ export default function ReceivedApplications() {
     });
   };
 
+  const repairSimplePdfIfNeeded = (buffer) => {
+    try {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length < 20 || bytes.length > 500000) return buffer;
+      const decoder = new TextDecoder('latin1');
+      const text = decoder.decode(bytes);
+      if (!text.startsWith('%PDF-')) return buffer;
+
+      const startxrefMatch = text.match(/startxref\s+(\d+)\s+%%EOF/);
+      if (startxrefMatch) {
+        const declaredXref = parseInt(startxrefMatch[1], 10);
+        if (declaredXref > 0 && declaredXref < text.length && text.slice(declaredXref, declaredXref + 4) === 'xref') {
+          return buffer; // Valid xref offset already
+        }
+      }
+
+      const xrefIdx = text.lastIndexOf('\nxref');
+      const actualXrefIdx = xrefIdx >= 0 ? xrefIdx + 1 : text.lastIndexOf('xref');
+      if (actualXrefIdx < 0) return buffer;
+
+      const bodyPart = text.slice(0, actualXrefIdx);
+      const objRegex = /(^|\r?\n)(\d+)\s+0\s+obj\b/g;
+      const objOffsets = new Map();
+      let maxObjNum = 0;
+      let m;
+      while ((m = objRegex.exec(bodyPart)) !== null) {
+        const objNum = parseInt(m[2], 10);
+        const offset = m.index + m[1].length;
+        objOffsets.set(objNum, offset);
+        if (objNum > maxObjNum) maxObjNum = objNum;
+      }
+      if (maxObjNum === 0) return buffer;
+
+      const rootMatch = text.match(/\/Root\s+(\d+\s+\d+\s+R)/);
+      const rootRef = rootMatch ? rootMatch[1] : '1 0 R';
+
+      let newXref = `xref\n0 ${maxObjNum + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= maxObjNum; i++) {
+        const off = objOffsets.get(i);
+        if (off !== undefined) {
+          newXref += `${String(off).padStart(10, '0')} 00000 n \n`;
+        } else {
+          newXref += `0000000000 65535 f \n`;
+        }
+      }
+      const repairedText = `${bodyPart}${newXref}trailer\n<< /Size ${maxObjNum + 1} /Root ${rootRef} >>\nstartxref\n${bodyPart.length}\n%%EOF\n`;
+      const out = new Uint8Array(repairedText.length);
+      for (let i = 0; i < repairedText.length; i++) {
+        out[i] = repairedText.charCodeAt(i) & 0xff;
+      }
+      return out.buffer;
+    } catch {
+      return buffer;
+    }
+  };
+
   const loadCvIntoModal = async (resolvedUrl, name, jobTitle) => {
     setCvModal((prev) => {
       if (prev.blobUrl) {
@@ -134,6 +190,7 @@ export default function ReceivedApplications() {
         loading: true,
         error: '',
         isPdfOrImage: true,
+        isImage: false,
         name: name || 'Ứng viên',
         jobTitle: jobTitle || '',
       };
@@ -158,22 +215,30 @@ export default function ReceivedApplications() {
         }));
         return;
       }
-      const blob = await resp.blob();
-      const isPreviewable =
-        contentType.includes('pdf') ||
-        contentType.startsWith('image/') ||
-        resolvedUrl.toLowerCase().endsWith('.pdf');
-      const typedBlob =
-        isPreviewable && !blob.type && resolvedUrl.toLowerCase().endsWith('.pdf')
-          ? new Blob([blob], { type: 'application/pdf' })
-          : blob;
+      const rawBuffer = await resp.arrayBuffer();
+      const head = new Uint8Array(rawBuffer.slice(0, 8));
+      const isPdfMagic = head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46; // %PDF
+      const isPngMagic = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+      const isJpgMagic = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+      const isImage = contentType.startsWith('image/') || isPngMagic || isJpgMagic;
+      const isPdf = isPdfMagic;
+
+      const finalBuffer = isPdf ? repairSimplePdfIfNeeded(rawBuffer) : rawBuffer;
+      const mimeType = isPdf
+        ? 'application/pdf'
+        : isImage
+          ? (contentType.startsWith('image/') ? contentType.split(';')[0] : isPngMagic ? 'image/png' : 'image/jpeg')
+          : (contentType ? contentType.split(';')[0] : 'application/octet-stream');
+
+      const typedBlob = new Blob([finalBuffer], { type: mimeType });
       const objectUrl = URL.createObjectURL(typedBlob);
       setCvModal((prev) => ({
         ...prev,
         blobUrl: objectUrl,
         loading: false,
         error: '',
-        isPdfOrImage: isPreviewable,
+        isPdfOrImage: isPdf || isImage,
+        isImage,
       }));
     } catch {
       setCvModal((prev) => ({
@@ -990,6 +1055,14 @@ export default function ReceivedApplications() {
               >
                 Xem CV mẫu minh họa
               </button>
+            </div>
+          ) : cvModal.blobUrl && cvModal.isImage ? (
+            <div className="d-flex align-items-center justify-content-center h-100 p-3 overflow-auto bg-dark bg-opacity-10">
+              <img
+                src={cvModal.blobUrl}
+                alt={`CV-${cvModal.name}`}
+                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+              />
             </div>
           ) : cvModal.blobUrl && cvModal.isPdfOrImage ? (
             <iframe
