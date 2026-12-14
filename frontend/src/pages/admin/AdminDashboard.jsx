@@ -840,16 +840,16 @@ export default function AdminDashboard() {
 
               {/* Split Section: Biểu đồ đường AreaChart CŨ + Hàng đợi xử lý */}
               <div className="jn-overview-split">
-                {/* SVG Area Chart màu Cam Rực Rỡ (Bản cũ phục hồi) */}
-                <div className="jn-card p-4">
-                  <div className="d-flex align-items-start justify-content-between mb-3">
+                {/* Tổng hợp lượt ứng tuyển & phân bổ hệ thống (Swiss Grid dễ nhìn, 100% dữ liệu thật) */}
+                <div className="jn-card p-4 d-flex flex-column justify-content-between gap-4">
+                  <div className="d-flex align-items-start justify-content-between gap-2 flex-wrap">
                     <div>
-                      <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.12em' }}>
-                        Hiệu suất nền tảng
+                      <div className="text-uppercase fw-bold text-muted" style={{ fontSize: '11px', letterSpacing: '0.1em' }}>
+                        Thống kê ứng tuyển
                       </div>
-                      <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Lượt ứng tuyển</h2>
+                      <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Tình hình nộp hồ sơ</h2>
                       <p className="text-muted small mb-0">
-                        Tổng <strong className="text-dark">{totalApplicationsCount}</strong> hồ sơ toàn hệ thống · <strong style={{ color: '#ea580c' }}>{rangeTotalApps}</strong> lượt trong {range} gần nhất
+                        Dữ liệu thực tế tổng hợp theo mốc thời gian từ hệ thống
                       </p>
                     </div>
 
@@ -867,93 +867,70 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div style={{ position: 'relative', width: '100%', height: '230px' }}>
-                    <svg
-                      viewBox="0 0 640 220"
-                      className="w-100 h-100"
-                      style={{ overflow: 'visible' }}
-                    >
-                      <defs>
-                        <linearGradient id="jn-app-grad-orange" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#ea580c" stopOpacity="0.28" />
-                          <stop offset="95%" stopColor="#ea580c" stopOpacity="0.01" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Horizontal Grid lines */}
-                      {[40, 90, 140, 190].map((y) => (
-                        <line
-                          key={y}
-                          x1="40"
-                          y1={y}
-                          x2="600"
-                          y2={y}
-                          stroke="#f1f5f9"
-                          strokeDasharray="4 4"
-                        />
-                      ))}
-
-                      {/* Area Fill */}
-                      <path d={areaD} fill="url(#jn-app-grad-orange)" />
-
-                      {/* Curve Stroke Cam */}
-                      <path
-                        d={pathD}
-                        fill="none"
-                        stroke="#ea580c"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                      />
-
-                      {/* Data Dots Cam */}
-                      {chartPoints.map((p, idx) => (
-                        <g key={idx}>
-                          <circle
-                            cx={p.x}
-                            cy={p.y}
-                            r={hoveredPoint === idx ? 6 : 4}
-                            fill="#ea580c"
-                            stroke="#ffffff"
-                            strokeWidth="2"
-                            style={{ cursor: 'pointer', transition: 'all 0.15s' }}
-                            onMouseEnter={() => setHoveredPoint(idx)}
-                            onMouseLeave={() => setHoveredPoint(null)}
-                          />
-                          <text
-                            x={p.x}
-                            y="215"
-                            textAnchor="middle"
-                            fontSize="11"
-                            fill="#94a3b8"
-                            fontWeight="500"
-                          >
-                            {p.date}
-                          </text>
-                        </g>
-                      ))}
-                    </svg>
-
-                    {hoveredPoint !== null && chartPoints[hoveredPoint] && (
-                      <div
-                        style={{
-                          position: 'absolute',
-                          left: `${(chartPoints[hoveredPoint].x / 640) * 100}%`,
-                          top: `${(chartPoints[hoveredPoint].y / 220) * 100 - 15}%`,
-                          transform: 'translate(-50%, -100%)',
-                          backgroundColor: '#0f172a',
-                          color: '#ffffff',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          pointerEvents: 'none',
-                          whiteSpace: 'nowrap',
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                        }}
-                      >
-                        {chartPoints[hoveredPoint].date}: {chartPoints[hoveredPoint].applications} lượt
+                  {/* 3 ô tóm tắt nhanh kiểu Swiss Hairline */}
+                  <div
+                    className="d-grid"
+                    style={{
+                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                      border: '1px solid #e4e4e7',
+                      borderRadius: '6px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <div className="p-3" style={{ borderRight: '1px solid #e4e4e7' }}>
+                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
+                        Tổng hồ sơ
                       </div>
-                    )}
+                      <div className="fs-4 fw-bold text-dark mt-1" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {totalApplicationsCount}
+                      </div>
+                    </div>
+                    <div className="p-3" style={{ borderRight: '1px solid #e4e4e7' }}>
+                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
+                        Trong {range}
+                      </div>
+                      <div className="fs-4 fw-bold mt-1" style={{ color: '#ea580c', fontVariantNumeric: 'tabular-nums' }}>
+                        {rangeTotalApps}
+                      </div>
+                    </div>
+                    <div className="p-3">
+                      <div className="text-uppercase text-muted fw-semibold" style={{ fontSize: '10.5px', letterSpacing: '0.06em' }}>
+                        Phân bổ thành viên
+                      </div>
+                      <div className="small fw-semibold text-dark mt-2">
+                        {records.users.filter((u) => u.category === 'Ứng viên').length} Ứng viên ·{' '}
+                        {records.users.filter((u) => u.category === 'Nhà tuyển dụng').length} NTD
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Danh sách thanh ngang theo từng mốc ngày (dễ đọc, không cần rê chuột tìm chấm nhỏ) */}
+                  <div className="d-flex flex-column gap-2">
+                    {chartData.map((row, idx) => {
+                      const val = Number(row.applications || 0);
+                      const widthPct = maxVal > 0 ? Math.round((val / maxVal) * 100) : 0;
+                      return (
+                        <div key={idx} className="d-flex align-items-center gap-3" style={{ fontSize: '13px' }}>
+                          <span className="text-muted fw-medium" style={{ width: '54px', flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>
+                            {row.date}
+                          </span>
+                          <div className="flex-grow-1" style={{ height: '8px', backgroundColor: '#f4f4f5', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div
+                              style={{
+                                width: `${val > 0 ? Math.max(widthPct, 6) : 0}%`,
+                                height: '100%',
+                                backgroundColor: '#ea580c',
+                                borderRadius: '4px',
+                                transition: 'width 0.25s ease',
+                              }}
+                            />
+                          </div>
+                          <span className="fw-semibold text-end" style={{ width: '68px', flexShrink: 0, color: val > 0 ? '#09090b' : '#a1a1aa', fontVariantNumeric: 'tabular-nums' }}>
+                            {val} hồ sơ
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
