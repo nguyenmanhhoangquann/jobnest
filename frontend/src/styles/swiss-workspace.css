@@ -1,0 +1,490 @@
+/* ==========================================================================
+   JobNest Swiss Grid — High-Contrast Workspace Theme (Vercel / Wise inspired)
+   - Palette: Obsidian #09090b | White #ffffff | Band #fafafa | Hairline #e4e4e7
+   - Brand Accent: Burnt Orange #ea580c (intentional, restrained)
+   - Geometry: Sharp 6px containers/inputs/buttons, 4px tags, ZERO shadows/gradients
+   ========================================================================== */
+
+:root {
+  --sg-bg: #ffffff;
+  --sg-subtle: #fafafa;
+  --sg-ink: #09090b;
+  --sg-text: #27272a;
+  --sg-muted: #71717a;
+  --sg-border: #e4e4e7;
+  --sg-border-strong: #d4d4d8;
+  --sg-accent: #ea580c;
+  --sg-accent-hover: #c2410c;
+  --sg-accent-soft: #fff7ed;
+  --sg-accent-border: #fed7aa;
+  --sg-radius: 6px;
+  --sg-radius-sm: 4px;
+}
+
+/* 1. Root & Shell */
+.jn-admin-root {
+  background-color: var(--sg-bg) !important;
+  color: var(--sg-ink) !important;
+}
+
+.jn-admin-sidebar {
+  width: 248px !important;
+  background-color: var(--sg-subtle) !important;
+  border-right: 1px solid var(--sg-border) !important;
+  box-shadow: none !important;
+  padding: 16px 12px !important;
+}
+
+.jn-admin-main {
+  margin-left: 248px !important;
+  background-color: var(--sg-bg) !important;
+}
+
+@media (max-width: 1023px) {
+  .jn-admin-main {
+    margin-left: 0 !important;
+  }
+}
+
+.jn-admin-brand {
+  padding: 2px 6px 14px 6px !important;
+  border-bottom: 1px solid var(--sg-border);
+}
+
+.jn-admin-brand-tag {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  background-color: var(--sg-ink) !important;
+  border: 1px solid var(--sg-ink) !important;
+  color: #ffffff !important;
+  padding: 2px 6px !important;
+  border-radius: var(--sg-radius-sm) !important;
+}
+
+.jn-admin-nav-title {
+  margin-top: 20px !important;
+  padding: 0 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  color: var(--sg-muted) !important;
+}
+
+.jn-admin-nav {
+  margin-top: 8px !important;
+  gap: 2px !important;
+}
+
+.jn-admin-nav-btn {
+  border-radius: var(--sg-radius) !important;
+  padding: 8px 10px !important;
+  min-height: 36px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: #52525b !important;
+  border: 1px solid transparent !important;
+  position: relative;
+}
+
+.jn-admin-nav-btn:hover {
+  background-color: #f4f4f5 !important;
+  color: var(--sg-ink) !important;
+}
+
+.jn-admin-nav-btn.active {
+  background-color: #ffffff !important;
+  color: var(--sg-ink) !important;
+  font-weight: 600 !important;
+  border-color: var(--sg-border) !important;
+  box-shadow: none !important;
+}
+
+.jn-admin-nav-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background-color: var(--sg-accent);
+  border-radius: 0 2px 2px 0;
+}
+
+.jn-admin-nav-btn.active .jn-admin-nav-icon {
+  color: var(--sg-accent) !important;
+}
+
+.jn-admin-nav-count {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  color: var(--sg-muted) !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.jn-admin-nav-btn.active .jn-admin-nav-count {
+  color: var(--sg-ink) !important;
+}
+
+/* Clean quiet sidebar footer link (replaces boilerplate status box) */
+.sg-sidebar-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--sg-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 2. Sticky Header — Crisp 56px Hairline */
+.jn-admin-header {
+  height: 56px !important;
+  background-color: var(--sg-bg) !important;
+  border-bottom: 1px solid var(--sg-border) !important;
+  box-shadow: none !important;
+  padding: 0 28px !important;
+}
+
+.jn-admin-breadcrumb {
+  font-size: 13px !important;
+  color: var(--sg-muted) !important;
+}
+
+.jn-admin-breadcrumb-active {
+  color: var(--sg-ink) !important;
+  font-weight: 600 !important;
+}
+
+.jn-admin-user-trigger {
+  border-radius: var(--sg-radius) !important;
+  border: 1px solid var(--sg-border) !important;
+  background: var(--sg-bg) !important;
+  padding: 3px 10px 3px 4px !important;
+}
+
+.jn-admin-user-trigger:hover {
+  background: var(--sg-subtle) !important;
+  border-color: var(--sg-border-strong) !important;
+}
+
+.jn-admin-user-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: var(--sg-radius-sm) !important;
+  background: var(--sg-ink) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.jn-admin-user-role {
+  color: var(--sg-accent) !important;
+}
+
+.jn-admin-dropdown {
+  border-radius: var(--sg-radius) !important;
+  border: 1px solid var(--sg-border-strong) !important;
+  box-shadow: 0 4px 12px rgba(9, 9, 11, 0.08) !important;
+}
+
+.jn-admin-dropdown-item {
+  border-radius: var(--sg-radius-sm) !important;
+}
+
+/* 3. Content Container & Page Title */
+.jn-admin-content-container,
+.dashboard-main {
+  background-color: var(--sg-bg) !important;
+  max-width: 1320px !important;
+  padding: 28px !important;
+}
+
+.jn-admin-page-title {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: var(--sg-ink) !important;
+  letter-spacing: -0.025em !important;
+}
+
+.jn-admin-page-desc {
+  font-size: 13.5px !important;
+  color: var(--sg-muted) !important;
+}
+
+/* 4. Swiss Grid Hairline KPI Strip (Joined 4-column grid, ZERO shadows) */
+.jn-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 0 !important;
+  border: 1px solid var(--sg-border) !important;
+  border-radius: var(--sg-radius) !important;
+  overflow: hidden !important;
+  background: var(--sg-bg) !important;
+}
+
+@media (max-width: 1024px) {
+  .jn-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .jn-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.jn-kpi-card {
+  border: none !important;
+  border-right: 1px solid var(--sg-border) !important;
+  border-bottom: 1px solid var(--sg-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 18px 20px !important;
+  background: var(--sg-bg) !important;
+  transition: background-color 0.12s ease !important;
+}
+
+.jn-kpi-card:last-child {
+  border-right: none !important;
+}
+
+.jn-kpi-card:hover {
+  background-color: var(--sg-subtle) !important;
+  box-shadow: none !important;
+}
+
+.jn-kpi-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--sg-muted) !important;
+}
+
+.jn-kpi-value {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  color: var(--sg-ink) !important;
+  letter-spacing: -0.03em !important;
+  font-variant-numeric: tabular-nums;
+  margin-top: 6px !important;
+}
+
+.jn-kpi-delta {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--sg-accent) !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.jn-kpi-sub {
+  font-size: 12px !important;
+  color: var(--sg-muted) !important;
+  margin-top: 4px !important;
+}
+
+/* 5. Flat Swiss Cards & Tables (ZERO shadows, hairline 1px borders, 6px radius) */
+.jn-card,
+.dashboard-container .card,
+.figma-card-box,
+.figma-main-card,
+.figma-stat-card,
+.applications-form-card,
+.modal-content {
+  background: var(--sg-bg) !important;
+  border: 1px solid var(--sg-border) !important;
+  border-radius: var(--sg-radius) !important;
+  box-shadow: none !important;
+}
+
+.jn-card-header,
+.dashboard-container .card-header,
+.figma-card-box-header {
+  background: var(--sg-subtle) !important;
+  border-bottom: 1px solid var(--sg-border) !important;
+  padding: 12px 18px !important;
+}
+
+.jn-table thead th,
+.dashboard-container .table thead th {
+  background: var(--sg-subtle) !important;
+  color: var(--sg-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--sg-border) !important;
+  padding: 10px 16px !important;
+}
+
+.jn-table td,
+.dashboard-container .table td {
+  border-color: var(--sg-border) !important;
+  padding: 12px 16px !important;
+  color: var(--sg-text);
+  font-size: 13.5px;
+}
+
+.jn-table tbody tr:hover,
+.dashboard-container .table tbody tr:hover {
+  background-color: var(--sg-subtle) !important;
+}
+
+/* 6. Swiss Grid Buttons — High-Contrast Obsidian Primary + Orange Accent */
+.jn-btn,
+.dashboard-container .btn,
+.figma-btn-primary,
+.figma-btn-white,
+.modal-content .btn {
+  border-radius: var(--sg-radius) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  letter-spacing: -0.005em;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+}
+
+.jn-btn-primary,
+.dashboard-container .btn-brand,
+.figma-btn-primary,
+.company-profile-page .company-profile__save {
+  background: var(--sg-ink) !important;
+  border: 1px solid var(--sg-ink) !important;
+  color: #ffffff !important;
+}
+
+.jn-btn-primary:hover:not(:disabled),
+.dashboard-container .btn-brand:hover:not(:disabled),
+.figma-btn-primary:hover:not(:disabled),
+.company-profile-page .company-profile__save:hover:not(:disabled) {
+  background: var(--sg-accent) !important;
+  border-color: var(--sg-accent) !important;
+  color: #ffffff !important;
+}
+
+.dashboard-container .btn-brand-soft,
+.company-profile-page .company-profile__preview {
+  background: var(--sg-bg) !important;
+  border: 1px solid var(--sg-accent-border) !important;
+  color: var(--sg-accent) !important;
+}
+
+.dashboard-container .btn-brand-soft:hover:not(:disabled),
+.company-profile-page .company-profile__preview:hover {
+  background: var(--sg-accent-soft) !important;
+  border-color: var(--sg-accent) !important;
+  color: var(--sg-accent-hover) !important;
+}
+
+.jn-btn-outline,
+.dashboard-container .btn-outline-secondary,
+.figma-btn-white {
+  background: var(--sg-bg) !important;
+  border: 1px solid var(--sg-border-strong) !important;
+  color: var(--sg-ink) !important;
+}
+
+.jn-btn-outline:hover:not(:disabled),
+.dashboard-container .btn-outline-secondary:hover:not(:disabled),
+.figma-btn-white:hover:not(:disabled) {
+  background: var(--sg-subtle) !important;
+  border-color: var(--sg-ink) !important;
+  color: var(--sg-ink) !important;
+}
+
+/* 7. Swiss Grid Form Controls & Horizontal Split Sections (NO nested cards!) */
+.sg-form-wrapper {
+  border-top: 1px solid var(--sg-border);
+}
+
+.sg-form-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 28px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--sg-border);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .sg-form-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px 0;
+  }
+}
+
+.sg-form-meta h2 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--sg-ink);
+  margin: 0 0 4px 0;
+  letter-spacing: -0.015em;
+}
+
+.sg-form-meta p {
+  font-size: 12.5px;
+  color: var(--sg-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sg-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 20px;
+}
+
+.jn-admin-root .form-label,
+.dashboard-container .form-label {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--sg-ink) !important;
+  margin-bottom: 6px !important;
+}
+
+.jn-admin-root .form-control,
+.jn-admin-root .form-select,
+.dashboard-container .form-control,
+.dashboard-container .form-select {
+  border: 1px solid var(--sg-border-strong) !important;
+  border-radius: var(--sg-radius) !important;
+  background-color: var(--sg-bg) !important;
+  color: var(--sg-ink) !important;
+  font-size: 13.5px !important;
+  padding: 8px 11px !important;
+  box-shadow: none !important;
+}
+
+.jn-admin-root .form-control:focus,
+.jn-admin-root .form-select:focus,
+.dashboard-container .form-control:focus,
+.dashboard-container .form-select:focus {
+  border-color: var(--sg-ink) !important;
+  box-shadow: 0 0 0 1px var(--sg-ink) !important;
+  outline: none !important;
+}
+
+/* Badges & Chips — Flat 4px Hairline Tags */
+.jn-badge,
+.dashboard-container .badge {
+  border-radius: var(--sg-radius-sm) !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+
+.jn-filter-tab {
+  border-radius: var(--sg-radius) !important;
+}
+
+.jn-filter-tab.active {
+  background-color: var(--sg-ink) !important;
+  color: #ffffff !important;
+}

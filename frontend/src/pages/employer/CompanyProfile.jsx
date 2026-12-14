@@ -274,25 +274,13 @@ export default function CompanyProfile() {
   return (
     <div className="company-profile-page d-flex flex-column gap-4">
       <style>{`
-        .company-profile-page { --cp-ink: #0f172a; --cp-primary: #ea580c; --cp-primary-hover: #c2410c; color: #334155; font-family: var(--font-main) !important; }
-        .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
-        .company-profile-page .card { border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(15, 23, 42, .04) !important; background: #fff !important; }
-        .company-profile-page .card-header { padding: 15px 20px !important; background: #ffffff !important; border-bottom: 1px solid #f1f5f9 !important; }
-        .company-profile-page .form-label { color: #334155 !important; font-weight: 600; font-size: 13px; }
-        .company-profile-page .form-control, .company-profile-page .form-select { border-color: #cbd5e1; border-radius: 8px !important; color: #0f172a; transition: border-color .16s, box-shadow .16s; }
-        .company-profile-page .form-control:focus, .company-profile-page .form-select:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(234, 88, 12, .14); }
-        .company-profile-page .company-profile__tech-grid { background: #f8fafc !important; border-color: #e2e8f0 !important; border-radius: 10px !important; }
-        .company-profile-page .company-profile__tech-card { min-height: 50px; border-radius: 8px !important; transition: border-color .16s, background-color .16s, color .16s; }
-        .company-profile-page .company-profile__tech-card:hover { border-color: #fdba74 !important; background: #fff7ed !important; }
+        .company-profile-page .company-profile__section-title { color: #09090b; font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+        .company-profile-page .company-profile__tech-grid { background: #fafafa !important; border-color: #e4e4e7 !important; border-radius: 6px !important; }
+        .company-profile-page .company-profile__tech-card { min-height: 46px; border-radius: 6px !important; transition: border-color .12s, background-color .12s, color .12s; }
+        .company-profile-page .company-profile__tech-card:hover { border-color: #09090b !important; background: #fafafa !important; }
         .company-profile-page .company-profile__tech-card.is-selected { background: #fff7ed !important; border-color: #ea580c !important; color: #c2410c !important; }
         .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #c2410c; }
-        .company-profile-page .company-profile__pillar { border-radius: 8px !important; }
-        .company-profile-page .company-profile__save { border: 1px solid #ea580c; border-radius: 8px !important; background: #ea580c; color: #ffffff; box-shadow: 0 2px 6px rgba(234, 88, 12, .22); }
-        .company-profile-page .company-profile__save:hover:not(:disabled) { background: #c2410c; border-color: #c2410c; }
-        .company-profile-page .company-profile__preview { color: #c2410c; background: #fff7ed; border-color: #fed7aa; border-radius: 8px !important; }
-        .company-profile-page .company-profile__preview:hover { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
-        .company-profile-page .company-profile__muted { color: #64748b !important; }
-        @media (max-width: 576px) { .company-profile-page .card-body { padding: 1rem !important; } .company-profile-page .company-profile__tech-toolbar { flex-wrap: wrap; } }
+        .company-profile-page .company-profile__muted { color: #71717a !important; }
       `}</style>
       <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div className="jn-admin-page-header">

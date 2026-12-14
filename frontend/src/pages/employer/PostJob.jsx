@@ -177,21 +177,19 @@ export default function PostJob() {
       </div>
 
       {loadingJob ? (
-        <div className="text-center py-5 card border shadow-sm bg-white">
+        <div className="text-center py-5 border rounded bg-white">
           <Spinner size="lg" className="my-4" />
           <p className="text-muted">Đang tải thông tin tin tuyển dụng...</p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)}>
-          {/* Phần 1: Thông tin cơ bản & Kỹ năng */}
-          <div className="emp-form-section">
-            <div className="emp-form-section__header">
-              <h2 className="emp-form-section__title">
-                <span className="emp-form-section__step">1</span>
-                <span>Thông tin vị trí &amp; Kỹ năng</span>
-              </h2>
-              <span className="text-muted small">Các trường có dấu * là bắt buộc</span>
+        <form onSubmit={handleSubmit(onSubmit)} className="sg-form-wrapper">
+          {/* Mục 1: Thông tin vị trí & Kỹ năng */}
+          <div className="sg-form-row">
+            <div className="sg-form-meta">
+              <h2>Thông tin vị trí &amp; Kỹ năng</h2>
+              <p>Tiêu đề, ngành nghề, phòng ban và các kỹ năng cốt lõi dùng để khớp ứng viên.</p>
             </div>
+            <div>
           {/* Hàng 1: Tiêu đề & Ngành nghề */}
           <div className="row g-3 mb-3">
             <div className="col-12 col-md-8">
@@ -320,16 +318,16 @@ export default function PostJob() {
             </div>
           </div>
 
+            </div>
           </div>
 
-          {/* Phần 2: Mức lương, Địa điểm & Yêu cầu chung */}
-          <div className="emp-form-section">
-            <div className="emp-form-section__header">
-              <h2 className="emp-form-section__title">
-                <span className="emp-form-section__step">2</span>
-                <span>Mức lương, Địa điểm &amp; Điều kiện tuyển dụng</span>
-              </h2>
+          {/* Mục 2: Mức lương, Địa điểm & Điều kiện */}
+          <div className="sg-form-row">
+            <div className="sg-form-meta">
+              <h2>Lương, Địa điểm &amp; Điều kiện</h2>
+              <p>Mức lương hiển thị, khu vực làm việc, hạn nộp hồ sơ và kinh nghiệm yêu cầu.</p>
             </div>
+            <div>
 
           {/* Hàng 3: Mức lương & Tỉnh thành & Hạn nộp */}
           <div className="row g-3 mb-3">
@@ -413,25 +411,25 @@ export default function PostJob() {
             </div>
           </div>
 
+            </div>
           </div>
 
-          {/* Phần 3: Nội dung chi tiết JD */}
-          <div className="emp-form-section">
-            <div className="emp-form-section__header">
-              <h2 className="emp-form-section__title">
-                <span className="emp-form-section__step">3</span>
-                <span>Mô tả chi tiết công việc (JD)</span>
-              </h2>
+          {/* Mục 3: Nội dung chi tiết JD */}
+          <div className="sg-form-row">
+            <div className="sg-form-meta">
+              <h2>Mô tả công việc (JD)</h2>
+              <p>Mô tả chi tiết trách nhiệm, yêu cầu ứng viên và quyền lợi đãi ngộ.</p>
               <button
                 type="button"
-                className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1"
+                className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1 mt-3"
                 onClick={handleGenerateAiJd}
                 disabled={generatingAi}
               >
                 {generatingAi ? <Spinner size="sm" /> : <FaMagic size={11} />}
-                <span>Điền nhanh bằng AI</span>
+                <span>Gợi ý nội dung bằng AI</span>
               </button>
             </div>
+            <div>
 
           {/* Mô tả công việc */}
           <div className="mb-3">
@@ -466,8 +464,11 @@ export default function PostJob() {
             />
           </div>
 
+            </div>
+          </div>
+
           {/* Nút hành động */}
-          <div className="d-flex justify-content-end gap-2 pt-3 border-top">
+          <div className="sg-form-actions">
             <button
               type="button"
               className="btn btn-outline-secondary px-4"
@@ -485,11 +486,10 @@ export default function PostJob() {
               ) : (
                 <>
                   <FaCheckCircle className="me-1" />
-                  {isEdit ? 'Lưu thay đổi tin tuyển dụng' : 'Xuất bản tin tuyển dụng'}
+                  {isEdit ? 'Lưu thay đổi' : 'Xuất bản tin tuyển dụng'}
                 </>
               )}
             </button>
-          </div>
           </div>
         </form>
       )}

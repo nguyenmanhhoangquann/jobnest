@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
 import '../../styles/admin-control-room.css';
 import '../../styles/employer-workspace.css';
+import '../../styles/swiss-workspace.css';
 
 const PAGE_TITLES = {
   '/employer/dashboard': 'Tổng quan',
@@ -112,15 +113,20 @@ export default function DashboardLayout() {
           })}
         </nav>
 
-        {/* Sidebar Footer System Card — Identical to Admin */}
-        <div className="jn-admin-system-card">
-          <div className="jn-admin-system-status">
-            <span className="jn-admin-pulse-dot" />
-            <span>Cổng Nhà tuyển dụng</span>
-          </div>
-          <p className="jn-admin-system-desc">
-            Đồng bộ dữ liệu tuyển dụng &amp; hồ sơ ứng viên thời gian thực.
-          </p>
+        {/* Quiet Swiss Sidebar Footer */}
+        <div className="sg-sidebar-footer">
+          <Link to="/" className="jn-admin-nav-btn text-decoration-none">
+            <LuExternalLink className="jn-admin-nav-icon" />
+            <span className="jn-admin-nav-label">Xem sàn việc làm</span>
+          </Link>
+          <button
+            type="button"
+            className="jn-admin-nav-btn"
+            onClick={handleLogout}
+          >
+            <LuLogOut className="jn-admin-nav-icon" />
+            <span className="jn-admin-nav-label">Đăng xuất</span>
+          </button>
         </div>
       </aside>
 

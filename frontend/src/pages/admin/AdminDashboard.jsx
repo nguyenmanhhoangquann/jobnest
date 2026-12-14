@@ -24,6 +24,7 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import '../../styles/admin-control-room.css';
+import '../../styles/swiss-workspace.css';
 
 const sectionDetails = {
   overview: { title: 'Tổng quan', description: 'Theo dõi sức khỏe nền tảng và xử lý công việc mới nhất.' },
@@ -431,15 +432,23 @@ export default function AdminDashboard() {
           })}
         </nav>
 
-        {/* Sidebar Footer System Status */}
-        <div className="jn-admin-system-card">
-          <div className="jn-admin-system-status">
-            <span className="jn-admin-pulse-dot" />
-            <span>Hệ thống trực tuyến</span>
-          </div>
-          <p className="jn-admin-system-desc">
-            Đồng bộ dữ liệu vận hành &amp; kiểm duyệt thời gian thực.
-          </p>
+        {/* Quiet Swiss Sidebar Footer */}
+        <div className="sg-sidebar-footer">
+          <Link to="/" className="jn-admin-nav-btn text-decoration-none">
+            <LuExternalLink className="jn-admin-nav-icon" />
+            <span className="jn-admin-nav-label">Xem sàn việc làm</span>
+          </Link>
+          <button
+            type="button"
+            className="jn-admin-nav-btn"
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+          >
+            <LuLogOut className="jn-admin-nav-icon" />
+            <span className="jn-admin-nav-label">Đăng xuất</span>
+          </button>
         </div>
       </aside>
 
