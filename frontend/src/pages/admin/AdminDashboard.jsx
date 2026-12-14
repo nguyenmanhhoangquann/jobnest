@@ -95,6 +95,8 @@ export default function AdminDashboard() {
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDetail, setNewDetail] = useState('');
+  const [newEmpUsername, setNewEmpUsername] = useState('');
+  const [newEmpPassword, setNewEmpPassword] = useState('123456');
   const [notice, setNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
 
@@ -405,25 +407,49 @@ export default function AdminDashboard() {
       const created = await adminApi.createCompany({
         name: newTitle.trim(),
         industry: newDetail.trim() || 'Công nghệ & Dịch vụ',
+        employerUsername: newEmpUsername.trim(),
+        employerPassword: newEmpPassword.trim() || '123456',
       });
       const newRec = {
         id: `co-${created.id}`,
         primary: created.name || newTitle.trim(),
-        secondary: 'contact@jobnest.vn',
+        secondary: created.employerUser?.email || 'contact@jobnest.vn',
         category: created.industry || 'Công nghệ & Dịch vụ',
         date: new Date().toLocaleDateString('vi-VN'),
         status: created.verified === false ? 'Chờ xác minh' : 'Đã xác minh',
         raw: created,
       };
-      setRecords((prev) => ({
-        ...prev,
-        companies: [newRec, ...prev.companies],
-      }));
+      setRecords((prev) => {
+        const nextUsers = created.employerUser
+          ? [
+              {
+                id: `user-${created.employerUser.id}`,
+                primary: created.employerUser.fullName || created.employerUser.username,
+                secondary: created.employerUser.email || `${created.employerUsername}@jobnest.vn`,
+                category: 'Nhà tuyển dụng',
+                date: new Date().toLocaleDateString('vi-VN'),
+                status: 'Đang hoạt động',
+                raw: created.employerUser,
+              },
+              ...prev.users,
+            ]
+          : prev.users;
+        return {
+          ...prev,
+          companies: [newRec, ...prev.companies],
+          users: nextUsers,
+        };
+      });
+      const issuedCreds = newEmpUsername.trim()
+        ? ` · Đã cấp tài khoản NTD: ${newEmpUsername.trim()} / ${newEmpPassword.trim() || '123456'}`
+        : '';
       setNewTitle('');
       setNewDetail('');
+      setNewEmpUsername('');
+      setNewEmpPassword('123456');
       setShowCreate(false);
-      setNotice(`Đã thêm doanh nghiệp "${newRec.primary}" (#${created.id}) vào hệ thống.`);
-      showToast('success', 'Đã thêm doanh nghiệp mới thành công!');
+      setNotice(`Đã thêm doanh nghiệp "${newRec.primary}" (#${created.id})${issuedCreds}`);
+      showToast('success', `Đã tạo doanh nghiệp thành công!${issuedCreds}`);
     } catch (err) {
       const msg = extractErrorMessage(err, 'Không thể thêm doanh nghiệp mới.');
       setErrorNotice(`Lỗi thêm doanh nghiệp: ${msg}`);
@@ -1111,50 +1137,70 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Inline Add Record Form */}
+              {/* Inline Add Company + Provision Employer Account Form */}
               {showCreate && (
                 <div className="jn-card p-4">
                   <form onSubmit={handleCreate} className="row g-3 align-items-end">
-                    <div className="col-12 col-md-5">
-                      <label className="form-label small fw-bold text-dark">{copy.primaryLabel}</label>
+                    <div className="col-12 col-md-4">
+                      <label className="form-label small fw-bold text-dark">{copy.primaryLabel} *</label>
                       <input
                         type="text"
                         required
                         autoFocus
                         className="form-control form-control-sm"
-                        placeholder={`Nhập ${copy.singular}...`}
+                        placeholder="VD: Công ty TNHH Công nghệ NovaVN"
                         value={newTitle}
                         onChange={(e) => setNewTitle(e.target.value)}
                       />
                     </div>
-                    <div className="col-12 col-md-4">
+                    <div className="col-12 col-md-3">
                       <label className="form-label small fw-bold text-dark">{copy.detailLabel}</label>
                       <input
                         type="text"
                         className="form-control form-control-sm"
-                        placeholder="Thông tin bổ sung..."
+                        placeholder="VD: IT - Phần mềm / AI"
                         value={newDetail}
                         onChange={(e) => setNewDetail(e.target.value)}
                       />
                     </div>
-                    <div className="col-12 col-md-3 d-flex gap-2">
-                      <button type="submit" className="jn-btn jn-btn-primary flex-grow-1">
-                        Lưu mục mới
-                      </button>
-                      <button
-                        type="button"
-                        className="jn-btn jn-btn-ghost"
-                        onClick={() => setShowCreate(false)}
-                      >
-                        Hủy
+                    <div className="col-12 col-md-2">
+                      <label className="form-label small fw-bold text-dark">Tài khoản NTD</label>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        placeholder="VD: hr_novavn"
+                        value={newEmpUsername}
+                        onChange={(e) => setNewEmpUsername(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-2">
+                      <label className="form-label small fw-bold text-dark">Mật khẩu cấp</label>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        placeholder="Tối thiểu 6 ký tự"
+                        value={newEmpPassword}
+                        onChange={(e) => setNewEmpPassword(e.target.value)}
+                      />
+                    </div>
+                    <div className="col-12 col-md-1 d-flex gap-1">
+                      <button type="submit" className="jn-btn jn-btn-primary w-100 justify-content-center">
+                        Tạo
                       </button>
                     </div>
-                      <div className="col-12 mt-2">
-                        <span className="text-muted" style={{ fontSize: '12px' }}>
-                          Sau khi tạo doanh nghiệp, bấm nút <strong>Sửa ảnh &amp; Tools</strong> ở dòng doanh nghiệp để tải lên Ảnh bìa, Logo, Bộ sưu tập ảnh và chọn Tech Stack.
-                        </span>
-                      </div>
-                    </form>
+                    <div className="col-12 mt-1 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <span className="text-muted" style={{ fontSize: '12px' }}>
+                        Nhập <strong>Tài khoản NTD &amp; Mật khẩu</strong> để công ty tự đăng nhập sửa Ảnh bìa, Logo, Tools và đăng tin tuyển dụng riêng.
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-muted text-decoration-none"
+                        onClick={() => setShowCreate(false)}
+                      >
+                        Đóng form
+                      </button>
+                    </div>
+                  </form>
                 </div>
               )}
 

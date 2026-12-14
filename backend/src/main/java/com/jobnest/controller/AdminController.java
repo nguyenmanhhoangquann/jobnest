@@ -39,6 +39,7 @@ public class AdminController {
     private final ReportRepository reportRepository;
     private final AuthService authService;
     private final JobService jobService;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getStats() {
@@ -251,7 +252,7 @@ public class AdminController {
 
     @PostMapping("/companies")
     @Transactional
-    public ResponseEntity<com.jobnest.entity.Company> createCompany(@RequestBody Map<String, String> body) {
+    public ResponseEntity<Map<String, Object>> createCompany(@RequestBody Map<String, String> body) {
         String name = body.get("name") != null ? body.get("name").trim() : "";
         if (name.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên doanh nghiệp không được để trống");
@@ -259,6 +260,24 @@ public class AdminController {
         if (companyRepository.findByName(name).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Doanh nghiệp \"" + name + "\" đã tồn tại trong hệ thống");
         }
+
+        String empUsername = body.get("employerUsername") != null ? body.get("employerUsername").trim() : "";
+        String empPassword = body.get("employerPassword") != null && !body.get("employerPassword").isBlank()
+                ? body.get("employerPassword").trim() : "123456";
+        String empEmail = body.get("employerEmail") != null ? body.get("employerEmail").trim() : "";
+
+        if (!empUsername.isEmpty()) {
+            if (empUsername.length() < 3) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên đăng nhập NTD phải có ít nhất 3 ký tự");
+            }
+            if (empPassword.length() < 6) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu NTD phải có ít nhất 6 ký tự");
+            }
+            if (userRepository.existsByUsername(empUsername)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Tài khoản đăng nhập \"" + empUsername + "\" đã tồn tại, vui lòng chọn tên khác");
+            }
+        }
+
         String industry = body.get("industry") != null && !body.get("industry").isBlank()
                 ? body.get("industry").trim() : "Công nghệ & Dịch vụ";
         String location = body.get("location") != null && !body.get("location").isBlank()
@@ -270,7 +289,34 @@ public class AdminController {
                 .verified(true)
                 .logoUrl("/images/companies/fpt.svg")
                 .build());
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+
+        UserDto createdEmployer = null;
+        if (!empUsername.isEmpty()) {
+            String finalEmail = !empEmail.isEmpty() ? empEmail : (empUsername + "@jobnest.vn");
+            User employerUser = userRepository.save(User.builder()
+                    .username(empUsername)
+                    .password(passwordEncoder.encode(empPassword))
+                    .role(Role.EMPLOYER)
+                    .fullName("Ban Tuyển Dụng " + name)
+                    .displayName(name)
+                    .companyName(name)
+                    .email(finalEmail)
+                    .enabled(true)
+                    .build());
+            createdEmployer = authService.mapToDto(employerUser);
+        }
+
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("id", saved.getId());
+        result.put("name", saved.getName());
+        result.put("industry", saved.getIndustry());
+        result.put("location", saved.getLocation());
+        result.put("verified", saved.getVerified());
+        if (createdEmployer != null) {
+            result.put("employerUser", createdEmployer);
+            result.put("employerUsername", empUsername);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
     @PatchMapping("/jobs/{id}/status")
