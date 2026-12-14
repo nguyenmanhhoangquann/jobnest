@@ -129,7 +129,7 @@ const companyApi = {
   updateCompanyProfile: async (id, data) => {
     if (!USE_MOCK) {
       try {
-        const res = await axiosClient.put(`/companies/${id}`, data);
+        const res = await axiosClient.put(`/companies/${id}`, data, { timeout: 60000 });
         if (res) {
           const updated = normalizeCompany(res);
           saveCompanyToCache(updated);

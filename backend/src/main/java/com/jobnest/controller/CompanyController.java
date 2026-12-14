@@ -242,7 +242,11 @@ public class CompanyController {
                 .collect(Collectors.groupingBy(j -> j.getCompany().getId()));
 
         List<CompanyResponse> response = companies.stream()
-                .map(c -> mapToResponse(c, jobsByCompany.getOrDefault(c.getId(), Collections.emptyList())))
+                .map(c -> {
+                    CompanyResponse dto = mapToResponse(c, jobsByCompany.getOrDefault(c.getId(), Collections.emptyList()));
+                    dto.setPhotos(Collections.emptyList()); // Giữ danh sách 86 công ty nhẹ & tải nhanh, ảnh gallery tải ở trang chi tiết
+                    return dto;
+                })
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);

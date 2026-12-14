@@ -147,7 +147,49 @@ export default function CompanyProfile() {
 
   const [techPillar, setTechPillar] = useState('ENGINEERING');
 
-  const handleImageUpload = (field, e) => {
+  const compressImageFile = (file, maxDim, quality = 0.72, preferPng = false) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Tệp ảnh không hợp lệ.'));
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // WebP nén nhẹ hơn PNG 10-30 lần (vẫn giữ trong suốt cho logo); fallback JPEG nếu trình duyệt cũ
+          let out = '';
+          try {
+            out = canvas.toDataURL('image/webp', quality);
+          } catch {}
+          if (!out || !out.startsWith('data:image/webp')) {
+            out = canvas.toDataURL(preferPng && file.type === 'image/png' ? 'image/png' : 'image/jpeg', quality);
+          }
+          resolve(out);
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleImageUpload = async (field, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -155,56 +197,33 @@ export default function CompanyProfile() {
       e.target.value = '';
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      showToast('error', `${field === 'logo' ? 'Logo' : 'Ảnh bìa'} không được vượt quá 5 MB.`);
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('error', `${field === 'logo' ? 'Logo' : 'Ảnh bìa'} không được vượt quá 10 MB.`);
       e.target.value = '';
       return;
     }
 
-    // Tự động resize/nén ảnh phía client để đảm bảo lưu trữ an toàn trong localStorage và truyền tải mượt mà
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        const maxDim = field === 'logo' ? 400 : 1200;
-
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width);
-            width = maxDim;
-          } else {
-            width = Math.round((width * maxDim) / height);
-            height = maxDim;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const compressedDataUrl = canvas.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.85);
-        setFormData((prev) => ({ ...prev, [field]: compressedDataUrl }));
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
+    try {
+      const maxDim = field === 'logo' ? 220 : 960;
+      const quality = field === 'logo' ? 0.8 : 0.72;
+      const compressedDataUrl = await compressImageFile(file, maxDim, quality, field === 'logo');
+      setFormData((prev) => ({ ...prev, [field]: compressedDataUrl }));
+    } catch (err) {
+      showToast('error', err?.message || 'Không thể xử lý ảnh tải lên.');
+    }
   };
 
-  const handleAddPhoto = (e) => {
+  const handleAddPhoto = async (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({
-          ...prev,
-          photos: [...(prev.photos || []), reader.result],
-        }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, 800, 0.7, false);
+      setFormData((prev) => ({
+        ...prev,
+        photos: [...(prev.photos || []), compressed],
+      }));
+    } catch (err) {
+      showToast('error', err?.message || 'Không thể nén ảnh bộ sưu tập.');
     }
   };
 
