@@ -116,10 +116,7 @@ export const reportApi = {
 
   updateStatus: async (reportId, newStatus, adminNote = '') => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.patch(`/reports/${reportId}/status`, { status: newStatus, adminNote });
-        if (res) return res;
-      } catch {}
+      return await axiosClient.patch(`/reports/${reportId}/status`, { status: newStatus, adminNote });
     }
     const list = await reportApi.getReports();
     const updated = list.map((r) =>

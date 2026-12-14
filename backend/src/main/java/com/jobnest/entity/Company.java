@@ -57,4 +57,6 @@ public class Company {
 
     @Column(columnDefinition = "LONGTEXT")
     private String photos;
+
+    private Boolean verified;
 }

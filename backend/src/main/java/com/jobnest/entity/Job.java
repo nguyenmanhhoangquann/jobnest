@@ -74,6 +74,9 @@ public class Job {
     @Column(length = 50)
     private String deadline;
 
+    @Column(length = 30)
+    private String status;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

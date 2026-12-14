@@ -128,6 +128,8 @@ public class AuthService {
                 .avatarUrl(user.getAvatarUrl())
                 .email(user.getEmail())
                 .phone(user.getPhone())
+                .enabled(user.getEnabled() == null ? Boolean.TRUE : user.getEnabled())
+                .createdAt(user.getCreatedAt())
                 .build();
     }
 }

@@ -92,6 +92,7 @@ export default function AdminDashboard() {
   const [newTitle, setNewTitle] = useState('');
   const [newDetail, setNewDetail] = useState('');
   const [notice, setNotice] = useState('');
+  const [errorNotice, setErrorNotice] = useState('');
 
   // Tải dữ liệu thật 100% từ Database Render Backend
   useEffect(() => {
@@ -196,6 +197,8 @@ export default function AdminDashboard() {
     setStatusFilter('all');
     setPage(1);
     setShowCreate(false);
+    setNotice('');
+    setErrorNotice('');
     setMobileMenuOpen(false);
   };
 
@@ -285,86 +288,121 @@ export default function AdminDashboard() {
     return filteredRecords.slice(start, start + PAGE_SIZE);
   }, [filteredRecords, safePage]);
 
-  // Thao tác duyệt / xóa
+  const extractErrorMessage = (err, fallback) => {
+    return (
+      err?.response?.data?.message ||
+      err?.response?.data?.error ||
+      (typeof err?.response?.data === 'string' && err.response.data.trim()) ||
+      err?.message ||
+      fallback
+    );
+  };
+
+  // Thao tác duyệt / khóa / xóa (đồng bộ 100% với BE, hiển thị rõ mọi lỗi nếu thất bại)
   const handleAction = async (id, action) => {
     if (section === 'overview') return;
+    setErrorNotice('');
+    setNotice('');
+
+    const rawId = id.replace(/^(job|co|user|report)-/, '');
 
     if (action === 'delete') {
-      const rawId = id.replace(/^(job|co|user|report)-/, '');
       try {
-        if (section === 'jobs') await adminApi.deleteJob(rawId);
-        if (section === 'companies') await adminApi.deleteCompany(rawId);
-        if (section === 'users') await adminApi.deleteUser(rawId);
-      } catch (e) {
-        const msg = e?.response?.data?.message || e?.message || 'Không thể xóa mục này trên máy chủ.';
-        showToast('error', msg);
-        return;
-      }
+        let res = null;
+        if (section === 'jobs') res = await adminApi.deleteJob(rawId);
+        if (section === 'companies') res = await adminApi.deleteCompany(rawId);
+        if (section === 'users') res = await adminApi.deleteUser(rawId);
+        if (section === 'reports') res = await adminApi.deleteReport(rawId);
 
-      setRecords((prev) => ({
-        ...prev,
-        [section]: prev[section].filter((item) => item.id !== id),
-      }));
-      setNotice(`Đã xóa mục thành công.`);
-      showToast('success', 'Đã xóa mục thành công!');
+        setRecords((prev) => ({
+          ...prev,
+          [section]: prev[section].filter((item) => item.id !== id),
+        }));
+        const okMsg = res?.message || 'Đã xóa mục thành công trên máy chủ.';
+        setNotice(okMsg);
+        showToast('success', okMsg);
+      } catch (e) {
+        const msg = extractErrorMessage(e, 'Không thể xóa mục này trên máy chủ.');
+        setErrorNotice(`Lỗi xóa ${copy.singular}: ${msg}`);
+        showToast('error', msg);
+      }
       return;
     }
 
     if (action === 'approve') {
-      const rawId = id.replace(/^(job|co|user|report)-/, '');
-      let nextStatus = 'Đang tuyển';
+      try {
+        let nextStatus = 'Đang tuyển';
+        let okMsg = '';
 
-      if (section === 'jobs') {
-        const item = records.jobs.find((j) => j.id === id);
-        nextStatus = item?.status === 'Đang tuyển' ? 'Chờ duyệt' : 'Đang tuyển';
-        try { await adminApi.toggleJobHot(rawId); } catch {}
-      } else if (section === 'companies') {
-        const item = records.companies.find((c) => c.id === id);
-        nextStatus = item?.status === 'Đang hoạt động' || item?.status === 'Đã xác minh' ? 'Chờ xác minh' : 'Đã xác minh';
-      } else if (section === 'users') {
-        const item = records.users.find((u) => u.id === id);
-        nextStatus = item?.status === 'Đang hoạt động' ? 'Đã khóa' : 'Đang hoạt động';
-      } else if (section === 'reports') {
-        nextStatus = 'Đã xử lý';
-        try { await reportApi.updateStatus(rawId, 'RESOLVED', 'Quản trị viên đã xử lý'); } catch {}
+        if (section === 'jobs') {
+          const item = records.jobs.find((j) => j.id === id);
+          const nextApiStatus = item?.status === 'Đang tuyển' ? 'PENDING' : 'ACTIVE';
+          nextStatus = nextApiStatus === 'ACTIVE' ? 'Đang tuyển' : 'Chờ duyệt';
+          const res = await adminApi.updateJobStatus(rawId, nextApiStatus);
+          okMsg = res?.message || `Đã cập nhật trạng thái tin tuyển dụng thành "${nextStatus}".`;
+        } else if (section === 'companies') {
+          const res = await adminApi.toggleCompanyVerify(rawId);
+          nextStatus = res?.verified === false ? 'Chờ xác minh' : 'Đã xác minh';
+          okMsg = res?.message || `Đã cập nhật doanh nghiệp thành "${nextStatus}".`;
+        } else if (section === 'users') {
+          const res = await adminApi.toggleUserLock(rawId);
+          nextStatus = res?.enabled === false ? 'Đã khóa' : 'Đang hoạt động';
+          okMsg = res?.message || `Đã cập nhật tài khoản thành "${nextStatus}".`;
+        } else if (section === 'reports') {
+          nextStatus = 'Đã xử lý';
+          await reportApi.updateStatus(rawId, 'RESOLVED', 'Quản trị viên đã xử lý');
+          okMsg = 'Đã đánh dấu báo cáo vi phạm là Đã xử lý.';
+        }
+
+        setRecords((prev) => ({
+          ...prev,
+          [section]: prev[section].map((item) => (item.id === id ? { ...item, status: nextStatus } : item)),
+        }));
+
+        setNotice(okMsg);
+        showToast('success', okMsg);
+      } catch (e) {
+        const msg = extractErrorMessage(e, `Không thể cập nhật trạng thái ${copy.singular}.`);
+        setErrorNotice(`Lỗi cập nhật ${copy.singular}: ${msg}`);
+        showToast('error', msg);
       }
-
-      setRecords((prev) => ({
-        ...prev,
-        [section]: prev[section].map((item) => (item.id === id ? { ...item, status: nextStatus } : item)),
-      }));
-
-      setNotice(`Đã cập nhật trạng thái mục thành “${nextStatus}”.`);
-      showToast('success', `Đã cập nhật: ${nextStatus}`);
     }
   };
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
-    if (!newTitle.trim() || section === 'overview') return;
+    if (!newTitle.trim() || section !== 'companies') return;
+    setErrorNotice('');
+    setNotice('');
 
-    const defaultStatus =
-      section === 'users' ? 'Đang hoạt động' : section === 'reports' ? 'Mới' : section === 'companies' ? 'Chờ xác minh' : 'Chờ duyệt';
-
-    const newRec = {
-      id: `${section}-${Date.now()}`,
-      primary: newTitle.trim(),
-      secondary: newDetail.trim() || 'Thông tin vừa tạo trên hệ thống',
-      category: section === 'jobs' ? 'Chưa phân loại' : section === 'reports' ? 'Báo cáo mới' : section === 'users' ? 'Ứng viên' : 'Hồ sơ mới',
-      date: 'Vừa xong',
-      status: defaultStatus,
-    };
-
-    setRecords((prev) => ({
-      ...prev,
-      [section]: [newRec, ...prev[section]],
-    }));
-
-    setNewTitle('');
-    setNewDetail('');
-    setShowCreate(false);
-    setNotice(`Đã thêm ${copy.singular} mới vào danh sách.`);
-    showToast('success', 'Đã thêm thành công!');
+    try {
+      const created = await adminApi.createCompany({
+        name: newTitle.trim(),
+        industry: newDetail.trim() || 'Công nghệ & Dịch vụ',
+      });
+      const newRec = {
+        id: `co-${created.id}`,
+        primary: created.name || newTitle.trim(),
+        secondary: 'contact@jobnest.vn',
+        category: created.industry || 'Công nghệ & Dịch vụ',
+        date: new Date().toLocaleDateString('vi-VN'),
+        status: created.verified === false ? 'Chờ xác minh' : 'Đã xác minh',
+        raw: created,
+      };
+      setRecords((prev) => ({
+        ...prev,
+        companies: [newRec, ...prev.companies],
+      }));
+      setNewTitle('');
+      setNewDetail('');
+      setShowCreate(false);
+      setNotice(`Đã thêm doanh nghiệp "${newRec.primary}" (#${created.id}) vào hệ thống.`);
+      showToast('success', 'Đã thêm doanh nghiệp mới thành công!');
+    } catch (err) {
+      const msg = extractErrorMessage(err, 'Không thể thêm doanh nghiệp mới.');
+      setErrorNotice(`Lỗi thêm doanh nghiệp: ${msg}`);
+      showToast('error', msg);
+    }
   };
 
   const exportCsv = () => {
@@ -1085,16 +1123,35 @@ export default function AdminDashboard() {
                     <span>Xuất CSV</span>
                   </button>
 
-                  <button
-                    type="button"
-                    className="jn-btn jn-btn-primary"
-                    onClick={() => setShowCreate(!showCreate)}
-                  >
-                    <LuPlus />
-                    <span>Thêm mới</span>
-                  </button>
+                  {section === 'companies' && (
+                    <button
+                      type="button"
+                      className="jn-btn jn-btn-primary"
+                      onClick={() => setShowCreate(!showCreate)}
+                    >
+                      <LuPlus />
+                      <span>Thêm doanh nghiệp</span>
+                    </button>
+                  )}
                 </div>
               </div>
+
+              {/* Error Alert Banner (explicit BE error display) */}
+              {errorNotice && (
+                <div
+                  className="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-0"
+                  role="alert"
+                  style={{ borderRadius: '6px', fontSize: '13.5px' }}
+                >
+                  <span><strong>Lỗi:</strong> {errorNotice}</span>
+                  <button
+                    type="button"
+                    className="btn-close btn-sm"
+                    aria-label="Đóng"
+                    onClick={() => setErrorNotice('')}
+                  />
+                </div>
+              )}
 
               {/* Alert Feedback */}
               {notice && (

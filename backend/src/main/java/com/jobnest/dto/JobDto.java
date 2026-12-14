@@ -37,6 +37,7 @@ public class JobDto {
     private String benefits;
     private Integer quantity;
     private String deadline;
+    private String status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

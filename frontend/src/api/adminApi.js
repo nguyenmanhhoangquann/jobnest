@@ -123,12 +123,28 @@ export const adminApi = {
     return await axiosClient.delete(`/admin/companies/${id}`);
   },
 
+  createCompany: async (payload) => {
+    return await axiosClient.post('/admin/companies', payload);
+  },
+
+  toggleUserLock: async (id) => {
+    return await axiosClient.patch(`/admin/users/${id}/toggle-lock`);
+  },
+
+  toggleCompanyVerify: async (id) => {
+    return await axiosClient.patch(`/admin/companies/${id}/toggle-verify`);
+  },
+
+  updateJobStatus: async (id, status) => {
+    return await axiosClient.patch(`/admin/jobs/${id}/status`, { status });
+  },
+
+  deleteReport: async (id) => {
+    return await axiosClient.delete(`/admin/reports/${id}`);
+  },
+
   toggleJobHot: async (id) => {
-    try {
-      return await axiosClient.patch(`/admin/jobs/${id}/toggle-hot`);
-    } catch {
-      return { success: true };
-    }
+    return await axiosClient.patch(`/admin/jobs/${id}/toggle-hot`);
   },
 };
 

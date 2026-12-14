@@ -145,4 +145,92 @@ public class AdminController {
         companyRepository.deleteById(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa doanh nghiệp thành công"));
     }
+
+    @PatchMapping("/users/{id}/toggle-lock")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> toggleUserLock(@PathVariable Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng #" + id));
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể khóa tài khoản Quản trị viên");
+        }
+        boolean nextEnabled = !Boolean.TRUE.equals(user.getEnabled() == null ? Boolean.TRUE : user.getEnabled());
+        user.setEnabled(nextEnabled);
+        userRepository.save(user);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "enabled", nextEnabled,
+                "message", nextEnabled ? "Đã mở khóa tài khoản thành công" : "Đã khóa tài khoản thành công"
+        ));
+    }
+
+    @PatchMapping("/companies/{id}/toggle-verify")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> toggleCompanyVerify(@PathVariable Long id) {
+        com.jobnest.entity.Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp #" + id));
+        boolean nextVerified = !Boolean.TRUE.equals(company.getVerified() == null ? Boolean.TRUE : company.getVerified());
+        company.setVerified(nextVerified);
+        companyRepository.save(company);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "verified", nextVerified,
+                "message", nextVerified ? "Đã xác minh doanh nghiệp thành công" : "Đã chuyển doanh nghiệp sang chờ xác minh"
+        ));
+    }
+
+    @PostMapping("/companies")
+    @Transactional
+    public ResponseEntity<com.jobnest.entity.Company> createCompany(@RequestBody Map<String, String> body) {
+        String name = body.get("name") != null ? body.get("name").trim() : "";
+        if (name.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên doanh nghiệp không được để trống");
+        }
+        if (companyRepository.findByName(name).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Doanh nghiệp \"" + name + "\" đã tồn tại trong hệ thống");
+        }
+        String industry = body.get("industry") != null && !body.get("industry").isBlank()
+                ? body.get("industry").trim() : "Công nghệ & Dịch vụ";
+        String location = body.get("location") != null && !body.get("location").isBlank()
+                ? body.get("location").trim() : "Hà Nội";
+        com.jobnest.entity.Company saved = companyRepository.save(com.jobnest.entity.Company.builder()
+                .name(name)
+                .industry(industry)
+                .location(location)
+                .verified(true)
+                .logoUrl("/images/companies/fpt.svg")
+                .build());
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @PatchMapping("/jobs/{id}/status")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> updateJobStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body
+    ) {
+        com.jobnest.entity.Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng #" + id));
+        String status = body.get("status");
+        if (status == null || status.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái tin tuyển dụng không hợp lệ");
+        }
+        job.setStatus(status.trim().toUpperCase());
+        jobRepository.save(job);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "status", job.getStatus(),
+                "message", "Đã cập nhật trạng thái tin tuyển dụng thành " + job.getStatus()
+        ));
+    }
+
+    @DeleteMapping("/reports/{id}")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> deleteReport(@PathVariable Long id) {
+        if (!reportRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo #" + id);
+        }
+        reportRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa báo cáo vi phạm thành công"));
+    }
 }

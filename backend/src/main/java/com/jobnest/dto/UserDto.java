@@ -19,4 +19,6 @@ public class UserDto {
     private String avatarUrl;
     private String email;
     private String phone;
+    private Boolean enabled;
+    private java.time.LocalDateTime createdAt;
 }

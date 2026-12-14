@@ -318,6 +318,7 @@ public class JobService {
                 .isHot(job.getIsHot() != null && job.getIsHot())
                 .isUrgent(job.getIsUrgent() != null && job.getIsUrgent())
                 .isTop(job.getIsTop() != null && job.getIsTop())
+                .status(job.getStatus() != null && !job.getStatus().isBlank() ? job.getStatus() : "ACTIVE")
                 .saved(isSaved)
                 .description(job.getDescription())
                 .requirements(job.getRequirements())

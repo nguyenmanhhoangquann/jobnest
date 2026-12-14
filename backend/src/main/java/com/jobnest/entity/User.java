@@ -45,12 +45,17 @@ public class User {
     @Column(length = 50)
     private String phone;
 
+    private Boolean enabled;
+
     private LocalDateTime createdAt;
 
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
+        }
+        if (enabled == null) {
+            enabled = true;
         }
         if (displayName == null || displayName.isBlank()) {
             displayName = (role == Role.EMPLOYER && companyName != null && !companyName.isBlank()) 
