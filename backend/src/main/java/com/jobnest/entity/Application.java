@@ -44,6 +44,15 @@ public class Application {
     @Column(length = 255)
     private String cvFileName;
 
+    @Column(length = 150)
+    private String applicantName;
+
+    @Column(length = 150)
+    private String applicantEmail;
+
+    @Column(length = 30)
+    private String applicantPhone;
+
     @Column(columnDefinition = "TEXT")
     private String coverLetter;
 

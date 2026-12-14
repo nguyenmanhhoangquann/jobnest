@@ -10,6 +10,7 @@ import com.jobnest.entity.User;
 import com.jobnest.repository.ApplicationRepository;
 import com.jobnest.repository.JobRepository;
 import com.jobnest.repository.NotificationRepository;
+import com.jobnest.repository.UserRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +39,7 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final JobRepository jobRepository;
     private final NotificationRepository notificationRepository;
+    private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
 
     @Value("${app.upload-dir:./uploads}")
@@ -76,6 +78,28 @@ public class ApplicationService {
             }
         }
 
+        String cleanName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : candidate.getFullName();
+        String cleanEmail = (email != null && !email.isBlank()) ? email.trim() : candidate.getEmail();
+        String cleanPhone = (phone != null && !phone.isBlank()) ? phone.trim() : candidate.getPhone();
+
+        // Cập nhật hồ sơ ứng viên nếu trước đó chưa có SĐT/email/tên
+        boolean candidateUpdated = false;
+        if ((candidate.getPhone() == null || candidate.getPhone().isBlank()) && cleanPhone != null && !cleanPhone.isBlank()) {
+            candidate.setPhone(cleanPhone);
+            candidateUpdated = true;
+        }
+        if ((candidate.getEmail() == null || candidate.getEmail().isBlank()) && cleanEmail != null && !cleanEmail.isBlank()) {
+            candidate.setEmail(cleanEmail);
+            candidateUpdated = true;
+        }
+        if ((candidate.getFullName() == null || candidate.getFullName().isBlank()) && cleanName != null && !cleanName.isBlank()) {
+            candidate.setFullName(cleanName);
+            candidateUpdated = true;
+        }
+        if (candidateUpdated) {
+            userRepository.save(candidate);
+        }
+
         Application application = Application.builder()
                 .job(job)
                 .candidate(candidate)
@@ -84,6 +108,9 @@ public class ApplicationService {
                 .cvData(cvData)
                 .cvContentType(cvContentType)
                 .cvFileName(cvFileName)
+                .applicantName(cleanName)
+                .applicantEmail(cleanEmail)
+                .applicantPhone(cleanPhone)
                 .coverLetter(coverLetter)
                 .build();
 
@@ -252,9 +279,9 @@ public class ApplicationService {
                 .companyName(app.getJob() != null && app.getJob().getCompany() != null ? app.getJob().getCompany().getName() : "")
                 .candidate(ApplicationResponse.CandidateDto.builder()
                         .id(app.getCandidate().getId())
-                        .fullName(app.getCandidate().getFullName())
-                        .email(app.getCandidate().getEmail())
-                        .phone(app.getCandidate().getPhone())
+                        .fullName(app.getApplicantName() != null && !app.getApplicantName().isBlank() ? app.getApplicantName() : app.getCandidate().getFullName())
+                        .email(app.getApplicantEmail() != null && !app.getApplicantEmail().isBlank() ? app.getApplicantEmail() : app.getCandidate().getEmail())
+                        .phone(app.getApplicantPhone() != null && !app.getApplicantPhone().isBlank() ? app.getApplicantPhone() : app.getCandidate().getPhone())
                         .avatarUrl(app.getCandidate().getAvatarUrl())
                         .build())
                 .appliedAt(app.getAppliedAt())
