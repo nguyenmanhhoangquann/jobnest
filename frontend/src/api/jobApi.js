@@ -230,7 +230,7 @@ export const jobApi = {
     if (!USE_MOCK) {
       try {
         const res = await axiosClient.get('/jobs', { params });
-        if (res && ((Array.isArray(res.content) && res.content.length > 0) || (Array.isArray(res) && res.length > 0))) {
+        if (res && (Array.isArray(res.content) || Array.isArray(res))) {
           return Array.isArray(res)
             ? {
                 content: res,
