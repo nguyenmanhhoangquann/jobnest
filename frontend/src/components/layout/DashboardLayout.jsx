@@ -166,13 +166,13 @@ export default function DashboardLayout() {
             )}
 
             {/* User Profile Dropdown */}
-            <div style={{ position: 'relative' }}>
+            <div className="jn-admin-user-profile">
               <button
                 type="button"
-                className="jn-admin-user-btn"
+                className="jn-admin-user-trigger"
                 onClick={() => setUserDropdownOpen((v) => !v)}
               >
-                <div className="jn-admin-avatar">{initials}</div>
+                <div className="jn-admin-user-avatar">{initials}</div>
                 <div className="jn-admin-user-info d-none d-sm-flex">
                   <span className="jn-admin-user-name text-truncate" style={{ maxWidth: '150px' }}>
                     {displayName}
