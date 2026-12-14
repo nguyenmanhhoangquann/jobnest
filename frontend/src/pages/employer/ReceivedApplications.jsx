@@ -26,7 +26,6 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
 import { sanitizeApplication } from '../../utils/textUtils.js';
-import { mockApplications } from '../../mock/applications.js';
 import '../../styles/figma-applications.css';
 
 export default function ReceivedApplications() {
@@ -196,8 +195,7 @@ export default function ReceivedApplications() {
       .getReceivedApplications()
       .then((data) => {
         const rawList = Array.isArray(data) ? data : data?.content || [];
-        const list = rawList.length > 0 ? rawList : mockApplications;
-        const sanitized = list.map(sanitizeApplication);
+        const sanitized = rawList.map(sanitizeApplication);
         setApplications(sanitized);
 
         const initialNotes = {};
@@ -215,8 +213,7 @@ export default function ReceivedApplications() {
         setLoading(false);
       })
       .catch(() => {
-        const sanitized = mockApplications.map(sanitizeApplication);
-        setApplications(sanitized);
+        setApplications([]);
         setLoading(false);
       });
   }, []);

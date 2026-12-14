@@ -65,22 +65,10 @@ export const adminApi = {
     return await axiosClient.get('/admin/application-trends');
   },
 
-  // Lấy danh sách thành viên
+  // Lấy danh sách thành viên thật từ Backend (không dùng danh sách giả)
   getUsers: async () => {
-    try {
-      const res = await axiosClient.get('/admin/users');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {}
-
-    return [
-      { id: 1, username: 'admin', fullName: 'Ban Quản Trị JobNest', email: 'admin@jobnest.vn', role: 'ADMIN', enabled: true },
-      { id: 2, username: 'tuyendung', fullName: 'Ban Tuyển Dụng FPT', companyName: 'TẬP ĐOÀN CÔNG NGHỆ FPT', email: 'tuyendung@fpt.com.vn', role: 'EMPLOYER', enabled: true },
-      { id: 3, username: 'ungvien', fullName: 'Nguyễn Văn Hùng', email: 'hung.nguyen@gmail.com', role: 'CANDIDATE', enabled: true },
-      { id: 4, username: 'minhanh', fullName: 'Nguyễn Minh Anh', email: 'minhanh.nguyen@email.com', role: 'CANDIDATE', enabled: true },
-      { id: 5, username: 'giahuy', fullName: 'Trần Gia Huy', email: 'giahuy.tran@email.com', role: 'CANDIDATE', enabled: true },
-      { id: 6, username: 'thuha', fullName: 'Lê Thu Hà', email: 'thuha.le@email.com', role: 'EMPLOYER', enabled: false },
-      { id: 7, username: 'quocbao', fullName: 'Phạm Quốc Bảo', email: 'quocbao.pham@email.com', role: 'CANDIDATE', enabled: true },
-    ];
+    const res = await axiosClient.get('/admin/users');
+    return Array.isArray(res) ? res : [];
   },
 
   deleteUser: async (id) => {

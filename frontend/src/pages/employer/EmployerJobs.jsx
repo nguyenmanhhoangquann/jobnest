@@ -12,27 +12,35 @@ import {
   FaMoneyBillWave,
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
+import applicationApi from '../../api/applicationApi.js';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 
 export default function EmployerJobs() {
   const [jobs, setJobs] = useState([]);
+  const [appCountByJobId, setAppCountByJobId] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
 
   useEffect(() => {
     setLoading(true);
-    jobApi
-      .getMyJobs()
-      .then((data) => {
-        const list = Array.isArray(data) ? data : data?.content || [];
-        setJobs(list);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
+    Promise.all([
+      jobApi.getMyJobs().catch(() => []),
+      applicationApi.getReceivedApplications({ size: 200 }).catch(() => []),
+    ]).then(([jobsData, appsData]) => {
+      const list = Array.isArray(jobsData) ? jobsData : jobsData?.content || [];
+      setJobs(list);
+
+      const apps = Array.isArray(appsData) ? appsData : appsData?.content || [];
+      const counts = {};
+      apps.forEach((a) => {
+        const key = String(a.jobId || '');
+        if (key) counts[key] = (counts[key] || 0) + 1;
       });
+      setAppCountByJobId(counts);
+      setLoading(false);
+    });
   }, []);
 
   const handleRemoveJob = async (jobId, jobTitle) => {
@@ -138,7 +146,7 @@ export default function EmployerJobs() {
                 <tr>
                   <th scope="col" className="ps-4 py-3">Bài đăng tuyển dụng</th>
                   <th scope="col" className="py-3">Mức lương & Khu vực</th>
-                  <th scope="col" className="py-3 text-center">Lượt xem & Ứng tuyển</th>
+                  <th scope="col" className="py-3 text-center">Hồ sơ ứng tuyển</th>
                   <th scope="col" className="py-3">Hạn nộp hồ sơ</th>
                   <th scope="col" className="py-3">Trạng thái</th>
                   <th scope="col" className="text-end pe-4 py-3">Thao tác</th>
@@ -186,18 +194,13 @@ export default function EmployerJobs() {
                     </td>
 
                     <td className="text-center">
-                      <div className="d-flex flex-column align-items-center gap-1" style={{ fontSize: '11.5px' }}>
-                        <span className="badge bg-light text-dark border d-inline-flex align-items-center gap-1 px-2 py-1">
-                          <FaEye size={10} className="text-muted" />
-                          <strong>{(job.id * 142 + 380).toLocaleString()}</strong> lượt xem
-                        </span>
-                        <Link
-                          to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
-                          className="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-2 py-1"
-                        >
-                          <strong>{(job.id % 7) + 3}</strong> hồ sơ ứng tuyển
-                        </Link>
-                      </div>
+                      <Link
+                        to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
+                        className="badge bg-light text-dark border text-decoration-none px-2.5 py-1.5"
+                        style={{ fontSize: '12px' }}
+                      >
+                        <strong>{appCountByJobId[String(job.id)] || 0}</strong> hồ sơ ứng tuyển
+                      </Link>
                     </td>
 
                     <td className="text-muted small">

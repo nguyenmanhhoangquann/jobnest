@@ -134,21 +134,20 @@ export const applicationApi = {
     };
   },
 
-  // Nhà tuyển dụng xem danh sách CV đã nhận (Mục 14.2 - Tích hợp backend thực tế)
+  // Nhà tuyển dụng xem danh sách CV đã nhận (100% dữ liệu thật khi USE_MOCK=false)
   getReceivedApplications: async (params = {}) => {
-    try {
+    if (!USE_MOCK) {
       const res = await axiosClient.get('/applications/received', { params });
-      if (res && Array.isArray(res.content) && res.content.length > 0) {
+      if (res && Array.isArray(res.content)) {
         return { ...res, content: res.content.map(sanitizeApplication) };
       }
-      if (Array.isArray(res) && res.length > 0) {
+      if (Array.isArray(res)) {
         return res.map(sanitizeApplication);
       }
-    } catch (err) {
-      console.warn('Backend /applications/received call notice:', err?.message);
+      return [];
     }
 
-    // Fallback thông minh: Dữ liệu hồ sơ đã nộp thực tế trong phiên + Dữ liệu mẫu hoàn chỉnh
+    // Chỉ dùng mock khi USE_MOCK=true
     let filtered = [...loadCustomApplications(), ...mockApplications];
 
     if (params.jobId && params.jobId !== 'all') {
