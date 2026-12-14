@@ -272,11 +272,9 @@ export default function CompanyProfile() {
   }
 
   return (
-    <div className="company-profile-page container-fluid p-0" style={{ maxWidth: '1000px' }}>
+    <div className="company-profile-page d-flex flex-column gap-4">
       <style>{`
         .company-profile-page { --cp-ink: #0f172a; --cp-primary: #ea580c; --cp-primary-hover: #c2410c; color: #334155; font-family: var(--font-main) !important; }
-        .company-profile-page .company-profile__title { color: var(--cp-ink); font-size: clamp(1.3rem, 2.1vw, 1.65rem); letter-spacing: -.025em; }
-        .company-profile-page .company-profile__title-mark { color: var(--cp-primary); }
         .company-profile-page .company-profile__section-title { color: var(--cp-ink); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
         .company-profile-page .card { border: 1px solid #e2e8f0 !important; border-radius: 12px !important; box-shadow: 0 2px 8px rgba(15, 23, 42, .04) !important; background: #fff !important; }
         .company-profile-page .card-header { padding: 15px 20px !important; background: #ffffff !important; border-bottom: 1px solid #f1f5f9 !important; }
@@ -296,19 +294,17 @@ export default function CompanyProfile() {
         .company-profile-page .company-profile__muted { color: #64748b !important; }
         @media (max-width: 576px) { .company-profile-page .card-body { padding: 1rem !important; } .company-profile-page .company-profile__tech-toolbar { flex-wrap: wrap; } }
       `}</style>
-      <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
-        <div>
-          <h4 className="company-profile__title fw-bold mb-1 d-flex align-items-center gap-2">
-            <FaBuilding className="company-profile__title-mark" /> Quản trị Hồ sơ Thương hiệu Doanh nghiệp
-          </h4>
-          <p className="text-muted small mb-0">
+      <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div className="jn-admin-page-header">
+          <h1 className="jn-admin-page-title">Hồ sơ Thương hiệu Doanh nghiệp</h1>
+          <p className="jn-admin-page-desc">
             Thông tin này hiển thị công khai trên trang chi tiết công ty <code>/companies</code> và các thẻ việc làm.
           </p>
         </div>
         <Link
           to={`/companies?id=${companyId}`}
           target="_blank"
-          className="company-profile__preview btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+          className="company-profile__preview btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2"
         >
           <span>Xem trang công ty #{companyId}</span>
           <FaExternalLinkAlt size={12} />

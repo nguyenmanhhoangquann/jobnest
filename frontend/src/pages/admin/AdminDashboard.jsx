@@ -438,7 +438,7 @@ export default function AdminDashboard() {
             <span>Hệ thống trực tuyến</span>
           </div>
           <p className="jn-admin-system-desc">
-            Đồng bộ dữ liệu thời gian thực từ Database Render Backend.
+            Đồng bộ dữ liệu vận hành &amp; kiểm duyệt thời gian thực.
           </p>
         </div>
       </aside>

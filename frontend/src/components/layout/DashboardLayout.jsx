@@ -1,245 +1,222 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  FaPlusCircle,
-  FaFileAlt,
-  FaBriefcase,
-  FaSignOutAlt,
-  FaHome,
-  FaBuilding,
-  FaChartPie,
-  FaChevronLeft,
-  FaChevronRight,
-} from 'react-icons/fa';
+  LuLayoutDashboard,
+  LuCirclePlus,
+  LuFileText,
+  LuBriefcase,
+  LuBuilding2,
+  LuExternalLink,
+  LuLogOut,
+  LuMenu,
+  LuX,
+  LuChevronDown,
+} from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
+import '../../styles/admin-control-room.css';
 import '../../styles/employer-workspace.css';
+
+const PAGE_TITLES = {
+  '/employer/dashboard': 'Tổng quan',
+  '/employer/post-job': 'Đăng tin tuyển dụng',
+  '/employer/applications': 'Hồ sơ ứng tuyển',
+  '/employer/jobs': 'Tin tuyển dụng đã đăng',
+  '/employer/company-profile': 'Hồ sơ doanh nghiệp',
+};
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isApplicationsRoute = location.pathname.startsWith('/employer/applications');
-
-  // Trạng thái thu gọn nav: mặc định thu gọn khi ở trang applications, có thể kéo ra / đóng vào
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      const saved = localStorage.getItem('jn_nav_collapsed');
-      if (saved !== null) return saved === 'true';
-      return isApplicationsRoute;
-    } catch {
-      return isApplicationsRoute;
-    }
-  });
-
-  const toggleSidebar = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    setCollapsed((prev) => !prev);
-  };
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
   const handleLogout = () => {
+    setUserDropdownOpen(false);
     logout();
     navigate('/login');
   };
 
+  const currentTitle = location.pathname.startsWith('/employer/edit-job')
+    ? 'Chỉnh sửa tin tuyển dụng'
+    : (PAGE_TITLES[location.pathname] || 'Cổng Nhà tuyển dụng');
+
+  const displayName = user?.companyName || user?.fullName || 'Doanh nghiệp tuyển dụng';
+  const initials = (displayName || 'NT')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+
+  const navItems = [
+    { to: '/employer/dashboard', label: 'Tổng quan', icon: LuLayoutDashboard },
+    { to: '/employer/post-job', label: 'Đăng tin tuyển dụng', icon: LuCirclePlus },
+    { to: '/employer/applications', label: 'Hồ sơ ứng tuyển', icon: LuFileText },
+    { to: '/employer/jobs', label: 'Tin đã đăng', icon: LuBriefcase },
+    { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },
+  ];
+
   return (
-    <div className="dashboard-container d-flex" style={{ minHeight: '100vh', background: '#f8fafc' }}>
-      {/* Sidebar trái: có thể kéo ra / thu gọn */}
-      <aside
-        className={`dashboard-sidebar d-flex flex-column justify-content-between p-3 border-end bg-white ${
-          collapsed ? 'sidebar-collapsed' : ''
-        }`}
-        style={{
-          width: collapsed ? '72px' : '260px',
-          height: '100vh',
-          position: 'sticky',
-          top: 0,
-          flexShrink: 0,
-          overflowY: 'auto',
-          zIndex: 1020,
-          transition: 'width 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      >
-        <div>
-          {/* Header Sidebar: Logo JobNest chuẩn + Nút Thu gọn / Kéo ra */}
-          <div className="mb-4 pb-3 border-bottom d-flex align-items-center justify-content-between">
-            {!collapsed ? (
-              <div className="d-flex align-items-center gap-2">
-                <Link to="/" className="text-decoration-none d-flex align-items-center">
-                  <img
-                    src="/images/jobnest-logo.png"
-                    alt="JobNest"
-                    style={{ height: '34px', maxWidth: '145px', objectFit: 'contain' }}
-                  />
-                </Link>
-                <span
-                  style={{
-                    background: '#fff7ed',
-                    color: '#c2410c',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: '9999px',
-                    border: '1px solid #ffedd5',
-                  }}
-                >
-                  NTD
-                </span>
-              </div>
-            ) : (
-              <Link to="/" className="text-decoration-none mx-auto mb-1" title="JobNest">
-                <img
-                  src="/images/jobnest-icon.png"
-                  alt="JobNest"
-                  style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '8px' }}
-                />
-              </Link>
-            )}
+    <div className="jn-admin-root dashboard-container">
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="jn-admin-backdrop"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-            <div
-              role="button"
-              tabIndex={0}
-              className="btn btn-sm btn-light border p-1 text-secondary d-flex align-items-center justify-content-center"
-              style={{ borderRadius: '6px', width: '28px', height: '28px', cursor: 'pointer' }}
-              onClick={toggleSidebar}
-              title={collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
-            >
-              {collapsed ? <FaChevronRight size={11} /> : <FaChevronLeft size={11} />}
-            </div>
-          </div>
-
-          {/* Menu Điều hướng */}
-          <nav className="dashboard-nav d-flex flex-column gap-1">
-            <NavLink
-              to="/employer/dashboard"
-              className={({ isActive }) =>
-                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
-                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
-                } ${collapsed ? 'justify-content-center px-2' : ''}`
-              }
-              title={collapsed ? 'Tổng quan' : undefined}
-            >
-              <FaChartPie size={16} />
-              {!collapsed && <span>Tổng quan</span>}
-            </NavLink>
-
-            <NavLink
-              to="/employer/post-job"
-              className={({ isActive }) =>
-                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
-                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
-                } ${collapsed ? 'justify-content-center px-2' : ''}`
-              }
-              title={collapsed ? 'Đăng tin tuyển dụng' : undefined}
-            >
-              <FaPlusCircle size={16} />
-              {!collapsed && <span>Đăng tin tuyển dụng</span>}
-            </NavLink>
-
-            <NavLink
-              to="/employer/applications"
-              className={({ isActive }) =>
-                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
-                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
-                } ${collapsed ? 'justify-content-center px-2' : ''}`
-              }
-              title={collapsed ? 'Hồ sơ ứng tuyển' : undefined}
-            >
-              <FaFileAlt size={16} />
-              {!collapsed && <span>Hồ sơ ứng tuyển</span>}
-            </NavLink>
-
-            <NavLink
-              to="/employer/jobs"
-              className={({ isActive }) =>
-                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
-                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
-                } ${collapsed ? 'justify-content-center px-2' : ''}`
-              }
-              title={collapsed ? 'Tin tuyển dụng đã đăng' : undefined}
-            >
-              <FaBriefcase size={16} />
-              {!collapsed && <span>Tin đã đăng</span>}
-            </NavLink>
-
-            <NavLink
-              to="/employer/company-profile"
-              className={({ isActive }) =>
-                `dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none ${
-                  isActive ? 'dashboard-nav__link--active' : 'text-secondary'
-                } ${collapsed ? 'justify-content-center px-2' : ''}`
-              }
-              title={collapsed ? 'Hồ sơ công ty' : undefined}
-            >
-              <FaBuilding size={16} />
-              {!collapsed && <span>Hồ sơ công ty</span>}
-            </NavLink>
-
-            <div className="pt-2 mt-2 border-top">
-              <NavLink
-                to="/"
-                className={`dashboard-nav__link d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none text-secondary ${
-                  collapsed ? 'justify-content-center px-2' : ''
-                }`}
-                title={collapsed ? 'Xem sàn việc làm' : undefined}
-              >
-                <FaHome size={16} />
-                {!collapsed && <span>Xem sàn việc làm</span>}
-              </NavLink>
-            </div>
-          </nav>
+      {/* Unified Sidebar — Identical to Admin Control Room */}
+      <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
+        <div className="jn-admin-brand">
+          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
+            <img
+              src="/images/jobnest-logo.png"
+              alt="JobNest - Nền tảng tuyển dụng thông minh"
+              className="jn-admin-home-logo"
+            />
+            <span className="jn-admin-brand-tag">NTD</span>
+          </Link>
+          <button
+            type="button"
+            className="jn-admin-close-btn d-lg-none"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Đóng menu"
+          >
+            <LuX />
+          </button>
         </div>
 
-        {/* Chân sidebar */}
-        <div className="pt-3 border-top">
-          {!collapsed ? (
-            <>
-              <div className="mb-3 px-1 text-truncate">
-                <div className="fw-bold text-dark text-truncate" style={{ fontSize: '13.5px' }}>
-                  {user?.companyName || user?.fullName || 'Doanh nghiệp tuyển dụng'}
-                </div>
-                <div className="text-muted text-truncate" style={{ fontSize: '12px' }}>
-                  {user?.username ? `@${user.username}` : 'Cổng NTD JobNest'}
-                </div>
-              </div>
+        <div className="jn-admin-nav-title">Không gian làm việc</div>
 
-              <div className="d-flex gap-2">
-                <Link to="/" className="btn btn-sm btn-outline-secondary flex-fill text-nowrap">
-                  <FaHome className="me-1" /> Trang chủ
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  onClick={handleLogout}
-                  title="Đăng xuất"
-                >
-                  <FaSignOutAlt />
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="d-flex flex-column align-items-center gap-2">
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger p-1.5"
-                style={{ borderRadius: '6px' }}
-                onClick={handleLogout}
-                title="Đăng xuất"
+        <nav className="jn-admin-nav">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className={({ isActive }) =>
+                  `jn-admin-nav-btn text-decoration-none ${isActive ? 'active' : ''}`
+                }
               >
-                <FaSignOutAlt size={13} />
-              </button>
-            </div>
-          )}
+                <Icon className="jn-admin-nav-icon" />
+                <span className="jn-admin-nav-label">{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        {/* Sidebar Footer System Card — Identical to Admin */}
+        <div className="jn-admin-system-card">
+          <div className="jn-admin-system-status">
+            <span className="jn-admin-pulse-dot" />
+            <span>Cổng Nhà tuyển dụng</span>
+          </div>
+          <p className="jn-admin-system-desc">
+            Đồng bộ dữ liệu tuyển dụng &amp; hồ sơ ứng viên thời gian thực.
+          </p>
         </div>
       </aside>
 
-      {/* Vùng nội dung chính */}
-      <main
-        className="dashboard-main flex-grow-1 p-3 p-md-4"
-        style={{ minWidth: 0, minHeight: '100vh', background: '#f8fafc' }}
-      >
-        <Outlet />
-      </main>
+      {/* Main Content Shell — Identical to Admin Control Room */}
+      <div className="jn-admin-main">
+        {/* Sticky Top Header */}
+        <header className="jn-admin-header">
+          <div className="jn-admin-header-left">
+            <button
+              type="button"
+              className="jn-admin-menu-toggle"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Mở menu"
+            >
+              <LuMenu />
+            </button>
+            <div className="jn-admin-breadcrumb">
+              <span>JobNest</span>
+              <span>/</span>
+              <span className="jn-admin-breadcrumb-active">{currentTitle}</span>
+            </div>
+          </div>
+
+          <div className="jn-admin-header-right">
+            <Link
+              to="/"
+              className="jn-btn jn-btn-outline d-none d-md-inline-flex text-decoration-none"
+              style={{ fontSize: '13px', padding: '7px 12px' }}
+            >
+              <LuExternalLink size={14} />
+              <span>Xem sàn việc làm</span>
+            </Link>
+
+            {location.pathname !== '/employer/post-job' && (
+              <Link
+                to="/employer/post-job"
+                className="jn-btn jn-btn-primary d-none d-sm-inline-flex text-decoration-none"
+                style={{ fontSize: '13px', padding: '7px 14px' }}
+              >
+                <LuCirclePlus size={14} />
+                <span>Đăng tin mới</span>
+              </Link>
+            )}
+
+            {/* User Profile Dropdown */}
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="jn-admin-user-btn"
+                onClick={() => setUserDropdownOpen((v) => !v)}
+              >
+                <div className="jn-admin-avatar">{initials}</div>
+                <div className="jn-admin-user-info d-none d-sm-flex">
+                  <span className="jn-admin-user-name text-truncate" style={{ maxWidth: '150px' }}>
+                    {displayName}
+                  </span>
+                  <span className="jn-admin-user-role">Nhà tuyển dụng</span>
+                </div>
+                <LuChevronDown size={14} className="text-muted d-none d-sm-block" />
+              </button>
+
+              {userDropdownOpen && (
+                <div className="jn-admin-dropdown">
+                  <Link
+                    to="/"
+                    className="jn-admin-dropdown-item text-decoration-none"
+                    onClick={() => setUserDropdownOpen(false)}
+                  >
+                    <LuExternalLink size={15} />
+                    <span>Về trang chủ JobNest</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="jn-admin-dropdown-item danger"
+                    onClick={handleLogout}
+                  >
+                    <LuLogOut size={15} />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Unified Content Container */}
+        <main className="jn-admin-content-container dashboard-main">
+          <Outlet />
+
+          <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
+            <span>JobNest Employer Workspace · Cổng quản trị tuyển dụng</span>
+            <span>Đồng bộ dữ liệu thời gian thực</span>
+          </footer>
+        </main>
+      </div>
+
       <BackToTopButton />
     </div>
   );

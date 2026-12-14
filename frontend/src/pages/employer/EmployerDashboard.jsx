@@ -104,56 +104,58 @@ export default function EmployerDashboard() {
   );
 
   return (
-    <div className="figma-dashboard-page">
-      {/* 1. Header Trang Tổng quan */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
-        <div>
-          <h1 className="h3 fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.025em', fontSize: '26px' }}>
-            Tổng quan
-          </h1>
-          <p className="text-muted mb-0" style={{ fontSize: '13.5px' }}>
-            {todayLabel} · Theo dõi hoạt động tuyển dụng của công ty.
+    <div className="d-flex flex-column gap-4">
+      {/* 1. Unified Page Header (matching Admin Control Room) */}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div className="jn-admin-page-header">
+          <h1 className="jn-admin-page-title">Tổng quan</h1>
+          <p className="jn-admin-page-desc">
+            {todayLabel} · Theo dõi sức khỏe tuyển dụng và hồ sơ ứng viên mới nhất.
           </p>
         </div>
 
-        <Link to="/employer/post-job" className="btn btn-brand d-inline-flex align-items-center gap-2 px-3 py-2">
+        <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
           <FaPlus size={12} />
           <span>Đăng tin tuyển dụng</span>
         </Link>
       </div>
 
-      {/* 2. Khung 4 chỉ số KPI */}
-      <div className="figma-metrics-strip">
-        <Link to="/employer/jobs" className="figma-metric-cell">
-          <p className="figma-metric-label">Tin đang tuyển</p>
-          <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{loadingJobs ? '—' : jobs.length}</strong>
-            <span className="figma-metric-sub">Đang hoạt động</span>
+      {/* 2. Unified 4-Card KPI Grid (matching Admin .jn-kpi-grid) */}
+      <div className="jn-kpi-grid">
+        <Link to="/employer/jobs" className="jn-kpi-card text-decoration-none">
+          <div className="jn-kpi-top">
+            <span className="jn-kpi-label">Tin đang tuyển</span>
+            <span className="jn-kpi-delta">Đang mở</span>
           </div>
+          <div className="jn-kpi-value">{loadingJobs ? '—' : jobs.length}</div>
+          <div className="jn-kpi-sub">Vị trí đang hiển thị trên sàn</div>
         </Link>
 
-        <Link to="/employer/applications" className="figma-metric-cell">
-          <p className="figma-metric-label">Hồ sơ đã nhận</p>
-          <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{loadingApps ? '—' : totalApps}</strong>
-            <span className="figma-metric-sub">{loadingApps ? 'Đang tải...' : `${pendingAppsCount} chờ xử lý`}</span>
+        <Link to="/employer/applications" className="jn-kpi-card text-decoration-none">
+          <div className="jn-kpi-top">
+            <span className="jn-kpi-label">Hồ sơ đã nhận</span>
+            <span className="jn-kpi-delta">{loadingApps ? '...' : `${pendingAppsCount} mới`}</span>
           </div>
+          <div className="jn-kpi-value">{loadingApps ? '—' : totalApps}</div>
+          <div className="jn-kpi-sub">{pendingAppsCount} hồ sơ đang chờ xử lý</div>
         </Link>
 
-        <Link to="/employer/applications?status=ACCEPTED" className="figma-metric-cell">
-          <p className="figma-metric-label">Phù hợp / Phỏng vấn</p>
-          <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{loadingApps ? '—' : interviewCount}</strong>
-            <span className="figma-metric-sub">Đã duyệt mời PV</span>
+        <Link to="/employer/applications?status=ACCEPTED" className="jn-kpi-card text-decoration-none">
+          <div className="jn-kpi-top">
+            <span className="jn-kpi-label">Phù hợp / Phỏng vấn</span>
+            <span className="jn-kpi-delta">{pct(interviewCount)}%</span>
           </div>
+          <div className="jn-kpi-value">{loadingApps ? '—' : interviewCount}</div>
+          <div className="jn-kpi-sub">Ứng viên đã duyệt mời phỏng vấn</div>
         </Link>
 
-        <Link to="/employer/applications" className="figma-metric-cell">
-          <p className="figma-metric-label">Tỷ lệ phản hồi</p>
-          <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</strong>
-            <span className="figma-metric-sub">{reviewedTotal}/{totalApps} hồ sơ đã xử lý</span>
+        <Link to="/employer/applications" className="jn-kpi-card text-decoration-none">
+          <div className="jn-kpi-top">
+            <span className="jn-kpi-label">Tỷ lệ phản hồi</span>
+            <span className="jn-kpi-delta">{reviewedTotal}/{totalApps}</span>
           </div>
+          <div className="jn-kpi-value">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
+          <div className="jn-kpi-sub">Hồ sơ đã được nhà tuyển dụng xử lý</div>
         </Link>
       </div>
 

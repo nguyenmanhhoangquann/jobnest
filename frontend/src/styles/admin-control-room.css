@@ -575,11 +575,17 @@
   padding: 20px;
   background-color: #ffffff;
   border: 1px solid var(--jn-border);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jn-kpi-card:hover {
+  border-color: var(--jn-primary-border);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08);
 }
 
 .jn-kpi-top {

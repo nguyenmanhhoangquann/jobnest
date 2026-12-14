@@ -307,38 +307,20 @@ export default function ReceivedApplications() {
   };
 
   return (
-    <div className="figma-app-workspace">
-      {/* 1. Header Trang chuẩn Figma với nút Thoát và Đăng tin */}
-      <div className="mb-4">
-        <div className="small text-muted mb-2 d-flex align-items-center gap-2" style={{ fontSize: '13px' }}>
-          <span>Tuyển dụng</span>
-          <span>›</span>
-          <span className="text-secondary fw-medium">Ứng viên</span>
+    <div className="figma-app-workspace d-flex flex-column gap-4">
+      {/* 1. Unified Page Header */}
+      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div className="jn-admin-page-header">
+          <h1 className="jn-admin-page-title">Quản lý ứng viên</h1>
+          <p className="jn-admin-page-desc">
+            Theo dõi, chấm điểm AI và phản hồi hồ sơ ứng tuyển tập trung tại một nơi.
+          </p>
         </div>
-        <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-          <div>
-            <h1 className="h3 fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.02em' }}>
-              Quản lý ứng viên
-            </h1>
-            <p className="text-muted mb-0" style={{ fontSize: '14px' }}>
-              Theo dõi, đánh giá và phản hồi ứng viên ở một nơi.
-            </p>
-          </div>
-          <div className="d-flex align-items-center gap-2">
-            <Link
-              to="/employer/dashboard"
-              className="figma-btn-white"
-              title="Quay về trang tổng quan"
-            >
-              Thoát ra
-            </Link>
-            <Link
-              to="/employer/post-job"
-              className="figma-btn-primary"
-            >
-              <FaPlus size={12} /> Đăng tin mới
-            </Link>
-          </div>
+        <div className="d-flex align-items-center gap-2">
+          <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
+            <FaPlus size={12} />
+            <span>Đăng tin mới</span>
+          </Link>
         </div>
       </div>
 

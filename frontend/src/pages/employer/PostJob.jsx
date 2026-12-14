@@ -145,35 +145,35 @@ export default function PostJob() {
   };
 
   return (
-    <div className="post-job-page">
-      <div className="mb-3">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="btn btn-link p-0 text-muted text-decoration-none small d-inline-flex align-items-center"
-        >
-          <FaArrowLeft className="me-1" /> Quay lại trang trước
-        </button>
-      </div>
-
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-          <h1 className="h4 fw-bold mb-1">
+    <div className="post-job-page d-flex flex-column gap-4">
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div className="jn-admin-page-header">
+          <h1 className="jn-admin-page-title">
             {isEdit ? 'Chỉnh sửa tin tuyển dụng' : 'Đăng tin tuyển dụng mới'}
           </h1>
-          <p className="text-muted small mb-0">
+          <p className="jn-admin-page-desc">
             {isEdit ? 'Cập nhật thông tin bài đăng tuyển dụng trên hệ thống' : 'Tiếp cận hàng nghìn ứng viên tiềm năng trên hệ thống JobNest'}
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-brand-soft d-inline-flex align-items-center gap-2"
-          onClick={handleGenerateAiJd}
-          disabled={generatingAi}
-        >
-          {generatingAi ? <Spinner size="sm" /> : <FaMagic />}
-          <span>Gợi ý JD nhanh bằng AI</span>
-        </button>
+        <div className="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="jn-btn jn-btn-outline"
+          >
+            <FaArrowLeft size={12} />
+            <span>Quay lại</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-brand-soft d-inline-flex align-items-center gap-2"
+            onClick={handleGenerateAiJd}
+            disabled={generatingAi}
+          >
+            {generatingAi ? <Spinner size="sm" /> : <FaMagic />}
+            <span>Gợi ý JD bằng AI</span>
+          </button>
+        </div>
       </div>
 
       {loadingJob ? (

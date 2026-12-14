@@ -59,36 +59,36 @@ export default function EmployerJobs() {
   }, [jobs, searchKeyword]);
 
   return (
-    <div className="employer-jobs-page">
-      {/* 1. Header Trang */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
-        <div>
-          <h1 className="h4 fw-bold mb-1 text-dark">Tin tuyển dụng của bạn</h1>
-          <p className="small text-muted mb-0">
+    <div className="employer-jobs-page d-flex flex-column gap-4">
+      {/* 1. Unified Page Header */}
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div className="jn-admin-page-header">
+          <h1 className="jn-admin-page-title">Tin tuyển dụng của bạn</h1>
+          <p className="jn-admin-page-desc">
             Quản lý, chỉnh sửa và theo dõi hiệu quả các bài đăng tuyển dụng đang hoạt động ({jobs.length} tin).
           </p>
         </div>
 
         <div className="d-flex gap-2">
-          <Link to="/employer/post-job" className="btn btn-brand btn-sm px-3 d-inline-flex align-items-center gap-1">
-            <FaPlus size={11} /> <span>Đăng tin mới</span>
+          <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
+            <FaPlus size={12} /> <span>Đăng tin mới</span>
           </Link>
         </div>
       </div>
 
-      {/* 2. Thanh tìm kiếm và tóm tắt số lượng */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+      {/* 2. Unified Toolbar Card */}
+      <div className="jn-card p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
         <div className="small text-muted">
-          Đang hiển thị <strong className="text-dark">{filteredJobs.length}</strong> / {jobs.length} tin tuyển dụng
+          Hiển thị <strong className="text-dark">{filteredJobs.length}</strong> trên {jobs.length} tin tuyển dụng
         </div>
 
-        <div className="input-group" style={{ maxWidth: '300px' }}>
-          <span className="input-group-text bg-white border-end-0 text-muted">
+        <div className="input-group" style={{ maxWidth: '320px' }}>
+          <span className="input-group-text">
             <FaSearch size={12} />
           </span>
           <input
             type="text"
-            className="form-control form-control-sm border-start-0 ps-0"
+            className="form-control form-control-sm"
             placeholder="Tìm theo tiêu đề, địa điểm..."
             value={searchKeyword}
             onChange={(e) => setSearchKeyword(e.target.value)}
