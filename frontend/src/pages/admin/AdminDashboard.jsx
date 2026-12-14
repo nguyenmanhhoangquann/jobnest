@@ -796,7 +796,7 @@ export default function AdminDashboard() {
                         <div className="it-hero-stat-label">Tổng hồ sơ ứng tuyển</div>
                       </div>
                       <div>
-                        <div className="it-hero-stat-num" style={{ color: '#fb923c' }}>{last7Total}</div>
+                        <div className="it-hero-stat-num" style={{ color: '#ea580c' }}>{last7Total}</div>
                         <div className="it-hero-stat-label">Nộp trong 7 ngày qua</div>
                       </div>
                       <div>
@@ -804,7 +804,7 @@ export default function AdminDashboard() {
                         <div className="it-hero-stat-label">{candidateCount} UV · {employerCount} NTD</div>
                       </div>
                       <div>
-                        <div className="it-hero-stat-num" style={{ color: totalModerationCount > 0 ? '#fb923c' : '#34d399' }}>
+                        <div className="it-hero-stat-num" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#059669' }}>
                           {totalModerationCount}
                         </div>
                         <div className="it-hero-stat-label">Mục cần kiểm duyệt</div>
@@ -821,8 +821,7 @@ export default function AdminDashboard() {
                       </button>
                       <button
                         type="button"
-                        className="jn-btn"
-                        style={{ background: '#27272a', color: '#ffffff', border: '1px solid #3f3f46' }}
+                        className="jn-btn jn-btn-outline"
                         onClick={() => {
                           setTab('companies');
                           setShowCreate(true);

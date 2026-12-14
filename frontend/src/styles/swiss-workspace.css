@@ -706,15 +706,16 @@ button.sg-rail-row:hover {
 }
 
 .it-hero-feature {
-  background: #121212;
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--sg-ink);
+  border: 1px solid var(--sg-border);
+  border-top: 3px solid var(--sg-accent);
   border-radius: 8px;
-  padding: 28px 30px;
+  padding: 26px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
-  border-top: 3px solid var(--sg-accent);
+  gap: 20px;
 }
 
 .it-hero-kicker {
@@ -725,21 +726,21 @@ button.sg-rail-row:hover {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #fb923c;
+  color: var(--sg-accent);
 }
 
 .it-hero-headline {
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(21px, 2.3vw, 26px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.025em;
-  color: #ffffff;
-  margin: 8px 0 10px 0;
+  color: var(--sg-ink);
+  margin: 8px 0 8px 0;
 }
 
 .it-hero-sub {
   font-size: 13.5px;
-  color: #a1a1aa;
+  color: var(--sg-muted);
   margin: 0;
   line-height: 1.55;
   max-width: 540px;
@@ -750,8 +751,8 @@ button.sg-rail-row:hover {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding: 16px 0;
-  border-top: 1px solid #27272a;
-  border-bottom: 1px solid #27272a;
+  border-top: 1px solid var(--sg-border);
+  border-bottom: 1px solid var(--sg-border);
 }
 
 @media (max-width: 640px) {
@@ -763,14 +764,14 @@ button.sg-rail-row:hover {
 .it-hero-stat-num {
   font-size: 26px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--sg-ink);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .it-hero-stat-label {
   font-size: 12px;
-  color: #d4d4d8;
+  color: var(--sg-muted);
   margin-top: 4px;
 }
 
