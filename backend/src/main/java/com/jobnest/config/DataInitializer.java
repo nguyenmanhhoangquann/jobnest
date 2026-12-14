@@ -188,6 +188,21 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
+        // 3b. Ensure featured partner companies (e.g. Toshiba) exist in DB even if not in jobs.json
+        String toshibaName = "CÔNG TY TNHH PHÁT TRIỂN PHẦN MỀM TOSHIBA (VIỆT NAM)";
+        if (companyRepository.findByName(toshibaName).isEmpty()) {
+            companyRepository.save(Company.builder()
+                    .name(toshibaName)
+                    .logoUrl("/images/companies/toshiba.png")
+                    .location("Hà Nội")
+                    .industry("IT - Phần mềm / Hệ thống nhúng")
+                    .size("500 - 1.000 nhân sự")
+                    .website("https://toshiba.com.vn")
+                    .description("Toshiba Software Development (Viet Nam) Co., Ltd (TSDV) là công ty công nghệ thuộc Tập đoàn Toshiba (Nhật Bản), tiên phong trong phát triển hệ thống nhúng và phần mềm công nghệ cao.")
+                    .build());
+            log.info("Seeded missing partner company: {}", toshibaName);
+        }
+
         // 4. Seed Applications
         if (applicationRepository.count() == 0) {
             ClassPathResource appResource = new ClassPathResource("data/applications.json");
