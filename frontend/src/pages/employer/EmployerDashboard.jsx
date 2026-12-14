@@ -1,106 +1,169 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaPlus,
   FaChevronRight,
-  FaClock,
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
 import applicationApi from '../../api/applicationApi.js';
-import { mockJobs } from '../../mock/jobs.js';
-import { mockApplications } from '../../mock/applications.js';
 import { sanitizeApplication } from '../../utils/textUtils.js';
 import '../../styles/figma-applications.css';
 
+const DASH_CACHE_KEY = 'jn_employer_dashboard_v1';
+
+function readDashboardCache() {
+  try {
+    const raw = localStorage.getItem(DASH_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.jobs) && Array.isArray(parsed.applications)) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function writeDashboardCache(partial) {
+  try {
+    const prev = readDashboardCache() || { jobs: [], applications: [] };
+    localStorage.setItem(DASH_CACHE_KEY, JSON.stringify({ ...prev, ...partial, updatedAt: Date.now() }));
+  } catch {}
+}
+
+function formatVietnameseToday() {
+  const now = new Date();
+  const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  return `${weekdays[now.getDay()]}, ngày ${now.getDate()} tháng ${now.getMonth() + 1}`;
+}
+
 export default function EmployerDashboard() {
-  // Khởi tạo ngay lập tức không bị delay/spinner
-  const [jobs, setJobs] = useState(() => mockJobs.slice(0, 5));
-  const [applications, setApplications] = useState(() => mockApplications.map(sanitizeApplication));
+  const initialCache = useMemo(() => readDashboardCache(), []);
+  const [jobs, setJobs] = useState(() => initialCache?.jobs || []);
+  const [applications, setApplications] = useState(() => initialCache?.applications || []);
+  const [loadingJobs, setLoadingJobs] = useState(!initialCache);
+  const [loadingApps, setLoadingApps] = useState(!initialCache);
 
-  // Tải dữ liệu ngầm (non-blocking)
+  // Tải song song độc lập từng nguồn (không block lẫn nhau) + cập nhật cache ngay
   useEffect(() => {
-    Promise.all([
-      jobApi.getMyJobs(),
-      applicationApi.getReceivedApplications({ size: 10 }),
-    ])
-      .then(([jobsRes, appsRes]) => {
-        const myJobs = Array.isArray(jobsRes) ? jobsRes : jobsRes?.content || [];
-        if (myJobs.length > 0) setJobs(myJobs);
+    let active = true;
 
-        const appsList = Array.isArray(appsRes) ? appsRes : appsRes?.content || [];
-        if (appsList.length > 0) setApplications(appsList.map(sanitizeApplication));
+    jobApi
+      .getMyJobs()
+      .then((jobsRes) => {
+        if (!active) return;
+        const myJobs = Array.isArray(jobsRes) ? jobsRes : jobsRes?.content || [];
+        setJobs(myJobs);
+        writeDashboardCache({ jobs: myJobs });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingJobs(false);
+      });
+
+    applicationApi
+      .getReceivedApplications({ size: 50 })
+      .then((appsRes) => {
+        if (!active) return;
+        const appsList = Array.isArray(appsRes) ? appsRes : appsRes?.content || [];
+        const sanitized = appsList.map(sanitizeApplication);
+        setApplications(sanitized);
+        writeDashboardCache({ applications: sanitized });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingApps(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
+  const totalApps = applications.length;
   const pendingAppsCount = applications.filter((a) => !a.status || a.status === 'PENDING').length;
+  const viewedAppsCount = applications.filter((a) => a.status === 'VIEWED' || a.status === 'REVIEWED').length;
   const interviewCount = applications.filter((a) => a.status === 'ACCEPTED').length;
+  const rejectedCount = applications.filter((a) => a.status === 'REJECTED').length;
+  const reviewedTotal = totalApps - pendingAppsCount;
+
+  const pct = (n) => (totalApps > 0 ? Math.round((n / totalApps) * 100) : 0);
+  const todayLabel = useMemo(() => formatVietnameseToday(), []);
+
+  const appCountByJobId = useMemo(() => {
+    const map = new Map();
+    applications.forEach((a) => {
+      const key = String(a.jobId || '');
+      if (key) map.set(key, (map.get(key) || 0) + 1);
+    });
+    return map;
+  }, [applications]);
+
+  const acceptedApps = useMemo(
+    () => applications.filter((a) => a.status === 'ACCEPTED').slice(0, 3),
+    [applications]
+  );
 
   return (
     <div className="figma-dashboard-page">
-      {/* 1. Header Trang Tổng quan chuẩn Figma Make */}
+      {/* 1. Header Trang Tổng quan */}
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
         <div>
           <h1 className="h3 fw-bold mb-1 text-dark" style={{ letterSpacing: '-0.025em', fontSize: '26px' }}>
             Tổng quan
           </h1>
           <p className="text-muted mb-0" style={{ fontSize: '13.5px' }}>
-            Thứ Hai, 16 tháng 6 · Theo dõi hoạt động tuyển dụng của công ty.
+            {todayLabel} · Theo dõi hoạt động tuyển dụng của công ty.
           </p>
         </div>
 
-        <Link
-          to="/employer/post-job"
-          className="figma-btn-orange"
-        >
+        <Link to="/employer/post-job" className="btn btn-brand d-inline-flex align-items-center gap-2 px-3 py-2">
           <FaPlus size={12} />
           <span>Đăng tin tuyển dụng</span>
         </Link>
       </div>
 
-      {/* 2. Khung 4 chỉ số KPI dạng dải viền liền (Figma Strip) */}
+      {/* 2. Khung 4 chỉ số KPI */}
       <div className="figma-metrics-strip">
         <Link to="/employer/jobs" className="figma-metric-cell">
           <p className="figma-metric-label">Tin đang tuyển</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{jobs.length}</strong>
+            <strong className="figma-metric-val">{loadingJobs ? '—' : jobs.length}</strong>
             <span className="figma-metric-sub">Đang hoạt động</span>
           </div>
         </Link>
 
         <Link to="/employer/applications" className="figma-metric-cell">
-          <p className="figma-metric-label">Ứng viên mới</p>
+          <p className="figma-metric-label">Hồ sơ đã nhận</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{applications.length}</strong>
-            <span className="figma-metric-sub">{pendingAppsCount} chờ xử lý</span>
+            <strong className="figma-metric-val">{loadingApps ? '—' : totalApps}</strong>
+            <span className="figma-metric-sub">{loadingApps ? 'Đang tải...' : `${pendingAppsCount} chờ xử lý`}</span>
           </div>
         </Link>
 
         <Link to="/employer/applications?status=ACCEPTED" className="figma-metric-cell">
-          <p className="figma-metric-label">Phỏng vấn</p>
+          <p className="figma-metric-label">Phù hợp / Phỏng vấn</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{interviewCount}</strong>
-            <span className="figma-metric-sub">Đã duyệt phù hợp</span>
+            <strong className="figma-metric-val">{loadingApps ? '—' : interviewCount}</strong>
+            <span className="figma-metric-sub">Đã duyệt mời PV</span>
           </div>
         </Link>
 
-        <div className="figma-metric-cell">
-          <p className="figma-metric-label">Đã tuyển</p>
+        <Link to="/employer/applications" className="figma-metric-cell">
+          <p className="figma-metric-label">Tỷ lệ phản hồi</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">3</strong>
-            <span className="figma-metric-sub">Trong 30 ngày</span>
+            <strong className="figma-metric-val">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</strong>
+            <span className="figma-metric-sub">{reviewedTotal}/{totalApps} hồ sơ đã xử lý</span>
           </div>
-        </div>
+        </Link>
       </div>
 
-      {/* 3. Hàng 1: Quy trình tuyển dụng (Phễu 5 bước) + Cần xử lý */}
+      {/* 3. Hàng 1: Quy trình tuyển dụng + Cần xử lý */}
       <div className="figma-dashboard-grid">
-        {/* Khối Quy trình tuyển dụng (Phễu 5 cột) */}
         <div className="figma-card-box">
           <div className="figma-card-box-header">
             <div>
               <h2>Quy trình tuyển dụng</h2>
-              <p>Tất cả vị trí · 30 ngày gần nhất</p>
+              <p>Số liệu thực tế từ hệ thống</p>
             </div>
             <Link to="/employer/applications" className="figma-header-link">
               Xem hồ sơ
@@ -111,55 +174,55 @@ export default function EmployerDashboard() {
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
                 <span className="figma-funnel-label">Ứng tuyển</span>
-                <span className="figma-funnel-pct">100%</span>
+                <span className="figma-funnel-pct">{totalApps > 0 ? '100%' : '0%'}</span>
               </div>
-              <strong className="figma-funnel-num">124</strong>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : totalApps}</strong>
               <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: '100%' }} />
+                <div className="figma-progress-bar" style={{ width: totalApps > 0 ? '100%' : '0%' }} />
+              </div>
+            </div>
+
+            <div className="figma-funnel-item">
+              <div className="figma-funnel-top">
+                <span className="figma-funnel-label">Chờ xử lý</span>
+                <span className="figma-funnel-pct">{pct(pendingAppsCount)}%</span>
+              </div>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : pendingAppsCount}</strong>
+              <div className="figma-progress-track">
+                <div className="figma-progress-bar" style={{ width: `${pct(pendingAppsCount)}%` }} />
               </div>
             </div>
 
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
                 <span className="figma-funnel-label">Đã xem</span>
-                <span className="figma-funnel-pct">66%</span>
+                <span className="figma-funnel-pct">{pct(viewedAppsCount)}%</span>
               </div>
-              <strong className="figma-funnel-num">82</strong>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : viewedAppsCount}</strong>
               <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: '66%' }} />
-              </div>
-            </div>
-
-            <div className="figma-funnel-item">
-              <div className="figma-funnel-top">
-                <span className="figma-funnel-label">Phù hợp</span>
-                <span className="figma-funnel-pct">31%</span>
-              </div>
-              <strong className="figma-funnel-num">38</strong>
-              <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: '31%' }} />
+                <div className="figma-progress-bar" style={{ width: `${pct(viewedAppsCount)}%` }} />
               </div>
             </div>
 
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
                 <span className="figma-funnel-label">Phỏng vấn</span>
-                <span className="figma-funnel-pct">13%</span>
+                <span className="figma-funnel-pct">{pct(interviewCount)}%</span>
               </div>
-              <strong className="figma-funnel-num">16</strong>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : interviewCount}</strong>
               <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: '13%' }} />
+                <div className="figma-progress-bar" style={{ width: `${pct(interviewCount)}%` }} />
               </div>
             </div>
 
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
-                <span className="figma-funnel-label">Đề nghị</span>
-                <span className="figma-funnel-pct">5%</span>
+                <span className="figma-funnel-label">Từ chối</span>
+                <span className="figma-funnel-pct">{pct(rejectedCount)}%</span>
               </div>
-              <strong className="figma-funnel-num">6</strong>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : rejectedCount}</strong>
               <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: '5%' }} />
+                <div className="figma-progress-bar" style={{ width: `${pct(rejectedCount)}%` }} />
               </div>
             </div>
           </div>
@@ -170,7 +233,7 @@ export default function EmployerDashboard() {
           <div className="figma-card-box-header">
             <div>
               <h2>Cần xử lý</h2>
-              <p>3 việc đang chờ</p>
+              <p>{pendingAppsCount > 0 ? `${pendingAppsCount} hồ sơ đang chờ duyệt` : 'Mọi hồ sơ đã được cập nhật'}</p>
             </div>
           </div>
 
@@ -178,7 +241,7 @@ export default function EmployerDashboard() {
             <Link to="/employer/applications" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-orange" />
               <div className="flex-grow-1 min-w-0">
-                <span className="figma-todo-title">8 hồ sơ mới chưa xem</span>
+                <span className="figma-todo-title">{pendingAppsCount} hồ sơ mới chưa xử lý</span>
                 <span className="figma-todo-sub">Hồ sơ ứng tuyển</span>
               </div>
               <FaChevronRight size={12} className="text-muted opacity-50" />
@@ -187,8 +250,8 @@ export default function EmployerDashboard() {
             <Link to="/employer/applications?status=ACCEPTED" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-orange" />
               <div className="flex-grow-1 min-w-0">
-                <span className="figma-todo-title">2 lịch cần xác nhận</span>
-                <span className="figma-todo-sub">Hôm nay</span>
+                <span className="figma-todo-title">{interviewCount} ứng viên đã duyệt phỏng vấn</span>
+                <span className="figma-todo-sub">Theo dõi lịch phỏng vấn</span>
               </div>
               <FaChevronRight size={12} className="text-muted opacity-50" />
             </Link>
@@ -196,8 +259,8 @@ export default function EmployerDashboard() {
             <Link to="/employer/jobs" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-amber" />
               <div className="flex-grow-1 min-w-0">
-                <span className="figma-todo-title">1 tin sắp hết hạn</span>
-                <span className="figma-todo-sub">Sau 2 ngày</span>
+                <span className="figma-todo-title">{jobs.length} tin tuyển dụng đang mở</span>
+                <span className="figma-todo-sub">Quản lý tin đã đăng</span>
               </div>
               <FaChevronRight size={12} className="text-muted opacity-50" />
             </Link>
@@ -205,14 +268,13 @@ export default function EmployerDashboard() {
         </div>
       </div>
 
-      {/* 4. Hàng 2: Tin đang tuyển + Lịch hôm nay */}
+      {/* 4. Hàng 2: Tin đang tuyển + Ứng viên đã duyệt phỏng vấn */}
       <div className="figma-dashboard-grid">
-        {/* Khối Tin đang tuyển (Hiệu suất các vị trí đang hoạt động) */}
         <div className="figma-card-box">
           <div className="figma-card-box-header">
             <div>
               <h2>Tin đang tuyển</h2>
-              <p>Hiệu suất các vị trí đang hoạt động</p>
+              <p>Các vị trí đang hoạt động trên hệ thống</p>
             </div>
             <Link to="/employer/jobs" className="figma-header-link">
               Xem tất cả
@@ -223,83 +285,90 @@ export default function EmployerDashboard() {
             <span>VỊ TRÍ</span>
             <span>TRẠNG THÁI</span>
             <span>ỨNG VIÊN</span>
-            <span>LƯỢT XEM</span>
+            <span>HẠN NỘP</span>
           </div>
 
           <div className="d-flex flex-column">
-            {jobs.slice(0, 3).map((job, idx) => {
-              const statusIsActive = idx !== 2;
-              const candCount = idx === 0 ? 12 : idx === 1 ? 38 : 21;
-              const viewCount = idx === 0 ? 42 : idx === 1 ? 128 : 76;
+            {jobs.length === 0 ? (
+              <div className="p-4 text-center text-muted small">
+                {loadingJobs ? 'Đang tải danh sách tin tuyển dụng...' : 'Chưa có tin tuyển dụng nào đang mở.'}
+              </div>
+            ) : (
+              jobs.slice(0, 5).map((job, idx) => {
+                const candCount = appCountByJobId.get(String(job.id)) || 0;
+                const deadlineStr = job.deadline ? String(job.deadline).split('T')[0] : 'Đang mở';
 
-              return (
-                <Link
-                  key={job.id || idx}
-                  to={`/jobs/${job.id}`}
-                  target="_blank"
-                  className="figma-job-row-item"
-                >
-                  <div className="min-w-0">
-                    <strong className="d-block text-dark text-truncate" style={{ fontSize: '14px' }}>
-                      {job.title}
-                    </strong>
-                    <span className="text-muted" style={{ fontSize: '12px' }}>
-                      {job.location || 'Hà Nội'} · Toàn thời gian
+                return (
+                  <Link
+                    key={job.id || idx}
+                    to={`/jobs/${job.id}`}
+                    target="_blank"
+                    className="figma-job-row-item"
+                  >
+                    <div className="min-w-0">
+                      <strong className="d-block text-dark text-truncate" style={{ fontSize: '14px' }}>
+                        {job.title}
+                      </strong>
+                      <span className="text-muted" style={{ fontSize: '12px' }}>
+                        {job.location || 'Hà Nội'} · {job.salaryText || 'Thỏa thuận'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="figma-status-chip figma-status-chip-active">
+                        Đang tuyển
+                      </span>
+                    </div>
+
+                    <span className="d-none d-sm-block text-dark fw-semibold" style={{ fontSize: '14px' }}>
+                      {candCount}
                     </span>
-                  </div>
 
-                  <div>
-                    <span className={`figma-status-chip ${statusIsActive ? 'figma-status-chip-active' : 'figma-status-chip-warning'}`}>
-                      {statusIsActive ? 'Đang tuyển' : 'Sắp hết hạn'}
+                    <span className="d-none d-sm-block text-muted" style={{ fontSize: '13px' }}>
+                      {deadlineStr}
                     </span>
-                  </div>
-
-                  <span className="d-none d-sm-block text-dark fw-semibold" style={{ fontSize: '14px' }}>
-                    {candCount}
-                  </span>
-
-                  <span className="d-none d-sm-block text-muted" style={{ fontSize: '14px' }}>
-                    {viewCount}
-                  </span>
-                </Link>
-              );
-            })}
+                  </Link>
+                );
+              })
+            )}
           </div>
         </div>
 
-        {/* Khối Lịch hôm nay */}
+        {/* Khối Ứng viên đã duyệt phỏng vấn */}
         <div className="figma-card-box">
           <div className="figma-card-box-header">
             <div>
-              <h2>Lịch hôm nay</h2>
-              <p>Thứ Hai, 16 tháng 6</p>
+              <h2>Ứng viên phù hợp</h2>
+              <p>{todayLabel}</p>
             </div>
           </div>
 
           <div className="d-flex flex-column flex-grow-1">
-            <div className="figma-schedule-item">
-              <span className="figma-schedule-time">09:30</span>
-              <div>
-                <p className="figma-schedule-name">Nguyễn Minh Anh</p>
-                <p className="figma-schedule-job">Senior Product Designer</p>
+            {acceptedApps.length === 0 ? (
+              <div className="p-4 text-center text-muted small">
+                {loadingApps ? 'Đang tải danh sách ứng viên...' : 'Chưa có ứng viên nào được duyệt phỏng vấn.'}
               </div>
-            </div>
-
-            <div className="figma-schedule-item">
-              <span className="figma-schedule-time">14:00</span>
-              <div>
-                <p className="figma-schedule-name">Trần Hoàng Nam</p>
-                <p className="figma-schedule-job">Product Designer</p>
-              </div>
-            </div>
+            ) : (
+              acceptedApps.map((app) => (
+                <div key={app.id} className="figma-schedule-item">
+                  <span className="figma-schedule-time" style={{ color: '#ea580c' }}>
+                    {app.aiScore ? `${app.aiScore}%` : 'PV'}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="figma-schedule-name text-truncate">{app.candidate?.fullName || 'Ứng viên'}</p>
+                    <p className="figma-schedule-job text-truncate">{app.jobTitle}</p>
+                  </div>
+                </div>
+              ))
+            )}
 
             <div className="p-3 mt-auto border-top">
               <Link
                 to="/employer/applications?status=ACCEPTED"
                 className="btn btn-link p-0 text-decoration-none fw-semibold"
-                style={{ color: '#64748b', fontSize: '13px' }}
+                style={{ color: '#ea580c', fontSize: '13px' }}
               >
-                Xem lịch phỏng vấn →
+                Xem danh sách hồ sơ →
               </Link>
             </div>
           </div>
