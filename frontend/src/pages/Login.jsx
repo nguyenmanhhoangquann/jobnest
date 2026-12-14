@@ -506,7 +506,7 @@ export default function Login() {
                   <button
                     type="button"
                     className="split-quick-chip"
-                    onClick={() => handleQuickFill('ungvien@gmail.com', '123456', 'CANDIDATE')}
+                    onClick={() => handleQuickFill('ungvien', '123456', 'CANDIDATE')}
                     title="Đăng nhập tài khoản Ứng viên (ungvien / 123456)"
                   >
                     Ứng viên
@@ -514,7 +514,7 @@ export default function Login() {
                   <button
                     type="button"
                     className="split-quick-chip"
-                    onClick={() => handleQuickFill('tuyendung@fpt.com', '123456', 'EMPLOYER')}
+                    onClick={() => handleQuickFill('tuyendung', '123456', 'EMPLOYER')}
                     title="Đăng nhập tài khoản NTD FPT (tuyendung / 123456)"
                   >
                     NTD FPT
