@@ -236,6 +236,7 @@ public class ApplicationService {
                 .id(app.getId())
                 .jobId(app.getJob() != null ? app.getJob().getId() : null)
                 .jobTitle(app.getJob() != null ? app.getJob().getTitle() : "")
+                .companyName(app.getJob() != null && app.getJob().getCompany() != null ? app.getJob().getCompany().getName() : "")
                 .candidate(ApplicationResponse.CandidateDto.builder()
                         .id(app.getCandidate().getId())
                         .fullName(app.getCandidate().getFullName())

@@ -191,6 +191,18 @@ public class CompanyController {
         if (c.getCoverUrl() != null && !c.getCoverUrl().isBlank()) {
             coverUrl = c.getCoverUrl();
         }
+        if (c.getIndustry() != null && !c.getIndustry().isBlank()) {
+            industryStr = c.getIndustry();
+        }
+        if (c.getSize() != null && !c.getSize().isBlank()) {
+            sizeStr = c.getSize();
+        }
+        if (c.getDescription() != null && !c.getDescription().isBlank()) {
+            descStr = c.getDescription();
+        }
+        if (c.getWebsite() != null && !c.getWebsite().isBlank()) {
+            websiteUrl = c.getWebsite();
+        }
 
         return CompanyResponse.builder()
                 .id(c.getId())

@@ -63,24 +63,24 @@ export default function EmployerDashboard() {
         <Link to="/employer/jobs" className="figma-metric-cell">
           <p className="figma-metric-label">Tin đang tuyển</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{jobs.length > 0 ? jobs.length : 8}</strong>
-            <span className="figma-metric-sub">+2 tháng này</span>
+            <strong className="figma-metric-val">{jobs.length}</strong>
+            <span className="figma-metric-sub">Đang hoạt động</span>
           </div>
         </Link>
 
         <Link to="/employer/applications" className="figma-metric-cell">
           <p className="figma-metric-label">Ứng viên mới</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{applications.length > 0 ? applications.length : 24}</strong>
-            <span className="figma-metric-sub">{pendingAppsCount > 0 ? pendingAppsCount : 8} chưa xem</span>
+            <strong className="figma-metric-val">{applications.length}</strong>
+            <span className="figma-metric-sub">{pendingAppsCount} chờ xử lý</span>
           </div>
         </Link>
 
         <Link to="/employer/applications?status=ACCEPTED" className="figma-metric-cell">
           <p className="figma-metric-label">Phỏng vấn</p>
           <div className="figma-metric-bottom">
-            <strong className="figma-metric-val">{interviewCount > 0 ? interviewCount : 5}</strong>
-            <span className="figma-metric-sub">2 lịch hôm nay</span>
+            <strong className="figma-metric-val">{interviewCount}</strong>
+            <span className="figma-metric-sub">Đã duyệt phù hợp</span>
           </div>
         </Link>
 

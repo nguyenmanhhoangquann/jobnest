@@ -108,9 +108,10 @@ export default function AdminDashboard() {
 
         const newCollections = { jobs: [], companies: [], users: [], reports: [] };
 
-        // 1. Dữ liệu Tin tuyển dụng thật
+        // 1. Dữ liệu Tin tuyển dụng thật (sắp xếp mới nhất lên đầu)
         if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value) && jobsRes.value.length > 0) {
-          newCollections.jobs = jobsRes.value.map((j) => {
+          const sortedJobs = [...jobsRes.value].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+          newCollections.jobs = sortedJobs.map((j) => {
             const isPaused = j.status === 'PAUSED' || j.status === 'Tạm dừng';
             const isPending = j.status === 'PENDING' || j.status === 'WAITING' || j.status === 'Chờ duyệt';
             const realStatus = isPaused ? 'Tạm dừng' : (isPending ? 'Chờ duyệt' : 'Đang tuyển');
@@ -276,7 +277,9 @@ export default function AdminDashboard() {
         if (section === 'companies') await adminApi.deleteCompany(rawId);
         if (section === 'users') await adminApi.deleteUser(rawId);
       } catch (e) {
-        console.warn('Backend delete sync fallback:', e);
+        const msg = e?.response?.data?.message || e?.message || 'Không thể xóa mục này trên máy chủ.';
+        showToast('error', msg);
+        return;
       }
 
       setRecords((prev) => ({

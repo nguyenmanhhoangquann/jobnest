@@ -80,11 +80,7 @@ export const adminApi = {
   },
 
   deleteUser: async (id) => {
-    try {
-      return await axiosClient.delete(`/admin/users/${id}`);
-    } catch {
-      return { success: true };
-    }
+    return await axiosClient.delete(`/admin/users/${id}`);
   },
 
   // Lấy toàn bộ danh sách việc làm thật từ Backend
@@ -105,11 +101,7 @@ export const adminApi = {
   },
 
   deleteJob: async (id) => {
-    try {
-      return await axiosClient.delete(`/admin/jobs/${id}`);
-    } catch {
-      return { success: true };
-    }
+    return await axiosClient.delete(`/admin/jobs/${id}`);
   },
 
   // Lấy toàn bộ danh sách doanh nghiệp thật từ Backend
@@ -128,11 +120,7 @@ export const adminApi = {
   },
 
   deleteCompany: async (id) => {
-    try {
-      return await axiosClient.delete(`/admin/companies/${id}`);
-    } catch {
-      return { success: true };
-    }
+    return await axiosClient.delete(`/admin/companies/${id}`);
   },
 
   toggleJobHot: async (id) => {
