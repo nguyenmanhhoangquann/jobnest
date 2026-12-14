@@ -69,6 +69,11 @@ const saveCompanyToCache = (company) => {
   }
 };
 
+let companiesMemoryCache = null;
+let companiesMemoryCacheAt = 0;
+let companiesInFlight = null;
+const MEMORY_CACHE_TTL_MS = 30000;
+
 const companyApi = {
   getInitialCompanies: () => {
     const cache = readCompanyCache();
@@ -92,21 +97,41 @@ const companyApi = {
     return [...extraCached, ...mergedMock];
   },
 
-  getCompanies: async (params) => {
+  getCompanies: async (params, { force = false } = {}) => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/companies', { params, timeout: 30000 });
-        const items = Array.isArray(res) ? res : (res?.content || []);
-        if (items.length > 0) {
-          const normalized = items.map(normalizeCompany);
-          normalized.forEach((c) => {
-            if (typeof c.cover === 'string' && c.cover.startsWith('data:image/')) {
-              saveCompanyToCache(c);
+      const hasParams = params && Object.keys(params).length > 0;
+      if (!hasParams && !force && companiesMemoryCache && Date.now() - companiesMemoryCacheAt < MEMORY_CACHE_TTL_MS) {
+        return companiesMemoryCache;
+      }
+      if (!hasParams && !force && companiesInFlight) {
+        return companiesInFlight;
+      }
+      const req = axiosClient
+        .get('/companies', { params, timeout: 30000 })
+        .then((res) => {
+          const items = Array.isArray(res) ? res : (res?.content || []);
+          if (items.length > 0) {
+            const normalized = items.map(normalizeCompany);
+            normalized.forEach((c) => {
+              if (typeof c.cover === 'string' && c.cover.startsWith('data:image/')) {
+                saveCompanyToCache(c);
+              }
+            });
+            if (!hasParams) {
+              companiesMemoryCache = normalized;
+              companiesMemoryCacheAt = Date.now();
             }
-          });
-          return normalized;
-        }
-      } catch {}
+            return normalized;
+          }
+          return companyApi.getInitialCompanies();
+        })
+        .catch(() => companyApi.getInitialCompanies())
+        .finally(() => {
+          if (!hasParams) companiesInFlight = null;
+        });
+
+      if (!hasParams) companiesInFlight = req;
+      return req;
     }
     return companyApi.getInitialCompanies();
   },
@@ -132,6 +157,7 @@ const companyApi = {
         const res = await axiosClient.put(`/companies/${id}`, data, { timeout: 60000 });
         if (res) {
           const updated = normalizeCompany(res);
+          companiesMemoryCache = null;
           saveCompanyToCache(updated);
           window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
           return { success: true, company: updated };

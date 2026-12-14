@@ -651,8 +651,21 @@ export default function Companies() {
         // Keep cached/mock list when API is unavailable.
       }
     }
-    fetchDynamicCompanies();
-    const handleUpdate = () => fetchDynamicCompanies();
+    if (!selectedCompanyId) {
+      fetchDynamicCompanies();
+    }
+    const handleUpdate = () => {
+      if (selectedCompanyId) {
+        companyApi.getCompanyDetail(selectedCompanyId).then((detail) => {
+          if (!detail) return;
+          setCompaniesList((current) =>
+            current.map((c) => (String(c.id) === String(detail.id) ? { ...c, ...detail } : c))
+          );
+        }).catch(() => {});
+      } else {
+        fetchDynamicCompanies();
+      }
+    };
     window.addEventListener('company-profile-updated', handleUpdate);
     return () => window.removeEventListener('company-profile-updated', handleUpdate);
   }, [selectedCompanyId]);

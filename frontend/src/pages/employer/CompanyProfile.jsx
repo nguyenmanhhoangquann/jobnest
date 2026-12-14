@@ -10,13 +10,13 @@ export default function CompanyProfile() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const queryCompanyId = searchParams.get('companyId') || searchParams.get('id');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   // Default to company id 1 (or matched by name/user id)
   const [companyId, setCompanyId] = useState(1);
-  const [allCompanies, setAllCompanies] = useState([]);
+  const [allCompanies, setAllCompanies] = useState(() => companyApi.getInitialCompanies());
   const [companySearch, setCompanySearch] = useState('');
 
   const filteredCompanies = useMemo(() => {
@@ -55,7 +55,8 @@ export default function CompanyProfile() {
   useEffect(() => {
     let cancelled = false;
     async function loadProfile() {
-      setLoading(true);
+      const initial = companyApi.getInitialCompanies();
+      if (initial.length === 0) setLoading(true);
       try {
         const companies = await companyApi.getCompanies();
         if (cancelled) return;
