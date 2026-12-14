@@ -30,28 +30,88 @@ const normalizeCompany = (company) => {
   return updatedCompany;
 };
 
+const COMPANY_CACHE_KEY = 'jn_company_overrides_v1';
+
+const readCompanyCache = () => {
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    return JSON.parse(localStorage.getItem(COMPANY_CACHE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const saveCompanyToCache = (company) => {
+  if (!company || !company.id) return;
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const cache = readCompanyCache();
+    cache[String(company.id)] = {
+      id: company.id,
+      name: company.name,
+      cover: company.cover,
+      logo: company.logo || company.logoUrl,
+      logoUrl: company.logo || company.logoUrl,
+      headline: company.headline,
+      subHeadline: company.subHeadline,
+      industry: company.industry,
+      size: company.size,
+      location: company.location,
+      website: company.website,
+      description: company.description,
+      workModel: company.workModel,
+      techStack: company.techStack,
+      skills: company.skills,
+    };
+    localStorage.setItem(COMPANY_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
 const companyApi = {
+  getInitialCompanies: () => {
+    const cache = readCompanyCache();
+    const byName = new Map(
+      Object.values(cache)
+        .filter((c) => c && c.name)
+        .map((c) => [String(c.name).trim().toLowerCase(), c])
+    );
+    return mockCompanies.map((c) => {
+      const hit = cache[String(c.id)] || byName.get(String(c.name || '').trim().toLowerCase());
+      return hit ? { ...c, ...hit } : c;
+    });
+  },
+
   getCompanies: async (params) => {
     if (!USE_MOCK) {
       try {
         const res = await axiosClient.get('/companies', { params });
         const items = Array.isArray(res) ? res : (res?.content || []);
-        if (items.length > 0) return items.map(normalizeCompany);
+        if (items.length > 0) {
+          const normalized = items.map(normalizeCompany);
+          // Cache companies that have custom data:image covers/logos for instant reload
+          normalized.forEach((c) => {
+            if (typeof c.cover === 'string' && c.cover.startsWith('data:image/')) {
+              saveCompanyToCache(c);
+            }
+          });
+          return normalized;
+        }
       } catch {}
     }
-    try {
-      const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
-      return mockCompanies.map((c) => (custom[c.id] ? { ...c, ...custom[c.id] } : c));
-    } catch {
-      return mockCompanies;
-    }
+    return companyApi.getInitialCompanies();
   },
 
   getCompanyDetail: async (id) => {
     if (!USE_MOCK) {
       try {
         const res = await axiosClient.get(`/companies/${id}`);
-        if (res) return normalizeCompany(res);
+        if (res) {
+          const normalized = normalizeCompany(res);
+          saveCompanyToCache(normalized);
+          return normalized;
+        }
       } catch {}
     }
     const list = await companyApi.getCompanies();
@@ -64,6 +124,7 @@ const companyApi = {
         const res = await axiosClient.put(`/companies/${id}`, data);
         if (res) {
           const updated = normalizeCompany(res);
+          saveCompanyToCache(updated);
           window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
           return { success: true, company: updated };
         }
@@ -80,6 +141,7 @@ const companyApi = {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       custom[id] = { ...(custom[id] || {}), ...data };
       localStorage.setItem('jn_custom_companies', JSON.stringify(custom));
+      saveCompanyToCache({ id, ...data });
       window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data } }));
       return { success: true, company: { ...(await companyApi.getCompanyDetail(id)), ...data } };
     } catch (err) {

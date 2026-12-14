@@ -589,34 +589,50 @@ export default function Companies() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
-  const [companiesList, setCompaniesList] = useState(mockCompanies);
+  const [companiesList, setCompaniesList] = useState(() => companyApi.getInitialCompanies());
 
   useEffect(() => {
+    if (selectedCompanyId) {
+      companyApi
+        .getCompanyDetail(selectedCompanyId)
+        .then((detail) => {
+          if (!detail) return;
+          setCompaniesList((current) =>
+            current.map((company) => {
+              const idMatch = String(company.id) === String(detail.id);
+              const nameMatch =
+                String(company.name || '').trim().toLowerCase() ===
+                String(detail.name || '').trim().toLowerCase();
+              return idMatch || nameMatch ? { ...company, ...detail } : company;
+            })
+          );
+        })
+        .catch(() => {});
+    }
+
     async function fetchDynamicCompanies() {
       try {
         const dynamicList = await companyApi.getCompanies();
         if (dynamicList && dynamicList.length > 0) {
+          const dynamicById = new Map(dynamicList.map((c) => [String(c.id), c]));
           const dynamicByName = new Map(dynamicList.map((c) => [String(c.name || '').trim().toLowerCase(), c]));
           setCompaniesList((current) => current.map((company) => {
-            const updated = dynamicByName.get(String(company.name || '').trim().toLowerCase());
+            const updated =
+              dynamicById.get(String(company.id)) ||
+              dynamicByName.get(String(company.name || '').trim().toLowerCase());
             if (!updated) return company;
-            const merged = { ...company, ...updated };
-            // Đồng bộ với danh sách theo dõi nếu ID khớp
-            if (String(company.id) === String(updated.id)) {
-              return merged;
-            }
-            return merged;
+            return { ...company, ...updated };
           }));
         }
       } catch {
-        // Keep mock list when API is unavailable.
+        // Keep cached/mock list when API is unavailable.
       }
     }
     fetchDynamicCompanies();
     const handleUpdate = () => fetchDynamicCompanies();
     window.addEventListener('company-profile-updated', handleUpdate);
     return () => window.removeEventListener('company-profile-updated', handleUpdate);
-  }, []);
+  }, [selectedCompanyId]);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
   const [selectedDept, setSelectedDept] = useState(null);
