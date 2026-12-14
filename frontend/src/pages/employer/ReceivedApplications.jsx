@@ -104,7 +104,7 @@ export default function ReceivedApplications() {
     }
     const normalized = url.startsWith('/') ? url : `/${url}`;
     if (STATIC_SAMPLE_CVS.has(normalized)) return normalized;
-    if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/')) {
+    if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/') || normalized.startsWith('/api/')) {
       return `${BACKEND_ORIGIN}${normalized}`;
     }
     return normalized;

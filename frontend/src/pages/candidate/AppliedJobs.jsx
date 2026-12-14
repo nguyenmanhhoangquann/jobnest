@@ -27,7 +27,7 @@ function resolveCvUrl(url) {
   if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
   const normalized = url.startsWith('/') ? url : `/${url}`;
   if (STATIC_SAMPLE_CVS.has(normalized)) return normalized;
-  if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/')) {
+  if (normalized.startsWith('/files/') || normalized.startsWith('/uploads/') || normalized.startsWith('/api/')) {
     return `${BACKEND_ORIGIN}${normalized}`;
   }
   return normalized;

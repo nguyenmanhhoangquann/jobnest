@@ -1,19 +1,27 @@
 package com.jobnest.controller;
 
 import com.jobnest.dto.ApplicationResponse;
+import com.jobnest.entity.Application;
 import com.jobnest.entity.User;
+import com.jobnest.repository.ApplicationRepository;
 import com.jobnest.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Map;
 
 @RestController
@@ -22,6 +30,10 @@ import java.util.Map;
 public class ApplicationController {
 
     private final ApplicationService applicationService;
+    private final ApplicationRepository applicationRepository;
+
+    @Value("${app.upload-dir:./uploads}")
+    private String uploadDir;
 
     @PostMapping(consumes = {"multipart/form-data"})
     public ResponseEntity<Map<String, Object>> applyJob(
@@ -88,6 +100,38 @@ public class ApplicationController {
         String note = body.get("note");
         applicationService.updateNote(id, note, employer);
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã lưu ghi chú nội bộ thành công"));
+    }
+
+    @GetMapping("/{id}/cv")
+    public ResponseEntity<byte[]> getApplicationCv(@PathVariable Long id) {
+        Application app = applicationRepository.findById(id).orElse(null);
+        if (app == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        byte[] data = app.getCvData();
+        String fileName = app.getCvFileName() != null ? app.getCvFileName() : ("cv_" + id + ".pdf");
+        String contentType = app.getCvContentType() != null ? app.getCvContentType() : MediaType.APPLICATION_PDF_VALUE;
+
+        if ((data == null || data.length == 0) && app.getCvUrl() != null && app.getCvUrl().startsWith("/files/")) {
+            try {
+                String diskFileName = app.getCvUrl().substring("/files/".length());
+                Path filePath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(diskFileName).normalize();
+                if (Files.exists(filePath)) {
+                    data = Files.readAllBytes(filePath);
+                    fileName = diskFileName;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        if (data == null || data.length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName.replace("\"", "") + "\"")
+                .contentType(MediaType.parseMediaType(contentType))
+                .body(data);
     }
 
     @DeleteMapping("/{id}")

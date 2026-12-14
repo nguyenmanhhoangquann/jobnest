@@ -33,6 +33,17 @@ public class Application {
     @Column(length = 500)
     private String cvUrl;
 
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(columnDefinition = "LONGBLOB")
+    private byte[] cvData;
+
+    @Column(length = 120)
+    private String cvContentType;
+
+    @Column(length = 255)
+    private String cvFileName;
+
     @Column(columnDefinition = "TEXT")
     private String coverLetter;
 

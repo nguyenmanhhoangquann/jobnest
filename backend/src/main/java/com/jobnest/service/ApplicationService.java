@@ -55,15 +55,21 @@ public class ApplicationService {
         }
 
         String cvUrl = "/files/cv_sample.pdf";
+        byte[] cvData = null;
+        String cvContentType = null;
+        String cvFileName = null;
         if (cvFile != null && !cvFile.isEmpty()) {
             try {
+                cvData = cvFile.getBytes();
+                cvContentType = cvFile.getContentType() != null ? cvFile.getContentType() : "application/pdf";
+                cvFileName = cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename() : "cv.pdf";
+
                 File dir = new File(uploadDir);
                 if (!dir.exists()) dir.mkdirs();
 
-                String originalName = cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename() : "cv.pdf";
-                String safeName = System.currentTimeMillis() + "_" + originalName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                String safeName = System.currentTimeMillis() + "_" + cvFileName.replaceAll("[^a-zA-Z0-9._-]", "_");
                 Path targetPath = Paths.get(uploadDir, safeName);
-                Files.copy(cvFile.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+                Files.write(targetPath, cvData);
                 cvUrl = "/files/" + safeName;
             } catch (IOException e) {
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu file CV: " + e.getMessage());
@@ -75,10 +81,17 @@ public class ApplicationService {
                 .candidate(candidate)
                 .status("PENDING")
                 .cvUrl(cvUrl)
+                .cvData(cvData)
+                .cvContentType(cvContentType)
+                .cvFileName(cvFileName)
                 .coverLetter(coverLetter)
                 .build();
 
         Application saved = applicationRepository.save(application);
+        if (cvData != null && cvData.length > 0) {
+            saved.setCvUrl("/api/applications/" + saved.getId() + "/cv");
+            saved = applicationRepository.save(saved);
+        }
 
         // Tạo thông báo cho ứng viên
         notificationRepository.save(Notification.builder()
