@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -103,6 +104,7 @@ public class ApplicationController {
     }
 
     @GetMapping("/{id}/cv")
+    @Transactional(readOnly = true)
     public ResponseEntity<byte[]> getApplicationCv(@PathVariable Long id) {
         Application app = applicationRepository.findById(id).orElse(null);
         if (app == null) {
@@ -128,9 +130,20 @@ public class ApplicationController {
             return ResponseEntity.notFound().build();
         }
 
+        MediaType mediaType = MediaType.APPLICATION_PDF;
+        try {
+            if (fileName.toLowerCase().endsWith(".pdf")) {
+                mediaType = MediaType.APPLICATION_PDF;
+            } else if (contentType != null && !contentType.isBlank() && !contentType.equalsIgnoreCase("application/octet-stream")) {
+                mediaType = MediaType.parseMediaType(contentType);
+            }
+        } catch (Exception ignored) {
+            mediaType = MediaType.APPLICATION_PDF;
+        }
+
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName.replace("\"", "") + "\"")
-                .contentType(MediaType.parseMediaType(contentType))
+                .contentType(mediaType)
                 .body(data);
     }
 

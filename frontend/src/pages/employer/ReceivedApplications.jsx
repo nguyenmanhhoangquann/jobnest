@@ -66,6 +66,10 @@ export default function ReceivedApplications() {
   const [cvModal, setCvModal] = useState({
     show: false,
     url: '',
+    blobUrl: '',
+    loading: false,
+    error: '',
+    isPdfOrImage: true,
     name: '',
     jobTitle: '',
   });
@@ -110,13 +114,80 @@ export default function ReceivedApplications() {
     return normalized;
   };
 
-  const handleOpenCv = (url, name, jobTitle) => {
-    setCvModal({
-      show: true,
-      url: getCvUrl(url),
-      name: name || 'Ứng viên',
-      jobTitle: jobTitle || '',
+  const closeCvModal = () => {
+    setCvModal((prev) => {
+      if (prev.blobUrl) {
+        try { URL.revokeObjectURL(prev.blobUrl); } catch {}
+      }
+      return { show: false, url: '', blobUrl: '', loading: false, error: '', isPdfOrImage: true, name: '', jobTitle: '' };
     });
+  };
+
+  const loadCvIntoModal = async (resolvedUrl, name, jobTitle) => {
+    setCvModal((prev) => {
+      if (prev.blobUrl) {
+        try { URL.revokeObjectURL(prev.blobUrl); } catch {}
+      }
+      return {
+        show: true,
+        url: resolvedUrl,
+        blobUrl: '',
+        loading: true,
+        error: '',
+        isPdfOrImage: true,
+        name: name || 'Ứng viên',
+        jobTitle: jobTitle || '',
+      };
+    });
+
+    try {
+      const resp = await fetch(resolvedUrl);
+      if (!resp.ok) {
+        setCvModal((prev) => ({
+          ...prev,
+          loading: false,
+          error: 'File CV gốc của hồ sơ này không còn trên máy chủ (hồ sơ nộp trước khi nâng cấp lưu trữ DB).',
+        }));
+        return;
+      }
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) {
+        setCvModal((prev) => ({
+          ...prev,
+          loading: false,
+          error: 'Không tìm thấy file CV đính kèm trên máy chủ.',
+        }));
+        return;
+      }
+      const blob = await resp.blob();
+      const isPreviewable =
+        contentType.includes('pdf') ||
+        contentType.startsWith('image/') ||
+        resolvedUrl.toLowerCase().endsWith('.pdf');
+      const typedBlob =
+        isPreviewable && !blob.type && resolvedUrl.toLowerCase().endsWith('.pdf')
+          ? new Blob([blob], { type: 'application/pdf' })
+          : blob;
+      const objectUrl = URL.createObjectURL(typedBlob);
+      setCvModal((prev) => ({
+        ...prev,
+        blobUrl: objectUrl,
+        loading: false,
+        error: '',
+        isPdfOrImage: isPreviewable,
+      }));
+    } catch {
+      setCvModal((prev) => ({
+        ...prev,
+        loading: false,
+        error: 'Không thể tải trước file CV. Bạn có thể bấm "Mở tab mới" hoặc "Tải file về máy".',
+      }));
+    }
+  };
+
+  const handleOpenCv = (url, name, jobTitle) => {
+    const resolvedUrl = getCvUrl(url);
+    loadCvIntoModal(resolvedUrl, name, jobTitle);
   };
 
   useEffect(() => {
@@ -882,7 +953,7 @@ export default function ReceivedApplications() {
       {/* Modal xem CV trực tuyến tiện lợi */}
       <Modal
         show={cvModal.show}
-        onHide={() => setCvModal({ ...cvModal, show: false })}
+        onHide={closeCvModal}
         size="lg"
         centered
       >
@@ -893,14 +964,49 @@ export default function ReceivedApplications() {
           </div>
         </Modal.Header>
         <Modal.Body className="p-0 bg-light" style={{ height: '600px' }}>
-          {cvModal.url ? (
+          {cvModal.loading ? (
+            <div className="d-flex flex-column align-items-center justify-content-center h-100 text-muted gap-2">
+              <Spinner size="md" />
+              <span className="small">Đang tải file CV ứng viên...</span>
+            </div>
+          ) : cvModal.error ? (
+            <div className="d-flex flex-column align-items-center justify-content-center h-100 text-center p-4 gap-3">
+              <FaFilePdf size={42} className="text-danger opacity-50" />
+              <div>
+                <div className="fw-semibold text-dark mb-1">Không thể hiển thị file CV</div>
+                <p className="text-muted small mb-0" style={{ maxWidth: '420px' }}>
+                  {cvModal.error}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-brand-soft btn-sm"
+                onClick={() => loadCvIntoModal('/files/cv_sample.pdf', cvModal.name, cvModal.jobTitle)}
+              >
+                Xem CV mẫu minh họa
+              </button>
+            </div>
+          ) : cvModal.blobUrl && cvModal.isPdfOrImage ? (
             <iframe
-              src={cvModal.url}
+              src={cvModal.blobUrl}
               title={`CV-${cvModal.name}`}
               width="100%"
               height="100%"
               style={{ border: 'none' }}
             />
+          ) : cvModal.blobUrl ? (
+            <div className="d-flex flex-column align-items-center justify-content-center h-100 text-center p-4 gap-3">
+              <FaFilePdf size={42} style={{ color: '#ea580c' }} />
+              <div>
+                <div className="fw-semibold text-dark mb-1">File CV định dạng Word (.doc / .docx)</div>
+                <p className="text-muted small mb-0">
+                  Trình duyệt không hỗ trợ xem trực tiếp file Word trong khung. Vui lòng tải file về máy để xem.
+                </p>
+              </div>
+              <a href={cvModal.blobUrl} download={`CV_${cvModal.name}`} className="btn btn-brand btn-sm">
+                <FaDownload className="me-1" /> Tải file CV về máy
+              </a>
+            </div>
           ) : (
             <div className="d-flex align-items-center justify-content-center h-100 text-muted">
               Không tìm thấy file CV đính kèm
@@ -908,10 +1014,10 @@ export default function ReceivedApplications() {
           )}
         </Modal.Body>
         <Modal.Footer className="py-2 d-flex justify-content-between">
-          <span className="small text-muted">Tự động xem trước định dạng PDF / DOC</span>
+          <span className="small text-muted">Tự động xem trước định dạng PDF / Ảnh</span>
           <div className="d-flex gap-2">
             <a
-              href={cvModal.url}
+              href={cvModal.blobUrl || cvModal.url}
               target="_blank"
               rel="noreferrer"
               className="figma-btn-white py-1 px-2.5"
@@ -919,7 +1025,7 @@ export default function ReceivedApplications() {
               <FaExternalLinkAlt size={11} /> Mở tab mới
             </a>
             <a
-              href={cvModal.url}
+              href={cvModal.blobUrl || cvModal.url}
               download
               className="figma-btn-primary py-1 px-2.5"
             >
