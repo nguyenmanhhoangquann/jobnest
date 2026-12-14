@@ -42,19 +42,20 @@ const sectionCopy = {
   reports: { singular: 'báo cáo', primaryLabel: 'Nội dung báo cáo', detailLabel: 'Người gửi', actionLabel: 'Đánh dấu đã xử lý' },
 };
 
-const chartSeries = {
-  '7 ngày': [
-    { date: 'T2', applications: 162 }, { date: 'T3', applications: 204 }, { date: 'T4', applications: 178 },
-    { date: 'T5', applications: 236 }, { date: 'T6', applications: 218 }, { date: 'T7', applications: 281 }, { date: 'CN', applications: 252 },
-  ],
-  '30 ngày': [
-    { date: '01/10', applications: 510 }, { date: '05/10', applications: 628 }, { date: '10/10', applications: 588 },
-    { date: '15/10', applications: 744 }, { date: '20/10', applications: 692 }, { date: '25/10', applications: 860 }, { date: '29/10', applications: 932 },
-  ],
-  '90 ngày': [
-    { date: 'Tháng 8', applications: 5820 }, { date: '15/08', applications: 6310 }, { date: 'Tháng 9', applications: 7120 },
-    { date: '15/09', applications: 6900 }, { date: 'Tháng 10', applications: 8410 }, { date: '15/10', applications: 8950 }, { date: 'Hiện tại', applications: 10120 },
-  ],
+const buildEmptySeries = () => {
+  const today = new Date();
+  const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const make = (steps, stepDays) =>
+    Array.from({ length: steps }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - (steps - 1 - i) * stepDays);
+      return { date: fmt(d), applications: 0 };
+    });
+  return {
+    '7 ngày': make(7, 1),
+    '30 ngày': make(6, 5),
+    '90 ngày': make(6, 15),
+  };
 };
 
 const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý']);
@@ -80,6 +81,8 @@ export default function AdminDashboard() {
   });
 
   const [loading, setLoading] = useState(true);
+  const [trendsSeries, setTrendsSeries] = useState(() => buildEmptySeries());
+  const [totalApplicationsCount, setTotalApplicationsCount] = useState(0);
   const [search, setSearch] = useState('');
   const [range, setRange] = useState('30 ngày');
   const [hoveredPoint, setHoveredPoint] = useState(null);
@@ -102,11 +105,12 @@ export default function AdminDashboard() {
     async function loadBackendData() {
       setLoading(true);
       try {
-        const [jobsRes, companiesRes, usersRes, reportsRes] = await Promise.allSettled([
+        const [jobsRes, companiesRes, usersRes, reportsRes, trendsRes] = await Promise.allSettled([
           adminApi.getAdminJobs(),
           adminApi.getCompanies(),
           adminApi.getUsers(),
           reportApi.getReports(),
+          adminApi.getApplicationTrends(),
         ]);
 
         if (!isMounted) return;
@@ -180,6 +184,11 @@ export default function AdminDashboard() {
           }));
         }
 
+        if (trendsRes.status === 'fulfilled' && trendsRes.value?.series) {
+          setTrendsSeries(trendsRes.value.series);
+          setTotalApplicationsCount(Number(trendsRes.value.totalApplications || 0));
+        }
+
         setRecords(newCollections);
       } catch (err) {
         console.warn('Lỗi kết nối Backend:', err);
@@ -240,12 +249,14 @@ export default function AdminDashboard() {
 
   const totalModerationCount = pendingJobsCount + pendingCompaniesCount + pendingReportsCount;
 
-  // Biểu đồ Area Chart SVG màu Cam Thương Hiệu (Khôi phục chuẩn bản cũ)
-  const chartData = chartSeries[range] || chartSeries['30 ngày'];
-  const maxVal = Math.max(...chartData.map((d) => d.applications), 100);
+  // Biểu đồ Area Chart SVG kết nối dữ liệu thật từ Backend (/api/admin/application-trends)
+  const chartData = trendsSeries[range] || trendsSeries['30 ngày'] || buildEmptySeries()['30 ngày'];
+  const rangeTotalApps = chartData.reduce((sum, d) => sum + Number(d.applications || 0), 0);
+  const maxVal = Math.max(...chartData.map((d) => Number(d.applications || 0)), 4);
   const chartPoints = chartData.map((d, index) => {
-    const x = 50 + (index / (chartData.length - 1)) * 540;
-    const y = 200 - (d.applications / maxVal) * 160;
+    const denom = Math.max(chartData.length - 1, 1);
+    const x = 50 + (index / denom) * 540;
+    const y = 200 - (Number(d.applications || 0) / maxVal) * 160;
     return { ...d, x, y };
   });
 
@@ -837,7 +848,9 @@ export default function AdminDashboard() {
                         Hiệu suất nền tảng
                       </div>
                       <h2 className="fs-5 fw-bold text-dark mb-1 mt-1">Lượt ứng tuyển</h2>
-                      <p className="text-muted small mb-0">Tăng trưởng tương tác của ứng viên</p>
+                      <p className="text-muted small mb-0">
+                        Tổng <strong className="text-dark">{totalApplicationsCount}</strong> hồ sơ toàn hệ thống · <strong style={{ color: '#ea580c' }}>{rangeTotalApps}</strong> lượt trong {range} gần nhất
+                      </p>
                     </div>
 
                     <div className="jn-range-pills">

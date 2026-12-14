@@ -61,6 +61,10 @@ export const adminApi = {
     }
   },
 
+  getApplicationTrends: async () => {
+    return await axiosClient.get('/admin/application-trends');
+  },
+
   // Lấy danh sách thành viên
   getUsers: async () => {
     try {

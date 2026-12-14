@@ -61,6 +61,72 @@ public class AdminController {
         return ResponseEntity.ok(stats);
     }
 
+    @GetMapping("/application-trends")
+    public ResponseEntity<Map<String, Object>> getApplicationTrends() {
+        List<com.jobnest.entity.Application> allApps = applicationRepository.findAll();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+
+        // 1. 7 ngày gần nhất (mỗi điểm = 1 ngày)
+        List<Map<String, Object>> last7 = new java.util.ArrayList<>();
+        for (int i = 6; i >= 0; i--) {
+            java.time.LocalDate d = today.minusDays(i);
+            long count = allApps.stream()
+                    .filter(a -> a.getAppliedAt() != null && a.getAppliedAt().toLocalDate().equals(d))
+                    .count();
+            Map<String, Object> point = new java.util.LinkedHashMap<>();
+            point.put("date", d.format(dayFmt));
+            point.put("applications", count);
+            last7.add(point);
+        }
+
+        // 2. 30 ngày gần nhất (6 mốc, mỗi mốc 5 ngày)
+        List<Map<String, Object>> last30 = new java.util.ArrayList<>();
+        for (int b = 5; b >= 0; b--) {
+            java.time.LocalDate end = today.minusDays((long) b * 5);
+            java.time.LocalDate start = end.minusDays(4);
+            long count = allApps.stream()
+                    .filter(a -> {
+                        if (a.getAppliedAt() == null) return false;
+                        java.time.LocalDate ad = a.getAppliedAt().toLocalDate();
+                        return !ad.isBefore(start) && !ad.isAfter(end);
+                    })
+                    .count();
+            Map<String, Object> point = new java.util.LinkedHashMap<>();
+            point.put("date", end.format(dayFmt));
+            point.put("applications", count);
+            last30.add(point);
+        }
+
+        // 3. 90 ngày gần nhất (6 mốc, mỗi mốc 15 ngày)
+        List<Map<String, Object>> last90 = new java.util.ArrayList<>();
+        for (int b = 5; b >= 0; b--) {
+            java.time.LocalDate end = today.minusDays((long) b * 15);
+            java.time.LocalDate start = end.minusDays(14);
+            long count = allApps.stream()
+                    .filter(a -> {
+                        if (a.getAppliedAt() == null) return false;
+                        java.time.LocalDate ad = a.getAppliedAt().toLocalDate();
+                        return !ad.isBefore(start) && !ad.isAfter(end);
+                    })
+                    .count();
+            Map<String, Object> point = new java.util.LinkedHashMap<>();
+            point.put("date", end.format(dayFmt));
+            point.put("applications", count);
+            last90.add(point);
+        }
+
+        Map<String, Object> series = new java.util.LinkedHashMap<>();
+        series.put("7 ngày", last7);
+        series.put("30 ngày", last30);
+        series.put("90 ngày", last90);
+
+        Map<String, Object> response = new java.util.LinkedHashMap<>();
+        response.put("totalApplications", allApps.size());
+        response.put("series", series);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/users")
     public ResponseEntity<List<UserDto>> getAllUsers() {
         List<UserDto> users = userRepository.findAll()
