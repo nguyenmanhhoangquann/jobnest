@@ -61,12 +61,19 @@ export default function CompanyProfile() {
         if (cancelled) return;
         setAllCompanies(companies);
         const userCompName = (user?.companyName || '').trim().toLowerCase();
+        const savedId = (() => {
+          try { return sessionStorage.getItem('jn_active_company_id'); } catch { return null; }
+        })();
+        const matchedByUser = userCompName
+          ? companies.find((c) =>
+              (c.name && c.name.toLowerCase().includes(userCompName)) ||
+              (c.shortName && c.shortName.toLowerCase().includes(userCompName))
+            )
+          : null;
         const matched =
           (queryCompanyId && companies.find((c) => String(c.id) === String(queryCompanyId))) ||
-          companies.find((c) =>
-            userCompName && ((c.name && c.name.toLowerCase().includes(userCompName)) ||
-              (c.shortName && c.shortName.toLowerCase().includes(userCompName)))
-          ) ||
+          matchedByUser ||
+          (savedId && companies.find((c) => String(c.id) === String(savedId))) ||
           companies[0];
 
         if (matched) {
@@ -114,6 +121,7 @@ export default function CompanyProfile() {
 
   const selectCompany = (c) => {
     setCompanyId(c.id);
+    try { sessionStorage.setItem('jn_active_company_id', String(c.id)); } catch {}
     setFormData({
       name: c.name || '',
       shortName: c.shortName || '',
@@ -370,7 +378,7 @@ export default function CompanyProfile() {
                     )}
                     {filteredCompanies.map((c) => (
                       <option key={c.id} value={c.id}>
-                        #{c.id} - {c.shortName || c.name}
+                        #{c.id} - {c.name || c.shortName}
                       </option>
                     ))}
                   </>

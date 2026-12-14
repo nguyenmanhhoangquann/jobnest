@@ -590,9 +590,16 @@ export default function Companies() {
   const selectedCompanyId = searchParams.get('id');
 
   const [companiesList, setCompaniesList] = useState(() => companyApi.getInitialCompanies());
+  const [loadingDetail, setLoadingDetail] = useState(() => {
+    if (!selectedCompanyId) return false;
+    const init = companyApi.getInitialCompanies();
+    return !init.some((c) => String(c.id) === String(selectedCompanyId));
+  });
 
   useEffect(() => {
     if (selectedCompanyId) {
+      const alreadyHas = companiesList.some((c) => String(c.id) === String(selectedCompanyId));
+      if (!alreadyHas) setLoadingDetail(true);
       companyApi
         .getCompanyDetail(selectedCompanyId)
         .then((detail) => {
@@ -613,7 +620,10 @@ export default function Companies() {
             return found ? next : [detail, ...next];
           });
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setLoadingDetail(false));
+    } else {
+      setLoadingDetail(false);
     }
 
     async function fetchDynamicCompanies() {
@@ -1016,6 +1026,18 @@ export default function Companies() {
   };
 
   // NẾU ĐANG CHỌN 1 CÔNG TY -> XEM CHI TIẾT CÔNG TY THEO THIẾT KẾ BUILT IN (DỮ LIỆU THẬT & 100% TIẾNG VIỆT)
+  if (selectedCompanyId && !selectedCompany && loadingDetail) {
+    return (
+      <div
+        className="container-app py-5 text-center"
+        style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <div className="spinner-border" style={{ color: '#ea580c' }} role="status" />
+        <p className="text-muted mt-3 small">Đang tải hồ sơ doanh nghiệp...</p>
+      </div>
+    );
+  }
+
   if (selectedCompany) {
     const extras = getCompanyExtras(selectedCompany);
     const jobsList = selectedCompany.jobs || [];

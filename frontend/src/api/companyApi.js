@@ -77,20 +77,28 @@ const companyApi = {
         .filter((c) => c && c.name)
         .map((c) => [String(c.name).trim().toLowerCase(), c])
     );
-    return mockCompanies.map((c) => {
+    const matchedCacheIds = new Set();
+    const mergedMock = mockCompanies.map((c) => {
       const hit = cache[String(c.id)] || byName.get(String(c.name || '').trim().toLowerCase());
-      return hit ? { ...c, ...hit } : c;
+      if (hit) {
+        matchedCacheIds.add(String(hit.id));
+        return { ...c, ...hit };
+      }
+      return c;
     });
+    const extraCached = Object.values(cache).filter(
+      (c) => c && c.id && !matchedCacheIds.has(String(c.id))
+    );
+    return [...extraCached, ...mergedMock];
   },
 
   getCompanies: async (params) => {
     if (!USE_MOCK) {
       try {
-        const res = await axiosClient.get('/companies', { params });
+        const res = await axiosClient.get('/companies', { params, timeout: 30000 });
         const items = Array.isArray(res) ? res : (res?.content || []);
         if (items.length > 0) {
           const normalized = items.map(normalizeCompany);
-          // Cache companies that have custom data:image covers/logos for instant reload
           normalized.forEach((c) => {
             if (typeof c.cover === 'string' && c.cover.startsWith('data:image/')) {
               saveCompanyToCache(c);
