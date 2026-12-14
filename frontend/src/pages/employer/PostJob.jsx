@@ -134,7 +134,7 @@ export default function PostJob() {
         navigate('/employer/jobs');
       } else {
         await jobApi.createJob(formattedData);
-        showToast('success', 'Đăng tin tuyển dụng thành công!');
+        showToast('success', 'Đăng tin thành công! Tin đang ở trạng thái Chờ Admin duyệt.');
         navigate('/employer/jobs');
       }
     } catch (err) {

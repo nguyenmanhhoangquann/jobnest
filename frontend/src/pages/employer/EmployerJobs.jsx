@@ -211,9 +211,19 @@ export default function EmployerJobs() {
                     </td>
 
                     <td>
-                      <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                        ● Đang hiển thị
-                      </span>
+                      {String(job.status || 'ACTIVE').toUpperCase() === 'PENDING' ? (
+                        <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                          ● Chờ Admin duyệt
+                        </span>
+                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
+                        <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                          ● Tạm ẩn
+                        </span>
+                      ) : (
+                        <span className="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                          ● Đang tuyển
+                        </span>
+                      )}
                     </td>
 
                     <td className="text-end pe-4 text-nowrap">

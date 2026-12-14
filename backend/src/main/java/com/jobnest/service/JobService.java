@@ -194,6 +194,7 @@ public class JobService {
                 .isHot(true)
                 .isUrgent(false)
                 .isTop(false)
+                .status("PENDING")
                 .build();
 
         Job saved = jobRepository.save(job);
