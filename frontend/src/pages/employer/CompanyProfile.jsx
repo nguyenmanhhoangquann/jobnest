@@ -4,10 +4,12 @@ import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck, FaSearch, FaTimes } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 export default function CompanyProfile() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const queryCompanyId = searchParams.get('companyId') || searchParams.get('id');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -59,10 +61,13 @@ export default function CompanyProfile() {
         if (cancelled) return;
         setAllCompanies(companies);
         const userCompName = (user?.companyName || '').trim().toLowerCase();
-        const matched = companies.find((c) =>
-          userCompName && ((c.name && c.name.toLowerCase().includes(userCompName)) ||
-            (c.shortName && c.shortName.toLowerCase().includes(userCompName)))
-        ) || companies[0];
+        const matched =
+          (queryCompanyId && companies.find((c) => String(c.id) === String(queryCompanyId))) ||
+          companies.find((c) =>
+            userCompName && ((c.name && c.name.toLowerCase().includes(userCompName)) ||
+              (c.shortName && c.shortName.toLowerCase().includes(userCompName)))
+          ) ||
+          companies[0];
 
         if (matched) {
           setCompanyId(matched.id);
@@ -92,7 +97,7 @@ export default function CompanyProfile() {
     }
     loadProfile();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, queryCompanyId]);
 
   function normalizeCompanySize(rawSize) {
     if (!rawSize) return '1.000+ nhân sự';

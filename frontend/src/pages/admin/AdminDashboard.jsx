@@ -17,7 +17,8 @@ import {
   LuCheck,
   LuArrowDownToLine,
   LuLogOut,
-  LuExternalLink
+  LuExternalLink,
+  LuPencil
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -36,8 +37,8 @@ const sectionDetails = {
 
 const sectionCopy = {
   jobs: { singular: 'tin tuyển dụng', primaryLabel: 'Tên vị trí', detailLabel: 'Tên công ty', actionLabel: 'Duyệt tin' },
-  companies: { singular: 'doanh nghiệp', primaryLabel: 'Doanh nghiệp', detailLabel: 'Email liên hệ', actionLabel: 'Xác minh' },
-  users: { singular: 'thành viên', primaryLabel: 'Thành viên', detailLabel: 'Email', actionLabel: 'Mở khóa' },
+  companies: { singular: 'doanh nghiệp', primaryLabel: 'Tên doanh nghiệp', detailLabel: 'Ngành nghề / Lĩnh vực', actionLabel: 'Xác minh' },
+  users: { singular: 'thành viên', primaryLabel: 'Thành viên', detailLabel: 'Email', actionLabel: 'Khóa / Mở khóa' },
   reports: { singular: 'báo cáo', primaryLabel: 'Nội dung báo cáo', detailLabel: 'Người gửi', actionLabel: 'Đánh dấu đã xử lý' },
 };
 
@@ -1212,7 +1213,12 @@ export default function AdminDashboard() {
                         Hủy
                       </button>
                     </div>
-                  </form>
+                      <div className="col-12 mt-2">
+                        <span className="text-muted" style={{ fontSize: '12px' }}>
+                          Sau khi tạo doanh nghiệp, bấm nút <strong>Sửa ảnh &amp; Tools</strong> ở dòng doanh nghiệp để tải lên Ảnh bìa, Logo, Bộ sưu tập ảnh và chọn Tech Stack.
+                        </span>
+                      </div>
+                    </form>
                 </div>
               )}
 
@@ -1259,6 +1265,15 @@ export default function AdminDashboard() {
                           </td>
                           <td className="text-end">
                             <div className="d-inline-flex gap-1">
+                              {section === 'companies' && (
+                                <Link
+                                  to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
+                                  className="jn-btn-icon text-decoration-none"
+                                  title="Thêm Ảnh bìa, Logo & Công nghệ (Tools)"
+                                >
+                                  <LuPencil />
+                                </Link>
+                              )}
                               <button
                                 type="button"
                                 className="jn-btn-icon"

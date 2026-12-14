@@ -597,15 +597,21 @@ export default function Companies() {
         .getCompanyDetail(selectedCompanyId)
         .then((detail) => {
           if (!detail) return;
-          setCompaniesList((current) =>
-            current.map((company) => {
+          setCompaniesList((current) => {
+            let found = false;
+            const next = current.map((company) => {
               const idMatch = String(company.id) === String(detail.id);
               const nameMatch =
                 String(company.name || '').trim().toLowerCase() ===
                 String(detail.name || '').trim().toLowerCase();
-              return idMatch || nameMatch ? { ...company, ...detail } : company;
-            })
-          );
+              if (idMatch || nameMatch) {
+                found = true;
+                return { ...company, ...detail };
+              }
+              return company;
+            });
+            return found ? next : [detail, ...next];
+          });
         })
         .catch(() => {});
     }
@@ -616,13 +622,20 @@ export default function Companies() {
         if (dynamicList && dynamicList.length > 0) {
           const dynamicById = new Map(dynamicList.map((c) => [String(c.id), c]));
           const dynamicByName = new Map(dynamicList.map((c) => [String(c.name || '').trim().toLowerCase(), c]));
-          setCompaniesList((current) => current.map((company) => {
-            const updated =
-              dynamicById.get(String(company.id)) ||
-              dynamicByName.get(String(company.name || '').trim().toLowerCase());
-            if (!updated) return company;
-            return { ...company, ...updated };
-          }));
+          setCompaniesList((current) => {
+            const matchedIds = new Set();
+            const merged = current.map((company) => {
+              const updated =
+                dynamicById.get(String(company.id)) ||
+                dynamicByName.get(String(company.name || '').trim().toLowerCase());
+              if (!updated) return company;
+              matchedIds.add(String(updated.id));
+              return { ...company, ...updated };
+            });
+            // Nối thêm các công ty mới tạo từ Admin chưa có trong mockCompanies
+            const newlyCreated = dynamicList.filter((c) => !matchedIds.has(String(c.id)));
+            return [...newlyCreated, ...merged];
+          });
         }
       } catch {
         // Keep cached/mock list when API is unavailable.
