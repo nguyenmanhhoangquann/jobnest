@@ -7,6 +7,7 @@ import com.jobnest.entity.User;
 import com.jobnest.repository.ApplicationRepository;
 import com.jobnest.repository.CompanyRepository;
 import com.jobnest.repository.JobRepository;
+import com.jobnest.repository.NotificationRepository;
 import com.jobnest.repository.ReportRepository;
 import com.jobnest.repository.UserRepository;
 import com.jobnest.service.AuthService;
@@ -15,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -32,6 +34,7 @@ public class AdminController {
     private final JobRepository jobRepository;
     private final CompanyRepository companyRepository;
     private final ApplicationRepository applicationRepository;
+    private final NotificationRepository notificationRepository;
     private final ReportRepository reportRepository;
     private final AuthService authService;
     private final JobService jobService;
@@ -67,12 +70,25 @@ public class AdminController {
     }
 
     @DeleteMapping("/users/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
 
         if (user.getRole() == Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể xóa tài khoản Quản trị viên");
+        }
+
+        notificationRepository.deleteByUserId(id);
+        applicationRepository.deleteByCandidateId(id);
+        List<com.jobnest.entity.Job> employerJobs = jobRepository.findAll().stream()
+                .filter(j -> j.getEmployer() != null && id.equals(j.getEmployer().getId()))
+                .collect(Collectors.toList());
+        for (com.jobnest.entity.Job j : employerJobs) {
+            j.setEmployer(null);
+        }
+        if (!employerJobs.isEmpty()) {
+            jobRepository.saveAll(employerJobs);
         }
 
         userRepository.delete(user);
@@ -89,10 +105,12 @@ public class AdminController {
     }
 
     @DeleteMapping("/jobs/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Object>> deleteJob(@PathVariable Long id) {
         if (!jobRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng");
         }
+        applicationRepository.deleteByJobId(id);
         jobRepository.deleteById(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tin tuyển dụng thành công"));
     }
@@ -112,9 +130,17 @@ public class AdminController {
     }
 
     @DeleteMapping("/companies/{id}")
+    @Transactional
     public ResponseEntity<Map<String, Object>> deleteCompany(@PathVariable Long id) {
         if (!companyRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp");
+        }
+        List<com.jobnest.entity.Job> companyJobs = jobRepository.findByCompanyId(id);
+        for (com.jobnest.entity.Job j : companyJobs) {
+            applicationRepository.deleteByJobId(j.getId());
+        }
+        if (!companyJobs.isEmpty()) {
+            jobRepository.deleteAll(companyJobs);
         }
         companyRepository.deleteById(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa doanh nghiệp thành công"));

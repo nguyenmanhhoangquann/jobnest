@@ -14,4 +14,6 @@ public interface ApplicationRepository extends JpaRepository<Application, Long>,
     Optional<Application> findByCandidateIdAndJobId(Long candidateId, Long jobId);
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
     Page<Application> findByCandidateIdOrderByAppliedAtDesc(Long candidateId, Pageable pageable);
+    void deleteByJobId(Long jobId);
+    void deleteByCandidateId(Long candidateId);
 }
