@@ -13,5 +13,7 @@ public interface SavedJobRepository extends JpaRepository<SavedJob, Long> {
     Optional<SavedJob> findByUserIdAndJobId(Long userId, Long jobId);
     boolean existsByUserIdAndJobId(Long userId, Long jobId);
     void deleteByUserIdAndJobId(Long userId, Long jobId);
+    void deleteByJobId(Long jobId);
+    void deleteByUserId(Long userId);
     Page<SavedJob> findByUserIdOrderBySavedAtDesc(Long userId, Pageable pageable);
 }

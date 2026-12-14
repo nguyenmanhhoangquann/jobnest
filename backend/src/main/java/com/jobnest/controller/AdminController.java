@@ -35,6 +35,7 @@ public class AdminController {
     private final CompanyRepository companyRepository;
     private final ApplicationRepository applicationRepository;
     private final NotificationRepository notificationRepository;
+    private final com.jobnest.repository.SavedJobRepository savedJobRepository;
     private final ReportRepository reportRepository;
     private final AuthService authService;
     private final JobService jobService;
@@ -80,6 +81,7 @@ public class AdminController {
         }
 
         notificationRepository.deleteByUserId(id);
+        savedJobRepository.deleteByUserId(id);
         applicationRepository.deleteByCandidateId(id);
         List<com.jobnest.entity.Job> employerJobs = jobRepository.findAll().stream()
                 .filter(j -> j.getEmployer() != null && id.equals(j.getEmployer().getId()))
@@ -110,6 +112,7 @@ public class AdminController {
         if (!jobRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng");
         }
+        savedJobRepository.deleteByJobId(id);
         applicationRepository.deleteByJobId(id);
         jobRepository.deleteById(id);
         return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tin tuyển dụng thành công"));
@@ -137,6 +140,7 @@ public class AdminController {
         }
         List<com.jobnest.entity.Job> companyJobs = jobRepository.findByCompanyId(id);
         for (com.jobnest.entity.Job j : companyJobs) {
+            savedJobRepository.deleteByJobId(j.getId());
             applicationRepository.deleteByJobId(j.getId());
         }
         if (!companyJobs.isEmpty()) {

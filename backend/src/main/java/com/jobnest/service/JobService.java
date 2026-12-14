@@ -251,6 +251,7 @@ public class JobService {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa tin của công ty khác");
             }
         }
+        savedJobRepository.deleteByJobId(id);
         applicationRepository.deleteByJobId(id);
         jobRepository.delete(job);
     }

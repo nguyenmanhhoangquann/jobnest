@@ -289,13 +289,27 @@ export default function AdminDashboard() {
   }, [filteredRecords, safePage]);
 
   const extractErrorMessage = (err, fallback) => {
-    return (
+    const raw =
       err?.response?.data?.message ||
-      err?.response?.data?.error ||
       (typeof err?.response?.data === 'string' && err.response.data.trim()) ||
+      err?.response?.data?.error ||
       err?.message ||
-      fallback
-    );
+      '';
+    const lower = String(raw).toLowerCase();
+    const status = err?.response?.status;
+    if (!raw || lower === 'internal server error' || lower.includes('status code 500')) {
+      return 'Không thể thực hiện do dữ liệu này đang được liên kết (hồ sơ ứng tuyển / tin đã lưu) hoặc máy chủ đang cập nhật. Vui lòng thử lại sau ít phút.';
+    }
+    if (lower === 'bad request' || lower.includes('status code 400')) {
+      return 'Yêu cầu không hợp lệ (ví dụ: không được xóa/khóa tài khoản Quản trị viên hoặc thiếu dữ liệu bắt buộc).';
+    }
+    if (status === 403 || lower === 'forbidden') {
+      return 'Bạn không có quyền thực hiện thao tác này. Vui lòng đăng nhập lại bằng tài khoản Admin.';
+    }
+    if (status === 404 || lower === 'not found') {
+      return 'Mục này không còn tồn tại trên hệ thống (có thể đã bị xóa trước đó).';
+    }
+    return raw || fallback;
   };
 
   // Thao tác duyệt / khóa / xóa (đồng bộ 100% với BE, hiển thị rõ mọi lỗi nếu thất bại)
