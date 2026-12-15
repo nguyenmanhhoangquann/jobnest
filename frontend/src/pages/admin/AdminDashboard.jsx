@@ -633,7 +633,7 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* Sidebar tối #111827 — Mẫu 1 Enterprise */}
+      {/* Slim Dark Sidebar (212px) — Synced 100% with Employer */}
       <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="jn-admin-brand">
           <Link to="/" className="ent-brand-logo-wrap">
@@ -653,9 +653,23 @@ export default function AdminDashboard() {
           </button>
         </div>
 
+        {/* 1 nút hành động chính nổi bật nhất */}
+        <button
+          type="button"
+          className="ent-sidebar-cta"
+          onClick={() => {
+            setTab('companies');
+            setShowCreate(true);
+          }}
+        >
+          + Thêm doanh nghiệp
+        </button>
+
+        <div className="ent-sidebar-section-label">Quản trị</div>
+
+        {/* Danh mục tinh gọn — chỉ chữ sắc nét, gỡ icon thừa */}
         <nav className="jn-admin-nav">
           {navigation.map((item) => {
-            const Icon = item.icon;
             const active = section === item.id;
             return (
               <button
@@ -664,8 +678,7 @@ export default function AdminDashboard() {
                 onClick={() => setTab(item.id)}
                 className={`jn-admin-nav-btn ${active ? 'active' : ''}`}
               >
-                <Icon className="jn-admin-nav-icon" />
-                <span className="jn-admin-nav-label">{item.label}</span>
+                <span>{item.label}</span>
                 {item.count && (
                   <span className={`jn-admin-nav-count ${item.urgent ? '' : 'is-subtle'}`}>
                     {item.count}
@@ -676,43 +689,33 @@ export default function AdminDashboard() {
           })}
         </nav>
 
-        {/* Bottom Admin Profile Footer */}
+        {/* Footer siêu gọn */}
         <div className="ent-sidebar-footer">
           <div className="ent-sidebar-user">
-            <div className="ent-sidebar-avatar">
-              {user?.fullName ? user.fullName.charAt(0).toUpperCase() : 'AD'}
-            </div>
-            <div className="ent-sidebar-user-meta">
-              <div className="ent-sidebar-user-name">{user?.fullName || 'Quản trị viên'}</div>
-              <div className="ent-sidebar-user-role">Quản trị viên</div>
-            </div>
-            <div className="ent-sidebar-icon-actions">
-              <Link
-                to="/"
-                className="ent-sidebar-mini-btn text-decoration-none"
-                title="Xem sàn việc làm"
-              >
-                <LuExternalLink size={14} />
-              </Link>
-              <button
-                type="button"
-                className="ent-sidebar-mini-btn danger"
-                title="Đăng xuất"
-                onClick={() => {
-                  logout();
-                  navigate('/login');
-                }}
-              >
-                <LuLogOut size={14} />
-              </button>
-            </div>
+            <div className="ent-sidebar-user-name">{user?.fullName || 'Quản trị viên'}</div>
+            <div className="ent-sidebar-user-role">Quản trị hệ thống</div>
+          </div>
+          <div className="ent-sidebar-text-links">
+            <Link to="/" className="ent-sidebar-text-link">
+              Sàn việc làm
+            </Link>
+            <button
+              type="button"
+              className="ent-sidebar-text-link danger"
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+            >
+              Đăng xuất
+            </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="jn-admin-main">
-        {/* Top Header — Mẫu 1 Crisp White */}
+        {/* Slim Crisp Top Header (58px) */}
         <header className="jn-admin-header">
           <div className="jn-admin-header-left" style={{ minWidth: 0 }}>
             <button
@@ -723,20 +726,14 @@ export default function AdminDashboard() {
             >
               <LuMenu />
             </button>
-            <div className="ent-header-title-wrap">
-              <h1 className="ent-header-title">
-                {section === 'overview' ? 'Trung tâm Quản trị JobNest' : currentSection.title}
-              </h1>
-              <span className="ent-date-pill d-none d-md-inline-flex">
-                <LuCalendar size={13} />
-                {todayFormatted}
-              </span>
-            </div>
+            <h1 className="ent-header-title">
+              {section === 'overview' ? 'Tổng quan hệ thống' : currentSection.title}
+            </h1>
           </div>
 
           <div className="jn-admin-header-right">
-            {/* Thanh tìm kiếm toàn cục hoạt động thực tế */}
-            <div className="jn-admin-header-search d-none d-sm-block" style={{ position: 'relative' }}>
+            {/* Thanh tìm kiếm toàn cục gọn nhẹ */}
+            <div className="jn-admin-header-search d-none d-sm-block" style={{ position: 'relative', width: '240px' }}>
               <LuSearch className="jn-admin-search-icon" />
               <input
                 type="text"
@@ -784,13 +781,13 @@ export default function AdminDashboard() {
               )}
             </div>
 
-            {/* Nút chuông thông báo & Dropdown xử lý nhanh */}
+            {/* Chuông thông báo kiểm duyệt */}
             <div style={{ position: 'relative' }}>
               <button
                 type="button"
                 className="jn-admin-icon-btn"
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                title="Thông báo hệ thống"
+                title="Thông báo kiểm duyệt"
               >
                 <LuBell />
                 {totalModerationCount > 0 && (
@@ -818,11 +815,8 @@ export default function AdminDashboard() {
                           setTab('reports');
                         }}
                       >
-                        <div className="p-1 rounded bg-danger text-white mt-0.5" style={{ fontSize: '10px' }}>
-                          <LuCircleAlert size={12} />
-                        </div>
                         <div className="text-truncate flex-grow-1">
-                          <div className="small fw-semibold text-dark text-truncate">{rep.primary}</div>
+                          <div className="small fw-semibold text-dark text-truncate">Báo cáo: {rep.primary}</div>
                           <div className="text-muted" style={{ fontSize: '11px' }}>{rep.secondary} · {rep.date}</div>
                         </div>
                       </button>
@@ -838,11 +832,8 @@ export default function AdminDashboard() {
                           setTab('companies');
                         }}
                       >
-                        <div className="p-1 rounded mt-0.5" style={{ backgroundColor: '#fff7ed', color: '#ea580c', fontSize: '10px' }}>
-                          <LuBuilding2 size={12} />
-                        </div>
                         <div className="text-truncate flex-grow-1">
-                          <div className="small fw-semibold text-dark text-truncate">Doanh nghiệp chờ duyệt: {co.primary}</div>
+                          <div className="small fw-semibold text-dark text-truncate">DN chờ duyệt: {co.primary}</div>
                           <div className="text-muted" style={{ fontSize: '11px' }}>{co.secondary} · {co.date}</div>
                         </div>
                       </button>
@@ -858,9 +849,6 @@ export default function AdminDashboard() {
                           setTab('jobs');
                         }}
                       >
-                        <div className="p-1 rounded mt-0.5" style={{ backgroundColor: '#fff7ed', color: '#ea580c', fontSize: '10px' }}>
-                          <LuBriefcase size={12} />
-                        </div>
                         <div className="text-truncate flex-grow-1">
                           <div className="small fw-semibold text-dark text-truncate">Tin chờ duyệt: {job.primary}</div>
                           <div className="text-muted" style={{ fontSize: '11px' }}>{job.secondary} · {job.date}</div>
@@ -899,19 +887,6 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
-
-            {/* Primary CTA Button — Mẫu 1 Orange */}
-            <button
-              type="button"
-              className="ent-cta-btn"
-              onClick={() => {
-                setTab('companies');
-                setShowCreate(true);
-              }}
-            >
-              <LuPlus size={15} />
-              <span className="d-none d-md-inline">Thêm doanh nghiệp</span>
-            </button>
           </div>
         </header>
 
@@ -986,38 +961,33 @@ export default function AdminDashboard() {
 
             return (
               <div className="d-flex flex-column gap-4">
-                {/* 1. Hàng 4 Thẻ KPI Nổi Bật (Mẫu 1) */}
+                {/* 1. Hàng 4 Thẻ KPI Số Lớn Nổi Bật (Gỡ icon thừa, tập trung con số & trạng thái) */}
                 <div className="ent-kpi-grid">
-                  <button type="button" className="ent-kpi-card" onClick={() => setTab('jobs')}>
-                    <span className="ent-kpi-icon ent-kpi-icon--orange">
-                      <LuBriefcase />
-                    </span>
-                    <div>
-                      <div className="ent-kpi-value">{activeJobsCount} Việc làm</div>
-                      <div className="ent-kpi-sub">
-                        {records.jobs.length} tổng tin · {pausedJobsCount} tạm ẩn
-                      </div>
+                  <button type="button" className="ent-kpi-card ent-kpi-card--accent" onClick={() => setTab('jobs')}>
+                    <div className="ent-kpi-label">
+                      <span>Việc làm đang tuyển</span>
+                      <span className="ent-kpi-tag ent-kpi-tag--orange">{records.jobs.length} tổng</span>
                     </div>
+                    <div className="ent-kpi-value">{activeJobsCount}</div>
+                    <div className="ent-kpi-sub">{pausedJobsCount} tạm ẩn · {pendingJobsCount} chờ duyệt</div>
                   </button>
 
                   <button type="button" className="ent-kpi-card" onClick={() => setTab('companies')}>
-                    <span className="ent-kpi-icon ent-kpi-icon--green">
-                      <LuBuilding2 />
-                    </span>
-                    <div>
-                      <div className="ent-kpi-value">{records.companies.length} Công ty</div>
-                      <div className="ent-kpi-sub">{verifiedCompaniesCount} đối tác đã xác thực</div>
+                    <div className="ent-kpi-label">
+                      <span>Doanh nghiệp đối tác</span>
+                      <span className="ent-kpi-tag ent-kpi-tag--green">{verifiedCompaniesCount} xác thực</span>
                     </div>
+                    <div className="ent-kpi-value">{records.companies.length}</div>
+                    <div className="ent-kpi-sub">Đang hoạt động trên nền tảng</div>
                   </button>
 
                   <button type="button" className="ent-kpi-card" onClick={() => setTab('users')}>
-                    <span className="ent-kpi-icon ent-kpi-icon--blue">
-                      <LuFileText />
-                    </span>
-                    <div>
-                      <div className="ent-kpi-value">{totalApplicationsCount} Hồ sơ</div>
-                      <div className="ent-kpi-sub">{records.users.length} thành viên trên sàn</div>
+                    <div className="ent-kpi-label">
+                      <span>Hồ sơ ứng tuyển</span>
+                      <span className="ent-kpi-tag">{records.users.length} thành viên</span>
                     </div>
+                    <div className="ent-kpi-value">{totalApplicationsCount}</div>
+                    <div className="ent-kpi-sub">Đồng bộ trực tiếp từ ứng viên</div>
                   </button>
 
                   <button
@@ -1028,14 +998,17 @@ export default function AdminDashboard() {
                       setStatusFilter('pending');
                     }}
                   >
-                    <span className="ent-kpi-icon ent-kpi-icon--amber">
-                      <LuClock />
-                    </span>
-                    <div>
-                      <div className="ent-kpi-value">{totalModerationCount} Chờ duyệt</div>
-                      <div className="ent-kpi-sub">
-                        {totalModerationCount > 0 ? 'Cần xử lý ngay' : 'Hệ thống ổn định'}
-                      </div>
+                    <div className="ent-kpi-label">
+                      <span>Cần kiểm duyệt</span>
+                      <span className={`ent-kpi-tag ${totalModerationCount > 0 ? 'ent-kpi-tag--orange' : 'ent-kpi-tag--green'}`}>
+                        {totalModerationCount > 0 ? 'Ưu tiên' : 'Ổn định'}
+                      </span>
+                    </div>
+                    <div className={`ent-kpi-value ${totalModerationCount > 0 ? 'ent-kpi-value--orange' : ''}`}>
+                      {totalModerationCount}
+                    </div>
+                    <div className="ent-kpi-sub">
+                      {totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng'}
                     </div>
                   </button>
                 </div>

@@ -127,57 +127,46 @@ export default function EmployerDashboard() {
 
   return (
     <div className="d-flex flex-column gap-4">
-      {/* 1. Unified Page Header (matching Admin Control Room) */}
-      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-        <div className="jn-admin-page-header">
-          <h1 className="jn-admin-page-title">Tổng quan</h1>
-          <p className="jn-admin-page-desc">
-            {todayLabel} · Theo dõi sức khỏe tuyển dụng và hồ sơ ứng viên mới nhất.
-          </p>
-        </div>
-
-        <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
-          <FaPlus size={12} />
-          <span>Đăng tin tuyển dụng</span>
-        </Link>
-      </div>
-
-      {/* 2. Unified 4-Card KPI Grid (matching Admin .jn-kpi-grid) */}
-      <div className="jn-kpi-grid">
-        <Link to="/employer/jobs" className="jn-kpi-card text-decoration-none">
-          <div className="jn-kpi-top">
-            <span className="jn-kpi-label">Tin đang tuyển</span>
-            <span className="jn-kpi-delta">{loadingJobs ? '...' : `${jobs.length} tổng`}</span>
+      {/* 1. Prominent 4-Card Bento KPI Grid (Synced 100% with Admin) */}
+      <div className="ent-kpi-grid">
+        <Link to="/employer/jobs" className="ent-kpi-card ent-kpi-card--accent">
+          <div className="ent-kpi-label">
+            <span>Tin đang tuyển</span>
+            <span className="ent-kpi-tag ent-kpi-tag--orange">
+              {loadingJobs ? '...' : `${jobs.length} tổng`}
+            </span>
           </div>
-          <div className="jn-kpi-value">{loadingJobs ? '—' : activeJobsCount}</div>
-          <div className="jn-kpi-sub">Vị trí đang hiển thị trên sàn</div>
+          <div className="ent-kpi-value">{loadingJobs ? '—' : activeJobsCount}</div>
+          <div className="ent-kpi-sub">Vị trí đang hiển thị công khai</div>
         </Link>
 
-        <Link to="/employer/applications" className="jn-kpi-card text-decoration-none">
-          <div className="jn-kpi-top">
-            <span className="jn-kpi-label">Hồ sơ đã nhận</span>
-            <span className="jn-kpi-delta">{loadingApps ? '...' : `${pendingAppsCount} mới`}</span>
+        <Link to="/employer/applications" className="ent-kpi-card">
+          <div className="ent-kpi-label">
+            <span>Hồ sơ đã nhận</span>
+            <span className="ent-kpi-tag ent-kpi-tag--orange">
+              {loadingApps ? '...' : `${pendingAppsCount} mới`}
+            </span>
           </div>
-          <div className="jn-kpi-value">{loadingApps ? '—' : totalApps}</div>
-          <div className="jn-kpi-sub">{pendingAppsCount} hồ sơ đang chờ xử lý</div>
+          <div className="ent-kpi-value">{loadingApps ? '—' : totalApps}</div>
+          <div className="ent-kpi-sub">{pendingAppsCount} hồ sơ đang chờ xem</div>
         </Link>
 
-        <Link to="/employer/applications?status=ACCEPTED" className="jn-kpi-card text-decoration-none">
-          <div className="jn-kpi-top">
-            <span className="jn-kpi-label">Phù hợp / Phỏng vấn</span>
-            <span className="jn-kpi-delta">{pct(interviewCount)}%</span>
+        <Link to="/employer/applications?status=ACCEPTED" className="ent-kpi-card">
+          <div className="ent-kpi-label">
+            <span>Phù hợp / Phỏng vấn</span>
+            <span className="ent-kpi-tag ent-kpi-tag--green">{pct(interviewCount)}%</span>
           </div>
-          <div className="jn-kpi-value">{loadingApps ? '—' : interviewCount}</div>
-          <div className="jn-kpi-sub">Ứng viên đã duyệt mời phỏng vấn</div>
+          <div className="ent-kpi-value">{loadingApps ? '—' : interviewCount}</div>
+          <div className="ent-kpi-sub">Ứng viên đã duyệt mời phỏng vấn</div>
         </Link>
 
-        <Link to="/employer/applications" className="jn-kpi-card text-decoration-none">
-          <div className="jn-kpi-top">
-            <span className="jn-kpi-label">Tỷ lệ phản hồi</span>
-            <span className="jn-kpi-delta">{reviewedTotal}/{totalApps}</span>
+        <Link to="/employer/applications" className="ent-kpi-card">
+          <div className="ent-kpi-label">
+            <span>Tỷ lệ phản hồi</span>
+            <span className="ent-kpi-tag">{reviewedTotal}/{totalApps}</span>
           </div>
-          <div className="jn-kpi-value">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
-          <div className="jn-kpi-sub">Hồ sơ đã được nhà tuyển dụng xử lý</div>
+          <div className="ent-kpi-value">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
+          <div className="ent-kpi-sub">Hồ sơ đã được xử lý</div>
         </Link>
       </div>
 

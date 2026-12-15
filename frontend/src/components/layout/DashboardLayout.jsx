@@ -1,29 +1,19 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import {
-  LuLayoutDashboard,
-  LuCirclePlus,
-  LuFileText,
-  LuBriefcase,
-  LuBuilding2,
-  LuExternalLink,
-  LuLogOut,
-  LuMenu,
-  LuX,
-  LuChevronDown,
-} from 'react-icons/lu';
+import { LuMenu, LuX } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
 import '../../styles/admin-control-room.css';
 import '../../styles/employer-workspace.css';
 import '../../styles/swiss-workspace.css';
+import '../../styles/admin-enterprise.css';
 
 const PAGE_TITLES = {
-  '/employer/dashboard': 'Tổng quan',
+  '/employer/dashboard': 'Tổng quan tuyển dụng',
   '/employer/post-job': 'Đăng tin tuyển dụng',
   '/employer/applications': 'Hồ sơ ứng tuyển',
   '/employer/jobs': 'Tin tuyển dụng đã đăng',
-  '/employer/company-profile': 'Hồ sơ doanh nghiệp',
+  '/employer/company-profile': 'Hồ sơ công ty',
 };
 
 export default function DashboardLayout() {
@@ -31,10 +21,8 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
   const handleLogout = () => {
-    setUserDropdownOpen(false);
     logout();
     navigate('/login');
   };
@@ -44,24 +32,16 @@ export default function DashboardLayout() {
     : (PAGE_TITLES[location.pathname] || 'Cổng Nhà tuyển dụng');
 
   const displayName = user?.companyName || user?.fullName || 'Doanh nghiệp tuyển dụng';
-  const initials = (displayName || 'NT')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
 
   const navItems = [
-    { to: '/employer/dashboard', label: 'Tổng quan', icon: LuLayoutDashboard },
-    { to: '/employer/post-job', label: 'Đăng tin tuyển dụng', icon: LuCirclePlus },
-    { to: '/employer/applications', label: 'Hồ sơ ứng tuyển', icon: LuFileText },
-    { to: '/employer/jobs', label: 'Tin đã đăng', icon: LuBriefcase },
-    { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },
+    { to: '/employer/dashboard', label: 'Tổng quan' },
+    { to: '/employer/applications', label: 'Hồ sơ ứng tuyển' },
+    { to: '/employer/jobs', label: 'Tin đã đăng' },
+    { to: '/employer/company-profile', label: 'Hồ sơ công ty' },
   ];
 
   return (
-    <div className="jn-admin-root dashboard-container">
+    <div className="jn-admin-root jn-ent-admin dashboard-container">
       {/* Mobile Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -71,16 +51,15 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Unified Sidebar — Identical to Admin Control Room */}
+      {/* Slim Dark Sidebar (212px) — Synced 100% with Admin */}
       <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="jn-admin-brand">
-          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
+          <Link to="/" className="ent-brand-logo-wrap">
             <img
-              src="/images/jobnest-logo.png"
-              alt="JobNest - Nền tảng tuyển dụng thông minh"
-              className="jn-admin-home-logo"
+              src="/images/jobnest-logo-darkmode.png"
+              alt="JobNest Employer"
+              className="ent-brand-logo-img"
             />
-            <span className="jn-admin-brand-tag">NTD</span>
           </Link>
           <button
             type="button"
@@ -92,49 +71,61 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        <div className="jn-admin-nav-title">Không gian làm việc</div>
+        {/* 1 nút hành động chính nổi bật nhất */}
+        <Link
+          to="/employer/post-job"
+          className="ent-sidebar-cta"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          + Đăng tin mới
+        </Link>
 
+        <div className="ent-sidebar-section-label">Tuyển dụng</div>
+
+        {/* Danh mục tinh gọn — chỉ chữ rõ nét, gỡ icon thừa */}
         <nav className="jn-admin-nav">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  `jn-admin-nav-btn text-decoration-none ${isActive ? 'active' : ''}`
-                }
-              >
-                <Icon className="jn-admin-nav-icon" />
-                <span className="jn-admin-nav-label">{item.label}</span>
-              </NavLink>
-            );
-          })}
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `jn-admin-nav-btn text-decoration-none ${isActive ? 'active' : ''}`
+              }
+            >
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
         </nav>
 
-        {/* Quiet Swiss Sidebar Footer */}
-        <div className="sg-sidebar-footer">
-          <Link to="/" className="jn-admin-nav-btn text-decoration-none">
-            <LuExternalLink className="jn-admin-nav-icon" />
-            <span className="jn-admin-nav-label">Xem sàn việc làm</span>
-          </Link>
-          <button
-            type="button"
-            className="jn-admin-nav-btn"
-            onClick={handleLogout}
-          >
-            <LuLogOut className="jn-admin-nav-icon" />
-            <span className="jn-admin-nav-label">Đăng xuất</span>
-          </button>
+        {/* Footer siêu gọn */}
+        <div className="ent-sidebar-footer">
+          <div className="ent-sidebar-user">
+            <div className="ent-sidebar-user-name" title={displayName}>
+              {displayName}
+            </div>
+            <div className="ent-sidebar-user-role">Nhà tuyển dụng</div>
+          </div>
+          <div className="ent-sidebar-text-links">
+            <Link to="/" className="ent-sidebar-text-link">
+              Sàn việc làm
+            </Link>
+            <button
+              type="button"
+              className="ent-sidebar-text-link danger"
+              onClick={handleLogout}
+            >
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* Main Content Shell — Identical to Admin Control Room */}
+      {/* Main Content Shell */}
       <div className="jn-admin-main">
-        {/* Sticky Top Header */}
+        {/* Slim Crisp Top Header (58px) */}
         <header className="jn-admin-header">
-          <div className="jn-admin-header-left">
+          <div className="jn-admin-header-left" style={{ minWidth: 0 }}>
             <button
               type="button"
               className="jn-admin-menu-toggle"
@@ -143,72 +134,13 @@ export default function DashboardLayout() {
             >
               <LuMenu />
             </button>
-            <div className="jn-admin-breadcrumb">
-              <span>JobNest</span>
-              <span>/</span>
-              <span className="jn-admin-breadcrumb-active">{currentTitle}</span>
-            </div>
+            <h1 className="ent-header-title">{currentTitle}</h1>
           </div>
 
           <div className="jn-admin-header-right">
-            <Link
-              to="/"
-              className="jn-btn jn-btn-outline d-none d-md-inline-flex text-decoration-none"
-              style={{ fontSize: '13px', padding: '7px 12px' }}
-            >
-              <LuExternalLink size={14} />
-              <span>Xem sàn việc làm</span>
-            </Link>
-
-            {location.pathname !== '/employer/post-job' && (
-              <Link
-                to="/employer/post-job"
-                className="jn-btn jn-btn-primary d-none d-sm-inline-flex text-decoration-none"
-                style={{ fontSize: '13px', padding: '7px 14px' }}
-              >
-                <LuCirclePlus size={14} />
-                <span>Đăng tin mới</span>
-              </Link>
-            )}
-
-            {/* User Profile Dropdown */}
-            <div className="jn-admin-user-profile">
-              <button
-                type="button"
-                className="jn-admin-user-trigger"
-                onClick={() => setUserDropdownOpen((v) => !v)}
-              >
-                <div className="jn-admin-user-avatar">{initials}</div>
-                <div className="jn-admin-user-info d-none d-sm-flex">
-                  <span className="jn-admin-user-name text-truncate" style={{ maxWidth: '150px' }}>
-                    {displayName}
-                  </span>
-                  <span className="jn-admin-user-role">Nhà tuyển dụng</span>
-                </div>
-                <LuChevronDown size={14} className="text-muted d-none d-sm-block" />
-              </button>
-
-              {userDropdownOpen && (
-                <div className="jn-admin-dropdown">
-                  <Link
-                    to="/"
-                    className="jn-admin-dropdown-item text-decoration-none"
-                    onClick={() => setUserDropdownOpen(false)}
-                  >
-                    <LuExternalLink size={15} />
-                    <span>Về trang chủ JobNest</span>
-                  </Link>
-                  <button
-                    type="button"
-                    className="jn-admin-dropdown-item danger"
-                    onClick={handleLogout}
-                  >
-                    <LuLogOut size={15} />
-                    <span>Đăng xuất</span>
-                  </button>
-                </div>
-              )}
-            </div>
+            <span className="ent-header-sub d-none d-md-inline text-truncate" style={{ maxWidth: '280px' }}>
+              {displayName}
+            </span>
           </div>
         </header>
 
@@ -217,7 +149,7 @@ export default function DashboardLayout() {
           <Outlet />
 
           <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
-            <span>JobNest Employer Workspace · Cổng quản trị tuyển dụng</span>
+            <span>JobNest · Cổng Nhà tuyển dụng</span>
             <span>Đồng bộ dữ liệu thời gian thực</span>
           </footer>
         </main>
