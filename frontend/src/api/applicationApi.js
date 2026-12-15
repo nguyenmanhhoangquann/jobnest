@@ -62,32 +62,13 @@ export const applicationApi = {
       return await axiosClient.post('/applications', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-    } catch {
-      // Fallback: nếu backend gặp sự cố hoặc cold-start, lưu vào local storage để ứng viên không bị mất lượt nộp
-      const targetJobTitle = (formData.get ? formData.get('jobTitle') : formData.jobTitle) || 'Chuyên viên';
-      const candidateName = (formData.get ? formData.get('fullName') : formData.fullName) || 'Ứng viên';
-      const cvFile = formData.get ? formData.get('cvFile') : formData.cvFile;
-      const newApp = {
-        id: Date.now(),
-        jobId: Number(formData.get ? formData.get('jobId') : formData.jobId),
-        jobTitle: targetJobTitle,
-        candidate: {
-          id: Date.now(),
-          fullName: candidateName,
-          email: (formData.get ? formData.get('email') : formData.email) || '',
-          phone: (formData.get ? formData.get('phone') : formData.phone) || '',
-        },
-        appliedAt: new Date().toISOString(),
-        status: 'PENDING',
-        cvUrl: cvFile?.name ? `/files/${cvFile.name}` : '/files/cv_sample.pdf',
-        coverLetter: formData.get ? formData.get('coverLetter') : formData.coverLetter,
-        aiScore: null,
-      };
-      try {
-        const custom = loadCustomApplications();
-        localStorage.setItem('jn_custom_applications', JSON.stringify([newApp, ...custom]));
-      } catch {}
-      return { success: true, application: newApp };
+    } catch (err) {
+      // Nếu backend trả về lỗi nghiệp vụ thật (409 nộp trùng, 401/403 chưa đăng nhập, 400, 500...) thì báo rõ cho người dùng
+      if (err?.response) {
+        const msg = err.response?.data?.message || 'Không thể nộp hồ sơ, vui lòng thử lại.';
+        throw new Error(msg);
+      }
+      throw err;
     }
   },
 

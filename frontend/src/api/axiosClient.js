@@ -28,8 +28,11 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const reqUrl = error.config?.url || '';
+    const isAuthCall = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    if (error.response && error.response.status === 401 && !isAuthCall) {
       localStorage.removeItem('jn_token');
+      localStorage.removeItem('jn_user');
     }
     return Promise.reject(error);
   }

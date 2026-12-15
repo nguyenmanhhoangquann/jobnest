@@ -65,9 +65,23 @@ public class AiService {
     }
 
     @Transactional
-    public AiReviewResponse reviewCv(Long applicationId) {
+    public AiReviewResponse reviewCv(Long applicationId, com.jobnest.entity.User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để sử dụng AI đánh giá CV");
+        }
         Application application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
+
+        if (user.getRole() != com.jobnest.entity.Role.ADMIN) {
+            boolean isOwner = application.getJob() != null && application.getJob().getEmployer() != null
+                    && application.getJob().getEmployer().getId().equals(user.getId());
+            boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
+                    && application.getJob() != null && application.getJob().getCompany() != null
+                    && user.getCompanyName().equalsIgnoreCase(application.getJob().getCompany().getName());
+            if (!isOwner && !isCompanyMatch) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền phân tích hồ sơ của doanh nghiệp khác");
+            }
+        }
 
         String jobTitle = application.getJob() != null ? application.getJob().getTitle() : "Vị trí tuyển dụng";
         String candidateName = application.getCandidate() != null ? application.getCandidate().getFullName() : "Ứng viên";

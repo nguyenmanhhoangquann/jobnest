@@ -49,6 +49,7 @@ public class CompanyController {
         private String size;
         private String website;
         private boolean verified;
+        private String status;
         private String description;
         private String headline;
         private String subHeadline;
@@ -215,7 +216,8 @@ public class CompanyController {
                 .location(c.getLocation() != null ? c.getLocation() : "Hà Nội")
                 .size(sizeStr)
                 .website(websiteUrl)
-                .verified(true)
+                .verified(c.getVerified() == null || Boolean.TRUE.equals(c.getVerified()))
+                .status(c.getStatus() != null ? c.getStatus() : (Boolean.FALSE.equals(c.getVerified()) ? "PENDING" : "VERIFIED"))
                 .description(descStr)
                 .headline(c.getHeadline())
                 .subHeadline(c.getSubHeadline())
@@ -235,13 +237,30 @@ public class CompanyController {
             @RequestParam(required = false) String location
     ) {
         List<Company> companies = companyRepository.findAll();
-        List<Job> allJobs = jobRepository.findAll();
+        List<Job> allJobs = jobRepository.findAll().stream()
+                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .collect(Collectors.toList());
 
         Map<Long, List<Job>> jobsByCompany = allJobs.stream()
                 .filter(j -> j.getCompany() != null)
                 .collect(Collectors.groupingBy(j -> j.getCompany().getId()));
 
         List<CompanyResponse> response = companies.stream()
+                .filter(c -> {
+                    if (keyword != null && !keyword.isBlank()) {
+                        String kw = keyword.trim().toLowerCase();
+                        boolean matchName = c.getName() != null && c.getName().toLowerCase().contains(kw);
+                        boolean matchInd = c.getIndustry() != null && c.getIndustry().toLowerCase().contains(kw);
+                        if (!matchName && !matchInd) return false;
+                    }
+                    if (industry != null && !industry.isBlank() && !"all".equalsIgnoreCase(industry)) {
+                        if (c.getIndustry() == null || !c.getIndustry().toLowerCase().contains(industry.trim().toLowerCase())) return false;
+                    }
+                    if (location != null && !location.isBlank() && !"all".equalsIgnoreCase(location)) {
+                        if (c.getLocation() == null || !c.getLocation().toLowerCase().contains(location.trim().toLowerCase())) return false;
+                    }
+                    return true;
+                })
                 .map(c -> {
                     CompanyResponse dto = mapToResponse(c, jobsByCompany.getOrDefault(c.getId(), Collections.emptyList()));
                     dto.setPhotos(Collections.emptyList()); // Giữ danh sách 86 công ty nhẹ & tải nhanh, ảnh gallery tải ở trang chi tiết
@@ -257,15 +276,24 @@ public class CompanyController {
         Company c = companyRepository.findById(id).orElse(null);
         if (c == null) return ResponseEntity.notFound().build();
 
-        List<Job> cJobs = jobRepository.findByCompanyId(c.getId());
+        List<Job> cJobs = jobRepository.findByCompanyId(c.getId()).stream()
+                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .collect(Collectors.toList());
         return ResponseEntity.ok(mapToResponse(c, cJobs));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<CompanyResponse> updateCompanyProfile(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> payload
+            @RequestBody Map<String, Object> payload,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal com.jobnest.entity.User user
     ) {
+        if (user == null) {
+            return ResponseEntity.status(401).build();
+        }
+        if (user.getRole() != com.jobnest.entity.Role.EMPLOYER && user.getRole() != com.jobnest.entity.Role.ADMIN) {
+            return ResponseEntity.status(403).build();
+        }
         Company c = companyRepository.findById(id).orElse(null);
         if (c == null) return ResponseEntity.notFound().build();
 
@@ -282,11 +310,14 @@ public class CompanyController {
                     ? list.stream().map(String::valueOf).collect(Collectors.joining(", "))
                     : String.valueOf(skillsValue));
         }
-        if (payload.containsKey("photos") && payload.get("photos") != null) {
-            try {
-                c.setPhotos(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(payload.get("photos")));
-            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
-                return ResponseEntity.badRequest().build();
+        if (payload.containsKey("photos") && payload.get("photos") instanceof List<?> photoList) {
+            boolean explicitEmpty = Boolean.TRUE.equals(payload.get("photosExplicit"));
+            if (!photoList.isEmpty() || explicitEmpty) {
+                try {
+                    c.setPhotos(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(photoList));
+                } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+                    return ResponseEntity.badRequest().build();
+                }
             }
         }
         if (payload.containsKey("logo") && payload.get("logo") != null) {

@@ -14,23 +14,39 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
   const [savedResumes, setSavedResumes] = useState([]);
   const [selectedResumeId, setSelectedResumeId] = useState('');
 
+  const loadSavedResumeFile = async (cv) => {
+    try {
+      const targetUrl = cv.fileUrl && !cv.fileUrl.startsWith('blob:') ? cv.fileUrl : '/files/cv_sample.pdf';
+      const resp = await fetch(targetUrl);
+      if (resp.ok) {
+        const blob = await resp.blob();
+        return new File([blob], cv.fileName || 'cv_sample.pdf', { type: blob.type || 'application/pdf' });
+      }
+    } catch {}
+    const fallbackResp = await fetch('/files/cv_sample.pdf');
+    const fallbackBlob = await fallbackResp.blob();
+    return new File([fallbackBlob], cv.fileName || 'cv_sample.pdf', { type: 'application/pdf' });
+  };
+
   useEffect(() => {
+    let cancelled = false;
     try {
       const saved = JSON.parse(localStorage.getItem('jn_candidate_resumes') || '[]');
       setSavedResumes(saved);
       const defaultCv = saved.find((c) => c.isDefault) || saved[0];
       if (defaultCv) {
         setSelectedResumeId(defaultCv.id);
-        // Giả lập file object từ kho hồ sơ 1-Click
-        const mockFile = new File(['mock content'], defaultCv.fileName, { type: 'application/pdf' });
-        setSelectedFile(mockFile);
+        loadSavedResumeFile(defaultCv).then((file) => {
+          if (!cancelled) setSelectedFile(file);
+        }).catch(() => {});
       }
     } catch {
       setSavedResumes([]);
     }
+    return () => { cancelled = true; };
   }, [show]);
 
-  const handleSelectSavedResume = (id) => {
+  const handleSelectSavedResume = async (id) => {
     setSelectedResumeId(id);
     if (!id) {
       setSelectedFile(null);
@@ -38,9 +54,14 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
     }
     const cv = savedResumes.find((c) => c.id === id);
     if (cv) {
-      const mockFile = new File(['mock content'], cv.fileName, { type: 'application/pdf' });
-      setSelectedFile(mockFile);
-      setFileError('');
+      try {
+        const file = await loadSavedResumeFile(cv);
+        setSelectedFile(file);
+        setFileError('');
+      } catch {
+        setSelectedFile(null);
+        setFileError('Không thể nạp file CV mẫu, vui lòng tải lên trực tiếp từ máy.');
+      }
     }
   };
   const [submitting, setSubmitting] = useState(false);

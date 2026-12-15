@@ -24,6 +24,18 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getNotifications(user));
     }
 
+    @PostMapping
+    public ResponseEntity<NotificationService.NotificationDto> createNotification(
+            @RequestBody Map<String, Object> body,
+            @AuthenticationPrincipal User sender
+    ) {
+        Object idObj = body.get("candidateId") != null ? body.get("candidateId") : body.get("userId");
+        Long recipientId = idObj != null ? Long.valueOf(idObj.toString()) : null;
+        String content = body.get("content") != null ? body.get("content").toString() : null;
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(notificationService.createNotification(recipientId, content, sender));
+    }
+
     @PatchMapping("/{id}/read")
     public ResponseEntity<Map<String, Object>> markAsRead(
             @PathVariable Long id,

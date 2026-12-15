@@ -18,10 +18,13 @@ public class AiController {
     private final AiService aiService;
 
     @PostMapping("/ai/review-cv")
-    public ResponseEntity<AiReviewResponse> reviewCv(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<AiReviewResponse> reviewCv(
+            @RequestBody Map<String, Object> body,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal com.jobnest.entity.User user
+    ) {
         Object appIdObj = body.get("applicationId");
         Long appId = appIdObj != null ? Long.valueOf(appIdObj.toString()) : 1L;
-        return ResponseEntity.ok(aiService.reviewCv(appId));
+        return ResponseEntity.ok(aiService.reviewCv(appId, user));
     }
 
     @PostMapping("/ai/generate-jd")

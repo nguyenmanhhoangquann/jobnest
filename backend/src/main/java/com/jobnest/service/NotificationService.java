@@ -1,8 +1,10 @@
 package com.jobnest.service;
 
 import com.jobnest.entity.Notification;
+import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
 import com.jobnest.repository.NotificationRepository;
+import com.jobnest.repository.UserRepository;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.util.stream.Collectors;
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
+    private final UserRepository userRepository;
 
     @Data
     @Builder
@@ -40,6 +43,30 @@ public class NotificationService {
                         .createdAt(n.getCreatedAt())
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public NotificationDto createNotification(Long recipientUserId, String content, User sender) {
+        if (sender == null || (sender.getRole() != Role.EMPLOYER && sender.getRole() != Role.ADMIN)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ Nhà tuyển dụng hoặc Quản trị viên mới có quyền gửi thông báo mời phỏng vấn");
+        }
+        if (recipientUserId == null || content == null || content.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thiếu thông tin người nhận hoặc nội dung thông báo");
+        }
+        User recipient = userRepository.findById(recipientUserId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người nhận thông báo"));
+
+        Notification saved = notificationRepository.save(Notification.builder()
+                .user(recipient)
+                .content(content.trim())
+                .isRead(false)
+                .build());
+        return NotificationDto.builder()
+                .id(saved.getId())
+                .content(saved.getContent())
+                .isRead(saved.getIsRead())
+                .createdAt(saved.getCreatedAt())
+                .build();
     }
 
     @Transactional

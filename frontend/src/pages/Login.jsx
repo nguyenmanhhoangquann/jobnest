@@ -45,12 +45,11 @@ export default function Login() {
   const location = useLocation();
 
   const redirectUser = (u) => {
-    const currentRole = roleTabRef.current;
     if (location.state?.from) {
       navigate(location.state.from, { replace: true });
     } else if (u?.role === 'ADMIN') {
       navigate('/admin/dashboard', { replace: true });
-    } else if (u?.role === 'EMPLOYER' || currentRole === 'EMPLOYER') {
+    } else if (u?.role === 'EMPLOYER') {
       navigate('/employer/dashboard', { replace: true });
     } else {
       navigate('/', { replace: true });
@@ -185,7 +184,8 @@ export default function Login() {
         setResendDisabled(true);
         showToast('info', 'Mã OTP xác thực đã được gửi về email của bạn.');
       } else {
-        setErrorMsg(err.message || 'Email, tên đăng nhập hoặc mật khẩu không chính xác.');
+        const msg = err?.response?.data?.message || err?.message || 'Email, tên đăng nhập hoặc mật khẩu không chính xác.';
+        setErrorMsg(msg);
       }
     } finally {
       setLoading(false);
@@ -259,7 +259,8 @@ export default function Login() {
         redirectUser(loggedUser);
       })
       .catch((err) => {
-        setErrorMsg(err.message || 'Lỗi đăng nhập.');
+        const msg = err?.response?.data?.message || err?.message || 'Lỗi đăng nhập.';
+        setErrorMsg(msg);
       })
       .finally(() => {
         setLoading(false);
@@ -278,7 +279,7 @@ export default function Login() {
         <div className="split-auth-brand-glow-2" />
         <div className="split-auth-brand-grid" />
 
-  // Logo JobNest hiển thị sáng rõ nét trên nền tối
+        {/* Logo JobNest hiển thị sáng rõ nét trên nền tối */}
         <div style={{ position: 'relative', zIndex: 2 }}>
           <Link to="/" className="d-inline-flex align-items-center text-decoration-none">
             <img

@@ -15,9 +15,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u WHERE " +
            "LOWER(TRIM(u.username)) = LOWER(TRIM(:identifier)) " +
-           "OR LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier)) " +
-           "OR LOWER(TRIM(u.fullName)) = LOWER(TRIM(:identifier)) " +
-           "OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:identifier))")
+           "OR LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier))")
     Optional<User> findByIdentifier(@Param("identifier") String identifier);
 
     boolean existsByUsername(String username);

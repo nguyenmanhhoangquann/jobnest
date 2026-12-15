@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin")
+@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class AdminController {
 
@@ -43,12 +44,20 @@ public class AdminController {
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getStats() {
-        long totalUsers = userRepository.count();
-        long totalEmployers = userRepository.findAll().stream().filter(u -> u.getRole() == Role.EMPLOYER).count();
-        long totalCandidates = userRepository.findAll().stream().filter(u -> u.getRole() == Role.CANDIDATE).count();
-        long activeJobs = jobRepository.count();
+        List<User> allUsers = userRepository.findAll();
+        long totalUsers = allUsers.size();
+        long totalEmployers = allUsers.stream().filter(u -> u.getRole() == Role.EMPLOYER).count();
+        long totalCandidates = allUsers.stream().filter(u -> u.getRole() == Role.CANDIDATE).count();
+        long activeJobs = jobRepository.findAll().stream()
+                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .count();
         long totalApplications = applicationRepository.count();
-        long pendingReports = reportRepository.findAll().stream().filter(r -> "PENDING".equalsIgnoreCase(r.getStatus())).count();
+        long pendingReports = reportRepository.findAll().stream()
+                .filter(r -> "PENDING".equalsIgnoreCase(r.getStatus()))
+                .count();
+        long pendingCompanies = companyRepository.findAll().stream()
+                .filter(c -> "PENDING".equalsIgnoreCase(c.getStatus()) || Boolean.FALSE.equals(c.getVerified()))
+                .count();
 
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalUsers", totalUsers);
@@ -57,7 +66,8 @@ public class AdminController {
         stats.put("activeJobs", activeJobs);
         stats.put("totalApplications", totalApplications);
         stats.put("pendingReports", pendingReports);
-        stats.put("pendingCompanies", companyRepository.count());
+        stats.put("pendingCompanies", pendingCompanies);
+        stats.put("totalCompanies", companyRepository.count());
 
         return ResponseEntity.ok(stats);
     }
@@ -288,6 +298,7 @@ public class AdminController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp #" + id));
         boolean nextVerified = !Boolean.TRUE.equals(company.getVerified() == null ? Boolean.TRUE : company.getVerified());
         company.setVerified(nextVerified);
+        company.setStatus(nextVerified ? "VERIFIED" : "PENDING");
         companyRepository.save(company);
         return ResponseEntity.ok(Map.of(
                 "success", true,
@@ -333,6 +344,7 @@ public class AdminController {
                 .industry(industry)
                 .location(location)
                 .verified(true)
+                .status("VERIFIED")
                 .logoUrl("/images/companies/fpt.svg")
                 .build());
 

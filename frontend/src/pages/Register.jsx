@@ -43,6 +43,19 @@ export default function Register() {
   const [countdown, setCountdown] = useState(60);
   const [resendDisabled, setResendDisabled] = useState(true);
 
+  // Đếm ngược gửi lại OTP
+  React.useEffect(() => {
+    let timer;
+    if (verifyingOtp && countdown > 0) {
+      timer = setInterval(() => {
+        setCountdown((prev) => prev - 1);
+      }, 1000);
+    } else if (countdown === 0) {
+      setResendDisabled(false);
+    }
+    return () => clearInterval(timer);
+  }, [verifyingOtp, countdown]);
+
   const {
     register,
     handleSubmit,
@@ -72,7 +85,8 @@ export default function Register() {
       setResendDisabled(true);
       showToast('success', `Đăng ký thành công! Mã OTP đã gửi đến ${data.email.trim()}`);
     } catch (err) {
-      setErrorMsg(err.message || 'Đăng ký thất bại, tên đăng nhập hoặc email có thể đã tồn tại.');
+      const msg = err?.response?.data?.message || err?.message || 'Đăng ký thất bại, tên đăng nhập hoặc email có thể đã tồn tại.';
+      setErrorMsg(msg);
     } finally {
       setLoading(false);
     }
@@ -111,6 +125,13 @@ export default function Register() {
     if (val && index < 5) {
       const nextInput = document.getElementById(`reg-otp-${index + 1}`);
       if (nextInput) nextInput.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
+      const prevInput = document.getElementById(`reg-otp-${index - 1}`);
+      if (prevInput) prevInput.focus();
     }
   };
 

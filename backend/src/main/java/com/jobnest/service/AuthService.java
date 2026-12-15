@@ -4,8 +4,10 @@ import com.jobnest.dto.AuthRequest;
 import com.jobnest.dto.AuthResponse;
 import com.jobnest.dto.RegisterRequest;
 import com.jobnest.dto.UserDto;
+import com.jobnest.entity.Company;
 import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
+import com.jobnest.repository.CompanyRepository;
 import com.jobnest.repository.UserRepository;
 import com.jobnest.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
@@ -55,10 +58,18 @@ public class AuthService {
         }
 
         Role role = Role.CANDIDATE;
-        if (request.getRole() != null) {
-            try {
-                role = Role.valueOf(request.getRole().toUpperCase());
-            } catch (Exception ignored) {}
+        if (request.getRole() != null && !request.getRole().isBlank()) {
+            String requestedRole = request.getRole().trim().toUpperCase();
+            if ("ADMIN".equals(requestedRole)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không được phép tự đăng ký tài khoản Quản trị viên");
+            }
+            if ("EMPLOYER".equals(requestedRole)) {
+                role = Role.EMPLOYER;
+            } else if ("CANDIDATE".equals(requestedRole)) {
+                role = Role.CANDIDATE;
+            } else {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vai trò đăng ký không hợp lệ");
+            }
         }
 
         User user = User.builder()
@@ -73,6 +84,19 @@ public class AuthService {
                 .build();
 
         User saved = userRepository.save(user);
+        if (role == Role.EMPLOYER && saved.getCompanyName() != null && !saved.getCompanyName().isBlank()) {
+            String cname = saved.getCompanyName().trim();
+            if (companyRepository != null && companyRepository.findByName(cname).isEmpty()) {
+                companyRepository.save(Company.builder()
+                        .name(cname)
+                        .location("Hà Nội")
+                        .industry("Công nghệ & Dịch vụ")
+                        .verified(false)
+                        .status("PENDING")
+                        .logoUrl("/images/companies/fpt.svg")
+                        .build());
+            }
+        }
         String token = jwtService.generateToken(saved);
 
         return AuthResponse.builder()
@@ -94,7 +118,14 @@ public class AuthService {
         String companyName = body.get("companyName");
 
         User user = userRepository.findByEmail(email).orElse(null);
-        if (user == null) {
+        if (user != null) {
+            if (user.getRole() == Role.ADMIN) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản Quản trị viên không hỗ trợ đăng nhập qua Google");
+            }
+            if (Boolean.FALSE.equals(user.getEnabled())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản của bạn đã bị khóa bởi Quản trị viên");
+            }
+        } else {
             String baseUsername = email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
             String username = baseUsername;
             int count = 1;

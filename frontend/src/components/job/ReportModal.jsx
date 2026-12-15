@@ -30,7 +30,7 @@ export default function ReportModal({ show, onHide, job }) {
         targetType: 'JOB',
         targetId: job?.id,
         targetTitle: job?.title,
-        companyName: job?.companyName,
+        companyName: job?.company?.name || job?.companyName || 'Doanh nghiệp JobNest',
         reporterName: user?.displayName || user?.fullName || 'Người dùng ẩn danh',
         reporterUsername: user?.username || 'candidate',
         reasonId,
@@ -62,7 +62,7 @@ export default function ReportModal({ show, onHide, job }) {
 
           <div className="p-2.5 bg-light rounded border mb-3 small">
             <div><strong>Tin tuyển dụng:</strong> {job?.title}</div>
-            <div className="text-muted"><strong>Công ty:</strong> {job?.companyName} (ID: #{job?.id})</div>
+            <div className="text-muted"><strong>Công ty:</strong> {job?.company?.name || job?.companyName || 'Doanh nghiệp JobNest'} (ID: #{job?.id})</div>
           </div>
 
           <Form.Group className="mb-3">

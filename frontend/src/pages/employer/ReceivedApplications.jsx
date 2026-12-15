@@ -31,9 +31,11 @@ import '../../styles/figma-applications.css';
 export default function ReceivedApplications() {
   const [searchParams] = useSearchParams();
   const appIdParam = searchParams.get('appId');
+  const statusParam = searchParams.get('status');
+  const jobParam = searchParams.get('job');
   const [applications, setApplications] = useState([]);
-  const [filterStatus, setFilterStatus] = useState('ALL');
-  const [selectedJob, setSelectedJob] = useState('ALL');
+  const [filterStatus, setFilterStatus] = useState(() => statusParam || 'ALL');
+  const [selectedJob, setSelectedJob] = useState(() => jobParam || 'ALL');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState(null);
@@ -197,7 +199,22 @@ export default function ReceivedApplications() {
     });
 
     try {
-      const resp = await fetch(resolvedUrl);
+      const token = (() => {
+        try { return localStorage.getItem('jn_token'); } catch { return null; }
+      })();
+      const fetchHeaders =
+        token && resolvedUrl.startsWith(BACKEND_ORIGIN)
+          ? { Authorization: `Bearer ${token}` }
+          : {};
+      const resp = await fetch(resolvedUrl, { headers: fetchHeaders });
+      if (resp.status === 401 || resp.status === 403) {
+        setCvModal((prev) => ({
+          ...prev,
+          loading: false,
+          error: 'Bạn không có quyền truy cập file CV này hoặc phiên đăng nhập đã hết hạn.',
+        }));
+        return;
+      }
       if (!resp.ok) {
         setCvModal((prev) => ({
           ...prev,
@@ -257,7 +274,7 @@ export default function ReceivedApplications() {
   useEffect(() => {
     setLoading(true);
     applicationApi
-      .getReceivedApplications()
+      .getReceivedApplications({ size: 200 })
       .then((data) => {
         const rawList = Array.isArray(data) ? data : data?.content || [];
         const sanitized = rawList.map(sanitizeApplication);
@@ -745,7 +762,7 @@ export default function ReceivedApplications() {
                               <span>•</span>
                               <span className="d-inline-flex align-items-center">
                                 <FaMapMarkerAlt size={12} className="opacity-75 me-1.5" />
-                                Hà Nội
+                                {app.jobLocation || 'Việt Nam'}
                               </span>
                               <span>•</span>
                               <span className="d-inline-flex align-items-center">
@@ -902,7 +919,7 @@ export default function ReceivedApplications() {
                               </div>
                               <div>
                                 <dt>Mã hồ sơ & Địa điểm</dt>
-                                <dd>#{app.id} • Hà Nội</dd>
+                                <dd>#{app.id} • {app.jobLocation || 'Việt Nam'}</dd>
                               </div>
                               <div>
                                 <dt>Thời gian nộp đơn</dt>

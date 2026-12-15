@@ -105,10 +105,28 @@ public class ApplicationController {
 
     @GetMapping("/{id}/cv")
     @Transactional(readOnly = true)
-    public ResponseEntity<byte[]> getApplicationCv(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getApplicationCv(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user
+    ) {
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         Application app = applicationRepository.findById(id).orElse(null);
         if (app == null) {
             return ResponseEntity.notFound().build();
+        }
+
+        boolean isAdmin = user.getRole() == com.jobnest.entity.Role.ADMIN;
+        boolean isCandidateOwner = app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
+        boolean isEmployerOwner = app.getJob() != null && app.getJob().getEmployer() != null
+                && app.getJob().getEmployer().getId().equals(user.getId());
+        boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
+                && app.getJob() != null && app.getJob().getCompany() != null
+                && user.getCompanyName().equalsIgnoreCase(app.getJob().getCompany().getName());
+
+        if (!isAdmin && !isCandidateOwner && !isEmployerOwner && !isCompanyMatch) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
         byte[] data = app.getCvData();

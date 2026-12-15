@@ -108,16 +108,19 @@ export default function CompanyProfile() {
   }, [user, queryCompanyId]);
 
   function normalizeCompanySize(rawSize) {
-    if (!rawSize) return '1.000+ nhân sự';
+    if (!rawSize) return '500 - 1.000 nhân sự';
     const s = String(rawSize).toLowerCase();
     if (s.includes('10 - 50') || s.includes('1 - 50') || s.includes('dưới 50')) return '1 - 50 nhân sự';
     if (s.includes('50 - 200') || s.includes('100 - 200')) return '50 - 200 nhân sự';
     if (s.includes('200 - 500') || s.includes('300 - 500')) return '200 - 500 nhân sự';
     if (s.includes('500 - 1.000') || s.includes('500 - 1000')) return '500 - 1.000 nhân sự';
-    if (s.includes('1.000') || s.includes('1000') || s.includes('3.000') || s.includes('5.000') || s.includes('10.000') || s.includes('15.000') || s.includes('20.000') || s.includes('50.000')) {
+    if (s.includes('1.000 - 5.000') || s.includes('1000 - 5000') || s.includes('2.000') || s.includes('3.000') || s.includes('5.000')) {
+      return '1.000 - 5.000 nhân sự';
+    }
+    if (s.includes('10.000') || s.includes('15.000') || s.includes('20.000') || s.includes('30.000') || s.includes('50.000')) {
       return '10.000+ nhân sự';
     }
-    return '1.000+ nhân sự';
+    return '500 - 1.000 nhân sự';
   };
 
   const selectCompany = (c) => {
@@ -139,6 +142,12 @@ export default function CompanyProfile() {
       workModel: c.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
       techStack: c.techStack || (c.skills ? c.skills.join(', ') : 'Java, Spring Boot, React, MySQL, Docker'),
     });
+    // Tải chi tiết đầy đủ (gồm gallery photos) để tránh ghi đè mất ảnh gallery khi bấm Lưu
+    companyApi.getCompanyDetail(c.id).then((detail) => {
+      if (detail && Array.isArray(detail.photos) && detail.photos.length > 0) {
+        setFormData((prev) => ({ ...prev, photos: detail.photos }));
+      }
+    }).catch(() => {});
   };
 
   const handleChange = (e) => {
@@ -266,7 +275,7 @@ export default function CompanyProfile() {
 
     const updatePayload = {
       ...formData,
-      description: formData.subHeadline || formData.description,
+      description: formData.description || formData.subHeadline,
       techStack: formData.techStack,
       skills: skillsArray,
     };

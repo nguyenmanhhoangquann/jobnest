@@ -433,7 +433,7 @@ export default function Navbar() {
               {savedCount > 0 && <span className="jobnest-saved-counter">{savedCount}</span>}
             </button>
             <NotificationBell isAuth={isAuth} />
-            {isAuth && <UserMenu user={user} onLogout={logout} />}
+            {isAuth && <UserMenu user={user} isAuth={isAuth} onLogout={logout} />}
             <button
               type="button"
               className="jobnest-btn-notif"
@@ -532,7 +532,7 @@ export default function Navbar() {
         isOpen={savedJobsOpen}
         onClose={() => setSavedJobsOpen(false)}
         savedJobs={savedJobs}
-        onUpdateList={(updated) => {
+        onUpdateJobs={(updated) => {
           setSavedJobs(updated);
           updateCounts();
         }}

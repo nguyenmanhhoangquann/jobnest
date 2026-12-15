@@ -22,6 +22,8 @@ export default function EmployerJobs() {
   const [appCountByJobId, setAppCountByJobId] = useState({});
   const [loading, setLoading] = useState(true);
   const [searchKeyword, setSearchKeyword] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -57,15 +59,37 @@ export default function EmployerJobs() {
     }
   };
 
+  const handleTogglePause = async (job) => {
+    const current = String(job.status || 'ACTIVE').toUpperCase();
+    if (current === 'PENDING') {
+      showToast('info', 'Tin đang chờ Quản trị viên kiểm duyệt trước khi hiển thị.');
+      return;
+    }
+    const nextStatus = current === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
+    setTogglingId(job.id);
+    try {
+      await jobApi.updateJob(job.id, { status: nextStatus });
+      setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, status: nextStatus } : j)));
+      showToast('success', nextStatus === 'PAUSED' ? 'Đã tạm ẩn tin tuyển dụng.' : 'Đã mở tuyển lại tin tuyển dụng.');
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || err?.message || 'Không thể đổi trạng thái tin.');
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const filteredJobs = useMemo(() => {
-    if (!searchKeyword.trim()) return jobs;
-    const kw = searchKeyword.toLowerCase();
-    return jobs.filter(
-      (j) =>
+    return jobs.filter((j) => {
+      const st = String(j.status || 'ACTIVE').toUpperCase();
+      if (statusFilter !== 'ALL' && st !== statusFilter) return false;
+      if (!searchKeyword.trim()) return true;
+      const kw = searchKeyword.toLowerCase();
+      return (
         (j.title || '').toLowerCase().includes(kw) ||
         (j.location || '').toLowerCase().includes(kw)
-    );
-  }, [jobs, searchKeyword]);
+      );
+    });
+  }, [jobs, searchKeyword, statusFilter]);
 
   return (
     <div className="employer-jobs-page d-flex flex-column gap-4">
@@ -91,17 +115,32 @@ export default function EmployerJobs() {
           Hiển thị <strong className="text-dark">{filteredJobs.length}</strong> trên {jobs.length} tin tuyển dụng
         </div>
 
-        <div className="input-group" style={{ maxWidth: '320px' }}>
-          <span className="input-group-text">
-            <FaSearch size={12} />
-          </span>
-          <input
-            type="text"
-            className="form-control form-control-sm"
-            placeholder="Tìm theo tiêu đề, địa điểm..."
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-          />
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <select
+            className="form-select form-select-sm"
+            style={{ width: 'auto', minWidth: '150px' }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Lọc theo trạng thái"
+          >
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="ACTIVE">Đang tuyển</option>
+            <option value="PENDING">Chờ Admin duyệt</option>
+            <option value="PAUSED">Tạm ẩn</option>
+          </select>
+
+          <div className="input-group" style={{ maxWidth: '280px' }}>
+            <span className="input-group-text">
+              <FaSearch size={12} />
+            </span>
+            <input
+              type="text"
+              className="form-control form-control-sm"
+              placeholder="Tìm theo tiêu đề, địa điểm..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 
@@ -244,6 +283,17 @@ export default function EmployerJobs() {
                         >
                           <FaEdit size={11} /> <span>Sửa</span>
                         </Link>
+                        {String(job.status || 'ACTIVE').toUpperCase() !== 'PENDING' && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-warning text-dark d-inline-flex align-items-center gap-1"
+                            disabled={togglingId === job.id}
+                            onClick={() => handleTogglePause(job)}
+                            title={String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở tuyển lại' : 'Tạm ẩn tin này'}
+                          >
+                            <span>{String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở lại' : 'Tạm ẩn'}</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"

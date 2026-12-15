@@ -62,28 +62,55 @@ public class JobService {
 
             if (area != null && !area.trim().isEmpty() && !"all".equalsIgnoreCase(area) && !"Tất cả".equalsIgnoreCase(area)) {
                 String cleanArea = area.trim().toLowerCase();
-                Predicate pArea = cb.equal(cb.lower(root.get("area")), cleanArea);
-                Predicate pRegion = cb.like(cb.lower(root.get("region")), "%" + cleanArea + "%");
-                Predicate pLoc = cb.like(cb.lower(root.get("location")), "%" + cleanArea + "%");
-                predicates.add(cb.or(pArea, pRegion, pLoc));
+                String mappedLocation = switch (cleanArea) {
+                    case "ha-noi" -> "hà nội";
+                    case "ho-chi-minh" -> "hồ chí minh";
+                    case "da-nang" -> "đà nẵng";
+                    case "hai-phong" -> "hải phòng";
+                    case "can-tho" -> "cần thơ";
+                    case "bac-ninh" -> "bắc ninh";
+                    case "binh-duong" -> "bình dương";
+                    case "mien-bac" -> "miền bắc";
+                    case "mien-trung" -> "miền trung";
+                    case "mien-nam" -> "miền nam";
+                    default -> cleanArea;
+                };
+                List<Predicate> areaPreds = new ArrayList<>();
+                areaPreds.add(cb.equal(cb.lower(root.get("area")), cleanArea));
+                areaPreds.add(cb.like(cb.lower(root.get("region")), "%" + mappedLocation + "%"));
+                areaPreds.add(cb.like(cb.lower(root.get("location")), "%" + mappedLocation + "%"));
+                if ("ho-chi-minh".equals(cleanArea)) {
+                    areaPreds.add(cb.like(cb.lower(root.get("location")), "%hcm%"));
+                }
+                predicates.add(cb.or(areaPreds.toArray(new Predicate[0])));
             }
 
             if (jobType != null && !jobType.trim().isEmpty() && !"all".equalsIgnoreCase(jobType) && !"ALL".equalsIgnoreCase(jobType)) {
-                predicates.add(cb.equal(root.get("jobType"), jobType.trim()));
+                String jtRaw = jobType.trim();
+                String jtNorm = jtRaw.toUpperCase().replace('-', '_');
+                predicates.add(cb.or(
+                        cb.equal(cb.upper(root.get("jobType")), jtNorm),
+                        cb.equal(cb.lower(root.get("jobType")), jtRaw.toLowerCase())
+                ));
             }
 
             if (experience != null && !experience.trim().isEmpty() && !"all".equalsIgnoreCase(experience) && !"ALL".equalsIgnoreCase(experience)) {
-                String exp = experience.trim();
-                if ("1-year".equalsIgnoreCase(exp)) exp = "1-2";
-                else if ("2-years".equalsIgnoreCase(exp)) exp = "2-5";
-                else if ("5-plus".equalsIgnoreCase(exp)) exp = "5+";
-                Predicate pExp = cb.equal(root.get("experience"), exp);
-                Predicate pExpRaw = cb.equal(root.get("experience"), experience.trim());
+                String expRaw = experience.trim().toLowerCase();
+                String expMapped = switch (expRaw) {
+                    case "no-exp", "none" -> "none";
+                    case "1-year", "lt1" -> "lt1";
+                    case "2-years", "1-2" -> "1-2";
+                    case "3-years", "2-5" -> "2-5";
+                    case "5-plus", "5+", "gt5" -> "gt5";
+                    default -> expRaw;
+                };
+                Predicate pExp = cb.equal(cb.lower(root.get("experience")), expMapped);
+                Predicate pExpRaw = cb.equal(cb.lower(root.get("experience")), expRaw);
                 predicates.add(cb.or(pExp, pExpRaw));
             }
 
             if (position != null && !position.trim().isEmpty() && !"all".equalsIgnoreCase(position) && !"ALL".equalsIgnoreCase(position)) {
-                predicates.add(cb.equal(root.get("position"), position.trim()));
+                predicates.add(cb.equal(cb.lower(root.get("position")), position.trim().toLowerCase()));
             }
 
             if (salaryMin != null) {
@@ -95,13 +122,19 @@ public class JobService {
             }
 
             if (salary != null && !salary.isBlank() && !"all".equalsIgnoreCase(salary)) {
-                if (salary.contains("under")) {
+                String salLower = salary.trim().toLowerCase();
+                if (salLower.contains("deal") || salLower.contains("thoa-thuan")) {
+                    predicates.add(cb.or(
+                            cb.and(cb.isNull(root.get("salaryMin")), cb.isNull(root.get("salaryMax"))),
+                            cb.like(cb.lower(root.get("salaryText")), "%thỏa thuận%")
+                    ));
+                } else if (salLower.contains("under")) {
                     predicates.add(cb.and(cb.isNotNull(root.get("salaryMax")), cb.le(root.get("salaryMax"), 10)));
-                } else if (salary.contains("10-20") || salary.contains("10-15") || salary.contains("15-20")) {
+                } else if (salLower.contains("10-20") || salLower.contains("10-15") || salLower.contains("15-20")) {
                     predicates.add(cb.and(cb.ge(root.get("salaryMax"), 10), cb.le(root.get("salaryMin"), 20)));
-                } else if (salary.contains("20-30") || salary.contains("20-25") || salary.contains("25-30")) {
+                } else if (salLower.contains("20-30") || salLower.contains("20-25") || salLower.contains("25-30")) {
                     predicates.add(cb.and(cb.ge(root.get("salaryMax"), 20), cb.le(root.get("salaryMin"), 30)));
-                } else if (salary.contains("over") || salary.contains("above") || salary.contains("30")) {
+                } else if (salLower.contains("over") || salLower.contains("above") || salLower.contains("30")) {
                     predicates.add(cb.and(cb.isNotNull(root.get("salaryMax")), cb.ge(root.get("salaryMax"), 30)));
                 }
             }
@@ -144,8 +177,54 @@ public class JobService {
         return jobs.stream().map(j -> mapToDto(j, employer)).collect(Collectors.toList());
     }
 
+    private String deriveAreaFromLocation(String location, String explicitArea) {
+        if (explicitArea != null && !explicitArea.isBlank()) return explicitArea.trim();
+        if (location == null) return "ha-noi";
+        String l = location.toLowerCase();
+        if (l.contains("hồ chí minh") || l.contains("hcm") || l.contains("sài gòn")) return "ho-chi-minh";
+        if (l.contains("đà nẵng") || l.contains("da nang")) return "da-nang";
+        if (l.contains("hải phòng") || l.contains("hai phong")) return "hai-phong";
+        if (l.contains("cần thơ") || l.contains("can tho")) return "can-tho";
+        if (l.contains("bắc ninh") || l.contains("bac ninh")) return "bac-ninh";
+        if (l.contains("bình dương") || l.contains("binh duong")) return "binh-duong";
+        return "ha-noi";
+    }
+
+    private String deriveRegionFromArea(String area, String explicitRegion) {
+        if (explicitRegion != null && !explicitRegion.isBlank()) return explicitRegion.trim();
+        if (area == null) return "Miền Bắc";
+        return switch (area) {
+            case "ho-chi-minh", "can-tho", "binh-duong", "mien-nam" -> "Miền Nam";
+            case "da-nang", "mien-trung" -> "Miền Trung";
+            default -> "Miền Bắc";
+        };
+    }
+
+    private int[] parseSalaryRange(String salaryText, Integer minIn, Integer maxIn) {
+        if (minIn != null || maxIn != null) return new int[] { minIn != null ? minIn : 0, maxIn != null ? maxIn : (minIn != null ? minIn : 0) };
+        if (salaryText == null || salaryText.toLowerCase().contains("thỏa thuận")) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)").matcher(salaryText);
+        List<Integer> nums = new ArrayList<>();
+        while (m.find() && nums.size() < 2) {
+            try { nums.add(Integer.parseInt(m.group(1))); } catch (Exception ignored) {}
+        }
+        if (nums.isEmpty()) return null;
+        if (nums.size() == 1) return new int[] { nums.get(0), nums.get(0) };
+        return new int[] { Math.min(nums.get(0), nums.get(1)), Math.max(nums.get(0), nums.get(1)) };
+    }
+
     @Transactional
     public JobDto createJob(JobCreateRequest request, User employer) {
+        if (employer == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập");
+        }
+        if (employer.getRole() != com.jobnest.entity.Role.EMPLOYER && employer.getRole() != com.jobnest.entity.Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ Nhà tuyển dụng hoặc Quản trị viên mới có quyền đăng tin tuyển dụng");
+        }
+        if (request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tiêu đề công việc không được để trống");
+        }
+
         Category category = null;
         if (request.getCategoryId() != null) {
             category = categoryRepository.findById(request.getCategoryId()).orElse(null);
@@ -158,7 +237,7 @@ public class JobService {
         }
 
         Company company = null;
-        if (employer != null && employer.getCompanyName() != null) {
+        if (employer.getCompanyName() != null && !employer.getCompanyName().isBlank()) {
             company = companyRepository.findByName(employer.getCompanyName()).orElse(null);
             if (company == null) {
                 company = companyRepository.save(Company.builder()
@@ -172,19 +251,23 @@ public class JobService {
             company = companyRepository.findAll().stream().findFirst().orElse(null);
         }
 
+        String resolvedArea = deriveAreaFromLocation(request.getLocation(), request.getArea());
+        String resolvedRegion = deriveRegionFromArea(resolvedArea, request.getRegion());
+        int[] salRange = parseSalaryRange(request.getSalaryText(), request.getSalaryMin(), request.getSalaryMax());
+
         Job job = Job.builder()
-                .title(request.getTitle())
+                .title(request.getTitle().trim())
                 .category(category)
                 .company(company)
                 .employer(employer)
                 .location(request.getLocation())
-                .area(request.getArea() != null ? request.getArea() : "ha-noi")
-                .region(request.getRegion() != null ? request.getRegion() : "Miền Bắc")
+                .area(resolvedArea)
+                .region(resolvedRegion)
                 .salaryText(request.getSalaryText())
-                .salaryMin(request.getSalaryMin())
-                .salaryMax(request.getSalaryMax())
+                .salaryMin(salRange != null ? salRange[0] : request.getSalaryMin())
+                .salaryMax(salRange != null ? salRange[1] : request.getSalaryMax())
                 .position(request.getPosition())
-                .jobType(request.getJobType())
+                .jobType(request.getJobType() != null ? request.getJobType().toUpperCase().replace('-', '_') : "FULL_TIME")
                 .experience(request.getExperience())
                 .deadline(request.getDeadline())
                 .quantity(request.getQuantity() != null ? request.getQuantity() : 1)
@@ -206,31 +289,61 @@ public class JobService {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy công việc"));
 
-        log.info("SECURITY CHECK updateJob: employer={}, role={}, jobEmployer={}",
-                employer != null ? employer.getId() : "null",
-                employer != null ? employer.getRole() : "null",
-                job.getEmployer() != null ? job.getEmployer().getId() : "null");
-
         if (employer == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập");
         }
 
         if (employer.getRole() != com.jobnest.entity.Role.ADMIN) {
-            if (job.getEmployer() == null || !job.getEmployer().getId().equals(employer.getId())) {
+            boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(employer.getId());
+            boolean isCompanyMatch = employer.getCompanyName() != null && !employer.getCompanyName().isBlank()
+                    && job.getCompany() != null && employer.getCompanyName().equalsIgnoreCase(job.getCompany().getName());
+            if (!isOwner && !isCompanyMatch) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thao tác trên tin của công ty khác");
             }
         }
 
         if (request.getTitle() != null) job.setTitle(request.getTitle());
-        if (request.getLocation() != null) job.setLocation(request.getLocation());
-        if (request.getSalaryText() != null) job.setSalaryText(request.getSalaryText());
+        if (request.getCategoryId() != null) {
+            categoryRepository.findById(request.getCategoryId()).ifPresent(job::setCategory);
+        } else if (request.getCategory() != null && !request.getCategory().isBlank()) {
+            categoryRepository.findBySlug(request.getCategory().toLowerCase()).ifPresent(job::setCategory);
+        }
+        if (request.getLocation() != null) {
+            job.setLocation(request.getLocation());
+            String resolvedArea = deriveAreaFromLocation(request.getLocation(), request.getArea());
+            job.setArea(resolvedArea);
+            job.setRegion(deriveRegionFromArea(resolvedArea, request.getRegion()));
+        } else {
+            if (request.getArea() != null) job.setArea(request.getArea());
+            if (request.getRegion() != null) job.setRegion(request.getRegion());
+        }
+        if (request.getSalaryText() != null) {
+            job.setSalaryText(request.getSalaryText());
+            int[] salRange = parseSalaryRange(request.getSalaryText(), request.getSalaryMin(), request.getSalaryMax());
+            job.setSalaryMin(salRange != null ? salRange[0] : request.getSalaryMin());
+            job.setSalaryMax(salRange != null ? salRange[1] : request.getSalaryMax());
+        } else {
+            if (request.getSalaryMin() != null) job.setSalaryMin(request.getSalaryMin());
+            if (request.getSalaryMax() != null) job.setSalaryMax(request.getSalaryMax());
+        }
+        if (request.getQuantity() != null) job.setQuantity(request.getQuantity());
         if (request.getPosition() != null) job.setPosition(request.getPosition());
-        if (request.getJobType() != null) job.setJobType(request.getJobType());
+        if (request.getJobType() != null) job.setJobType(request.getJobType().toUpperCase().replace('-', '_'));
         if (request.getExperience() != null) job.setExperience(request.getExperience());
         if (request.getDeadline() != null) job.setDeadline(request.getDeadline());
         if (request.getDescription() != null) job.setDescription(request.getDescription());
         if (request.getRequirements() != null) job.setRequirements(request.getRequirements());
         if (request.getBenefits() != null) job.setBenefits(request.getBenefits());
+        if (request.getStatus() != null && !request.getStatus().isBlank()) {
+            String nextStatus = request.getStatus().trim().toUpperCase();
+            String currentStatus = job.getStatus() != null ? job.getStatus().toUpperCase() : "ACTIVE";
+            if (employer.getRole() == com.jobnest.entity.Role.ADMIN) {
+                job.setStatus(nextStatus);
+            } else if ("PAUSED".equals(nextStatus) || ("ACTIVE".equals(nextStatus) && "PAUSED".equals(currentStatus))) {
+                // NTD chỉ được tạm ẩn hoặc mở lại tin đã được duyệt, không thể tự duyệt tin PENDING
+                job.setStatus(nextStatus);
+            }
+        }
 
         Job updated = jobRepository.save(job);
         return mapToDto(updated, employer);

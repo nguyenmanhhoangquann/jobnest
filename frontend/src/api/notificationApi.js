@@ -12,11 +12,10 @@ let mockNotifs = [
 export const notificationApi = {
   getNotifications: async () => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/notifications');
-        if (Array.isArray(res)) return res;
-        if (Array.isArray(res?.content)) return res.content;
-      } catch {}
+      const res = await axiosClient.get('/notifications');
+      if (Array.isArray(res)) return res;
+      if (Array.isArray(res?.content)) return res.content;
+      return [];
     }
     return [...mockNotifs];
   },
@@ -52,22 +51,9 @@ export const notificationApi = {
   },
 
   createNotification: async (notification) => {
-    try {
-      await axiosClient.post('/notifications', notification);
-    } catch (err) {
-      console.warn('Backend create notification notice:', err?.message);
-    }
-
-    const newNotif = {
-      id: Date.now(),
-      content: notification.content || '',
-      isRead: false,
-      createdAt: new Date().toISOString(),
-      ...notification,
-    };
-    mockNotifs = [newNotif, ...mockNotifs];
-    window.dispatchEvent(new CustomEvent('new-notification', { detail: newNotif }));
-    return newNotif;
+    const created = await axiosClient.post('/notifications', notification);
+    window.dispatchEvent(new CustomEvent('new-notification', { detail: created }));
+    return created;
   },
 };
 

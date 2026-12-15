@@ -4,61 +4,9 @@ import companyApi from './companyApi.js';
 import reportApi from './reportApi.js';
 
 export const adminApi = {
-  // Lấy thống kê số liệu thật từ Backend (Fallback tính toán từ các API thực tế)
+  // Lấy thống kê số liệu thật từ Backend (không dùng số liệu giả)
   getStats: async () => {
-    try {
-      const res = await axiosClient.get('/admin/stats');
-      if (res && typeof res.activeJobs === 'number') {
-        return res;
-      }
-    } catch {}
-
-    // Kết nối song song các API thật để tổng hợp số liệu chính thức
-    try {
-      const [jobsData, companiesData, reportsData] = await Promise.allSettled([
-        axiosClient.get('/jobs?size=1').catch(() => jobApi.getJobs({ size: 1 })),
-        axiosClient.get('/companies').catch(() => companyApi.getCompanies()),
-        reportApi.getReports(),
-      ]);
-
-      const totalJobs =
-        jobsData.status === 'fulfilled'
-          ? (jobsData.value?.totalElements || (Array.isArray(jobsData.value) ? jobsData.value.length : 94))
-          : 94;
-
-      const companiesList =
-        companiesData.status === 'fulfilled' && Array.isArray(companiesData.value)
-          ? companiesData.value
-          : [];
-      const totalCompanies = companiesList.length || 84;
-      const pendingCompanies = companiesList.filter((c) => !c.verified).length || 7;
-
-      const reportsList =
-        reportsData.status === 'fulfilled' && Array.isArray(reportsData.value)
-          ? reportsData.value
-          : [];
-      const pendingReports = reportsList.filter((r) => r.status !== 'RESOLVED' && r.status !== 'Đã xử lý').length || 1;
-
-      return {
-        totalUsers: 1420,
-        totalEmployers: totalCompanies,
-        totalCandidates: 1336,
-        activeJobs: totalJobs,
-        pendingReports,
-        pendingCompanies,
-        totalApplications: 12406,
-      };
-    } catch (err) {
-      return {
-        totalUsers: 1420,
-        totalEmployers: 84,
-        totalCandidates: 1336,
-        activeJobs: 94,
-        pendingReports: 1,
-        pendingCompanies: 7,
-        totalApplications: 12406,
-      };
-    }
+    return await axiosClient.get('/admin/stats');
   },
 
   getApplicationTrends: async () => {
@@ -77,19 +25,8 @@ export const adminApi = {
 
   // Lấy toàn bộ danh sách việc làm thật từ Backend
   getAdminJobs: async () => {
-    try {
-      const res = await axiosClient.get('/admin/jobs');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {}
-
-    try {
-      const res = await axiosClient.get('/jobs?size=100');
-      const list = res?.content || (Array.isArray(res) ? res : []);
-      if (list.length > 0) return list;
-    } catch {}
-
-    const fallback = await jobApi.getJobs({ size: 100 });
-    return fallback?.content || [];
+    const res = await axiosClient.get('/admin/jobs');
+    return Array.isArray(res) ? res : [];
   },
 
   deleteJob: async (id) => {
@@ -98,17 +35,8 @@ export const adminApi = {
 
   // Lấy toàn bộ danh sách doanh nghiệp thật từ Backend
   getCompanies: async () => {
-    try {
-      const res = await axiosClient.get('/admin/companies');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {}
-
-    try {
-      const res = await axiosClient.get('/companies');
-      if (Array.isArray(res) && res.length > 0) return res;
-    } catch {}
-
-    return companyApi.getCompanies();
+    const res = await axiosClient.get('/admin/companies');
+    return Array.isArray(res) ? res : [];
   },
 
   deleteCompany: async (id) => {

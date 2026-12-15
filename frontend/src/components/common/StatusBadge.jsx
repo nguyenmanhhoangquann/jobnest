@@ -9,9 +9,9 @@ export default function StatusBadge({ status = 'PENDING' }) {
       color: '#92400E',
     },
     VIEWED: {
-      label: 'Chưa xem',
-      bg: '#FEF3C7',
-      color: '#92400E',
+      label: APP_STATUS.VIEWED || 'Đã xem',
+      bg: '#DBEAFE',
+      color: '#1E40AF',
     },
     ACCEPTED: {
       label: APP_STATUS.ACCEPTED || 'Phù hợp',

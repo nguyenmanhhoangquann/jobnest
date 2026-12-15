@@ -1,0 +1,213 @@
+package com.jobnest.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jobnest.dto.AuthRequest;
+import com.jobnest.dto.AuthResponse;
+import com.jobnest.dto.JobCreateRequest;
+import com.jobnest.dto.RegisterRequest;
+import com.jobnest.entity.*;
+import com.jobnest.repository.*;
+import com.jobnest.security.JwtService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class JobNestSecurityAndBusinessTest {
+
+    @Mock private UserRepository userRepository;
+    @Mock private CompanyRepository companyRepository;
+    @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtService jwtService;
+    @InjectMocks private AuthService authService;
+
+    @Mock private ApplicationRepository applicationRepository;
+    @Mock private JobRepository jobRepository;
+    @Mock private NotificationRepository notificationRepository;
+    @Mock private ObjectMapper objectMapper;
+    @InjectMocks private ApplicationService applicationService;
+
+    @Mock private CategoryRepository categoryRepository;
+    @Mock private SavedJobRepository savedJobRepository;
+    @InjectMocks private JobService jobService;
+
+    @InjectMocks private NotificationService notificationService;
+
+    @Test
+    @DisplayName("TC01: Đăng ký tài khoản ứng viên hợp lệ trả về JWT")
+    void tc01_registerValidCandidate_succeeds() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("new_candidate");
+        req.setEmail("new@gmail.com");
+        req.setPassword("123456");
+        req.setFullName("Nguyen Van A");
+        req.setRole("CANDIDATE");
+
+        when(userRepository.existsByUsername("new_candidate")).thenReturn(false);
+        when(userRepository.existsByEmail("new@gmail.com")).thenReturn(false);
+        when(passwordEncoder.encode("123456")).thenReturn("hashed_pw");
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User u = inv.getArgument(0);
+            u.setId(10L);
+            return u;
+        });
+        when(jwtService.generateToken(any(User.class))).thenReturn("mock-jwt-token");
+
+        AuthResponse res = authService.register(req);
+
+        assertNotNull(res);
+        assertEquals("mock-jwt-token", res.getToken());
+        assertEquals("CANDIDATE", res.getUser().getRole());
+    }
+
+    @Test
+    @DisplayName("TC02: Đăng ký trùng tên đăng nhập trả về 409 Conflict")
+    void tc02_registerDuplicateUsername_throws409() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("ungvien");
+        req.setPassword("123456");
+
+        when(userRepository.existsByUsername("ungvien")).thenReturn(true);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(req));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("TC03: Tự đăng ký role=ADMIN bị chặn với lỗi 403 Forbidden")
+    void tc03_registerAsAdmin_throws403() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("hacker_admin");
+        req.setEmail("hacker@gmail.com");
+        req.setPassword("123456");
+        req.setRole("ADMIN");
+
+        when(userRepository.existsByUsername("hacker_admin")).thenReturn(false);
+        when(userRepository.existsByEmail("hacker@gmail.com")).thenReturn(false);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(req));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TC05: Đăng nhập sai mật khẩu trả về 401 Unauthorized")
+    void tc05_loginWrongPassword_throws401() {
+        User user = User.builder().id(1L).username("ungvien").password("hashed").role(Role.CANDIDATE).enabled(true).build();
+        AuthRequest req = new AuthRequest();
+        req.setUsername("ungvien");
+        req.setPassword("wrong_pass");
+
+        when(userRepository.findByIdentifier("ungvien")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrong_pass", "hashed")).thenReturn(false);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.login(req));
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("TC06: Đăng nhập tài khoản bị khóa trả về 403 Forbidden")
+    void tc06_loginLockedAccount_throws403() {
+        User user = User.builder().id(2L).username("locked_user").password("hashed").role(Role.CANDIDATE).enabled(false).build();
+        AuthRequest req = new AuthRequest();
+        req.setUsername("locked_user");
+        req.setPassword("123456");
+
+        when(userRepository.findByIdentifier("locked_user")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("123456", "hashed")).thenReturn(true);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.login(req));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("TC10: Nộp hồ sơ trùng cùng một vị trí trả về 409 Conflict")
+    void tc10_applyDuplicateJob_throws409() {
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Job job = Job.builder().id(95L).title("Senior Java Dev").build();
+
+        when(jobRepository.findById(95L)).thenReturn(Optional.of(job));
+        when(applicationRepository.existsByCandidateIdAndJobId(5L, 95L)).thenReturn(true);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> applicationService.applyJob(95L, "Nguyen A", "a@gmail.com", "0900000000", "Cover", null, candidate));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("TC12: Ứng viên gọi tạo tin tuyển dụng bị chặn 403 Forbidden")
+    void tc12_candidateCannotCreateJob_throws403() {
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        JobCreateRequest req = new JobCreateRequest();
+        req.setTitle("Fake Job");
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> jobService.createJob(req, candidate));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("TC13: Chủ tin tuyển dụng chấp nhận hồ sơ (ACCEPTED) và gửi thông báo cho ứng viên")
+    void tc13_employerAcceptsOwnApplication_succeedsAndNotifies() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+        Application app = Application.builder().id(100L).job(job).candidate(candidate).status("PENDING").build();
+
+        when(applicationRepository.findById(100L)).thenReturn(Optional.of(app));
+
+        applicationService.updateStatus(100L, "ACCEPTED", employer);
+
+        assertEquals("ACCEPTED", app.getStatus());
+        verify(applicationRepository).save(app);
+        verify(notificationRepository).save(any(Notification.class));
+    }
+
+    @Test
+    @DisplayName("TC14: Nhà tuyển dụng công ty khác sửa trạng thái hồ sơ bị chặn với lỗi 403 Forbidden")
+    void tc14_otherEmployerUpdatesStatus_throws403() {
+        User ownerEmployer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User otherEmployer = User.builder().id(99L).username("hr_other").role(Role.EMPLOYER).companyName("Other Corp").build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(ownerEmployer).company(company).build();
+        Application app = Application.builder().id(100L).job(job).status("PENDING").build();
+
+        when(applicationRepository.findById(100L)).thenReturn(Optional.of(app));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> applicationService.updateStatus(100L, "ACCEPTED", otherEmployer));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(applicationRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Thông báo mời phỏng vấn: NTD gửi thành công và lưu DB cho ứng viên")
+    void employerCanSendInterviewNotification() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+
+        when(userRepository.findById(5L)).thenReturn(Optional.of(candidate));
+        when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> {
+            Notification n = inv.getArgument(0);
+            n.setId(500L);
+            return n;
+        });
+
+        NotificationService.NotificationDto dto = notificationService.createNotification(5L, "Mời phỏng vấn 09:30", employer);
+        assertEquals(500L, dto.getId());
+        assertEquals("Mời phỏng vấn 09:30", dto.getContent());
+    }
+}

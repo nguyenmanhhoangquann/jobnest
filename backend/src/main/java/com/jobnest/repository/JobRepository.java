@@ -14,10 +14,10 @@ import java.util.List;
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificationExecutor<Job> {
 
-    @Query(value = "SELECT * FROM jobs ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM jobs WHERE (status IS NULL OR UPPER(status) = 'ACTIVE') ORDER BY RAND() LIMIT :limit", nativeQuery = true)
     List<Job> findRandomJobs(@Param("limit") int limit);
 
-    @Query(value = "SELECT * FROM jobs WHERE (:type IS NULL OR job_type = :type) AND (:area IS NULL OR area = :area OR region = :area OR location LIKE CONCAT('%', :area, '%')) ORDER BY RAND() LIMIT :limit", nativeQuery = true)
+    @Query(value = "SELECT * FROM jobs WHERE (status IS NULL OR UPPER(status) = 'ACTIVE') AND (:type IS NULL OR job_type = :type) AND (:area IS NULL OR area = :area OR region = :area OR location LIKE CONCAT('%', :area, '%')) ORDER BY RAND() LIMIT :limit", nativeQuery = true)
     List<Job> findRandomJobsFilter(@Param("type") String type, @Param("area") String area, @Param("limit") int limit);
 
     List<Job> findByEmployerId(Long employerId);

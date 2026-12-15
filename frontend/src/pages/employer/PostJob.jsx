@@ -7,8 +7,10 @@ import jobApi from '../../api/jobApi.js';
 import aiApi from '../../api/aiApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function PostJob() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -102,7 +104,11 @@ export default function PostJob() {
 
     setGeneratingAi(true);
     try {
-      const generated = await aiApi.generateJd({ title: titleVal });
+      const generated = await aiApi.generateJd({
+        title: titleVal,
+        keywords: watch('skillsText') || '',
+        companyName: user?.companyName || '',
+      });
       setValue('description', generated.description, { shouldDirty: true, shouldValidate: true });
       setValue('requirements', generated.requirements, { shouldDirty: true, shouldValidate: true });
       setValue('benefits', generated.benefits, { shouldDirty: true, shouldValidate: true });
@@ -213,7 +219,7 @@ export default function PostJob() {
                 <option value="ke-toan">Kế toán / Kiểm toán</option>
                 <option value="nhan-su">Nhân sự / Hành chính</option>
                 <option value="tai-chinh">Tài chính / Ngân hàng</option>
-                <option value="devops">DevOps / Hệ thống</option>
+                <option value="san-xuat">Sản xuất / Vận hành</option>
               </select>
             </div>
           </div>

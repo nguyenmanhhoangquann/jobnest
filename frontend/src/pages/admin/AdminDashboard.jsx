@@ -58,7 +58,7 @@ const buildEmptySeries = () => {
   };
 };
 
-const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý']);
+const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý', 'Đã khóa', 'Tạm khóa', 'Tạm ẩn']);
 
 const SECTION_STATUS_OPTIONS = {
   jobs: [
@@ -79,6 +79,7 @@ const SECTION_STATUS_OPTIONS = {
     { value: 'PENDING', label: 'Mới' },
     { value: 'REVIEWING', label: 'Đang xử lý' },
     { value: 'RESOLVED', label: 'Đã xử lý' },
+    { value: 'DISMISSED', label: 'Bác bỏ' },
   ],
 };
 
@@ -92,7 +93,7 @@ function getStatusSelectTone(label) {
   if (label === 'Đang tuyển' || label === 'Đã xác minh' || label === 'Đang hoạt động' || label === 'Đã xử lý') {
     return 'sg-status-select--ok';
   }
-  if (label === 'Đã khóa' || label === 'Tạm khóa' || label === 'Tạm ẩn') {
+  if (label === 'Đã khóa' || label === 'Tạm khóa' || label === 'Tạm ẩn' || label === 'Bác bỏ') {
     return 'sg-status-select--danger';
   }
   return 'sg-status-select--warn';
@@ -100,7 +101,7 @@ function getStatusSelectTone(label) {
 
 function getStatusBadgeClass(status) {
   if (pendingStatuses.has(status)) return 'jn-badge jn-badge-pending';
-  if (status === 'Đã khóa' || status === 'Tạm dừng') return 'jn-badge jn-badge-locked';
+  if (status === 'Đã khóa' || status === 'Tạm ẩn' || status === 'Tạm dừng' || status === 'Bác bỏ') return 'jn-badge jn-badge-locked';
   if (status === 'Mới') return 'jn-badge jn-badge-new';
   return 'jn-badge jn-badge-success';
 }
@@ -161,9 +162,9 @@ export default function AdminDashboard() {
         if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value) && jobsRes.value.length > 0) {
           const sortedJobs = [...jobsRes.value].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
           newCollections.jobs = sortedJobs.map((j) => {
-            const isPaused = j.status === 'PAUSED' || j.status === 'Tạm dừng';
+            const isPaused = j.status === 'PAUSED' || j.status === 'Tạm dừng' || j.status === 'Tạm ẩn';
             const isPending = j.status === 'PENDING' || j.status === 'WAITING' || j.status === 'Chờ duyệt';
-            const realStatus = isPaused ? 'Tạm dừng' : (isPending ? 'Chờ duyệt' : 'Đang tuyển');
+            const realStatus = isPaused ? 'Tạm ẩn' : (isPending ? 'Chờ duyệt' : 'Đang tuyển');
 
             return {
               id: `job-${j.id}`,
@@ -292,8 +293,8 @@ export default function AdminDashboard() {
   // Tính toán số lượng kiểm duyệt thật
   const pendingJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Chờ duyệt').length, [records.jobs]);
   const activeJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Đang tuyển').length, [records.jobs]);
-  const pausedJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Tạm dừng').length, [records.jobs]);
-  const pendingReportsCount = useMemo(() => records.reports.filter((r) => r.status !== 'Đã xử lý').length, [records.reports]);
+  const pausedJobsCount = useMemo(() => records.jobs.filter((j) => j.status === 'Tạm ẩn' || j.status === 'Tạm dừng').length, [records.jobs]);
+  const pendingReportsCount = useMemo(() => records.reports.filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ').length, [records.reports]);
   const pendingCompaniesCount = useMemo(() => records.companies.filter((c) => c.status === 'Chờ xác minh').length, [records.companies]);
 
   const totalModerationCount = pendingJobsCount + pendingCompaniesCount + pendingReportsCount;
@@ -418,6 +419,11 @@ export default function AdminDashboard() {
     const rawId = id.replace(/^(job|co|user|report)-/, '');
 
     if (action === 'delete') {
+      const targetItem = (records[section] || []).find((item) => item.id === id);
+      const itemName = targetItem?.primary || `#${rawId}`;
+      if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn ${copy.singular} "${itemName}"? Thao tác này không thể hoàn tác.`)) {
+        return;
+      }
       try {
         let res = null;
         if (section === 'jobs') res = await adminApi.deleteJob(rawId);

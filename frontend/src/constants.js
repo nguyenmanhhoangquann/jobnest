@@ -74,7 +74,7 @@ export const SALARIES = {
 
 export const APP_STATUS = {
   PENDING: 'Chưa xem',
-  VIEWED: 'Chưa xem',
+  VIEWED: 'Đã xem',
   ACCEPTED: 'Phù hợp',
   REJECTED: 'Không phù hợp',
 };

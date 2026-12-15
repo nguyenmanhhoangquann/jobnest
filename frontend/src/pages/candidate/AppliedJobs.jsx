@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaCalendarAlt, FaFilePdf, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaCalendarAlt, FaFilePdf, FaExternalLinkAlt, FaTrash } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
+import { showToast } from '../../components/common/ToastHost.jsx';
 
 const BACKEND_ORIGIN = (
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
@@ -37,10 +38,34 @@ export default function AppliedJobs() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const handleOpenCv = async (rawUrl) => {
+    const resolved = resolveCvUrl(rawUrl);
+    if (!resolved.startsWith(BACKEND_ORIGIN)) {
+      window.open(resolved, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    try {
+      const token = localStorage.getItem('jn_token');
+      const resp = await fetch(resolved, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!resp.ok) {
+        window.open('/files/cv_sample.pdf', '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch {
+      window.open('/files/cv_sample.pdf', '_blank', 'noopener,noreferrer');
+    }
+  };
+
   useEffect(() => {
     setLoading(true);
     applicationApi
-      .getMyApplications()
+      .getMyApplications({ size: 100 })
       .then((data) => {
         const list = Array.isArray(data) ? data : data?.content || [];
         setApplications(list);
@@ -51,6 +76,17 @@ export default function AppliedJobs() {
         setLoading(false);
       });
   }, []);
+
+  const handleWithdraw = async (app) => {
+    if (!window.confirm(`Bạn có chắc muốn hủy đơn ứng tuyển vị trí "${app.jobTitle}" không?`)) return;
+    try {
+      await applicationApi.deleteApplication(app.id);
+      setApplications((prev) => prev.filter((a) => a.id !== app.id));
+      showToast('success', 'Đã hủy đơn ứng tuyển thành công.');
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || err?.message || 'Không thể hủy đơn lúc này.');
+    }
+  };
 
   return (
     <div className="applied-jobs-page py-4">
@@ -105,23 +141,35 @@ export default function AppliedJobs() {
                         {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : '25/10/2026'}
                       </td>
                       <td>
-                        <a
-                          href={resolveCvUrl(app.cvUrl)}
-                          target="_blank"
-                          rel="noreferrer"
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCv(app.cvUrl)}
                           className="badge bg-light text-primary border text-decoration-none d-inline-flex align-items-center gap-1 py-1 px-2"
+                          style={{ cursor: 'pointer' }}
                         >
                           <FaFilePdf size={12} className="text-danger" />
                           <span>Xem CV</span>
-                        </a>
+                        </button>
                       </td>
                       <td>
                         <StatusBadge status={app.status || 'PENDING'} />
                       </td>
                       <td className="text-end pe-4">
-                        <Link to={`/jobs/${app.jobId}`} className="btn btn-sm btn-outline-secondary">
-                          Xem JD <FaExternalLinkAlt size={10} className="ms-1" />
-                        </Link>
+                        <div className="d-inline-flex align-items-center gap-2">
+                          <Link to={`/jobs/${app.jobId}`} className="btn btn-sm btn-outline-secondary">
+                            Xem JD <FaExternalLinkAlt size={10} className="ms-1" />
+                          </Link>
+                          {(!app.status || app.status === 'PENDING') && (
+                            <button
+                              type="button"
+                              onClick={() => handleWithdraw(app)}
+                              className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                              title="Hủy đơn ứng tuyển đang chờ duyệt"
+                            >
+                              <FaTrash size={10} /> Hủy đơn
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

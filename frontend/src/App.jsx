@@ -48,8 +48,15 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          {/* Tuyến đường Layout Nhà tuyển dụng (EMPLOYER - Mở tự do cho Demo) */}
-          <Route path="/employer" element={<DashboardLayout />}>
+          {/* Tuyến đường Layout Nhà tuyển dụng (EMPLOYER & ADMIN) */}
+          <Route
+            path="/employer"
+            element={
+              <ProtectedRoute allowedRole="EMPLOYER">
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<Navigate to="/employer/dashboard" replace />} />
             <Route path="dashboard" element={<EmployerDashboard />} />
             <Route path="post-job" element={<PostJob />} />
@@ -88,10 +95,24 @@ export default function App() {
             <Route path="/salary-report" element={<SalaryReport />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/about" element={<About />} />
-            <Route path="/notifications" element={<Notifications />} />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <Notifications />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Tuyến đường ứng viên (CANDIDATE) */}
-            <Route path="/profile/job-preferences" element={<JobPreferences />} />
+            <Route
+              path="/profile/job-preferences"
+              element={
+                <ProtectedRoute>
+                  <JobPreferences />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/profile" element={<Navigate to="/profile/job-preferences" replace />} />
             <Route
               path="/candidate/applied-jobs"

@@ -35,10 +35,10 @@ export const aiApi = {
   },
 
   // AI Gợi ý mô tả việc làm JD (Mục 14.4)
-  generateJd: async ({ keywords, title }) => {
+  generateJd: async ({ keywords, title, companyName }) => {
     if (!USE_MOCK) {
       try {
-        const res = await axiosClient.post('/ai/generate-jd', { keywords, title }, { timeout: 60000 });
+        const res = await axiosClient.post('/ai/generate-jd', { keywords, title, companyName }, { timeout: 60000 });
         if (res && res.description) return res;
       } catch {}
     }

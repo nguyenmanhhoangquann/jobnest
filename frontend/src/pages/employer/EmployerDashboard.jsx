@@ -6,14 +6,17 @@ import {
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
 import applicationApi from '../../api/applicationApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { sanitizeApplication } from '../../utils/textUtils.js';
 import '../../styles/figma-applications.css';
 
-const DASH_CACHE_KEY = 'jn_employer_dashboard_v1';
+function getDashCacheKey(userId) {
+  return `jn_employer_dashboard_v2_${userId || 'guest'}`;
+}
 
-function readDashboardCache() {
+function readDashboardCache(userId) {
   try {
-    const raw = localStorage.getItem(DASH_CACHE_KEY);
+    const raw = localStorage.getItem(getDashCacheKey(userId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.jobs) && Array.isArray(parsed.applications)) {
@@ -23,10 +26,10 @@ function readDashboardCache() {
   return null;
 }
 
-function writeDashboardCache(partial) {
+function writeDashboardCache(userId, partial) {
   try {
-    const prev = readDashboardCache() || { jobs: [], applications: [] };
-    localStorage.setItem(DASH_CACHE_KEY, JSON.stringify({ ...prev, ...partial, updatedAt: Date.now() }));
+    const prev = readDashboardCache(userId) || { jobs: [], applications: [] };
+    localStorage.setItem(getDashCacheKey(userId), JSON.stringify({ ...prev, ...partial, updatedAt: Date.now() }));
   } catch {}
 }
 
@@ -37,15 +40,29 @@ function formatVietnameseToday() {
 }
 
 export default function EmployerDashboard() {
-  const initialCache = useMemo(() => readDashboardCache(), []);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const initialCache = useMemo(() => readDashboardCache(userId), [userId]);
   const [jobs, setJobs] = useState(() => initialCache?.jobs || []);
   const [applications, setApplications] = useState(() => initialCache?.applications || []);
   const [loadingJobs, setLoadingJobs] = useState(!initialCache);
   const [loadingApps, setLoadingApps] = useState(!initialCache);
 
-  // Tải song song độc lập từng nguồn (không block lẫn nhau) + cập nhật cache ngay
+  // Tải song song độc lập từng nguồn (không block lẫn nhau) + cập nhật cache theo user.id
   useEffect(() => {
     let active = true;
+    const cached = readDashboardCache(userId);
+    if (cached) {
+      setJobs(cached.jobs);
+      setApplications(cached.applications);
+      setLoadingJobs(false);
+      setLoadingApps(false);
+    } else {
+      setJobs([]);
+      setApplications([]);
+      setLoadingJobs(true);
+      setLoadingApps(true);
+    }
 
     jobApi
       .getMyJobs()
@@ -53,7 +70,7 @@ export default function EmployerDashboard() {
         if (!active) return;
         const myJobs = Array.isArray(jobsRes) ? jobsRes : jobsRes?.content || [];
         setJobs(myJobs);
-        writeDashboardCache({ jobs: myJobs });
+        writeDashboardCache(userId, { jobs: myJobs });
       })
       .catch(() => {})
       .finally(() => {
@@ -61,13 +78,13 @@ export default function EmployerDashboard() {
       });
 
     applicationApi
-      .getReceivedApplications({ size: 50 })
+      .getReceivedApplications({ size: 200 })
       .then((appsRes) => {
         if (!active) return;
         const appsList = Array.isArray(appsRes) ? appsRes : appsRes?.content || [];
         const sanitized = appsList.map(sanitizeApplication);
         setApplications(sanitized);
-        writeDashboardCache({ applications: sanitized });
+        writeDashboardCache(userId, { applications: sanitized });
       })
       .catch(() => {})
       .finally(() => {
@@ -77,7 +94,12 @@ export default function EmployerDashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId]);
+
+  const activeJobsCount = useMemo(
+    () => jobs.filter((j) => !j.status || String(j.status).toUpperCase() === 'ACTIVE').length,
+    [jobs]
+  );
 
   const totalApps = applications.length;
   const pendingAppsCount = applications.filter((a) => !a.status || a.status === 'PENDING').length;
@@ -125,9 +147,9 @@ export default function EmployerDashboard() {
         <Link to="/employer/jobs" className="jn-kpi-card text-decoration-none">
           <div className="jn-kpi-top">
             <span className="jn-kpi-label">Tin đang tuyển</span>
-            <span className="jn-kpi-delta">Đang mở</span>
+            <span className="jn-kpi-delta">{loadingJobs ? '...' : `${jobs.length} tổng`}</span>
           </div>
-          <div className="jn-kpi-value">{loadingJobs ? '—' : jobs.length}</div>
+          <div className="jn-kpi-value">{loadingJobs ? '—' : activeJobsCount}</div>
           <div className="jn-kpi-sub">Vị trí đang hiển thị trên sàn</div>
         </Link>
 
@@ -317,9 +339,19 @@ export default function EmployerDashboard() {
                     </div>
 
                     <div>
-                      <span className="figma-status-chip figma-status-chip-active">
-                        Đang tuyển
-                      </span>
+                      {String(job.status || 'ACTIVE').toUpperCase() === 'PENDING' ? (
+                        <span className="figma-status-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
+                          Chờ duyệt
+                        </span>
+                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
+                        <span className="figma-status-chip" style={{ background: '#fee2e2', color: '#991b1b' }}>
+                          Tạm ẩn
+                        </span>
+                      ) : (
+                        <span className="figma-status-chip figma-status-chip-active">
+                          Đang tuyển
+                        </span>
+                      )}
                     </div>
 
                     <span className="d-none d-sm-block text-dark fw-semibold" style={{ fontSize: '14px' }}>

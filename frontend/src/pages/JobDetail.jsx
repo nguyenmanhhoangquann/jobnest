@@ -24,6 +24,7 @@ import {
 } from 'react-icons/fa';
 import jobApi from '../api/jobApi.js';
 import companyApi from '../api/companyApi.js';
+import applicationApi from '../api/applicationApi.js';
 import JobCard from '../components/job/JobCard.jsx';
 import ApplyModal from '../components/job/ApplyModal.jsx';
 import ReportModal from '../components/job/ReportModal.jsx';
@@ -119,6 +120,11 @@ export default function JobDetail() {
     jobApi
       .getJobDetail(id)
       .then((data) => {
+        if (!data) {
+          setError(true);
+          setLoading(false);
+          return;
+        }
         setJob(data);
         const localSaved = (JSON.parse(localStorage.getItem('jn_local_saved_jobs') || '[]')).includes(String(id));
         setIsSaved(!!data.saved || localSaved);
@@ -133,12 +139,25 @@ export default function JobDetail() {
           .catch(() => {});
       })
       .catch(() => {
-        if (!immediate) {
-          setError(true);
-        }
+        setError(true);
         setLoading(false);
       });
   }, [id]);
+
+  useEffect(() => {
+    if (!user || user.role !== 'CANDIDATE' || !id) {
+      setHasApplied(false);
+      return;
+    }
+    applicationApi
+      .getMyApplications({ size: 100 })
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.content || [];
+        const matched = list.some((a) => String(a.jobId) === String(id));
+        setHasApplied(matched);
+      })
+      .catch(() => {});
+  }, [id, user]);
 
   useEffect(() => {
     const handleSync = (e) => {
@@ -554,6 +573,8 @@ export default function JobDetail() {
                   type="button"
                   className="btn-job-apply-cta"
                   onClick={handleApplyClick}
+                  disabled={hasApplied}
+                  style={hasApplied ? { opacity: 0.7, cursor: 'default' } : undefined}
                 >
                   <span>{hasApplied ? 'Đã nộp đơn' : 'Ứng tuyển ngay'}</span>
                   <FaPaperPlane size={13} />
@@ -972,8 +993,12 @@ export default function JobDetail() {
                 </button>
               </div>
 
-              {/* Employer edit actions nếu là Employer */}
-              {user?.role === 'EMPLOYER' && (
+              {/* Employer edit actions chỉ hiển thị cho Admin hoặc đúng NTD sở hữu tin/công ty */}
+              {(user?.role === 'ADMIN' ||
+                (user?.role === 'EMPLOYER' &&
+                  ((job.employerId && String(job.employerId) === String(user.id)) ||
+                    (user.companyName &&
+                      (job.company?.name || job.companyName || '').toLowerCase() === user.companyName.toLowerCase())))) && (
                 <div className="p-3 bg-white border rounded-4 d-flex align-items-center justify-content-between">
                   <span className="small fw-semibold text-secondary">Quản trị tin đăng</span>
                   <div className="d-flex align-items-center gap-2">
@@ -989,9 +1014,13 @@ export default function JobDetail() {
                       className="btn btn-sm btn-outline-danger"
                       onClick={async () => {
                         if (window.confirm('Bạn có chắc muốn gỡ tin tuyển dụng này?')) {
-                          await jobApi.deleteJob(job.id);
-                          showToast('success', 'Đã gỡ tin tuyển dụng.');
-                          navigate('/employer/jobs');
+                          try {
+                            await jobApi.deleteJob(job.id);
+                            showToast('success', 'Đã gỡ tin tuyển dụng.');
+                            navigate('/employer/jobs');
+                          } catch (err) {
+                            showToast('error', err?.response?.data?.message || err?.message || 'Không có quyền gỡ tin này.');
+                          }
                         }
                       }}
                       title="Gỡ tin này"
@@ -1070,8 +1099,7 @@ export default function JobDetail() {
       {showReportModal && (
         <ReportModal
           show={showReportModal}
-          jobId={job.id}
-          jobTitle={job.title}
+          job={job}
           onHide={() => setShowReportModal(false)}
         />
       )}

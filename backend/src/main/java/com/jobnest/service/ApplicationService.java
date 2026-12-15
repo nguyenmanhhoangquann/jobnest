@@ -183,8 +183,10 @@ public class ApplicationService {
                 String kw = "%" + keyword.trim().toLowerCase() + "%";
                 Predicate pName = cb.like(cb.lower(root.get("candidate").get("fullName")), kw);
                 Predicate pEmail = cb.like(cb.lower(root.get("candidate").get("email")), kw);
+                Predicate pAppName = cb.like(cb.lower(root.get("applicantName")), kw);
+                Predicate pAppEmail = cb.like(cb.lower(root.get("applicantEmail")), kw);
                 Predicate pTitle = cb.like(cb.lower(root.get("job").get("title")), kw);
-                predicates.add(cb.or(pName, pEmail, pTitle));
+                predicates.add(cb.or(pName, pEmail, pAppName, pAppEmail, pTitle));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -194,10 +196,25 @@ public class ApplicationService {
         return page.map(this::mapToResponse);
     }
 
+    private boolean canManageApplication(Application app, User user) {
+        if (user == null) return false;
+        if (user.getRole() == com.jobnest.entity.Role.ADMIN) return true;
+        boolean isOwner = app.getJob() != null && app.getJob().getEmployer() != null
+                && app.getJob().getEmployer().getId().equals(user.getId());
+        boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
+                && app.getJob() != null && app.getJob().getCompany() != null
+                && user.getCompanyName().equalsIgnoreCase(app.getJob().getCompany().getName());
+        return isOwner || isCompanyMatch;
+    }
+
     @Transactional
     public void updateStatus(Long id, String status, User employer) {
         Application app = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
+
+        if (!canManageApplication(app, employer)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền cập nhật trạng thái hồ sơ của doanh nghiệp khác");
+        }
 
         app.setStatus(status);
         applicationRepository.save(app);
@@ -221,6 +238,9 @@ public class ApplicationService {
     public void updateNote(Long id, String note, User user) {
         Application app = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
+        if (!canManageApplication(app, user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền ghi chú trên hồ sơ của doanh nghiệp khác");
+        }
         app.setInternalNote(note);
         applicationRepository.save(app);
     }
@@ -230,16 +250,12 @@ public class ApplicationService {
         Application app = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
 
-        if (user.getRole() != com.jobnest.entity.Role.ADMIN) {
-            boolean isOwner = app.getJob() != null && app.getJob().getEmployer() != null
-                    && app.getJob().getEmployer().getId().equals(user.getId());
-            boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
-                    && app.getJob() != null && app.getJob().getCompany() != null
-                    && user.getCompanyName().equalsIgnoreCase(app.getJob().getCompany().getName());
+        boolean isCandidateOwner = user != null && app.getCandidate() != null
+                && app.getCandidate().getId().equals(user.getId())
+                && "PENDING".equalsIgnoreCase(app.getStatus());
 
-            if (!isOwner && !isCompanyMatch) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa hồ sơ này");
-            }
+        if (!canManageApplication(app, user) && !isCandidateOwner) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa hồ sơ này");
         }
 
         applicationRepository.delete(app);
