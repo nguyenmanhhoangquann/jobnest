@@ -35,6 +35,10 @@ public class JobDto {
     private String description;
     private String requirements;
     private String benefits;
+    private String department;
+    private String address;
+    private java.util.List<String> skills;
+    private Long employerId;
     private Integer quantity;
     private String deadline;
     private String status;

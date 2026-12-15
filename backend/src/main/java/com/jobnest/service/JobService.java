@@ -255,6 +255,10 @@ public class JobService {
         String resolvedRegion = deriveRegionFromArea(resolvedArea, request.getRegion());
         int[] salRange = parseSalaryRange(request.getSalaryText(), request.getSalaryMin(), request.getSalaryMax());
 
+        String skillsCsv = (request.getSkills() != null && !request.getSkills().isEmpty())
+                ? request.getSkills().stream().map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.joining(", "))
+                : null;
+
         Job job = Job.builder()
                 .title(request.getTitle().trim())
                 .category(category)
@@ -274,6 +278,9 @@ public class JobService {
                 .description(request.getDescription())
                 .requirements(request.getRequirements())
                 .benefits(request.getBenefits())
+                .department(request.getDepartment())
+                .address(request.getAddress())
+                .skills(skillsCsv)
                 .isHot(true)
                 .isUrgent(false)
                 .isTop(false)
@@ -334,6 +341,15 @@ public class JobService {
         if (request.getDescription() != null) job.setDescription(request.getDescription());
         if (request.getRequirements() != null) job.setRequirements(request.getRequirements());
         if (request.getBenefits() != null) job.setBenefits(request.getBenefits());
+        if (request.getDepartment() != null) job.setDepartment(request.getDepartment());
+        if (request.getAddress() != null) job.setAddress(request.getAddress());
+        if (request.getSkills() != null) {
+            String skillsCsv = request.getSkills().stream()
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.joining(", "));
+            job.setSkills(skillsCsv);
+        }
         if (request.getStatus() != null && !request.getStatus().isBlank()) {
             String nextStatus = request.getStatus().trim().toUpperCase();
             String currentStatus = job.getStatus() != null ? job.getStatus().toUpperCase() : "ACTIVE";
@@ -424,6 +440,10 @@ public class JobService {
                     .build();
         }
 
+        List<String> skillsList = (job.getSkills() != null && !job.getSkills().isBlank())
+                ? java.util.Arrays.stream(job.getSkills().split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList())
+                : java.util.Collections.emptyList();
+
         return JobDto.builder()
                 .id(job.getId())
                 .title(job.getTitle())
@@ -446,6 +466,10 @@ public class JobService {
                 .description(job.getDescription())
                 .requirements(job.getRequirements())
                 .benefits(job.getBenefits())
+                .department(job.getDepartment())
+                .address(job.getAddress())
+                .skills(skillsList)
+                .employerId(job.getEmployer() != null ? job.getEmployer().getId() : null)
                 .quantity(job.getQuantity())
                 .deadline(job.getDeadline())
                 .createdAt(job.getCreatedAt())

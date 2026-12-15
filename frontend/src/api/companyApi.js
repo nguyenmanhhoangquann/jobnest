@@ -217,7 +217,14 @@ const companyApi = {
 
   getFollowedCompanies: async () => {
     const ids = companyApi.getFollowedIds();
-    return mockCompanies.filter((c) => ids.some((id) => Number(id) === Number(c.id)));
+    if (!ids.length) return [];
+    try {
+      const liveCompanies = await companyApi.getCompanies();
+      if (Array.isArray(liveCompanies) && liveCompanies.length > 0) {
+        return liveCompanies.filter((c) => ids.some((id) => String(id) === String(c.id)));
+      }
+    } catch {}
+    return mockCompanies.filter((c) => ids.some((id) => String(id) === String(c.id)));
   },
 };
 

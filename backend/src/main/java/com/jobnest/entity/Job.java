@@ -69,6 +69,15 @@ public class Job {
     @Column(columnDefinition = "TEXT")
     private String benefits;
 
+    @Column(length = 150)
+    private String department;
+
+    @Column(length = 300)
+    private String address;
+
+    @Column(columnDefinition = "TEXT")
+    private String skills;
+
     private Integer quantity;
 
     @Column(length = 50)

@@ -32,7 +32,11 @@ export default function CandidateResumes() {
         localStorage.setItem('jn_candidate_resumes', JSON.stringify(defaults));
         setResumes(defaults);
       } else {
-        setResumes(saved);
+        // Loại bỏ blob: URL hết hiệu lực từ phiên cũ (nếu có) để rơi về file mẫu chuẩn
+        const cleaned = saved.map((cv) =>
+          cv.fileUrl && String(cv.fileUrl).startsWith('blob:') ? { ...cv, fileUrl: '/files/cv_sample.pdf' } : cv
+        );
+        setResumes(cleaned);
       }
     } catch {
       setResumes([]);
@@ -48,22 +52,53 @@ export default function CandidateResumes() {
       return;
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    if (file.size > 3 * 1024 * 1024) {
+      showToast('error', 'File CV lưu kho tối đa 3MB để đảm bảo tải lại không bị mất dữ liệu.');
+      return;
+    }
 
-    const newCv = {
-      id: `cv-${Date.now()}`,
-      name: file.name.replace(/\.[^/.]+$/, ''),
-      fileName: file.name,
-      fileUrl: objectUrl,
-      size: `${(file.size / 1024 / 1024).toFixed(1)} MB`,
-      updatedAt: new Date().toLocaleDateString('vi-VN'),
-      isDefault: resumes.length === 0,
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '/files/cv_sample.pdf';
+      const newCv = {
+        id: `cv-${Date.now()}`,
+        name: file.name.replace(/\.[^/.]+$/, ''),
+        fileName: file.name,
+        fileUrl: dataUrl,
+        size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        updatedAt: new Date().toLocaleDateString('vi-VN'),
+        isDefault: resumes.length === 0,
+      };
+
+      const updated = [newCv, ...resumes];
+      try {
+        localStorage.setItem('jn_candidate_resumes', JSON.stringify(updated));
+        setResumes(updated);
+        showToast('success', `Đã tải lên CV "${file.name}" thành công vào kho hồ sơ (giữ nguyên sau khi tải lại trang).`);
+      } catch {
+        showToast('error', 'Bộ nhớ trình duyệt đã đầy, vui lòng xóa bớt CV cũ trong kho trước khi tải lên thêm.');
+      }
     };
+    reader.onerror = () => {
+      showToast('error', 'Không đọc được nội dung file CV, vui lòng thử lại.');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
-    const updated = [newCv, ...resumes];
-    setResumes(updated);
-    localStorage.setItem('jn_candidate_resumes', JSON.stringify(updated));
-    showToast('success', `Đã tải lên CV "${file.name}" thành công vào kho hồ sơ.`);
+  const handlePreviewResume = async (cv) => {
+    const url = cv.fileUrl || '/files/cv_sample.pdf';
+    if (url.startsWith('data:')) {
+      try {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        return;
+      } catch {}
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleSetDefault = (id) => {
@@ -140,16 +175,15 @@ export default function CandidateResumes() {
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                  <a
-                    href={cv.fileUrl || '/files/cv_sample.pdf'}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => handlePreviewResume(cv)}
                     className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
                     style={{ borderRadius: '6px' }}
                     title="Xem nội dung CV"
                   >
                     <FaFilePdf size={11} /> Xem CV
-                  </a>
+                  </button>
                   {!cv.isDefault && (
                     <button
                       type="button"
