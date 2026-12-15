@@ -18,7 +18,10 @@ import {
   LuArrowDownToLine,
   LuLogOut,
   LuExternalLink,
-  LuPencil
+  LuPencil,
+  LuCalendar,
+  LuClock,
+  LuFileText
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -26,6 +29,7 @@ import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import '../../styles/admin-control-room.css';
 import '../../styles/swiss-workspace.css';
+import '../../styles/admin-enterprise.css';
 
 const sectionDetails = {
   overview: { title: 'Tổng quan', description: 'Theo dõi sức khỏe nền tảng và xử lý công việc mới nhất.' },
@@ -123,7 +127,7 @@ export default function AdminDashboard() {
   const [trendsSeries, setTrendsSeries] = useState(() => buildEmptySeries());
   const [totalApplicationsCount, setTotalApplicationsCount] = useState(0);
   const [search, setSearch] = useState('');
-  const [range, setRange] = useState('30 ngày');
+  const [range, setRange] = useState('7 ngày');
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -321,10 +325,28 @@ export default function AdminDashboard() {
 
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LuLayoutDashboard },
-    { id: 'jobs', label: 'Tin tuyển dụng', count: String(records.jobs.length), icon: LuBriefcase },
-    { id: 'companies', label: 'Doanh nghiệp', count: String(records.companies.length), icon: LuBuilding2 },
-    { id: 'users', label: 'Thành viên', count: String(records.users.length), icon: LuUsers },
-    { id: 'reports', label: 'Báo cáo', count: String(pendingReportsCount), icon: LuCircleHelp },
+    {
+      id: 'jobs',
+      label: 'Tin tuyển dụng',
+      count: pendingJobsCount > 0 ? String(pendingJobsCount) : String(records.jobs.length),
+      urgent: pendingJobsCount > 0,
+      icon: LuBriefcase,
+    },
+    {
+      id: 'companies',
+      label: 'Doanh nghiệp',
+      count: pendingCompaniesCount > 0 ? String(pendingCompaniesCount) : String(records.companies.length),
+      urgent: pendingCompaniesCount > 0,
+      icon: LuBuilding2,
+    },
+    { id: 'users', label: 'Thành viên', count: String(records.users.length), urgent: false, icon: LuUsers },
+    {
+      id: 'reports',
+      label: 'Báo cáo',
+      count: pendingReportsCount > 0 ? String(pendingReportsCount) : '',
+      urgent: pendingReportsCount > 0,
+      icon: LuCircleHelp,
+    },
   ];
 
   const currentSection = sectionDetails[section] || sectionDetails.overview;
@@ -563,8 +585,45 @@ export default function AdminDashboard() {
     showToast('success', 'Đã xuất file CSV thành công!');
   };
 
+  // 1-click Duyệt nhanh ngay từ khối "Cần duyệt gấp" trên trang Tổng quan
+  const handleQuickApproveOverview = async (item) => {
+    setErrorNotice('');
+    try {
+      if (item.kind === 'job') {
+        await adminApi.updateJobStatus(item.rawId, 'ACTIVE');
+        setRecords((prev) => ({
+          ...prev,
+          jobs: prev.jobs.map((j) => (j.id === item.id ? { ...j, status: 'Đang tuyển' } : j)),
+        }));
+        showToast('success', `Đã duyệt tin "${item.title}" sang Đang tuyển.`);
+      } else if (item.kind === 'company') {
+        await adminApi.updateCompanyStatus(item.rawId, 'VERIFIED');
+        setRecords((prev) => ({
+          ...prev,
+          companies: prev.companies.map((c) => (c.id === item.id ? { ...c, status: 'Đã xác minh' } : c)),
+        }));
+        showToast('success', `Đã xác minh doanh nghiệp "${item.title}".`);
+      } else if (item.kind === 'report') {
+        await reportApi.updateStatus(item.rawId, 'RESOLVED', 'Quản trị viên đã xử lý nhanh');
+        setRecords((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === item.id ? { ...r, status: 'Đã xử lý' } : r)),
+        }));
+        showToast('success', `Đã đánh dấu xử lý báo cáo "${item.title}".`);
+      }
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể phê duyệt mục này.');
+      showToast('error', msg);
+    }
+  };
+
+  const todayFormatted = useMemo(() => {
+    const d = new Date();
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }, []);
+
   return (
-    <div className="jn-admin-root">
+    <div className="jn-admin-root jn-ent-admin">
       {/* Mobile Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -574,17 +633,15 @@ export default function AdminDashboard() {
         />
       )}
 
-      {/* Sidebar — Theme Sáng với Logo JobNest chính thức từ Home */}
+      {/* Sidebar tối #111827 — Mẫu 1 Enterprise */}
       <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="jn-admin-brand">
-          <Link to="/" className="d-flex align-items-center gap-2 text-decoration-none">
-            {/* Sử dụng đúng logo JobNest chính thức ở trang Home */}
+          <Link to="/" className="ent-brand-logo-wrap">
             <img
-              src="/images/jobnest-logo.png"
-              alt="JobNest - Nền tảng tuyển dụng thông minh"
-              className="jn-admin-home-logo"
+              src="/images/jobnest-logo-darkmode.png"
+              alt="JobNest Admin"
+              className="ent-brand-logo-img"
             />
-            <span className="jn-admin-brand-tag">ADMIN</span>
           </Link>
           <button
             type="button"
@@ -595,8 +652,6 @@ export default function AdminDashboard() {
             <LuX />
           </button>
         </div>
-
-        <div className="jn-admin-nav-title">Không gian làm việc</div>
 
         <nav className="jn-admin-nav">
           {navigation.map((item) => {
@@ -612,38 +667,54 @@ export default function AdminDashboard() {
                 <Icon className="jn-admin-nav-icon" />
                 <span className="jn-admin-nav-label">{item.label}</span>
                 {item.count && (
-                  <span className="jn-admin-nav-count">{item.count}</span>
+                  <span className={`jn-admin-nav-count ${item.urgent ? '' : 'is-subtle'}`}>
+                    {item.count}
+                  </span>
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Quiet Swiss Sidebar Footer */}
-        <div className="sg-sidebar-footer">
-          <Link to="/" className="jn-admin-nav-btn text-decoration-none">
-            <LuExternalLink className="jn-admin-nav-icon" />
-            <span className="jn-admin-nav-label">Xem sàn việc làm</span>
-          </Link>
-          <button
-            type="button"
-            className="jn-admin-nav-btn"
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
-          >
-            <LuLogOut className="jn-admin-nav-icon" />
-            <span className="jn-admin-nav-label">Đăng xuất</span>
-          </button>
+        {/* Bottom Admin Profile Footer */}
+        <div className="ent-sidebar-footer">
+          <div className="ent-sidebar-user">
+            <div className="ent-sidebar-avatar">
+              {user?.fullName ? user.fullName.charAt(0).toUpperCase() : 'AD'}
+            </div>
+            <div className="ent-sidebar-user-meta">
+              <div className="ent-sidebar-user-name">{user?.fullName || 'Quản trị viên'}</div>
+              <div className="ent-sidebar-user-role">Quản trị viên</div>
+            </div>
+            <div className="ent-sidebar-icon-actions">
+              <Link
+                to="/"
+                className="ent-sidebar-mini-btn text-decoration-none"
+                title="Xem sàn việc làm"
+              >
+                <LuExternalLink size={14} />
+              </Link>
+              <button
+                type="button"
+                className="ent-sidebar-mini-btn danger"
+                title="Đăng xuất"
+                onClick={() => {
+                  logout();
+                  navigate('/login');
+                }}
+              >
+                <LuLogOut size={14} />
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="jn-admin-main">
-        {/* Top Header */}
+        {/* Top Header — Mẫu 1 Crisp White */}
         <header className="jn-admin-header">
-          <div className="jn-admin-header-left">
+          <div className="jn-admin-header-left" style={{ minWidth: 0 }}>
             <button
               type="button"
               className="jn-admin-menu-toggle"
@@ -652,20 +723,24 @@ export default function AdminDashboard() {
             >
               <LuMenu />
             </button>
-            <div className="jn-admin-breadcrumb">
-              <span>JobNest</span>
-              <span>/</span>
-              <span className="jn-admin-breadcrumb-active">{currentSection.title}</span>
+            <div className="ent-header-title-wrap">
+              <h1 className="ent-header-title">
+                {section === 'overview' ? 'Trung tâm Quản trị JobNest' : currentSection.title}
+              </h1>
+              <span className="ent-date-pill d-none d-md-inline-flex">
+                <LuCalendar size={13} />
+                {todayFormatted}
+              </span>
             </div>
           </div>
 
           <div className="jn-admin-header-right">
             {/* Thanh tìm kiếm toàn cục hoạt động thực tế */}
-            <div className="jn-admin-header-search" style={{ position: 'relative' }}>
+            <div className="jn-admin-header-search d-none d-sm-block" style={{ position: 'relative' }}>
               <LuSearch className="jn-admin-search-icon" />
               <input
                 type="text"
-                placeholder="Tìm nhanh dữ liệu..."
+                placeholder="Tìm tin, công ty, thành viên..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -733,8 +808,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="d-flex flex-column gap-1">
-                    {/* Báo cáo vi phạm */}
-                    {records.reports.filter((r) => r.status !== 'Đã xử lý').map((rep) => (
+                    {records.reports.filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ').map((rep) => (
                       <button
                         key={rep.id}
                         type="button"
@@ -754,7 +828,6 @@ export default function AdminDashboard() {
                       </button>
                     ))}
 
-                    {/* Doanh nghiệp chờ xác minh */}
                     {records.companies.filter((c) => c.status === 'Chờ xác minh').slice(0, 2).map((co) => (
                       <button
                         key={co.id}
@@ -775,7 +848,6 @@ export default function AdminDashboard() {
                       </button>
                     ))}
 
-                    {/* Tin tuyển dụng chờ duyệt */}
                     {records.jobs.filter((j) => j.status === 'Chờ duyệt').slice(0, 2).map((job) => (
                       <button
                         key={job.id}
@@ -828,319 +900,366 @@ export default function AdminDashboard() {
               )}
             </div>
 
-            {/* User Dropdown */}
-            <div className="jn-admin-user-profile">
-              <button
-                type="button"
-                className="jn-admin-user-trigger"
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              >
-                <div className="jn-admin-user-avatar">
-                  {user?.fullName ? user.fullName.charAt(0).toUpperCase() : 'AD'}
-                </div>
-                <div className="jn-admin-user-info d-none d-sm-flex">
-                  <span className="jn-admin-user-name">{user?.fullName || 'Quản trị viên'}</span>
-                  <span className="jn-admin-user-role">ADMIN</span>
-                </div>
-              </button>
-
-              {userDropdownOpen && (
-                <div className="jn-admin-dropdown">
-                  <Link
-                    to="/"
-                    className="jn-admin-dropdown-item text-decoration-none"
-                    onClick={() => setUserDropdownOpen(false)}
-                  >
-                    <LuExternalLink />
-                    <span>Xem trang chủ Web</span>
-                  </Link>
-                  <button
-                    type="button"
-                    className="jn-admin-dropdown-item danger"
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      logout();
-                      navigate('/login');
-                    }}
-                  >
-                    <LuLogOut />
-                    <span>Đăng xuất Quản trị</span>
-                  </button>
-                </div>
-              )}
-            </div>
+            {/* Primary CTA Button — Mẫu 1 Orange */}
+            <button
+              type="button"
+              className="ent-cta-btn"
+              onClick={() => {
+                setTab('companies');
+                setShowCreate(true);
+              }}
+            >
+              <LuPlus size={15} />
+              <span className="d-none d-md-inline">Thêm doanh nghiệp</span>
+            </button>
           </div>
         </header>
 
         {/* Content Container */}
         <main className="jn-admin-content-container">
-          <div className="jn-admin-page-header">
-            <h1 className="jn-admin-page-title">{currentSection.title}</h1>
-            <p className="jn-admin-page-desc">{currentSection.description}</p>
-          </div>
+          {section !== 'overview' && (
+            <div className="jn-admin-page-header mb-4">
+              <p className="jn-admin-page-desc mb-0">{currentSection.description}</p>
+            </div>
+          )}
 
-          {/* OVERVIEW SECTION — ITviec Editorial Magazine Grid Layout */}
+          {/* OVERVIEW SECTION — Mẫu 1 Enterprise Bento Dashboard */}
           {section === 'overview' && (() => {
-            const last7Data = trendsSeries['7 ngày'] || buildEmptySeries()['7 ngày'];
-            const last7Total = last7Data.reduce((sum, d) => sum + Number(d.applications || 0), 0);
-            const last7Max = Math.max(...last7Data.map((d) => Number(d.applications || 0)), 1);
-            const candidateCount = records.users.filter((u) => u.category === 'Ứng viên').length;
-            const employerCount = records.users.filter((u) => u.category === 'Nhà tuyển dụng').length;
-            const latestPendingReport = records.reports.find((r) => r.status !== 'Đã xử lý');
+            const activeRangeKey = range === '30 ngày' ? '30 ngày' : '7 ngày';
+            const barData = trendsSeries[activeRangeKey] || buildEmptySeries()[activeRangeKey];
+            const barMax = Math.max(...barData.map((d) => Number(d.applications || 0)), 1);
+            const verifiedCompaniesCount = records.companies.filter((c) => c.status === 'Đã xác minh').length;
+
+            // Gom hàng đợi "Cần duyệt gấp" thực tế từ Tin chờ duyệt, DN chờ xác minh, Báo cáo mới
+            const urgentQueue = [
+              ...records.jobs
+                .filter((j) => j.status === 'Chờ duyệt')
+                .map((j) => ({
+                  id: j.id,
+                  rawId: j.raw?.id || j.id.replace(/^job-/, ''),
+                  kind: 'job',
+                  title: j.primary,
+                  subtitle: `${j.secondary} · Tin tuyển dụng`,
+                  viewUrl: `/jobs/${j.raw?.id || j.id.replace(/^job-/, '')}`,
+                  tab: 'jobs',
+                })),
+              ...records.companies
+                .filter((c) => c.status === 'Chờ xác minh')
+                .map((c) => ({
+                  id: c.id,
+                  rawId: c.raw?.id || c.id.replace(/^co-/, ''),
+                  kind: 'company',
+                  title: c.primary,
+                  subtitle: `${c.category} · Chờ xác minh DN`,
+                  viewUrl: `/companies?id=${c.raw?.id || c.id.replace(/^co-/, '')}`,
+                  tab: 'companies',
+                })),
+              ...records.reports
+                .filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ')
+                .map((r) => ({
+                  id: r.id,
+                  rawId: r.raw?.id || r.id.replace(/^report-/, ''),
+                  kind: 'report',
+                  title: r.primary,
+                  subtitle: `${r.secondary} · Báo cáo vi phạm`,
+                  viewUrl: null,
+                  tab: 'reports',
+                })),
+            ].slice(0, 5);
+
+            // Đếm số việc làm đang tuyển thực tế của từng công ty để hiển thị ở khối "Doanh nghiệp nổi bật"
+            const jobCountByCompanyName = new Map();
+            records.jobs.forEach((j) => {
+              if (j.status === 'Đang tuyển') {
+                const key = String(j.secondary || '').trim().toLowerCase();
+                if (key) jobCountByCompanyName.set(key, (jobCountByCompanyName.get(key) || 0) + 1);
+              }
+            });
+
+            const featuredCompanies = [...records.companies]
+              .sort((a, b) => {
+                const ca = jobCountByCompanyName.get(String(a.primary || '').trim().toLowerCase()) || 0;
+                const cb = jobCountByCompanyName.get(String(b.primary || '').trim().toLowerCase()) || 0;
+                return cb - ca;
+              })
+              .slice(0, 4);
 
             return (
               <div className="d-flex flex-column gap-4">
-                {/* 1. ITviec-style Editorial Hero Split (Dark Spotlight Left + Featured Stack Right) */}
-                <div className="it-hero-grid">
-                  <div className="it-hero-feature">
+                {/* 1. Hàng 4 Thẻ KPI Nổi Bật (Mẫu 1) */}
+                <div className="ent-kpi-grid">
+                  <button type="button" className="ent-kpi-card" onClick={() => setTab('jobs')}>
+                    <span className="ent-kpi-icon ent-kpi-icon--orange">
+                      <LuBriefcase />
+                    </span>
                     <div>
-                      <div className="it-hero-kicker">
-                        <span>Bản tin vận hành JobNest</span>
-                      </div>
-                      <h2 className="it-hero-headline">
-                        {records.jobs.length} vị trí đang tuyển tại {records.companies.length} doanh nghiệp đối tác
-                      </h2>
-                      <p className="it-hero-sub">
-                        Toàn bộ tin tuyển dụng, hồ sơ ứng viên, doanh nghiệp và báo cáo vi phạm đang được đồng bộ trực tiếp từ hệ thống.
-                      </p>
-                    </div>
-
-                    <div className="it-hero-stats">
-                      <div>
-                        <div className="it-hero-stat-num">{totalApplicationsCount}</div>
-                        <div className="it-hero-stat-label">Tổng hồ sơ ứng tuyển</div>
-                      </div>
-                      <div>
-                        <div className="it-hero-stat-num" style={{ color: '#ea580c' }}>{last7Total}</div>
-                        <div className="it-hero-stat-label">Nộp trong 7 ngày qua</div>
-                      </div>
-                      <div>
-                        <div className="it-hero-stat-num">{records.users.length}</div>
-                        <div className="it-hero-stat-label">{candidateCount} UV · {employerCount} NTD</div>
-                      </div>
-                      <div>
-                        <div className="it-hero-stat-num" style={{ color: totalModerationCount > 0 ? '#ea580c' : '#059669' }}>
-                          {totalModerationCount}
-                        </div>
-                        <div className="it-hero-stat-label">Mục cần kiểm duyệt</div>
+                      <div className="ent-kpi-value">{activeJobsCount} Việc làm</div>
+                      <div className="ent-kpi-sub">
+                        {records.jobs.length} tổng tin · {pausedJobsCount} tạm ẩn
                       </div>
                     </div>
+                  </button>
 
-                    <div className="d-flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        className="jn-btn jn-btn-primary"
-                        onClick={() => setTab(pendingReportsCount > 0 ? 'reports' : 'jobs')}
-                      >
-                        {pendingReportsCount > 0 ? `Xử lý ${pendingReportsCount} báo cáo ngay →` : 'Quản lý tin tuyển dụng →'}
-                      </button>
-                      <button
-                        type="button"
-                        className="jn-btn jn-btn-outline"
-                        onClick={() => {
-                          setTab('companies');
-                          setShowCreate(true);
-                        }}
-                      >
-                        + Thêm doanh nghiệp
-                      </button>
+                  <button type="button" className="ent-kpi-card" onClick={() => setTab('companies')}>
+                    <span className="ent-kpi-icon ent-kpi-icon--green">
+                      <LuBuilding2 />
+                    </span>
+                    <div>
+                      <div className="ent-kpi-value">{records.companies.length} Công ty</div>
+                      <div className="ent-kpi-sub">{verifiedCompaniesCount} đối tác đã xác thực</div>
                     </div>
-                  </div>
-
-                  {/* Right Editorial Highlight Stack (like ITviec Blog featured stories) */}
-                  <div className="it-hero-stack">
-                    <button
-                      type="button"
-                      className="it-hero-stack-item"
-                      onClick={() => setTab('reports')}
-                    >
-                      <span className="it-stack-tag">
-                        {pendingReportsCount > 0 ? `Báo cáo vi phạm · ${pendingReportsCount} chờ xử lý` : 'Kiểm duyệt an toàn'}
-                      </span>
-                      <div className="it-stack-title">
-                        {latestPendingReport
-                          ? latestPendingReport.primary
-                          : 'Không có báo cáo vi phạm nào đang chờ xử lý'}
-                      </div>
-                      <div className="it-stack-meta">
-                        {latestPendingReport
-                          ? `${latestPendingReport.category} · ${latestPendingReport.date}`
-                          : `Tổng ${records.reports.length} bản ghi lịch sử báo cáo`}
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="it-hero-stack-item"
-                      onClick={() => setTab('companies')}
-                    >
-                      <span className="it-stack-tag">Đối tác doanh nghiệp</span>
-                      <div className="it-stack-title">
-                        {records.companies.length - pendingCompaniesCount} / {records.companies.length} công ty đã xác minh thương hiệu
-                      </div>
-                      <div className="it-stack-meta">
-                        Bấm để quản lý, xác minh hoặc cập nhật ảnh bìa &amp; bộ công nghệ
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="it-hero-stack-item"
-                      onClick={() => setTab('users')}
-                    >
-                      <span className="it-stack-tag">Cộng đồng thành viên</span>
-                      <div className="it-stack-title">
-                        {records.users.length} tài khoản đang hoạt động trên nền tảng
-                      </div>
-                      <div className="it-stack-meta">
-                        {candidateCount} ứng viên · {employerCount} nhà tuyển dụng · Quản lý phân quyền &amp; khóa tài khoản
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 2. Topic / Quick-Filter Ribbon (ITviec Blog style) */}
-                <div className="it-topic-ribbon">
-                  <button type="button" className="it-topic-chip" onClick={() => setTab('jobs')}>
-                    Tin tuyển dụng ({records.jobs.length})
                   </button>
-                  <button type="button" className="it-topic-chip" onClick={() => setTab('companies')}>
-                    Doanh nghiệp ({records.companies.length})
+
+                  <button type="button" className="ent-kpi-card" onClick={() => setTab('users')}>
+                    <span className="ent-kpi-icon ent-kpi-icon--blue">
+                      <LuFileText />
+                    </span>
+                    <div>
+                      <div className="ent-kpi-value">{totalApplicationsCount} Hồ sơ</div>
+                      <div className="ent-kpi-sub">{records.users.length} thành viên trên sàn</div>
+                    </div>
                   </button>
-                  <button type="button" className="it-topic-chip" onClick={() => setTab('users')}>
-                    Thành viên ({records.users.length})
-                  </button>
-                  <button type="button" className="it-topic-chip" onClick={() => setTab('reports')}>
-                    Báo cáo vi phạm ({pendingReportsCount} mới)
+
+                  <button
+                    type="button"
+                    className="ent-kpi-card"
+                    onClick={() => {
+                      setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
+                      setStatusFilter('pending');
+                    }}
+                  >
+                    <span className="ent-kpi-icon ent-kpi-icon--amber">
+                      <LuClock />
+                    </span>
+                    <div>
+                      <div className="ent-kpi-value">{totalModerationCount} Chờ duyệt</div>
+                      <div className="ent-kpi-sub">
+                        {totalModerationCount > 0 ? 'Cần xử lý ngay' : 'Hệ thống ổn định'}
+                      </div>
+                    </div>
                   </button>
                 </div>
 
-                {/* 3. 3-Column Editorial Magazine Grid — Latest Jobs */}
-                <div>
-                  <div className="it-section-head">
-                    <h2 className="it-section-title">Tin tuyển dụng mới nhất</h2>
-                    <button type="button" className="sg-panel-link" onClick={() => setTab('jobs')}>
-                      Xem toàn bộ {records.jobs.length} tin →
-                    </button>
-                  </div>
-
-                  <div className="it-editorial-cards">
-                    {records.jobs.slice(0, 6).map((job) => {
-                      const rawJobId = job.raw?.id || job.id.replace(/^job-/, '');
-                      const isPending = job.status === 'Chờ duyệt';
-                      return (
-                        <div key={job.id} className="it-job-card">
-                          <div>
-                            <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                              <span className="it-stack-tag">#{rawJobId}</span>
-                              <span className="d-inline-flex align-items-center gap-1" style={{ fontSize: '11.5px', fontWeight: 600, color: isPending ? '#b45309' : '#047857' }}>
-                                <span className="sg-status-dot" style={{ backgroundColor: isPending ? '#f59e0b' : '#10b981' }} />
-                                {job.status}
-                              </span>
-                            </div>
-                            <Link
-                              to={`/jobs/${rawJobId}`}
-                              target="_blank"
-                              className="fw-bold text-dark text-decoration-none d-block mb-1"
-                              style={{ fontSize: '14.5px', lineHeight: 1.4 }}
-                            >
-                              {job.primary}
-                            </Link>
-                            <div className="text-muted text-truncate" style={{ fontSize: '12.5px' }}>
-                              {job.secondary}
-                            </div>
-                          </div>
-
-                          <div className="d-flex align-items-center justify-content-between pt-2 border-top" style={{ fontSize: '12px' }}>
-                            <span className="text-muted">{job.date}</span>
-                            <Link
-                              to={`/jobs/${rawJobId}`}
-                              target="_blank"
-                              className="text-decoration-none fw-semibold"
-                              style={{ color: '#ea580c' }}
-                            >
-                              Mở tin →
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 4. Bottom Editorial Split: Featured Companies (Left) + 7-Day Application Pulse (Right) */}
-                <div className="sg-overview-layout">
-                  <div>
-                    <div className="it-section-head">
-                      <h2 className="it-section-title">Doanh nghiệp đối tác</h2>
-                      <button type="button" className="sg-panel-link" onClick={() => setTab('companies')}>
-                        Quản lý {records.companies.length} công ty →
-                      </button>
+                {/* 2. Hàng giữa Bento 60% / 40%: Biểu đồ ứng tuyển + Cần duyệt gấp */}
+                <div className="ent-bento-mid">
+                  {/* Trái: Biểu đồ cột cam đứng */}
+                  <div className="ent-card">
+                    <div className="ent-card-head">
+                      <div>
+                        <h2 className="ent-card-title">
+                          Biểu đồ ứng tuyển {activeRangeKey}
+                        </h2>
+                        <p className="ent-card-sub">
+                          Số lượng hồ sơ ứng viên nộp thực tế theo ngày
+                        </p>
+                      </div>
+                      <div className="ent-range-pills">
+                        <button
+                          type="button"
+                          className={`ent-range-pill ${activeRangeKey === '7 ngày' ? 'active' : ''}`}
+                          onClick={() => setRange('7 ngày')}
+                        >
+                          7 ngày
+                        </button>
+                        <button
+                          type="button"
+                          className={`ent-range-pill ${activeRangeKey === '30 ngày' ? 'active' : ''}`}
+                          onClick={() => setRange('30 ngày')}
+                        >
+                          30 ngày
+                        </button>
+                      </div>
                     </div>
-                    <div className="it-company-grid">
-                      {records.companies.slice(0, 6).map((co) => {
-                        const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
+
+                    <div className={`ent-bar-chart ${barData.length === 6 ? 'ent-bar-chart--6' : ''}`}>
+                      {barData.map((d, idx) => {
+                        const val = Number(d.applications || 0);
+                        const heightPct = val > 0 ? Math.max(Math.round((val / barMax) * 100), 14) : 6;
                         return (
-                          <div key={co.id} className="it-company-card">
-                            <div style={{ minWidth: 0, flex: 1 }}>
+                          <div key={idx} className="ent-bar-col">
+                            <span className={`ent-bar-num ${val === 0 ? 'is-zero' : ''}`}>
+                              {val}
+                            </span>
+                            <div className="ent-bar-track">
                               <div
-                                className="fw-bold text-dark text-truncate"
-                                style={{ fontSize: '13.5px' }}
-                                title={co.primary}
-                              >
-                                {co.primary}
-                              </div>
-                              <div
-                                className="text-muted text-truncate"
-                                style={{ fontSize: '12px' }}
-                                title={`${co.category} · ${co.date}`}
-                              >
-                                {co.category} · {co.date}
-                              </div>
+                                className={`ent-bar-fill ${val === 0 ? 'is-zero' : ''}`}
+                                style={{ height: `${heightPct}%` }}
+                              />
                             </div>
-                            <Link
-                              to={`/employer/company-profile?companyId=${rawCoId}`}
-                              className="jn-btn-icon text-decoration-none flex-shrink-0"
-                              title="Chỉnh sửa ảnh bìa, logo & công nghệ"
-                            >
-                              <LuPencil size={14} />
-                            </Link>
+                            <span className="ent-bar-label">{d.date}</span>
                           </div>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div>
-                    <div className="it-section-head">
-                      <h2 className="it-section-title">Nhịp ứng tuyển 7 ngày</h2>
-                      <span className="text-muted small fw-semibold">{last7Total} lượt</span>
+                  {/* Phải: Hàng đợi Cần duyệt gấp (1-Click Duyệt xanh lá + Xem) */}
+                  <div className="ent-card">
+                    <div className="ent-card-head">
+                      <div>
+                        <h2 className="ent-card-title">Cần duyệt gấp</h2>
+                        <p className="ent-card-sub">
+                          {urgentQueue.length > 0
+                            ? `${urgentQueue.length} yêu cầu đang chờ quản trị viên duyệt`
+                            : 'Không còn mục chờ duyệt — hiển thị tin mới nhất'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="ent-btn-view"
+                        onClick={() => setTab('jobs')}
+                      >
+                        Tất cả
+                      </button>
                     </div>
-                    <div className="sg-panel">
-                      <div className="sg-spark-bars">
-                        {last7Data.map((d, idx) => {
-                          const v = Number(d.applications || 0);
-                          const hPct = v > 0 ? Math.max(Math.round((v / last7Max) * 100), 14) : 8;
-                          return (
-                            <div key={idx} className="sg-spark-col">
-                              <span className="sg-spark-val" style={{ color: v > 0 ? '#09090b' : '#a1a1aa' }}>
-                                {v}
-                              </span>
-                              <div className="sg-spark-bar-wrap">
-                                <div
-                                  className="sg-spark-bar"
-                                  style={{
-                                    height: `${hPct}%`,
-                                    backgroundColor: v > 0 ? '#ea580c' : '#e4e4e7',
-                                  }}
-                                />
+
+                    <div className="ent-urgent-list">
+                      {urgentQueue.length > 0 ? (
+                        urgentQueue.map((item) => (
+                          <div key={item.id} className="ent-urgent-row">
+                            <div className="ent-urgent-info">
+                              <div className="ent-urgent-title" title={item.title}>
+                                {item.title}
                               </div>
-                              <span className="sg-spark-day">{d.date}</span>
+                              <div className="ent-urgent-meta" title={item.subtitle}>
+                                {item.subtitle}
+                              </div>
+                            </div>
+                            <div className="ent-urgent-actions">
+                              <button
+                                type="button"
+                                className="ent-btn-approve"
+                                onClick={() => handleQuickApproveOverview(item)}
+                              >
+                                Duyệt
+                              </button>
+                              {item.viewUrl ? (
+                                <Link
+                                  to={item.viewUrl}
+                                  target="_blank"
+                                  className="ent-btn-view"
+                                >
+                                  Xem
+                                </Link>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="ent-btn-view"
+                                  onClick={() => setTab(item.tab)}
+                                >
+                                  Xem
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        records.jobs.slice(0, 4).map((job) => {
+                          const rawJobId = job.raw?.id || job.id.replace(/^job-/, '');
+                          return (
+                            <div key={job.id} className="ent-urgent-row">
+                              <div className="ent-urgent-info">
+                                <div className="ent-urgent-title" title={job.primary}>
+                                  {job.primary}
+                                </div>
+                                <div className="ent-urgent-meta" title={job.secondary}>
+                                  {job.secondary} · {job.date}
+                                </div>
+                              </div>
+                              <div className="ent-urgent-actions">
+                                <span
+                                  className="badge"
+                                  style={{
+                                    backgroundColor: '#e8f8ef',
+                                    color: '#15803d',
+                                    fontWeight: 600,
+                                    fontSize: '11.5px',
+                                    padding: '5px 9px',
+                                    borderRadius: '7px',
+                                  }}
+                                >
+                                  {job.status}
+                                </span>
+                                <Link
+                                  to={`/jobs/${rawJobId}`}
+                                  target="_blank"
+                                  className="ent-btn-view"
+                                >
+                                  Xem
+                                </Link>
+                              </div>
                             </div>
                           );
-                        })}
-                      </div>
+                        })
+                      )}
                     </div>
+                  </div>
+                </div>
+
+                {/* 3. Hàng dưới toàn chiều ngang: Doanh nghiệp nổi bật (4 thẻ) */}
+                <div className="ent-card">
+                  <div className="ent-card-head">
+                    <div>
+                      <h2 className="ent-card-title">Doanh nghiệp nổi bật</h2>
+                      <p className="ent-card-sub">
+                        Các đối tác tuyển dụng hàng đầu đã xác thực trên JobNest
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="ent-btn-view"
+                      onClick={() => setTab('companies')}
+                    >
+                      Quản lý {records.companies.length} công ty →
+                    </button>
+                  </div>
+
+                  <div className="ent-company-row-grid">
+                    {featuredCompanies.map((co) => {
+                      const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
+                      const logoSrc = co.raw?.logo || co.raw?.logoUrl;
+                      const openCount =
+                        jobCountByCompanyName.get(String(co.primary || '').trim().toLowerCase()) || 0;
+                      const isVerified = co.status === 'Đã xác minh';
+                      return (
+                        <Link
+                          key={co.id}
+                          to={`/companies?id=${rawCoId}`}
+                          target="_blank"
+                          className="ent-company-tile"
+                        >
+                          {logoSrc ? (
+                            <img
+                              src={logoSrc}
+                              alt={co.primary}
+                              className="ent-company-logo"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className="ent-company-logo-fallback">
+                              {(co.primary || 'C').charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div className="ent-company-name-row">
+                              <span className="ent-company-name" title={co.primary}>
+                                {co.primary}
+                              </span>
+                              {isVerified && (
+                                <span className="ent-verified-badge" title="Đã xác thực">
+                                  <LuCheck size={10} />
+                                </span>
+                              )}
+                            </div>
+                            <div className="ent-company-jobs">
+                              {openCount} việc làm đang tuyển
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
