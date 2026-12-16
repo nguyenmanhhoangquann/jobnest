@@ -2,17 +2,19 @@ import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
-const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+const API_BASE =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
   (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
     ? 'https://jobnest-backend-8n3w.onrender.com/api'
     : 'http://localhost:8080/api');
+
 const normalizeCompany = (company) => {
   if (!company || typeof company !== 'object') return company;
   const companyName = String(company.name || '').trim().toLowerCase();
-  const fixture = mockCompanies.find((item) =>
-    String(item.name || '').trim().toLowerCase() === companyName
+  const fixture = mockCompanies.find(
+    (item) => String(item.name || '').trim().toLowerCase() === companyName
   );
-  let updatedCompany = { ...company };
+  const updatedCompany = { ...company };
 
   const savedCover = company.cover;
   if (typeof savedCover === 'string' && savedCover.startsWith('/files/company-covers/')) {
@@ -30,102 +32,124 @@ const normalizeCompany = (company) => {
   return updatedCompany;
 };
 
-const COMPANY_CACHE_KEY = 'jn_company_overrides_v1';
+const LIVE_SNAPSHOT_KEY = 'jn_companies_live_snapshot_v2';
+const LIVE_SNAPSHOT_TTL_MS = 10 * 60 * 1000; // 10 phút
 
-const readCompanyCache = () => {
-  try {
-    if (typeof localStorage === 'undefined') return {};
-    return JSON.parse(localStorage.getItem(COMPANY_CACHE_KEY) || '{}');
-  } catch {
-    return {};
-  }
+const compactForSnapshot = (c) => {
+  if (!c) return c;
+  const coverOk =
+    typeof c.cover === 'string' && (!c.cover.startsWith('data:image/') || c.cover.length < 40000);
+  const logoStr = c.logo || c.logoUrl || '';
+  const logoOk =
+    typeof logoStr === 'string' && (!logoStr.startsWith('data:image/') || logoStr.length < 40000);
+  return {
+    id: c.id,
+    name: c.name,
+    shortName: c.shortName,
+    slug: c.slug,
+    industry: c.industry,
+    logo: logoOk ? logoStr : '',
+    logoUrl: logoOk ? logoStr : '',
+    cover: coverOk ? c.cover : '',
+    location: c.location,
+    size: c.size,
+    website: c.website,
+    verified: c.verified,
+    status: c.status,
+    description: c.description,
+    headline: c.headline,
+    subHeadline: c.subHeadline,
+    workModel: c.workModel,
+    techStack: c.techStack,
+    skills: c.skills,
+    jobs: Array.isArray(c.jobs) ? c.jobs : [],
+  };
 };
 
-const saveCompanyToCache = (company) => {
-  if (!company || !company.id) return;
+const readLiveSnapshot = () => {
   try {
-    if (typeof localStorage === 'undefined') return;
-    const cache = readCompanyCache();
-    cache[String(company.id)] = {
-      id: company.id,
-      name: company.name,
-      cover: company.cover,
-      logo: company.logo || company.logoUrl,
-      logoUrl: company.logo || company.logoUrl,
-      headline: company.headline,
-      subHeadline: company.subHeadline,
-      industry: company.industry,
-      size: company.size,
-      location: company.location,
-      website: company.website,
-      description: company.description,
-      workModel: company.workModel,
-      techStack: company.techStack,
-      skills: company.skills,
-    };
-    localStorage.setItem(COMPANY_CACHE_KEY, JSON.stringify(cache));
+    if (typeof sessionStorage === 'undefined') return null;
+    const raw = sessionStorage.getItem(LIVE_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      Array.isArray(parsed.items) &&
+      parsed.items.length > 0 &&
+      Date.now() - Number(parsed.savedAt || 0) < LIVE_SNAPSHOT_TTL_MS
+    ) {
+      return parsed.items;
+    }
+  } catch {}
+  return null;
+};
+
+const writeLiveSnapshot = (items) => {
+  if (!Array.isArray(items) || items.length === 0) return;
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    const compact = items.map(compactForSnapshot);
+    sessionStorage.setItem(
+      LIVE_SNAPSHOT_KEY,
+      JSON.stringify({ savedAt: Date.now(), items: compact })
+    );
   } catch {
-    // Ignore storage quota errors
+    try {
+      sessionStorage.removeItem(LIVE_SNAPSHOT_KEY);
+    } catch {}
   }
 };
 
 let companiesMemoryCache = null;
 let companiesMemoryCacheAt = 0;
 let companiesInFlight = null;
-const MEMORY_CACHE_TTL_MS = 30000;
+const MEMORY_CACHE_TTL_MS = 60000;
 
 const companyApi = {
+  // Chỉ trả về dữ liệu THẬT đã đồng bộ từ DB (memory hoặc sessionStorage), KHÔNG bao giờ trả mockCompanies khi USE_MOCK=false
   getInitialCompanies: () => {
-    const cache = readCompanyCache();
-    const byName = new Map(
-      Object.values(cache)
-        .filter((c) => c && c.name)
-        .map((c) => [String(c.name).trim().toLowerCase(), c])
-    );
-    const matchedCacheIds = new Set();
-    const mergedMock = mockCompanies.map((c) => {
-      const hit = cache[String(c.id)] || byName.get(String(c.name || '').trim().toLowerCase());
-      if (hit) {
-        matchedCacheIds.add(String(hit.id));
-        return { ...c, ...hit };
-      }
-      return c;
-    });
-    const extraCached = Object.values(cache).filter(
-      (c) => c && c.id && !matchedCacheIds.has(String(c.id))
-    );
-    return [...extraCached, ...mergedMock];
+    if (USE_MOCK) return mockCompanies;
+    if (Array.isArray(companiesMemoryCache) && companiesMemoryCache.length > 0) {
+      return companiesMemoryCache;
+    }
+    const snap = readLiveSnapshot();
+    if (snap && snap.length > 0) {
+      return snap;
+    }
+    return [];
   },
 
   getCompanies: async (params, { force = false } = {}) => {
     if (!USE_MOCK) {
       const hasParams = params && Object.keys(params).length > 0;
-      if (!hasParams && !force && companiesMemoryCache && Date.now() - companiesMemoryCacheAt < MEMORY_CACHE_TTL_MS) {
+      if (
+        !hasParams &&
+        !force &&
+        companiesMemoryCache &&
+        Date.now() - companiesMemoryCacheAt < MEMORY_CACHE_TTL_MS
+      ) {
         return companiesMemoryCache;
       }
       if (!hasParams && !force && companiesInFlight) {
         return companiesInFlight;
       }
       const req = axiosClient
-        .get('/companies', { params, timeout: 30000 })
+        .get('/companies', { params, timeout: 60000 })
         .then((res) => {
-          const items = Array.isArray(res) ? res : (res?.content || []);
-          if (items.length > 0) {
-            const normalized = items.map(normalizeCompany);
-            normalized.forEach((c) => {
-              if (typeof c.cover === 'string' && c.cover.startsWith('data:image/')) {
-                saveCompanyToCache(c);
-              }
-            });
-            if (!hasParams) {
-              companiesMemoryCache = normalized;
-              companiesMemoryCacheAt = Date.now();
-            }
-            return normalized;
+          const items = Array.isArray(res) ? res : res?.content || [];
+          const normalized = items.map(normalizeCompany);
+          if (!hasParams) {
+            companiesMemoryCache = normalized;
+            companiesMemoryCacheAt = Date.now();
+            writeLiveSnapshot(normalized);
           }
-          return companyApi.getInitialCompanies();
+          return normalized;
         })
-        .catch(() => companyApi.getInitialCompanies())
+        .catch((err) => {
+          const cached = !hasParams ? companiesMemoryCache || readLiveSnapshot() : null;
+          if (cached && cached.length > 0) return cached;
+          throw err;
+        })
         .finally(() => {
           if (!hasParams) companiesInFlight = null;
         });
@@ -133,22 +157,28 @@ const companyApi = {
       if (!hasParams) companiesInFlight = req;
       return req;
     }
-    return companyApi.getInitialCompanies();
+    return mockCompanies;
   },
 
   getCompanyDetail: async (id) => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get(`/companies/${id}`);
-        if (res) {
-          const normalized = normalizeCompany(res);
-          saveCompanyToCache(normalized);
-          return normalized;
+      const res = await axiosClient.get(`/companies/${id}`, { timeout: 60000 });
+      if (res) {
+        const normalized = normalizeCompany(res);
+        if (Array.isArray(companiesMemoryCache)) {
+          const idx = companiesMemoryCache.findIndex((c) => String(c.id) === String(normalized.id));
+          if (idx >= 0) {
+            companiesMemoryCache[idx] = { ...companiesMemoryCache[idx], ...normalized };
+          } else {
+            companiesMemoryCache = [normalized, ...companiesMemoryCache];
+          }
+          writeLiveSnapshot(companiesMemoryCache);
         }
-      } catch {}
+        return normalized;
+      }
+      return null;
     }
-    const list = await companyApi.getCompanies();
-    return list.find((c) => String(c.id) === String(id)) || null;
+    return mockCompanies.find((c) => String(c.id) === String(id)) || null;
   },
 
   updateCompanyProfile: async (id, data) => {
@@ -157,17 +187,39 @@ const companyApi = {
         const res = await axiosClient.put(`/companies/${id}`, data, { timeout: 60000 });
         if (res) {
           const updated = normalizeCompany(res);
-          companiesMemoryCache = null;
-          saveCompanyToCache(updated);
-          window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data: updated } }));
+          if (Array.isArray(companiesMemoryCache)) {
+            companiesMemoryCache = companiesMemoryCache.map((c) =>
+              String(c.id) === String(id) ? { ...c, ...updated } : c
+            );
+            companiesMemoryCacheAt = Date.now();
+            writeLiveSnapshot(companiesMemoryCache);
+          } else {
+            try {
+              sessionStorage.removeItem(LIVE_SNAPSHOT_KEY);
+            } catch {}
+          }
+          window.dispatchEvent(
+            new CustomEvent('company-profile-updated', { detail: { id, data: updated } })
+          );
           return { success: true, company: updated };
         }
       } catch (err) {
         const status = err?.response?.status;
         if (status === 401 || status === 403) {
-          return { success: false, error: 'Phiên đăng nhập đã hết hạn hoặc bạn chưa đăng nhập tài khoản Nhà tuyển dụng.' };
+          return {
+            success: false,
+            error:
+              err?.response?.data?.message ||
+              'Phiên đăng nhập đã hết hạn hoặc bạn không có quyền chỉnh sửa doanh nghiệp này.',
+          };
         }
-        return { success: false, error: err?.response?.data?.message || err?.message || 'Không thể lưu hồ sơ công ty lên máy chủ.' };
+        return {
+          success: false,
+          error:
+            err?.response?.data?.message ||
+            err?.message ||
+            'Không thể lưu hồ sơ công ty lên máy chủ.',
+        };
       }
     }
 
@@ -175,7 +227,6 @@ const companyApi = {
       const custom = JSON.parse(localStorage.getItem('jn_custom_companies') || '{}');
       custom[id] = { ...(custom[id] || {}), ...data };
       localStorage.setItem('jn_custom_companies', JSON.stringify(custom));
-      saveCompanyToCache({ id, ...data });
       window.dispatchEvent(new CustomEvent('company-profile-updated', { detail: { id, data } }));
       return { success: true, company: { ...(await companyApi.getCompanyDetail(id)), ...data } };
     } catch (err) {
@@ -224,7 +275,7 @@ const companyApi = {
         return liveCompanies.filter((c) => ids.some((id) => String(id) === String(c.id)));
       }
     } catch {}
-    return mockCompanies.filter((c) => ids.some((id) => String(id) === String(c.id)));
+    return [];
   },
 };
 

@@ -590,6 +590,8 @@ export default function Companies() {
   const selectedCompanyId = searchParams.get('id');
 
   const [companiesList, setCompaniesList] = useState(() => companyApi.getInitialCompanies());
+  const [loadingList, setLoadingList] = useState(() => !selectedCompanyId && companyApi.getInitialCompanies().length === 0);
+  const [listError, setListError] = useState('');
   const [loadingDetail, setLoadingDetail] = useState(() => {
     if (!selectedCompanyId) return false;
     const init = companyApi.getInitialCompanies();
@@ -597,77 +599,77 @@ export default function Companies() {
   });
 
   useEffect(() => {
+    let active = true;
+
     if (selectedCompanyId) {
       const alreadyHas = companiesList.some((c) => String(c.id) === String(selectedCompanyId));
       if (!alreadyHas) setLoadingDetail(true);
       companyApi
         .getCompanyDetail(selectedCompanyId)
         .then((detail) => {
-          if (!detail) return;
+          if (!active || !detail) return;
           setCompaniesList((current) => {
-            let found = false;
-            const next = current.map((company) => {
-              const idMatch = String(company.id) === String(detail.id);
-              const nameMatch =
-                String(company.name || '').trim().toLowerCase() ===
-                String(detail.name || '').trim().toLowerCase();
-              if (idMatch || nameMatch) {
-                found = true;
-                return { ...company, ...detail };
-              }
-              return company;
-            });
-            return found ? next : [detail, ...next];
+            const exists = current.some((c) => String(c.id) === String(detail.id));
+            if (exists) {
+              return current.map((c) => (String(c.id) === String(detail.id) ? { ...c, ...detail } : c));
+            }
+            return [detail, ...current];
           });
         })
         .catch(() => {})
-        .finally(() => setLoadingDetail(false));
+        .finally(() => {
+          if (active) setLoadingDetail(false);
+        });
     } else {
       setLoadingDetail(false);
     }
 
-    async function fetchDynamicCompanies() {
+    async function fetchDynamicCompanies(force = false) {
+      if (companiesList.length === 0) setLoadingList(true);
+      setListError('');
       try {
-        const dynamicList = await companyApi.getCompanies();
-        if (dynamicList && dynamicList.length > 0) {
-          const dynamicById = new Map(dynamicList.map((c) => [String(c.id), c]));
-          const dynamicByName = new Map(dynamicList.map((c) => [String(c.name || '').trim().toLowerCase(), c]));
-          setCompaniesList((current) => {
-            const matchedIds = new Set();
-            const merged = current.map((company) => {
-              const updated =
-                dynamicById.get(String(company.id)) ||
-                dynamicByName.get(String(company.name || '').trim().toLowerCase());
-              if (!updated) return company;
-              matchedIds.add(String(updated.id));
-              return { ...company, ...updated };
-            });
-            // Nối thêm các công ty mới tạo từ Admin chưa có trong mockCompanies
-            const newlyCreated = dynamicList.filter((c) => !matchedIds.has(String(c.id)));
-            return [...newlyCreated, ...merged];
-          });
+        const dynamicList = await companyApi.getCompanies(undefined, { force });
+        if (!active) return;
+        if (Array.isArray(dynamicList)) {
+          setCompaniesList(dynamicList);
         }
-      } catch {
-        // Keep cached/mock list when API is unavailable.
+      } catch (err) {
+        if (!active) return;
+        if (companiesList.length === 0) {
+          setListError(
+            err?.response?.data?.message ||
+              'Không thể tải danh sách doanh nghiệp từ máy chủ lúc này. Vui lòng thử lại.'
+          );
+        }
+      } finally {
+        if (active) setLoadingList(false);
       }
     }
+
     if (!selectedCompanyId) {
-      fetchDynamicCompanies();
+      fetchDynamicCompanies(false);
     }
+
     const handleUpdate = () => {
       if (selectedCompanyId) {
-        companyApi.getCompanyDetail(selectedCompanyId).then((detail) => {
-          if (!detail) return;
-          setCompaniesList((current) =>
-            current.map((c) => (String(c.id) === String(detail.id) ? { ...c, ...detail } : c))
-          );
-        }).catch(() => {});
+        companyApi
+          .getCompanyDetail(selectedCompanyId)
+          .then((detail) => {
+            if (!active || !detail) return;
+            setCompaniesList((current) =>
+              current.map((c) => (String(c.id) === String(detail.id) ? { ...c, ...detail } : c))
+            );
+          })
+          .catch(() => {});
       } else {
-        fetchDynamicCompanies();
+        fetchDynamicCompanies(true);
       }
     };
     window.addEventListener('company-profile-updated', handleUpdate);
-    return () => window.removeEventListener('company-profile-updated', handleUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('company-profile-updated', handleUpdate);
+    };
   }, [selectedCompanyId]);
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [companyTab, setCompanyTab] = useState('overview');
@@ -2963,14 +2965,58 @@ export default function Companies() {
               </button>
             ) : (
               <span className="small text-muted fw-semibold">
-                Hiển thị {(filters.page - 1) * PAGE_SIZE + 1} - {Math.min(filters.page * PAGE_SIZE, totalElements)} trên {totalElements} doanh nghiệp
+                {loadingList && totalElements === 0
+                  ? 'Đang tải danh sách doanh nghiệp...'
+                  : totalElements === 0
+                  ? '0 doanh nghiệp'
+                  : `Hiển thị ${(filters.page - 1) * PAGE_SIZE + 1} - ${Math.min(filters.page * PAGE_SIZE, totalElements)} trên ${totalElements} doanh nghiệp`}
               </span>
             )}
           </div>
         </div>
 
         {/* 4. COMPANY CARDS (3-COLUMN RESPONSIVE GRID - ITVIEC STYLE) */}
-        {filteredCompanies.length === 0 ? (
+        {loadingList && companiesList.length === 0 ? (
+          <div className="row g-4 my-2" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="col-12 col-md-6 col-xl-4">
+                <div className="card border-0 shadow-sm rounded-4 p-4 bg-white" style={{ minHeight: '240px' }}>
+                  <div className="d-flex flex-column align-items-center text-center gap-3 placeholder-glow">
+                    <span className="placeholder rounded-3" style={{ width: '76px', height: '76px' }} />
+                    <span className="placeholder col-8 rounded" style={{ height: '18px' }} />
+                    <span className="placeholder col-6 rounded" style={{ height: '14px' }} />
+                    <div className="d-flex gap-2 justify-content-center w-100 mt-2">
+                      <span className="placeholder col-3 rounded-pill" style={{ height: '24px' }} />
+                      <span className="placeholder col-3 rounded-pill" style={{ height: '24px' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : listError && companiesList.length === 0 ? (
+          <div className="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <FaBuilding size={42} className="text-danger opacity-50 mb-2 mx-auto" />
+            <h3 className="h6 fw-bold text-dark mb-1">Không tải được danh sách doanh nghiệp</h3>
+            <p className="text-muted small mb-3">{listError}</p>
+            <button
+              type="button"
+              className="btn btn-sm text-white fw-semibold mx-auto px-4"
+              style={{ background: '#ea580c', borderColor: '#ea580c' }}
+              onClick={() => {
+                setListError('');
+                setLoadingList(true);
+                companyApi
+                  .getCompanies(undefined, { force: true })
+                  .then((list) => setCompaniesList(Array.isArray(list) ? list : []))
+                  .catch(() => setListError('Máy chủ chưa phản hồi, vui lòng thử lại sau vài giây.'))
+                  .finally(() => setLoadingList(false));
+              }}
+            >
+              Thử lại ngay
+            </button>
+          </div>
+        ) : filteredCompanies.length === 0 ? (
           <div className="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
             <FaBuilding size={42} className="text-muted mb-2 mx-auto" />
             <h3 className="h6 fw-bold text-dark mb-1">Không tìm thấy công ty phù hợp</h3>
