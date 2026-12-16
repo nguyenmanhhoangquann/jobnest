@@ -20,6 +20,7 @@ import {
   LuChevronDown,
   LuGlobe,
   LuUser,
+  LuShieldCheck,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -31,6 +32,10 @@ import '../../styles/indeed-workspace.css';
 
 const sectionDetails = {
   overview: { title: 'Tổng quan', description: 'Theo dõi sức khỏe nền tảng và xử lý công việc mới nhất.' },
+  moderation: {
+    title: 'Kiểm duyệt',
+    description: 'Tập trung duyệt tin tuyển dụng mới, xác minh doanh nghiệp và xử lý báo cáo vi phạm.',
+  },
   jobs: { title: 'Tin tuyển dụng', description: 'Quản lý nội dung, trạng thái và quy trình kiểm duyệt tin.' },
   companies: { title: 'Doanh nghiệp', description: 'Xác minh hồ sơ nhà tuyển dụng và quản lý trạng thái hoạt động.' },
   users: { title: 'Thành viên', description: 'Theo dõi tài khoản ứng viên và nhà tuyển dụng trên JobNest.' },
@@ -169,6 +174,7 @@ export default function AdminDashboard() {
     });
   };
   const [statusFilter, setStatusFilter] = useState('all');
+  const [moderationFilter, setModerationFilter] = useState('all');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 15;
   const [showCreate, setShowCreate] = useState(false);
@@ -297,6 +303,7 @@ export default function AdminDashboard() {
     setSearchParams({ tab: newTab });
     setSearch('');
     setStatusFilter('all');
+    setModerationFilter('all');
     setPage(1);
     setShowCreate(false);
     setNotice('');
@@ -364,6 +371,13 @@ export default function AdminDashboard() {
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LuChartNoAxesColumn },
     {
+      id: 'moderation',
+      label: 'Kiểm duyệt',
+      count: totalModerationCount > 0 ? String(totalModerationCount) : '',
+      urgent: totalModerationCount > 0,
+      icon: LuShieldCheck,
+    },
+    {
       id: 'jobs',
       label: 'Tin tuyển dụng',
       count: pendingJobsCount > 0 ? String(pendingJobsCount) : String(records.jobs.length),
@@ -390,8 +404,92 @@ export default function AdminDashboard() {
   const currentSection = sectionDetails[section] || sectionDetails.overview;
   const copy = sectionCopy[section] || sectionCopy.jobs;
 
+  // Hàng đợi kiểm duyệt hợp nhất: Tin chờ duyệt + DN chờ xác minh + Báo cáo vi phạm
+  const moderationQueue = useMemo(() => {
+    const items = [];
+    records.jobs
+      .filter((j) => j.status === 'Chờ duyệt')
+      .forEach((j) => {
+        const rawId = j.raw?.id || j.id.replace(/^job-/, '');
+        items.push({
+          id: j.id,
+          rawId,
+          kind: 'job',
+          typeLabel: 'Tin tuyển dụng',
+          title: j.primary,
+          subtitle: j.secondary,
+          category: j.category,
+          date: j.date,
+          status: j.status,
+          viewUrl: `/jobs/${rawId}`,
+          tab: 'jobs',
+          raw: j.raw,
+        });
+      });
+    records.companies
+      .filter((c) => c.status === 'Chờ xác minh')
+      .forEach((c) => {
+        const rawId = c.raw?.id || c.id.replace(/^co-/, '');
+        items.push({
+          id: c.id,
+          rawId,
+          kind: 'company',
+          typeLabel: 'Doanh nghiệp',
+          title: c.primary,
+          subtitle: c.secondary,
+          category: c.category,
+          date: c.date,
+          status: c.status,
+          viewUrl: `/companies?id=${rawId}`,
+          tab: 'companies',
+          raw: c.raw,
+        });
+      });
+    records.reports
+      .filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ')
+      .forEach((r) => {
+        const rawId = r.raw?.id || r.id.replace(/^report-/, '');
+        const targetId = r.raw?.targetId;
+        const targetType = r.raw?.targetType;
+        items.push({
+          id: r.id,
+          rawId,
+          kind: 'report',
+          typeLabel: 'Báo cáo vi phạm',
+          title: r.primary,
+          subtitle: r.secondary,
+          category: r.category,
+          date: r.date,
+          status: r.status,
+          viewUrl: targetType === 'JOB' && targetId ? `/jobs/${targetId}` : null,
+          tab: 'reports',
+          raw: r.raw,
+        });
+      });
+    return items;
+  }, [records.jobs, records.companies, records.reports]);
+
+  const filteredModerationQueue = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return moderationQueue.filter((item) => {
+      const matchKind =
+        moderationFilter === 'all'
+          ? true
+          : moderationFilter === 'jobs'
+          ? item.kind === 'job'
+          : moderationFilter === 'companies'
+          ? item.kind === 'company'
+          : item.kind === 'report';
+      if (!matchKind) return false;
+      if (!q) return true;
+      return `${item.title} ${item.subtitle} ${item.category} ${item.typeLabel} ${item.status}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [moderationQueue, moderationFilter, search]);
+
   // Lọc danh sách hiện tại (hỗ trợ tất cả, cần xử lý, và từng nhãn trạng thái chi tiết)
-  const currentRecords = section === 'overview' ? [] : (records[section] || []);
+  const currentRecords = section === 'overview' || section === 'moderation' ? [] : (records[section] || []);
   const filteredRecords = useMemo(() => {
     if (section === 'overview') return [];
     return currentRecords.filter((rec) => {
@@ -440,7 +538,7 @@ export default function AdminDashboard() {
   };
 
   const handleStatusChange = async (id, nextCode) => {
-    if (section === 'overview') return;
+    if (section === 'overview' || section === 'moderation') return;
     setErrorNotice('');
     setNotice('');
 
@@ -520,7 +618,7 @@ export default function AdminDashboard() {
 
   // Thao tác duyệt / khóa / xóa (đồng bộ 100% với BE, hiển thị rõ mọi lỗi nếu thất bại)
   const handleAction = async (id, action) => {
-    if (section === 'overview') return;
+    if (section === 'overview' || section === 'moderation') return;
     setErrorNotice('');
     setNotice('');
 
@@ -656,6 +754,29 @@ export default function AdminDashboard() {
 
   const exportCsv = () => {
     if (section === 'overview') return;
+    if (section === 'moderation') {
+      const rows = [
+        ['Phân loại', 'Nội dung cần duyệt', 'Chi tiết', 'Danh mục', 'Ngày gửi', 'Trạng thái'],
+        ...filteredModerationQueue.map((item) => [
+          item.typeLabel,
+          item.title,
+          item.subtitle,
+          item.category,
+          item.date,
+          item.status,
+        ]),
+      ];
+      const csvContent = rows.map((r) => r.map((c) => `"${(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `jobnest-kiem-duyet-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('success', 'Đã xuất file CSV thành công!');
+      return;
+    }
     const rows = [
       [copy.primaryLabel, copy.detailLabel, 'Danh mục', 'Ngày tạo', 'Trạng thái'],
       ...filteredRecords.map((r) => [r.primary, r.secondary, r.category, r.date, r.status]),
@@ -671,34 +792,88 @@ export default function AdminDashboard() {
     showToast('success', 'Đã xuất file CSV thành công!');
   };
 
-  // 1-click Duyệt nhanh ngay từ khối "Cần duyệt gấp" trên trang Tổng quan
+  // 1-click Duyệt nhanh ngay từ khối "Cần duyệt gấp" hoặc tab Kiểm duyệt
   const handleQuickApproveOverview = async (item) => {
     setErrorNotice('');
+    setNotice('');
     try {
       if (item.kind === 'job') {
         await adminApi.updateJobStatus(item.rawId, 'ACTIVE');
         setRecords((prev) => ({
           ...prev,
-          jobs: prev.jobs.map((j) => (j.id === item.id ? { ...j, status: 'Đang tuyển' } : j)),
+          jobs: prev.jobs.map((j) =>
+            j.id === item.id ? { ...j, status: 'Đang tuyển', raw: { ...(j.raw || {}), rejectionReason: '' } } : j
+          ),
         }));
-        showToast('success', `Đã duyệt tin "${item.title}" sang Đang tuyển.`);
+        const msg = `Đã duyệt tin "${item.title}" sang Đang tuyển.`;
+        setNotice(msg);
+        showToast('success', msg);
       } else if (item.kind === 'company') {
         await adminApi.updateCompanyStatus(item.rawId, 'VERIFIED');
         setRecords((prev) => ({
           ...prev,
           companies: prev.companies.map((c) => (c.id === item.id ? { ...c, status: 'Đã xác minh' } : c)),
         }));
-        showToast('success', `Đã xác minh doanh nghiệp "${item.title}".`);
+        const msg = `Đã xác minh doanh nghiệp "${item.title}".`;
+        setNotice(msg);
+        showToast('success', msg);
       } else if (item.kind === 'report') {
         await reportApi.updateStatus(item.rawId, 'RESOLVED', 'Quản trị viên đã xử lý nhanh');
         setRecords((prev) => ({
           ...prev,
           reports: prev.reports.map((r) => (r.id === item.id ? { ...r, status: 'Đã xử lý' } : r)),
         }));
-        showToast('success', `Đã đánh dấu xử lý báo cáo "${item.title}".`);
+        const msg = `Đã đánh dấu xử lý báo cáo "${item.title}".`;
+        setNotice(msg);
+        showToast('success', msg);
       }
     } catch (e) {
       const msg = extractErrorMessage(e, 'Không thể phê duyệt mục này.');
+      setErrorNotice(msg);
+      showToast('error', msg);
+    }
+  };
+
+  // Từ chối / Tạm khóa / Bác bỏ từ tab Kiểm duyệt
+  const handleModerationReject = async (item) => {
+    setErrorNotice('');
+    setNotice('');
+    try {
+      if (item.kind === 'job') {
+        setRejectModal({
+          show: true,
+          id: item.id,
+          rawId: item.rawId,
+          title: item.title,
+          reason: item.raw?.rejectionReason || '',
+        });
+        return;
+      }
+      if (item.kind === 'company') {
+        if (!window.confirm(`Bạn có chắc muốn tạm khóa doanh nghiệp "${item.title}"? Toàn bộ tin tuyển dụng của doanh nghiệp này sẽ bị ẩn.`)) {
+          return;
+        }
+        await adminApi.updateCompanyStatus(item.rawId, 'SUSPENDED');
+        setRecords((prev) => ({
+          ...prev,
+          companies: prev.companies.map((c) => (c.id === item.id ? { ...c, status: 'Tạm khóa' } : c)),
+        }));
+        const msg = `Đã tạm khóa doanh nghiệp "${item.title}".`;
+        setNotice(msg);
+        showToast('success', msg);
+      } else if (item.kind === 'report') {
+        await reportApi.updateStatus(item.rawId, 'DISMISSED', 'Quản trị viên bác bỏ báo cáo');
+        setRecords((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) => (r.id === item.id ? { ...r, status: 'Bác bỏ' } : r)),
+        }));
+        const msg = `Đã bác bỏ báo cáo "${item.title}".`;
+        setNotice(msg);
+        showToast('success', msg);
+      }
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể cập nhật mục kiểm duyệt này.');
+      setErrorNotice(msg);
       showToast('error', msg);
     }
   };
@@ -1007,8 +1182,7 @@ export default function AdminDashboard() {
                       style={{ color: '#ea580c', fontWeight: 600 }}
                       onClick={() => {
                         setNotificationsOpen(false);
-                        setTab(pendingReportsCount > 0 ? 'reports' : 'jobs');
-                        setStatusFilter('pending');
+                        setTab('moderation');
                       }}
                     >
                       Đến trang kiểm duyệt →
@@ -1135,6 +1309,22 @@ export default function AdminDashboard() {
                 onClick={() => setTab(item.id)}
               >
                 <span>{item.label}</span>
+                {item.id === 'moderation' && totalModerationCount > 0 && (
+                  <span
+                    style={{
+                      marginLeft: '6px',
+                      background: '#fff7ed',
+                      color: '#c2410c',
+                      border: '1px solid #fed7aa',
+                      borderRadius: '999px',
+                      padding: '1px 7px',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {totalModerationCount}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -1221,8 +1411,7 @@ export default function AdminDashboard() {
                       type="button"
                       className="ind-text-link"
                       onClick={() => {
-                        setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
-                        setStatusFilter('pending');
+                        setTab('moderation');
                       }}
                     >
                       Mở hàng đợi kiểm duyệt →
@@ -1275,8 +1464,7 @@ export default function AdminDashboard() {
                         type="button"
                         className="ind-stat-item"
                         onClick={() => {
-                          setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
-                          setStatusFilter('pending');
+                          setTab('moderation');
                         }}
                       >
                         <span className="ind-stat-label">
@@ -1534,8 +1722,256 @@ export default function AdminDashboard() {
             );
           })()}
 
+          {/* DEDICATED MODERATION SECTION */}
+          {section === 'moderation' && (
+            <div>
+              {/* Secondary Filter Sub-Tabs */}
+              <div className="ind-status-tabs" role="tablist">
+                <button
+                  type="button"
+                  className={`ind-status-tab ${moderationFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setModerationFilter('all')}
+                >
+                  Tất cả · {moderationQueue.length}
+                </button>
+                <span className="ind-status-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`ind-status-tab ${moderationFilter === 'jobs' ? 'active' : ''}`}
+                  onClick={() => setModerationFilter('jobs')}
+                >
+                  Tin chờ duyệt · {pendingJobsCount}
+                </button>
+                <span className="ind-status-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`ind-status-tab ${moderationFilter === 'companies' ? 'active' : ''}`}
+                  onClick={() => setModerationFilter('companies')}
+                >
+                  DN chờ xác minh · {pendingCompaniesCount}
+                </button>
+                <span className="ind-status-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`ind-status-tab ${moderationFilter === 'reports' ? 'active' : ''}`}
+                  onClick={() => setModerationFilter('reports')}
+                >
+                  Báo cáo vi phạm · {pendingReportsCount}
+                </button>
+              </div>
+
+              {/* Borderless Pill Filter Bar + Inline Result Count */}
+              <div className="ind-filter-bar">
+                <div className="ind-filter-group">
+                  <div className="ind-search-pill" style={{ minWidth: '280px' }}>
+                    <LuSearch size={15} className="text-muted flex-shrink-0" />
+                    <input
+                      type="text"
+                      placeholder="Tìm tin chờ duyệt, doanh nghiệp, báo cáo..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                    {search && (
+                      <button
+                        type="button"
+                        className="border-0 bg-transparent text-muted p-0 d-inline-flex"
+                        onClick={() => setSearch('')}
+                        aria-label="Xóa tìm kiếm"
+                      >
+                        <LuX size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <span className="small text-muted">
+                    <strong className="text-dark">{filteredModerationQueue.length}</strong> / {moderationQueue.length} mục chờ duyệt
+                  </span>
+                </div>
+
+                <div className="ind-filter-group">
+                  <button type="button" className="ind-btn ind-btn-outline" onClick={exportCsv}>
+                    <LuArrowDownToLine size={15} />
+                    <span>Xuất CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Error Alert Banner */}
+              {errorNotice && (
+                <div
+                  className="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-3"
+                  role="alert"
+                  style={{ borderRadius: '6px', fontSize: '13.5px' }}
+                >
+                  <span><strong>Lỗi:</strong> {errorNotice}</span>
+                  <button
+                    type="button"
+                    className="btn-close btn-sm"
+                    aria-label="Đóng"
+                    onClick={() => setErrorNotice('')}
+                  />
+                </div>
+              )}
+
+              {/* Alert Feedback */}
+              {notice && (
+                <div className="jn-alert-notice mb-3" role="status">
+                  {notice}
+                </div>
+              )}
+
+              {filteredModerationQueue.length === 0 ? (
+                <div className="ind-empty-state">
+                  <div className="ind-empty-title">
+                    {loading
+                      ? 'Đang tải hàng đợi kiểm duyệt...'
+                      : moderationQueue.length === 0
+                      ? 'Hàng đợi kiểm duyệt đã sạch'
+                      : 'Không tìm thấy mục chờ duyệt phù hợp'}
+                  </div>
+                  <p className="ind-empty-desc">
+                    {loading
+                      ? 'Vui lòng chờ trong giây lát khi hệ thống đồng bộ bản ghi mới nhất.'
+                      : moderationQueue.length === 0
+                      ? 'Hiện chưa có tin tuyển dụng, doanh nghiệp mới hoặc báo cáo vi phạm nào đang chờ xử lý.'
+                      : 'Thử thay đổi bộ lọc loại kiểm duyệt hoặc xóa từ khóa tìm kiếm.'}
+                  </p>
+                  {!loading && moderationQueue.length === 0 && (
+                    <div className="d-flex flex-wrap justify-content-center gap-2 mt-2">
+                      <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('jobs')}>
+                        Xem tất cả Tin tuyển dụng
+                      </button>
+                      <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('companies')}>
+                        Xem Doanh nghiệp
+                      </button>
+                      <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('reports')}>
+                        Xem Báo cáo
+                      </button>
+                    </div>
+                  )}
+                  {!loading && moderationQueue.length > 0 && (moderationFilter !== 'all' || search) && (
+                    <button
+                      type="button"
+                      className="ind-btn ind-btn-outline"
+                      onClick={() => {
+                        setModerationFilter('all');
+                        setSearch('');
+                      }}
+                    >
+                      Đặt lại bộ lọc
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="ind-fullbleed-table-wrap">
+                  <table className="ind-table">
+                    <thead>
+                      <tr>
+                        <th>Nội dung cần duyệt</th>
+                        <th>Phân loại</th>
+                        <th>Ngày gửi</th>
+                        <th>Trạng thái</th>
+                        <th className="text-end">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredModerationQueue.map((item) => {
+                        const approveLabel =
+                          item.kind === 'job'
+                            ? 'Duyệt'
+                            : item.kind === 'company'
+                            ? 'Xác minh'
+                            : 'Đã xử lý';
+                        const rejectLabel =
+                          item.kind === 'job'
+                            ? 'Từ chối'
+                            : item.kind === 'company'
+                            ? 'Tạm khóa'
+                            : 'Bác bỏ';
+                        return (
+                          <tr key={item.id}>
+                            <td>
+                              <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '360px' }}>
+                                {item.title}
+                              </div>
+                              <div className="text-muted small text-truncate" style={{ maxWidth: '360px' }}>
+                                {item.subtitle}
+                              </div>
+                            </td>
+                            <td>
+                              <div className="fw-medium text-dark" style={{ fontSize: '13px' }}>
+                                {item.typeLabel}
+                              </div>
+                              <div className="text-muted text-truncate" style={{ fontSize: '12px', maxWidth: '220px' }}>
+                                {item.category}
+                              </div>
+                            </td>
+                            <td className="text-muted">{item.date}</td>
+                            <td>
+                              <span className={getStatusBadgeClass(item.status)}>{item.status}</span>
+                            </td>
+                            <td className="text-end">
+                              <div className="d-inline-flex align-items-center gap-1">
+                                <button
+                                  type="button"
+                                  className="ind-btn"
+                                  style={{
+                                    height: '28px',
+                                    padding: '0 10px',
+                                    fontSize: '12px',
+                                    background: '#15803d',
+                                    border: '1px solid #15803d',
+                                    color: '#ffffff',
+                                  }}
+                                  onClick={() => handleQuickApproveOverview(item)}
+                                >
+                                  {approveLabel}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="ind-btn ind-btn-outline"
+                                  style={{
+                                    height: '28px',
+                                    padding: '0 10px',
+                                    fontSize: '12px',
+                                    color: '#b91c1c',
+                                  }}
+                                  onClick={() => handleModerationReject(item)}
+                                >
+                                  {rejectLabel}
+                                </button>
+                                {item.viewUrl ? (
+                                  <Link
+                                    to={item.viewUrl}
+                                    target="_blank"
+                                    className="ind-btn ind-btn-outline"
+                                    style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
+                                  >
+                                    Xem
+                                  </Link>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="ind-btn ind-btn-outline"
+                                    style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
+                                    onClick={() => setTab(item.tab)}
+                                  >
+                                    Xem
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* MANAGEMENT SECTION (Jobs, Companies, Users, Reports) */}
-          {section !== 'overview' && (
+          {section !== 'overview' && section !== 'moderation' && (
             <div>
               {/* Secondary Status Pipeline Sub-Tabs (Exact Indeed Pattern: Label · count) */}
               <div className="ind-status-tabs" role="tablist">
