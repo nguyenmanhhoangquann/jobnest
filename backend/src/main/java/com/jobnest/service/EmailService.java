@@ -38,6 +38,15 @@ public class EmailService {
     @Value("${spring.mail.password:}")
     private String mailPassword = "";
 
+    @Value("${app.mail.brevo-api-key:}")
+    private String brevoApiKey = "";
+
+    @Value("${app.mail.brevo-sender-email:}")
+    private String brevoSenderEmail = "";
+
+    @Value("${app.mail.brevo-sender-name:JobNest}")
+    private String brevoSenderName = "JobNest";
+
     @Value("${app.mail.resend-api-key:}")
     private String resendApiKey = "";
 
@@ -75,6 +84,21 @@ public class EmailService {
                 ? "[JobNest] Mã xác thực đặt lại mật khẩu: " + otp
                 : "[JobNest] Mã xác thực OTP của bạn: " + otp;
         String htmlContent = buildOtpHtml(otp, isResetPassword);
+
+        if (hasRecipientEmail && brevoApiKey != null && !brevoApiKey.isBlank()) {
+            String senderEmail = (brevoSenderEmail != null && !brevoSenderEmail.isBlank())
+                    ? brevoSenderEmail.trim()
+                    : fromEmail;
+            if (senderEmail != null && senderEmail.contains("@")) {
+                try {
+                    sendViaBrevoApi(senderEmail.trim(), toEmail.trim(), subject, htmlContent);
+                    log.info("Đã gửi OTP qua Brevo API tới {}", toEmail);
+                    return new OtpDeliveryResult(otp, true, "BREVO_API", "Đã gửi email qua Brevo API");
+                } catch (Exception e) {
+                    log.warn("Gửi OTP qua Brevo API thất bại cho {}: {}", toEmail, e.getMessage());
+                }
+            }
+        }
 
         if (hasRecipientEmail && resendApiKey != null && !resendApiKey.isBlank()) {
             try {
@@ -136,6 +160,33 @@ public class EmailService {
             otpStore.remove(normalizedKey);
         }
         return false;
+    }
+
+    private void sendViaBrevoApi(String senderEmail, String toEmail, String subject, String htmlContent) throws Exception {
+        String senderName = (brevoSenderName != null && !brevoSenderName.isBlank())
+                ? brevoSenderName.trim()
+                : "JobNest";
+        String payload = OBJECT_MAPPER.writeValueAsString(Map.of(
+                "sender", Map.of("name", senderName, "email", senderEmail),
+                "to", new Object[]{Map.of("email", toEmail)},
+                "subject", subject,
+                "htmlContent", htmlContent
+        ));
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
+                .timeout(Duration.ofSeconds(10))
+                .header("api-key", brevoApiKey.trim())
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+        if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+            throw new IllegalStateException("Brevo API status " + resp.statusCode() + ": " + resp.body());
+        }
     }
 
     private void sendViaResendApi(String toEmail, String subject, String htmlContent) throws Exception {

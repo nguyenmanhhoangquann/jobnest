@@ -524,5 +524,11 @@ class JobNestSecurityAndBusinessTest {
             assertFalse(service.verifyOtp("brute@test.vn", "00000" + i));
         }
         assertFalse(service.verifyOtp("brute@test.vn", res2.otp()));
+
+        // Blank recipient / unconfigured Brevo+Resend keys still fallback safely without throwing
+        EmailService.OtpDeliveryResult res3 = service.generateAndDeliverOtp("nouser_email", "   ", "VERIFY");
+        assertFalse(res3.emailSent());
+        assertEquals("DEMO_FALLBACK", res3.channel());
+        assertTrue(service.verifyOtp("nouser_email", res3.otp()));
     }
 }
