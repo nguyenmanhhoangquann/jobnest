@@ -25,4 +25,33 @@ public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificatio
     List<Job> findByCompanyId(Long companyId);
 
     long countByCategoryId(Long categoryId);
+
+    interface ActiveJobSummaryProjection {
+        Long getId();
+        Long getCompanyId();
+        String getTitle();
+        String getSalaryText();
+        String getLocation();
+        String getJobType();
+        String getExperience();
+        String getDeadline();
+        String getCategoryName();
+    }
+
+    @Query("""
+        SELECT j.id AS id,
+               j.company.id AS companyId,
+               j.title AS title,
+               j.salaryText AS salaryText,
+               j.location AS location,
+               j.jobType AS jobType,
+               j.experience AS experience,
+               j.deadline AS deadline,
+               cat.name AS categoryName
+        FROM Job j
+        LEFT JOIN j.category cat
+        WHERE (j.status IS NULL OR UPPER(j.status) = 'ACTIVE')
+          AND j.company IS NOT NULL
+        """)
+    List<ActiveJobSummaryProjection> findActiveJobSummaries();
 }

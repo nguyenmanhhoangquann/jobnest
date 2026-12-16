@@ -544,10 +544,14 @@ public class JobService {
 
         JobDto.CompanyDto compDto = null;
         if (job.getCompany() != null) {
+            String rawLogo = job.getCompany().getLogoUrl();
+            String lightLogo = (rawLogo != null && rawLogo.startsWith("data:image/"))
+                    ? "/api/companies/" + job.getCompany().getId() + "/logo?v=" + rawLogo.length()
+                    : rawLogo;
             compDto = JobDto.CompanyDto.builder()
                     .id(job.getCompany().getId())
                     .name(job.getCompany().getName())
-                    .logoUrl(job.getCompany().getLogoUrl())
+                    .logoUrl(lightLogo)
                     .location(job.getCompany().getLocation())
                     .build();
         }

@@ -207,8 +207,23 @@ public class AdminController {
     }
 
     @GetMapping("/companies")
-    public ResponseEntity<List<com.jobnest.entity.Company>> getCompanies() {
-        return ResponseEntity.ok(companyRepository.findAll());
+    public ResponseEntity<List<Map<String, Object>>> getCompanies() {
+        List<Map<String, Object>> list = companyRepository.findAllSummaries().stream().map(c -> {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("id", c.getId());
+            m.put("name", c.getName());
+            m.put("industry", c.getIndustry());
+            m.put("location", c.getLocation());
+            m.put("size", c.getSize());
+            m.put("website", c.getWebsite());
+            m.put("logoUrl", c.getLogoUrl());
+            m.put("logo", c.getLogoUrl());
+            m.put("coverUrl", c.getCoverUrl());
+            m.put("verified", c.getVerified());
+            m.put("status", c.getStatus());
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(list);
     }
 
     @DeleteMapping("/companies/{id}")

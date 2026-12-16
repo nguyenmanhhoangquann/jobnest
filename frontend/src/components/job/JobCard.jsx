@@ -13,12 +13,22 @@ const getCompanySize = (comp) => {
   return '51 - 200 nhân sự';
 };
 
+const BACKEND_ORIGIN = (
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+  (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? 'https://jobnest-backend-8n3w.onrender.com/api'
+    : 'http://localhost:8080/api')
+).replace(/\/api\/?$/, '');
+
 const resolveCompanyLogo = (company) => {
   const name = (company?.name || '').toLowerCase();
   const url = company?.logoUrl || company?.logo || '';
 
   // Ưu tiên logo do người dùng tải lên hoặc đường dẫn ảnh custom hợp lệ
-  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/files/'))) {
+  if (url && (url.startsWith('/api/companies/') || url.startsWith('/files/'))) {
+    return `${BACKEND_ORIGIN}${url}`;
+  }
+  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://'))) {
     return url;
   }
 

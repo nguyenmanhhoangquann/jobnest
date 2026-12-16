@@ -211,8 +211,8 @@ public class CompanyController {
                 .shortName(c.getName())
                 .slug("company-" + c.getId())
                 .industry(industryStr)
-                .logo(c.getLogoUrl() != null ? c.getLogoUrl() : "/images/companies/fpt.svg")
-                .cover(coverUrl)
+                .logo(c.getLogoUrl() != null ? toPublicImageUrl(c.getId(), "logo", c.getLogoUrl()) : "/images/companies/fpt.svg")
+                .cover(coverUrl != null ? toPublicImageUrl(c.getId(), "cover", coverUrl) : null)
                 .location(c.getLocation() != null ? c.getLocation() : "Hà Nội")
                 .size(sizeStr)
                 .website(websiteUrl)
@@ -230,20 +230,107 @@ public class CompanyController {
                 .build();
     }
 
+    private String toPublicImageUrl(Long companyId, String kind, String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        if (raw.startsWith("data:image/")) {
+            return "/api/companies/" + companyId + "/" + kind + "?v=" + raw.length();
+        }
+        return raw;
+    }
+
+    private ResponseEntity<byte[]> serveDataUriImage(String rawData) {
+        if (rawData == null || rawData.isBlank() || !rawData.startsWith("data:image/")) {
+            return ResponseEntity.notFound().build();
+        }
+        int commaIdx = rawData.indexOf(',');
+        if (commaIdx <= 0) return ResponseEntity.notFound().build();
+        String meta = rawData.substring(5, commaIdx); // e.g. image/webp;base64
+        String mime = meta.contains(";") ? meta.substring(0, meta.indexOf(';')) : meta;
+        String base64Part = rawData.substring(commaIdx + 1).replaceAll("\\s+", "");
+        try {
+            byte[] bytes = Base64.getDecoder().decode(base64Part);
+            org.springframework.http.MediaType mediaType;
+            try {
+                mediaType = org.springframework.http.MediaType.parseMediaType(mime);
+            } catch (Exception e) {
+                mediaType = org.springframework.http.MediaType.IMAGE_PNG;
+            }
+            return ResponseEntity.ok()
+                    .contentType(mediaType)
+                    .cacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofHours(24)).cachePublic())
+                    .body(bytes);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @GetMapping("/{id}/logo")
+    public ResponseEntity<byte[]> getCompanyLogo(@PathVariable Long id) {
+        String raw = companyRepository.findLogoUrlById(id).orElse(null);
+        return serveDataUriImage(raw);
+    }
+
+    @GetMapping("/{id}/cover")
+    public ResponseEntity<byte[]> getCompanyCover(@PathVariable Long id) {
+        String raw = companyRepository.findCoverUrlById(id).orElse(null);
+        return serveDataUriImage(raw);
+    }
+
+    private CompanyResponse mapSummaryToResponse(CompanyRepository.CompanySummaryProjection c, List<JobRepository.ActiveJobSummaryProjection> cJobs) {
+        List<Map<String, Object>> jobsList = cJobs.stream().map(j -> {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("id", j.getId());
+            map.put("title", j.getTitle());
+            map.put("salaryText", j.getSalaryText());
+            map.put("location", j.getLocation());
+            map.put("jobType", j.getJobType());
+            map.put("experience", j.getExperience());
+            map.put("deadline", j.getDeadline());
+            return map;
+        }).collect(Collectors.toList());
+
+        Company temp = Company.builder()
+                .id(c.getId())
+                .name(c.getName())
+                .logoUrl(c.getLogoUrl())
+                .coverUrl(c.getCoverUrl())
+                .location(c.getLocation())
+                .description(c.getDescription())
+                .website(c.getWebsite())
+                .industry(c.getIndustry())
+                .size(c.getSize())
+                .headline(c.getHeadline())
+                .subHeadline(c.getSubHeadline())
+                .workModel(c.getWorkModel())
+                .techStack(c.getTechStack())
+                .skills(c.getSkills())
+                .verified(c.getVerified())
+                .status(c.getStatus())
+                .build();
+
+        CompanyResponse dto = mapToResponse(temp, Collections.emptyList());
+        if ((temp.getIndustry() == null || temp.getIndustry().isBlank())
+                && "Đa ngành".equals(dto.getIndustry())
+                && !cJobs.isEmpty() && cJobs.get(0).getCategoryName() != null) {
+            dto.setIndustry(cJobs.get(0).getCategoryName());
+        }
+        dto.setJobs(jobsList);
+        dto.setPhotos(Collections.emptyList());
+        return dto;
+    }
+
     @GetMapping
     public ResponseEntity<List<CompanyResponse>> getAllCompanies(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String industry,
             @RequestParam(required = false) String location
     ) {
-        List<Company> companies = companyRepository.findAll();
-        List<Job> allJobs = jobRepository.findAll().stream()
-                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
-                .collect(Collectors.toList());
+        List<CompanyRepository.CompanySummaryProjection> companies = companyRepository.findAllSummaries();
+        List<JobRepository.ActiveJobSummaryProjection> allJobs = jobRepository.findActiveJobSummaries();
 
-        Map<Long, List<Job>> jobsByCompany = allJobs.stream()
-                .filter(j -> j.getCompany() != null)
-                .collect(Collectors.groupingBy(j -> j.getCompany().getId()));
+        Map<Long, List<JobRepository.ActiveJobSummaryProjection>> jobsByCompany = allJobs.stream()
+                .filter(j -> j.getCompanyId() != null)
+                .collect(Collectors.groupingBy(JobRepository.ActiveJobSummaryProjection::getCompanyId));
 
         List<CompanyResponse> response = companies.stream()
                 .filter(c -> {
@@ -265,11 +352,7 @@ public class CompanyController {
                     }
                     return true;
                 })
-                .map(c -> {
-                    CompanyResponse dto = mapToResponse(c, jobsByCompany.getOrDefault(c.getId(), Collections.emptyList()));
-                    dto.setPhotos(Collections.emptyList()); // Giữ danh sách 86 công ty nhẹ & tải nhanh, ảnh gallery tải ở trang chi tiết
-                    return dto;
-                })
+                .map(c -> mapSummaryToResponse(c, jobsByCompany.getOrDefault(c.getId(), Collections.emptyList())))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);
@@ -344,7 +427,9 @@ public class CompanyController {
         }
         if (payload.containsKey("logo") && payload.get("logo") != null) {
             String logoValue = String.valueOf(payload.get("logo")).trim();
-            if (logoValue.isEmpty()) {
+            if (logoValue.contains("/api/companies/") && logoValue.contains("/logo")) {
+                // Giữ nguyên dữ liệu ảnh logo hiện tại trong DB khi NTD không đổi ảnh
+            } else if (logoValue.isEmpty()) {
                 c.setLogoUrl(null);
             } else if (logoValue.startsWith("data:image/")) {
                 if (logoValue.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();
@@ -361,7 +446,9 @@ public class CompanyController {
         if (payload.containsKey("website") && payload.get("website") != null) c.setWebsite(String.valueOf(payload.get("website")));
         if (payload.containsKey("cover") && payload.get("cover") != null) {
             String value = String.valueOf(payload.get("cover")).trim();
-            if (value.isEmpty()) {
+            if (value.contains("/api/companies/") && value.contains("/cover")) {
+                // Giữ nguyên dữ liệu ảnh bìa hiện tại trong DB khi NTD không đổi ảnh
+            } else if (value.isEmpty()) {
                 c.setCoverUrl(null);
             } else if (value.startsWith("data:image/")) {
                 if (value.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();

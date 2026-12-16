@@ -36,7 +36,20 @@ export const adminApi = {
   // Lấy toàn bộ danh sách doanh nghiệp thật từ Backend
   getCompanies: async () => {
     const res = await axiosClient.get('/admin/companies');
-    return Array.isArray(res) ? res : [];
+    const origin = (
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+      (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+        ? 'https://jobnest-backend-8n3w.onrender.com/api'
+        : 'http://localhost:8080/api')
+    ).replace(/\/api\/?$/, '');
+    const list = Array.isArray(res) ? res : [];
+    return list.map((c) => {
+      const logo = c.logoUrl || c.logo || '';
+      const resolvedLogo = logo.startsWith('/api/') || logo.startsWith('/files/') ? `${origin}${logo}` : logo;
+      const cover = c.coverUrl || c.cover || '';
+      const resolvedCover = cover.startsWith('/api/') || cover.startsWith('/files/') ? `${origin}${cover}` : cover;
+      return { ...c, logo: resolvedLogo, logoUrl: resolvedLogo, cover: resolvedCover, coverUrl: resolvedCover };
+    });
   },
 
   deleteCompany: async (id) => {

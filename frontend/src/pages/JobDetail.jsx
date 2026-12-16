@@ -324,12 +324,22 @@ export default function JobDetail() {
       (c.slug && (job.company?.slug === c.slug || job.company?.name?.toLowerCase().includes(c.slug)))
   ) || {};
 
+  const BACKEND_ORIGIN = (
+    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
+    (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+      ? 'https://jobnest-backend-8n3w.onrender.com/api'
+      : 'http://localhost:8080/api')
+  ).replace(/\/api\/?$/, '');
+
   const resolveLogo = () => {
     const raw = job.company?.logoUrl || job.logoUrl || companyInfo.logo;
     const n = companyName.toLowerCase();
 
     // Ưu tiên logo custom nếu có
-    if (raw && (raw.startsWith('data:image/') || raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/files/'))) {
+    if (raw && (raw.startsWith('/api/companies/') || raw.startsWith('/files/'))) {
+      return `${BACKEND_ORIGIN}${raw}`;
+    }
+    if (raw && (raw.startsWith('data:image/') || raw.startsWith('http://') || raw.startsWith('https://'))) {
       return raw;
     }
 

@@ -16,16 +16,23 @@ const normalizeCompany = (company) => {
   );
   const updatedCompany = { ...company };
 
+  const backendOrigin = API_BASE.replace(/\/api\/?$/, '');
   const savedCover = company.cover;
-  if (typeof savedCover === 'string' && savedCover.startsWith('/files/company-covers/')) {
-    updatedCompany.cover = `${API_BASE.replace('/api', '')}${savedCover}`;
+  if (
+    typeof savedCover === 'string' &&
+    (savedCover.startsWith('/files/company-covers/') || savedCover.startsWith('/api/companies/'))
+  ) {
+    updatedCompany.cover = `${backendOrigin}${savedCover}`;
   } else if (!updatedCompany.cover && fixture?.cover) {
     updatedCompany.cover = fixture.cover;
   }
 
   const savedLogo = company.logo || company.logoUrl;
-  if (typeof savedLogo === 'string' && savedLogo.startsWith('/files/company-logos/')) {
-    updatedCompany.logo = `${API_BASE.replace('/api', '')}${savedLogo}`;
+  if (
+    typeof savedLogo === 'string' &&
+    (savedLogo.startsWith('/files/company-logos/') || savedLogo.startsWith('/api/companies/'))
+  ) {
+    updatedCompany.logo = `${backendOrigin}${savedLogo}`;
     updatedCompany.logoUrl = updatedCompany.logo;
   }
 
