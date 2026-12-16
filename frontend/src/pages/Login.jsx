@@ -3,14 +3,9 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   FaEye,
   FaEyeSlash,
-  FaLock,
-  FaEnvelope,
   FaArrowRight,
-  FaArrowLeft,
   FaBuilding,
   FaGraduationCap,
-  FaBolt,
-  FaKey,
 } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -18,7 +13,7 @@ import authApi from '../api/authApi.js';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
 import { GOOGLE_CLIENT_ID } from '../constants.js';
-import '../styles/split-auth.css';
+import '../styles/indeed-auth.css';
 
 export default function Login() {
   const [roleTab, setRoleTab] = useState('CANDIDATE'); // CANDIDATE | EMPLOYER
@@ -226,314 +221,232 @@ export default function Login() {
   };
 
   return (
-    <div className="split-auth-container">
-      <aside className="split-auth-brand">
-        <div className="split-auth-brand-bg-image" />
-        <div className="split-auth-brand-overlay" />
-        <div className="split-auth-brand-glow" />
-        <div className="split-auth-brand-glow-2" />
-        <div className="split-auth-brand-grid" />
+    <div className="ind-auth-page">
+      <Link to="/" className="ind-auth-brand" aria-label="JobNest Trang chủ">
+        <img src="/images/jobnest-logo.png" alt="JobNest" />
+      </Link>
 
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <Link to="/" className="d-inline-flex align-items-center text-decoration-none">
-            <img
-              src="/images/jobnest-logo-darkmode.png"
-              alt="JobNest"
-              style={{
-                height: '44px',
-                width: 'auto',
-                objectFit: 'contain',
-                filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4))',
-              }}
-            />
-          </Link>
-        </div>
+      <div className="ind-auth-card">
+        <h1 className="ind-auth-title">
+          {forgotStep === 'EMAIL'
+            ? 'Quên mật khẩu'
+            : forgotStep === 'RESET'
+            ? 'Đặt lại mật khẩu mới'
+            : 'Sẵn sàng cho bước tiến mới?'}
+        </h1>
+        <p className="ind-auth-desc">
+          {forgotStep === 'EMAIL'
+            ? 'Nhập Email hoặc Tên đăng nhập để nhận mã xác thực 6 số qua Gmail (hỗ trợ cả tài khoản Google muốn đặt mật khẩu riêng).'
+            : forgotStep === 'RESET'
+            ? `Nhập mã OTP xác thực đã gửi tới ${demoOtpBanner?.maskedTarget || forgotEmail} và mật khẩu mới.`
+            : 'Đăng nhập JobNest bằng Google hoặc tài khoản cá nhân để tiếp tục.'}
+        </p>
 
-        <div className="split-auth-brand-content">
-          <div className="split-auth-kicker">
-            {roleTab === 'EMPLOYER' ? 'DÀNH CHO NHÀ TUYỂN DỤNG' : 'DÀNH CHO ỨNG VIÊN'}
+        {forgotStep === 'NONE' && (
+          <div className="ind-auth-role-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleTab === 'CANDIDATE'}
+              className={`ind-auth-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
+              onClick={() => setRoleTab('CANDIDATE')}
+            >
+              <FaGraduationCap size={14} />
+              <span>Ứng viên</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleTab === 'EMPLOYER'}
+              className={`ind-auth-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
+              onClick={() => setRoleTab('EMPLOYER')}
+            >
+              <FaBuilding size={13} />
+              <span>Nhà tuyển dụng</span>
+            </button>
           </div>
+        )}
 
-          <h2 className="split-auth-headline">
-            {roleTab === 'EMPLOYER' ? (
-              <>
-                Nhân tài giỏi. <br />
-                <span>Đội ngũ mạnh.</span>
-              </>
-            ) : (
-              <>
-                Khám phá cơ hội. <br />
-                <span>Nâng tầm sự nghiệp.</span>
-              </>
-            )}
-          </h2>
+        {forgotStep === 'NONE' && resetSuccessMsg && (
+          <div className="ind-auth-alert is-success">{resetSuccessMsg}</div>
+        )}
 
-          <p className="split-auth-subtext">
-            {roleTab === 'EMPLOYER'
-              ? 'Kết nối với những nhân tài xuất sắc sẵn sàng tạo nên điều khác biệt cho doanh nghiệp của bạn.'
-              : 'Tiếp cận hàng trăm việc làm chất lượng cao với mức lương hấp dẫn từ các thương hiệu dẫn đầu.'}
-          </p>
+        {errorMsg && <div className="ind-auth-alert is-error">{errorMsg}</div>}
 
-          <ul className="split-auth-bullets">
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Đăng nhập an toàn &amp; xác thực JWT bảo mật</span>
-            </li>
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Đồng bộ hồ sơ và tin tuyển dụng thời gian thực</span>
-            </li>
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Hỗ trợ trực tiếp từ đội ngũ chuyên gia JobNest</span>
-            </li>
-          </ul>
-        </div>
+        {forgotStep === 'NONE' ? (
+          <>
+            <button
+              type="button"
+              className="ind-auth-google-btn"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+            >
+              <span className="ind-auth-google-icon">
+                <FcGoogle size={20} />
+              </span>
+              <span>Tiếp tục với Google</span>
+            </button>
 
-        <div className="split-auth-brand-footer">
-          <span>© 2026 JobNest Platform</span>
-          <span>•</span>
-          <span>Bảo mật SSL/JWT</span>
-        </div>
-      </aside>
-
-      <main className="split-auth-form-panel">
-        <div className="split-auth-top-bar">
-          <span className="split-auth-step-pill">
-            {forgotStep === 'NONE' ? 'ĐĂNG NHẬP' : 'KHÔI PHỤC MẬT KHẨU'}
-          </span>
-          <Link to="/" className="split-auth-home-link">
-            <FaArrowLeft size={12} />
-            <span>Trang chủ</span>
-          </Link>
-        </div>
-
-        <div className="split-auth-form-card">
-          <div className="split-form-kicker">
-            {forgotStep !== 'NONE' ? 'BẢO MẬT TÀI KHOẢN' : 'XÁC THỰC TRUY CẬP'}
-          </div>
-          <h1 className="split-form-title">
-            {forgotStep === 'EMAIL'
-              ? 'Quên mật khẩu'
-              : forgotStep === 'RESET'
-              ? 'Đặt lại mật khẩu mới'
-              : roleTab === 'EMPLOYER'
-              ? 'Đăng nhập Nhà tuyển dụng'
-              : 'Đăng nhập Ứng viên'}
-          </h1>
-          <p className="split-form-desc">
-            {forgotStep === 'EMAIL'
-              ? 'Nhập Email hoặc Tên đăng nhập đã đăng ký (hỗ trợ cả tài khoản từng đăng nhập bằng Google muốn đặt mật khẩu riêng).'
-              : forgotStep === 'RESET'
-              ? `Nhập mã OTP xác thực cho tài khoản ${demoOtpBanner?.maskedTarget || forgotEmail} và mật khẩu mới của bạn.`
-              : 'Đăng nhập bằng Email hoặc Tên đăng nhập để tiếp tục.'}
-          </p>
-
-          {forgotStep === 'NONE' && (
-            <div className="split-role-tabs">
-              <button
-                type="button"
-                className={`split-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
-                onClick={() => setRoleTab('CANDIDATE')}
-              >
-                <FaGraduationCap size={15} />
-                <span>Ứng viên</span>
-              </button>
-              <button
-                type="button"
-                className={`split-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
-                onClick={() => setRoleTab('EMPLOYER')}
-              >
-                <FaBuilding size={14} />
-                <span>Nhà tuyển dụng</span>
-              </button>
+            <div className="ind-auth-divider">
+              <span className="ind-auth-divider-line" />
+              <span className="ind-auth-divider-text">hoặc</span>
+              <span className="ind-auth-divider-line" />
             </div>
-          )}
 
-          {forgotStep === 'NONE' && resetSuccessMsg && (
-            <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
-              {resetSuccessMsg}
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="alert alert-danger py-2 px-3 rounded-3 small mb-3">
-              {errorMsg}
-            </div>
-          )}
-
-          {forgotStep === 'NONE' ? (
-            <>
-              <form onSubmit={handleIdentifierSubmit}>
-                <div className="mb-2">
-                  <label className="split-input-label">Email hoặc Tên đăng nhập</label>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaEnvelope size={13} />
-                    </span>
-                    <input
-                      type="text"
-                      className="split-input"
-                      placeholder={
-                        roleTab === 'EMPLOYER'
-                          ? 'name@company.com hoặc tuyendung'
-                          : 'name@email.com hoặc ungvien'
-                      }
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      disabled={loading}
-                      autoFocus
-                    />
-                  </div>
-                </div>
-
-                <div className="mb-2.5">
-                  <div className="d-flex justify-content-between align-items-center mb-0.5">
-                    <label className="split-input-label mb-0">Mật khẩu</label>
-                    <button
-                      type="button"
-                      className="btn btn-link p-0 text-decoration-none"
-                      style={{ color: '#ea580c', fontSize: '11.5px' }}
-                      onClick={() => {
-                        setErrorMsg('');
-                        setResetSuccessMsg('');
-                        setDemoOtpBanner(null);
-                        setResetOtp('');
-                        setForgotEmail(identifier.trim());
-                        setForgotAccountKey('');
-                        setForgotStep('EMAIL');
-                      }}
-                    >
-                      Quên mật khẩu?
-                    </button>
-                  </div>
-                  <div className="split-input-wrap">
-                    <span className="split-input-icon">
-                      <FaLock size={13} />
-                    </span>
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      className="split-input pe-5"
-                      placeholder="Nhập mật khẩu"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      disabled={loading}
-                    />
-                    <button
-                      type="button"
-                      className="split-eye-btn"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
-                    </button>
-                  </div>
-                </div>
-
-                <button type="submit" className="split-submit-btn" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <Spinner size="sm" />
-                      <span>Đang kiểm tra...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Đăng nhập hệ thống</span>
-                      <FaArrowRight size={12} />
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <div className="split-divider">
-                <span className="split-divider-line" />
-                <span className="split-divider-text">hoặc đăng nhập bằng</span>
-                <span className="split-divider-line" />
-              </div>
-
-              <button
-                type="button"
-                className="btn-google-standard"
-                onClick={handleGoogleLogin}
-                disabled={loading}
-              >
-                <FcGoogle size={18} />
-                <span>Đăng nhập bằng Google</span>
-              </button>
-
-              <div className="split-quick-box">
-                <div className="d-flex align-items-center justify-content-between mb-1">
-                  <span className="small fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: '11px' }}>
-                    <FaBolt size={9} className="text-warning" /> Đăng nhập nhanh tài khoản mẫu (1-Chạm):
-                  </span>
-                </div>
-                <div className="d-flex gap-1.5 flex-wrap">
-                  <button
-                    type="button"
-                    className="split-quick-chip"
-                    onClick={() => handleQuickFill('ungvien', '123456', 'CANDIDATE')}
-                    title="Đăng nhập tài khoản Ứng viên (ungvien / 123456)"
-                  >
-                    Ứng viên
-                  </button>
-                  <button
-                    type="button"
-                    className="split-quick-chip"
-                    onClick={() => handleQuickFill('tuyendung', '123456', 'EMPLOYER')}
-                    title="Đăng nhập tài khoản NTD FPT (tuyendung / 123456)"
-                  >
-                    NTD FPT
-                  </button>
-                  <button
-                    type="button"
-                    className="split-quick-chip"
-                    style={{ borderColor: '#ea580c', color: '#ea580c', background: '#fff7ed', fontWeight: 'bold' }}
-                    onClick={() => handleQuickFill('admin', '123456', 'CANDIDATE')}
-                    title="Đăng nhập tài khoản Quản trị Admin (admin / 123456)"
-                  >
-                    ⚡ Admin (Quản trị)
-                  </button>
-                </div>
-              </div>
-
-              <div className="split-auth-switch-link">
-                Chưa có tài khoản JobNest?{' '}
-                <Link
-                  to={`/register?role=${roleTab}`}
-                  className="fw-bold text-decoration-none"
-                  style={{ color: '#ea580c' }}
-                >
-                  Đăng ký ngay <FaArrowRight size={9} />
-                </Link>
-              </div>
-            </>
-          ) : forgotStep === 'EMAIL' ? (
-            <form onSubmit={handleForgotSendOtp}>
-              <div className="mb-3">
-                <label className="split-input-label">Email hoặc Tên đăng nhập</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaEnvelope size={13} />
-                  </span>
+            <form onSubmit={handleIdentifierSubmit}>
+              <div className="ind-auth-field">
+                <label className="ind-auth-label">
+                  Email hoặc Tên đăng nhập <span className="ind-auth-req">*</span>
+                </label>
+                <div className="ind-auth-input-wrap">
                   <input
                     type="text"
-                    className="split-input"
-                    placeholder="VD: you@email.com hoặc ungvien"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
+                    className="ind-auth-input"
+                    placeholder={
+                      roleTab === 'EMPLOYER'
+                        ? 'name@company.com hoặc tuyendung'
+                        : 'name@gmail.com hoặc ungvien'
+                    }
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
                     disabled={loading}
-                    required
                     autoFocus
                   />
                 </div>
               </div>
 
-              <button type="submit" className="split-submit-btn mb-3" disabled={loading}>
-                {loading ? <Spinner size="sm" /> : <><FaKey size={12} /> <span>Gửi mã xác thực OTP</span></>}
-              </button>
+              <div className="ind-auth-field">
+                <div className="ind-auth-label-row">
+                  <label className="ind-auth-label">
+                    Mật khẩu <span className="ind-auth-req">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    className="ind-auth-link"
+                    style={{ fontSize: '12.5px' }}
+                    onClick={() => {
+                      setErrorMsg('');
+                      setResetSuccessMsg('');
+                      setDemoOtpBanner(null);
+                      setResetOtp('');
+                      setForgotEmail(identifier.trim());
+                      setForgotAccountKey('');
+                      setForgotStep('EMAIL');
+                    }}
+                  >
+                    Quên mật khẩu?
+                  </button>
+                </div>
+                <div className="ind-auth-input-wrap">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    className="ind-auth-input has-eye"
+                    placeholder="Nhập mật khẩu"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={loading}
+                  />
+                  <button
+                    type="button"
+                    className="ind-auth-eye-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  >
+                    {showPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                  </button>
+                </div>
+              </div>
 
+              <button type="submit" className="ind-auth-submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <Spinner size="sm" />
+                    <span>Đang kiểm tra...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Đăng nhập</span>
+                    <FaArrowRight size={13} />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="ind-auth-switch">
+              Chưa có tài khoản JobNest?{' '}
+              <Link to={`/register?role=${roleTab}`} className="ind-auth-link">
+                Đăng ký tài khoản
+              </Link>
+            </div>
+
+            <div className="ind-auth-quick">
+              <span className="ind-auth-quick-label">Tài khoản mẫu (1 chạm):</span>
+              <div className="ind-auth-quick-row">
+                <button
+                  type="button"
+                  className="ind-auth-chip"
+                  onClick={() => handleQuickFill('ungvien', '123456', 'CANDIDATE')}
+                  title="Đăng nhập tài khoản Ứng viên (ungvien / 123456)"
+                >
+                  Ứng viên
+                </button>
+                <button
+                  type="button"
+                  className="ind-auth-chip"
+                  onClick={() => handleQuickFill('tuyendung', '123456', 'EMPLOYER')}
+                  title="Đăng nhập tài khoản NTD FPT (tuyendung / 123456)"
+                >
+                  NTD FPT
+                </button>
+                <button
+                  type="button"
+                  className="ind-auth-chip is-admin"
+                  onClick={() => handleQuickFill('admin', '123456', 'CANDIDATE')}
+                  title="Đăng nhập tài khoản Quản trị Admin (admin / 123456)"
+                >
+                  Admin (Quản trị)
+                </button>
+              </div>
+            </div>
+          </>
+        ) : forgotStep === 'EMAIL' ? (
+          <form onSubmit={handleForgotSendOtp}>
+            <div className="ind-auth-field">
+              <label className="ind-auth-label">
+                Email hoặc Tên đăng nhập <span className="ind-auth-req">*</span>
+              </label>
+              <div className="ind-auth-input-wrap">
+                <input
+                  type="text"
+                  className="ind-auth-input"
+                  placeholder="you@gmail.com hoặc ungvien"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  disabled={loading}
+                  required
+                  autoFocus
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="ind-auth-submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner size="sm" />
+                  <span>Đang gửi mã OTP...</span>
+                </>
+              ) : (
+                <>
+                  <span>Gửi mã xác thực OTP</span>
+                  <FaArrowRight size={13} />
+                </>
+              )}
+            </button>
+
+            <div className="text-center mt-3">
               <button
                 type="button"
-                className="btn btn-link w-100 text-decoration-none small text-muted"
+                className="ind-auth-link-muted"
                 onClick={() => {
                   setErrorMsg('');
                   setDemoOtpBanner(null);
@@ -542,148 +455,146 @@ export default function Login() {
               >
                 ← Quay lại đăng nhập
               </button>
-            </form>
-          ) : (
-            <form onSubmit={handleResetPasswordSubmit}>
-              {demoOtpBanner?.emailSent ? (
-                <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
-                  Mã OTP đã được gửi tới <strong>{demoOtpBanner.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
-                </div>
-              ) : demoOtpBanner?.otp ? (
-                <div
-                  className="py-2 px-3 rounded-3 small mb-3 d-flex align-items-center justify-content-between gap-2"
-                  style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412' }}
-                >
-                  <div>
-                    <div className="fw-semibold" style={{ fontSize: '12px' }}>
-                      Chế độ Demo (máy chủ chưa bật SMTP gửi mail):
-                    </div>
-                    <div style={{ fontSize: '12.5px' }}>
-                      Mã OTP của bạn là{' '}
-                      <strong className="font-monospace" style={{ fontSize: '14px', letterSpacing: '1.5px', color: '#c2410c' }}>
-                        {demoOtpBanner.otp}
-                      </strong>{' '}
-                      (hiệu lực 5 phút)
-                    </div>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleResetPasswordSubmit}>
+            {demoOtpBanner?.emailSent ? (
+              <div className="ind-auth-alert is-success">
+                Mã OTP đã được gửi tới <strong>{demoOtpBanner.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
+              </div>
+            ) : demoOtpBanner?.otp ? (
+              <div className="ind-auth-alert is-warn d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <div className="fw-semibold" style={{ fontSize: '12px' }}>
+                    Chế độ Demo (máy chủ chưa bật gửi email):
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm fw-semibold flex-shrink-0"
-                    style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
-                    onClick={() => setResetOtp(demoOtpBanner.otp)}
-                  >
-                    Điền mã
-                  </button>
+                  <div>
+                    Mã OTP: <strong className="font-monospace">{demoOtpBanner.otp}</strong>
+                  </div>
                 </div>
-              ) : null}
-
-              <div className="mb-2">
-                <label className="split-input-label">Mã OTP (6 chữ số)</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaKey size={13} />
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    className="split-input"
-                    placeholder="Nhập mã 6 số"
-                    value={resetOtp}
-                    onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    disabled={loading}
-                    required
-                    autoFocus
-                  />
-                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm fw-semibold flex-shrink-0"
+                  style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
+                  onClick={() => setResetOtp(demoOtpBanner.otp)}
+                >
+                  Điền mã
+                </button>
               </div>
+            ) : null}
 
-              <div className="mb-2">
-                <label className="split-input-label">Mật khẩu mới</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaLock size={13} />
-                  </span>
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    className="split-input pe-5"
-                    placeholder="Tối thiểu 6 ký tự"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    disabled={loading}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="split-eye-btn"
-                    onClick={() => setShowNewPassword((v) => !v)}
-                    tabIndex={-1}
-                  >
-                    {showNewPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
-                  </button>
-                </div>
+            <div className="ind-auth-field">
+              <label className="ind-auth-label">
+                Mã OTP (6 chữ số) <span className="ind-auth-req">*</span>
+              </label>
+              <div className="ind-auth-input-wrap">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  className="ind-auth-input ind-auth-otp-input"
+                  placeholder="000000"
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  disabled={loading}
+                  required
+                  autoFocus
+                />
               </div>
+            </div>
 
-              <div className="mb-3">
-                <label className="split-input-label">Xác nhận mật khẩu mới</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaLock size={13} />
-                  </span>
-                  <input
-                    type={showConfirmNewPassword ? 'text' : 'password'}
-                    className="split-input pe-5"
-                    placeholder="Nhập lại mật khẩu mới"
-                    value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    disabled={loading}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="split-eye-btn"
-                    onClick={() => setShowConfirmNewPassword((v) => !v)}
-                    tabIndex={-1}
-                  >
-                    {showConfirmNewPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
-                  </button>
-                </div>
+            <div className="ind-auth-field">
+              <label className="ind-auth-label">
+                Mật khẩu mới <span className="ind-auth-req">*</span>
+              </label>
+              <div className="ind-auth-input-wrap">
+                <input
+                  type={showNewPassword ? 'text' : 'password'}
+                  className="ind-auth-input has-eye"
+                  placeholder="Tối thiểu 6 ký tự"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+                <button
+                  type="button"
+                  className="ind-auth-eye-btn"
+                  onClick={() => setShowNewPassword((v) => !v)}
+                  tabIndex={-1}
+                  aria-label={showNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showNewPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                </button>
               </div>
+            </div>
 
-              <button type="submit" className="split-submit-btn mb-2" disabled={loading}>
-                {loading ? <Spinner size="sm" /> : <span>Xác nhận đặt lại mật khẩu</span>}
+            <div className="ind-auth-field">
+              <label className="ind-auth-label">
+                Xác nhận mật khẩu mới <span className="ind-auth-req">*</span>
+              </label>
+              <div className="ind-auth-input-wrap">
+                <input
+                  type={showConfirmNewPassword ? 'text' : 'password'}
+                  className="ind-auth-input has-eye"
+                  placeholder="Nhập lại mật khẩu mới"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+                <button
+                  type="button"
+                  className="ind-auth-eye-btn"
+                  onClick={() => setShowConfirmNewPassword((v) => !v)}
+                  tabIndex={-1}
+                  aria-label={showConfirmNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showConfirmNewPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="ind-auth-submit" disabled={loading}>
+              {loading ? <Spinner size="sm" /> : <span>Xác nhận đặt lại mật khẩu</span>}
+            </button>
+
+            <div className="d-flex justify-content-between align-items-center mt-3">
+              <button
+                type="button"
+                className="ind-auth-link-muted"
+                onClick={() => {
+                  setErrorMsg('');
+                  setDemoOtpBanner(null);
+                  setForgotStep('NONE');
+                }}
+              >
+                ← Quay lại đăng nhập
               </button>
+              <button
+                type="button"
+                className="ind-auth-link"
+                disabled={countdown > 0 || loading}
+                onClick={handleForgotSendOtp}
+              >
+                {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại OTP'}
+              </button>
+            </div>
+          </form>
+        )}
 
-              <div className="d-flex justify-content-between align-items-center small mt-2">
-                <button
-                  type="button"
-                  className="btn btn-link p-0 text-decoration-none small text-muted"
-                  onClick={() => {
-                    setErrorMsg('');
-                    setDemoOtpBanner(null);
-                    setForgotStep('NONE');
-                  }}
-                >
-                  ← Quay lại đăng nhập
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-link p-0 text-decoration-none small"
-                  style={{ color: '#ea580c' }}
-                  disabled={countdown > 0 || loading}
-                  onClick={handleForgotSendOtp}
-                >
-                  {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại OTP'}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        <div className="text-center text-muted small mt-4" style={{ fontSize: '12px' }}>
+        <p className="ind-auth-terms">
           Bằng việc tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
-        </div>
-      </main>
+        </p>
+      </div>
+
+      <footer className="ind-auth-footer">
+        <span>© 2026 JobNest</span>
+        <Link to="/">Trang chủ</Link>
+        <Link to="/jobs">Tìm việc làm</Link>
+        <Link to="/support">Hỗ trợ</Link>
+      </footer>
     </div>
   );
 }

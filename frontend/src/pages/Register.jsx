@@ -4,15 +4,9 @@ import { useForm } from 'react-hook-form';
 import {
   FaEye,
   FaEyeSlash,
-  FaLock,
-  FaEnvelope,
-  FaUser,
-  FaBuilding,
-  FaPhone,
   FaArrowRight,
-  FaArrowLeft,
+  FaBuilding,
   FaGraduationCap,
-  FaKey,
 } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -20,7 +14,7 @@ import authApi from '../api/authApi.js';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
 import { GOOGLE_CLIENT_ID } from '../constants.js';
-import '../styles/split-auth.css';
+import '../styles/indeed-auth.css';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -31,6 +25,9 @@ export default function Register() {
     searchParams.get('role')?.toUpperCase() === 'EMPLOYER' ? 'EMPLOYER' : 'CANDIDATE';
 
   const [roleTab, setRoleTab] = useState(initialRole);
+  const roleTabRef = React.useRef(roleTab);
+  roleTabRef.current = roleTab;
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -153,9 +150,10 @@ export default function Register() {
             }
             setLoading(true);
             try {
+              const currentRole = roleTabRef.current;
               const loggedUser = await loginWithGoogle(
                 { accessToken: tokenResponse.access_token },
-                roleTab
+                currentRole
               );
               showToast('success', `Đăng ký Google thành công! Chào mừng ${loggedUser.fullName}`);
               navigate(loggedUser.role === 'EMPLOYER' ? '/employer/dashboard' : '/', { replace: true });
@@ -181,237 +179,141 @@ export default function Register() {
   };
 
   return (
-    <div className="split-auth-container">
-      <aside className="split-auth-brand">
-        <div className="split-auth-brand-bg-image" />
-        <div className="split-auth-brand-overlay" />
-        <div className="split-auth-brand-glow" />
-        <div className="split-auth-brand-glow-2" />
-        <div className="split-auth-brand-grid" />
+    <div className="ind-auth-page">
+      <Link to="/" className="ind-auth-brand" aria-label="JobNest Trang chủ">
+        <img src="/images/jobnest-logo.png" alt="JobNest" />
+      </Link>
 
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <Link to="/" className="d-inline-flex align-items-center text-decoration-none">
-            <img
-              src="/images/jobnest-logo-darkmode.png"
-              alt="JobNest"
-              style={{
-                height: '44px',
-                width: 'auto',
-                objectFit: 'contain',
-                filter: 'drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4))',
-              }}
-            />
-          </Link>
-        </div>
+      <div className="ind-auth-card">
+        <h1 className="ind-auth-title">
+          {step === 'OTP'
+            ? 'Xác nhận email của bạn'
+            : roleTab === 'EMPLOYER'
+            ? 'Tạo tài khoản Nhà tuyển dụng'
+            : 'Tạo tài khoản JobNest'}
+        </h1>
+        <p className="ind-auth-desc">
+          {step === 'OTP'
+            ? `Nhập mã 6 số đã gửi tới ${otpDeliveryInfo?.maskedTarget || pendingPayload?.email} để kích hoạt và vào JobNest ngay.`
+            : 'Đăng ký nhanh bằng Google hoặc xác thực qua email cá nhân.'}
+        </p>
 
-        <div className="split-auth-brand-content">
-          <div className="split-auth-kicker">
-            {roleTab === 'EMPLOYER' ? 'DÀNH CHO NHÀ TUYỂN DỤNG' : 'DÀNH CHO ỨNG VIÊN'}
+        {step === 'FORM' && (
+          <div className="ind-auth-role-tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleTab === 'CANDIDATE'}
+              className={`ind-auth-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
+              onClick={() => setRoleTab('CANDIDATE')}
+            >
+              <FaGraduationCap size={14} />
+              <span>Ứng viên</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleTab === 'EMPLOYER'}
+              className={`ind-auth-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
+              onClick={() => setRoleTab('EMPLOYER')}
+            >
+              <FaBuilding size={13} />
+              <span>Nhà tuyển dụng</span>
+            </button>
           </div>
+        )}
 
-          <h2 className="split-auth-headline">
-            {roleTab === 'EMPLOYER' ? (
-              <>
-                Tuyển dụng thông minh. <br />
-                <span>Nhân tài bứt phá.</span>
-              </>
-            ) : (
-              <>
-                Khởi đầu vững chắc. <br />
-                <span>Sự nghiệp thăng hoa.</span>
-              </>
-            )}
-          </h2>
+        {errorMsg && <div className="ind-auth-alert is-error">{errorMsg}</div>}
 
-          <p className="split-auth-subtext">
-            {roleTab === 'EMPLOYER'
-              ? 'Tạo tài khoản nhà tuyển dụng để đăng tin tuyển dụng, quản lý hồ sơ và kết nối ứng viên chất lượng cao.'
-              : 'Tạo tài khoản ứng viên để lưu việc làm, quản lý kho CV và theo dõi trạng thái hồ sơ thời gian thực.'}
-          </p>
-
-          <ul className="split-auth-bullets">
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Đăng ký nhanh chóng, bảo mật mật khẩu chuẩn BCrypt</span>
-            </li>
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Hoàn toàn miễn phí cho ứng viên</span>
-            </li>
-            <li className="split-auth-bullet-item">
-              <span className="split-auth-bullet-icon">✓</span>
-              <span>Đồng bộ hồ sơ &amp; thông báo trực tiếp trên máy chủ</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="split-auth-brand-footer">
-          <span>© 2026 JobNest Platform</span>
-          <span>•</span>
-          <span>Hệ sinh thái Tuyển dụng Thông minh</span>
-        </div>
-      </aside>
-
-      <main className="split-auth-form-panel">
-        <div className="split-auth-top-bar">
-          <span className="split-auth-step-pill">
-            {step === 'OTP' ? 'XÁC THỰC EMAIL (BƯỚC 2/2)' : 'ĐĂNG KÝ'}
-          </span>
-          <Link to="/" className="split-auth-home-link">
-            <FaArrowLeft size={12} />
-            <span>Trang chủ</span>
-          </Link>
-        </div>
-
-        <div className="split-auth-form-card">
-          <div className="split-form-kicker">
-            {step === 'OTP' ? 'BẢO MẬT EMAIL' : 'ĐĂNG KÝ TÀI KHOẢN'}
-          </div>
-
-          <h1 className="split-form-title">
-            {step === 'OTP'
-              ? 'Xác nhận mã OTP'
-              : roleTab === 'EMPLOYER'
-              ? 'Tạo tài khoản Nhà tuyển dụng'
-              : 'Tạo tài khoản Ứng viên'}
-          </h1>
-
-          <p className="split-form-desc">
-            {step === 'OTP'
-              ? `Nhập mã 6 số đã gửi tới ${otpDeliveryInfo?.maskedTarget || pendingPayload?.email} để kích hoạt và vào JobNest ngay.`
-              : 'Điền thông tin chính xác và xác thực email qua mã OTP để kích hoạt tài khoản.'}
-          </p>
-
-          {step === 'FORM' && (
-            <div className="split-role-tabs">
-              <button
-                type="button"
-                className={`split-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
-                onClick={() => setRoleTab('CANDIDATE')}
-              >
-                <FaGraduationCap size={15} />
-                <span>Ứng viên</span>
-              </button>
-              <button
-                type="button"
-                className={`split-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
-                onClick={() => setRoleTab('EMPLOYER')}
-              >
-                <FaBuilding size={14} />
-                <span>Nhà tuyển dụng</span>
-              </button>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="alert alert-danger py-2 px-3 rounded-3 small mb-3">
-              {errorMsg}
-            </div>
-          )}
-
-          {step === 'FORM' ? (
-            <>
-              <button
-                type="button"
-                className="btn-google-standard mb-3"
-                onClick={handleGoogleAuth}
-                disabled={loading}
-              >
+        {step === 'FORM' ? (
+          <>
+            <button
+              type="button"
+              className="ind-auth-google-btn"
+              onClick={handleGoogleAuth}
+              disabled={loading}
+            >
+              <span className="ind-auth-google-icon">
                 <FcGoogle size={20} />
-                <span>Đăng ký bằng Google</span>
-              </button>
+              </span>
+              <span>Tiếp tục với Google</span>
+            </button>
 
-              <div className="split-divider">
-                <span className="split-divider-line" />
-                <span className="split-divider-text">hoặc điền thông tin</span>
-                <span className="split-divider-line" />
-              </div>
-
-              <form onSubmit={handleSubmit(onFormSubmit)}>
-            <div className="split-reg-grid">
-              <div>
-                <label className="split-input-label">Họ và tên</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaUser size={12} />
-                  </span>
-                  <input
-                    type="text"
-                    className="split-input"
-                    placeholder="Nguyễn Văn A"
-                    {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
-                  />
-                </div>
-                {errors.fullName && (
-                  <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>
-                    {errors.fullName.message}
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <label className="split-input-label">Tên đăng nhập</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaUser size={12} />
-                  </span>
-                  <input
-                    type="text"
-                    className="split-input"
-                    placeholder="VD: hoangquan"
-                    {...register('username', {
-                      required: 'Vui lòng nhập username',
-                      minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
-                    })}
-                  />
-                </div>
-                {errors.username && (
-                  <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>
-                    {errors.username.message}
-                  </span>
-                )}
-              </div>
+            <div className="ind-auth-divider">
+              <span className="ind-auth-divider-line" />
+              <span className="ind-auth-divider-text">hoặc</span>
+              <span className="ind-auth-divider-line" />
             </div>
 
-            <div className="split-reg-grid">
-              <div>
-                <label className="split-input-label">
-                  {roleTab === 'EMPLOYER' ? 'Email công ty' : 'Email'}
+            <form onSubmit={handleSubmit(onFormSubmit)}>
+              <div className="ind-auth-field">
+                <label className="ind-auth-label">
+                  Họ và tên <span className="ind-auth-req">*</span>
                 </label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaEnvelope size={12} />
-                  </span>
-                  <input
-                    type="email"
-                    className="split-input"
-                    placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@email.com'}
-                    {...register('email', {
-                      required: 'Vui lòng nhập email',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Email không hợp lệ',
-                      },
-                    })}
-                  />
-                </div>
-                {errors.email && (
-                  <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>
-                    {errors.email.message}
-                  </span>
+                <input
+                  type="text"
+                  className="ind-auth-input"
+                  placeholder="Nguyễn Văn A"
+                  disabled={loading}
+                  {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
+                />
+                {errors.fullName && (
+                  <span className="ind-auth-field-error">{errors.fullName.message}</span>
                 )}
               </div>
 
-              <div>
-                <label className="split-input-label">Mật khẩu</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaLock size={12} />
-                  </span>
+              <div className="ind-auth-field">
+                <label className="ind-auth-label">
+                  Tên đăng nhập <span className="ind-auth-req">*</span>
+                </label>
+                <input
+                  type="text"
+                  className="ind-auth-input"
+                  placeholder="VD: hoangquan"
+                  disabled={loading}
+                  {...register('username', {
+                    required: 'Vui lòng nhập tên đăng nhập',
+                    minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
+                  })}
+                />
+                {errors.username && (
+                  <span className="ind-auth-field-error">{errors.username.message}</span>
+                )}
+              </div>
+
+              <div className="ind-auth-field">
+                <label className="ind-auth-label">
+                  {roleTab === 'EMPLOYER' ? 'Email công ty' : 'Email xác thực'}{' '}
+                  <span className="ind-auth-req">*</span>
+                </label>
+                <input
+                  type="email"
+                  className="ind-auth-input"
+                  placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@gmail.com'}
+                  disabled={loading}
+                  {...register('email', {
+                    required: 'Vui lòng nhập email',
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: 'Email không đúng định dạng',
+                    },
+                  })}
+                />
+                {errors.email && (
+                  <span className="ind-auth-field-error">{errors.email.message}</span>
+                )}
+              </div>
+
+              <div className="ind-auth-field">
+                <label className="ind-auth-label">
+                  Mật khẩu <span className="ind-auth-req">*</span>
+                </label>
+                <div className="ind-auth-input-wrap">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    className="split-input pe-4"
+                    className="ind-auth-input has-eye"
                     placeholder="Tối thiểu 6 ký tự"
+                    disabled={loading}
                     {...register('password', {
                       required: 'Vui lòng nhập mật khẩu',
                       minLength: { value: 6, message: 'Tối thiểu 6 ký tự' },
@@ -419,184 +321,174 @@ export default function Register() {
                   />
                   <button
                     type="button"
-                    className="split-eye-btn"
+                    className="ind-auth-eye-btn"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   >
-                    {showPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
+                    {showPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
                   </button>
                 </div>
                 {errors.password && (
-                  <span className="text-danger small mt-0.5 d-block" style={{ fontSize: '11px' }}>
-                    {errors.password.message}
-                  </span>
+                  <span className="ind-auth-field-error">{errors.password.message}</span>
                 )}
               </div>
-            </div>
 
-            <div className={`split-employer-fields ${roleTab === 'EMPLOYER' ? 'is-open' : ''}`}>
-              <div className="split-employer-fields-inner">
-                <div className="split-reg-grid">
-                  <div>
-                    <label className="split-input-label">Tên công ty / Doanh nghiệp</label>
-                    <div className="split-input-wrap">
-                      <span className="split-input-icon">
-                        <FaBuilding size={12} />
-                      </span>
-                      <input
-                        type="text"
-                        className="split-input"
-                        placeholder="FPT Software..."
-                        {...register('companyName', {
-                          required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
-                        })}
-                      />
-                    </div>
+              {roleTab === 'EMPLOYER' && (
+                <>
+                  <div className="ind-auth-field">
+                    <label className="ind-auth-label">
+                      Tên công ty / Doanh nghiệp <span className="ind-auth-req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="ind-auth-input"
+                      placeholder="VD: Công ty TNHH Công nghệ..."
+                      disabled={loading}
+                      {...register('companyName', {
+                        required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
+                      })}
+                    />
+                    {errors.companyName && (
+                      <span className="ind-auth-field-error">{errors.companyName.message}</span>
+                    )}
                   </div>
 
-                  <div>
-                    <label className="split-input-label">Số điện thoại</label>
-                    <div className="split-input-wrap">
-                      <span className="split-input-icon">
-                        <FaPhone size={12} />
-                      </span>
-                      <input
-                        type="tel"
-                        className="split-input"
-                        placeholder="0912 345 678"
-                        {...register('phone', {
-                          required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
-                        })}
-                      />
-                    </div>
+                  <div className="ind-auth-field">
+                    <label className="ind-auth-label">
+                      Số điện thoại <span className="ind-auth-req">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      className="ind-auth-input"
+                      placeholder="0912 345 678"
+                      disabled={loading}
+                      {...register('phone', {
+                        required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
+                      })}
+                    />
+                    {errors.phone && (
+                      <span className="ind-auth-field-error">{errors.phone.message}</span>
+                    )}
                   </div>
-                </div>
-              </div>
-            </div>
+                </>
+              )}
 
-                <button type="submit" className="split-submit-btn" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <Spinner size="sm" />
-                      <span>Đang gửi mã OTP...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Nhận mã OTP xác thực email</span>
-                      <FaArrowRight size={12} />
-                    </>
-                  )}
-                </button>
-              </form>
-            </>
-          ) : (
-            <form onSubmit={onVerifyOtpSubmit}>
-              {otpDeliveryInfo?.emailSent ? (
-                <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
-                  Mã OTP 6 số đã được gửi tới <strong>{otpDeliveryInfo.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
-                </div>
-              ) : otpDeliveryInfo?.demoOtp ? (
-                <div
-                  className="py-2 px-3 rounded-3 small mb-3 d-flex align-items-center justify-content-between gap-2"
-                  style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412' }}
-                >
-                  <div>
-                    <div className="fw-semibold" style={{ fontSize: '12px' }}>
-                      Chế độ Demo (máy chủ chưa bật gửi email):
-                    </div>
-                    <div style={{ fontSize: '12.5px' }}>
-                      Mã OTP xác thực là{' '}
-                      <strong className="font-monospace" style={{ fontSize: '14px', letterSpacing: '1.5px', color: '#c2410c' }}>
-                        {otpDeliveryInfo.demoOtp}
-                      </strong>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm fw-semibold flex-shrink-0"
-                    style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
-                    onClick={() => setOtpCode(otpDeliveryInfo.demoOtp)}
-                  >
-                    Điền mã
-                  </button>
-                </div>
-              ) : null}
-
-              <div className="mb-3">
-                <label className="split-input-label">Mã OTP xác thực Email (6 chữ số)</label>
-                <div className="split-input-wrap">
-                  <span className="split-input-icon">
-                    <FaKey size={13} />
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    className="split-input"
-                    placeholder="Nhập 6 số OTP nhận được trong email"
-                    value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    disabled={loading}
-                    required
-                    autoFocus
-                  />
-                </div>
-              </div>
-
-              <button type="submit" className="split-submit-btn mb-2" disabled={loading}>
+              <button type="submit" className="ind-auth-submit" disabled={loading}>
                 {loading ? (
                   <>
                     <Spinner size="sm" />
-                    <span>Đang xác thực &amp; tạo tài khoản...</span>
+                    <span>Đang gửi mã OTP...</span>
                   </>
                 ) : (
                   <>
-                    <span>Xác thực OTP &amp; Vào JobNest</span>
-                    <FaArrowRight size={12} />
+                    <span>Tiếp tục · Nhận mã OTP</span>
+                    <FaArrowRight size={13} />
                   </>
                 )}
               </button>
-
-              <div className="d-flex justify-content-between align-items-center small mt-2">
+            </form>
+          </>
+        ) : (
+          <form onSubmit={onVerifyOtpSubmit}>
+            {otpDeliveryInfo?.emailSent ? (
+              <div className="ind-auth-alert is-success">
+                Mã OTP 6 số đã được gửi tới <strong>{otpDeliveryInfo.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
+              </div>
+            ) : otpDeliveryInfo?.demoOtp ? (
+              <div className="ind-auth-alert is-warn d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <div className="fw-semibold" style={{ fontSize: '12px' }}>
+                    Chế độ Demo (máy chủ chưa bật gửi email):
+                  </div>
+                  <div>
+                    Mã OTP: <strong className="font-monospace">{otpDeliveryInfo.demoOtp}</strong>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  className="btn btn-link p-0 text-decoration-none small text-muted"
-                  disabled={loading}
-                  onClick={() => {
-                    setErrorMsg('');
-                    setStep('FORM');
-                  }}
+                  className="btn btn-sm fw-semibold flex-shrink-0"
+                  style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
+                  onClick={() => setOtpCode(otpDeliveryInfo.demoOtp)}
                 >
-                  ← Sửa lại thông tin / đổi email
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-link p-0 text-decoration-none small"
-                  style={{ color: '#ea580c' }}
-                  disabled={countdown > 0 || loading}
-                  onClick={() => pendingPayload && requestRegisterOtp(pendingPayload)}
-                >
-                  {countdown > 0 ? `Gửi lại OTP (${countdown}s)` : 'Gửi lại mã OTP'}
+                  Điền mã
                 </button>
               </div>
-            </form>
-          )}
+            ) : null}
 
-          <div className="split-auth-switch-link">
-            Đã có tài khoản JobNest?{' '}
-            <Link
-              to="/login"
-              className="fw-bold text-decoration-none"
-              style={{ color: '#ea580c' }}
-            >
-              Đăng nhập ngay <FaArrowRight size={9} />
-            </Link>
-          </div>
+            <div className="ind-auth-field">
+              <label className="ind-auth-label">
+                Mã OTP xác thực (6 chữ số) <span className="ind-auth-req">*</span>
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                className="ind-auth-input ind-auth-otp-input"
+                placeholder="000000"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                disabled={loading}
+                required
+                autoFocus
+              />
+            </div>
+
+            <button type="submit" className="ind-auth-submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner size="sm" />
+                  <span>Đang xác thực &amp; tạo tài khoản...</span>
+                </>
+              ) : (
+                <>
+                  <span>Xác thực OTP &amp; Vào JobNest</span>
+                  <FaArrowRight size={13} />
+                </>
+              )}
+            </button>
+
+            <div className="d-flex justify-content-between align-items-center mt-3">
+              <button
+                type="button"
+                className="ind-auth-link-muted"
+                disabled={loading}
+                onClick={() => {
+                  setErrorMsg('');
+                  setStep('FORM');
+                }}
+              >
+                ← Sửa thông tin / đổi email
+              </button>
+              <button
+                type="button"
+                className="ind-auth-link"
+                disabled={countdown > 0 || loading}
+                onClick={() => pendingPayload && requestRegisterOtp(pendingPayload)}
+              >
+                {countdown > 0 ? `Gửi lại (${countdown}s)` : 'Gửi lại OTP'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="ind-auth-switch">
+          Đã có tài khoản JobNest?{' '}
+          <Link to="/login" className="ind-auth-link">
+            Đăng nhập ngay
+          </Link>
         </div>
 
-        <div className="text-center text-muted small mt-4" style={{ fontSize: '12px' }}>
+        <p className="ind-auth-terms">
           Bằng việc đăng ký, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
-        </div>
-      </main>
+        </p>
+      </div>
+
+      <footer className="ind-auth-footer">
+        <span>© 2026 JobNest</span>
+        <Link to="/">Trang chủ</Link>
+        <Link to="/jobs">Tìm việc làm</Link>
+        <Link to="/support">Hỗ trợ</Link>
+      </footer>
     </div>
   );
 }

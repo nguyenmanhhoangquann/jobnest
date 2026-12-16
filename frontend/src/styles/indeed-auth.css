@@ -1,0 +1,442 @@
+/* ============================================================================
+ * JOBNEST INDEED-STYLE AUTHENTICATION PAGES (LOGIN & REGISTER)
+ * Clean, calm, single-column centered card on warm off-white #f3f2f1
+ * Crisp orange brand CTA (#ea580c) + Google-only social login
+ * ============================================================================ */
+
+.ind-auth-page {
+  min-height: 100vh;
+  background-color: #f3f2f1;
+  color: #2d2d2d;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 16px 32px;
+}
+
+.ind-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  text-decoration: none;
+}
+
+.ind-auth-brand img {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ind-auth-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  border: 1px solid #d4d2d0;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.ind-auth-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #2d2d2d;
+  margin: 0 0 6px;
+}
+
+.ind-auth-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #595959;
+  margin: 0 0 20px;
+}
+
+/* Role underline tabs */
+.ind-auth-role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #e4e2e0;
+  margin-bottom: 20px;
+}
+
+.ind-auth-role-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #595959;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ind-auth-role-tab:hover {
+  color: #2d2d2d;
+}
+
+.ind-auth-role-tab.is-active {
+  color: #2d2d2d;
+  font-weight: 700;
+  border-bottom-color: #ea580c;
+}
+
+/* Google Button — Indeed Social Button Pattern */
+.ind-auth-google-btn {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  background-color: #ffffff;
+  border: 1px solid #8c8a88;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #2d2d2d;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ind-auth-google-btn:hover:not(:disabled) {
+  background-color: #f8f7f6;
+  border-color: #2d2d2d;
+}
+
+.ind-auth-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ind-auth-google-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Divider */
+.ind-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.ind-auth-divider-line {
+  flex: 1;
+  height: 1px;
+  background-color: #e4e2e0;
+}
+
+.ind-auth-divider-text {
+  font-size: 13px;
+  color: #767676;
+  font-weight: 500;
+}
+
+/* Form fields */
+.ind-auth-field {
+  margin-bottom: 16px;
+}
+
+.ind-auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ind-auth-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2d2d2d;
+  margin-bottom: 6px;
+}
+
+.ind-auth-label-row .ind-auth-label {
+  margin-bottom: 0;
+}
+
+.ind-auth-req {
+  color: #dc2626;
+  margin-left: 2px;
+}
+
+.ind-auth-input-wrap {
+  position: relative;
+}
+
+.ind-auth-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  color: #2d2d2d;
+  background-color: #ffffff;
+  border: 1px solid #8c8a88;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ind-auth-input:focus {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+}
+
+.ind-auth-input:disabled {
+  background-color: #f8f7f6;
+  color: #767676;
+}
+
+.ind-auth-input.has-eye {
+  padding-right: 42px;
+}
+
+.ind-auth-otp-input {
+  height: 50px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 8px;
+}
+
+.ind-auth-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #595959;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ind-auth-eye-btn:hover {
+  color: #2d2d2d;
+  background-color: #f3f2f1;
+}
+
+.ind-auth-field-error {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+/* Primary Orange Submit CTA */
+.ind-auth-submit {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ea580c;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.ind-auth-submit:hover:not(:disabled) {
+  background-color: #c2410c;
+}
+
+.ind-auth-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Inline Links */
+.ind-auth-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #c2410c;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ind-auth-link:hover:not(:disabled) {
+  color: #9a3412;
+  text-decoration: underline;
+}
+
+.ind-auth-link:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.ind-auth-link-muted {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #595959;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ind-auth-link-muted:hover:not(:disabled) {
+  color: #2d2d2d;
+  text-decoration: underline;
+}
+
+/* Flat Banners */
+.ind-auth-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.ind-auth-alert.is-error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.ind-auth-alert.is-success {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.ind-auth-alert.is-warn {
+  background-color: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+}
+
+/* Switch & Quick Demo strip */
+.ind-auth-switch {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e4e2e0;
+  text-align: center;
+  font-size: 14px;
+  color: #595959;
+}
+
+.ind-auth-quick {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #e4e2e0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ind-auth-quick-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #767676;
+}
+
+.ind-auth-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ind-auth-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d4d2d0;
+  background-color: #ffffff;
+  color: #2d2d2d;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ind-auth-chip:hover {
+  border-color: #8c8a88;
+  background-color: #f8f7f6;
+}
+
+.ind-auth-chip.is-admin {
+  border-color: #fed7aa;
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+/* Terms & Minimal Footer */
+.ind-auth-terms {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #767676;
+  text-align: center;
+}
+
+.ind-auth-footer {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12.5px;
+  color: #595959;
+}
+
+.ind-auth-footer a {
+  color: #595959;
+  text-decoration: none;
+}
+
+.ind-auth-footer a:hover {
+  color: #2d2d2d;
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .ind-auth-page {
+    padding: 24px 12px 24px;
+  }
+
+  .ind-auth-card {
+    padding: 24px 20px;
+  }
+
+  .ind-auth-title {
+    font-size: 20px;
+  }
+}
