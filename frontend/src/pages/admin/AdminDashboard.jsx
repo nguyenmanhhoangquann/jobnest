@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import {
-  LuLayoutDashboard,
+  LuChartNoAxesColumn,
   LuBriefcase,
   LuBuilding2,
   LuUsers,
@@ -10,18 +10,16 @@ import {
   LuBell,
   LuMenu,
   LuX,
-  LuCircleAlert,
-  LuActivity,
   LuPlus,
   LuTrash2,
   LuCheck,
   LuArrowDownToLine,
   LuLogOut,
-  LuExternalLink,
   LuPencil,
-  LuCalendar,
-  LuClock,
-  LuFileText
+  LuChevronRight,
+  LuChevronDown,
+  LuGlobe,
+  LuUser,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -29,7 +27,7 @@ import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import '../../styles/admin-control-room.css';
 import '../../styles/swiss-workspace.css';
-import '../../styles/admin-enterprise.css';
+import '../../styles/indeed-workspace.css';
 
 const sectionDetails = {
   overview: { title: 'Tổng quan', description: 'Theo dõi sức khỏe nền tảng và xử lý công việc mới nhất.' },
@@ -131,8 +129,45 @@ export default function AdminDashboard() {
   const [range, setRange] = useState('7 ngày');
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [railExpanded, setRailExpanded] = useState(() => {
+    try {
+      return localStorage.getItem('jn_ind_rail_expanded') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [topSearchOpen, setTopSearchOpen] = useState(false);
+  const accountMenuRef = useRef(null);
+  const notifMenuRef = useRef(null);
+  const topSearchRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setUserDropdownOpen(false);
+      }
+      if (notifMenuRef.current && !notifMenuRef.current.contains(e.target)) {
+        setNotificationsOpen(false);
+      }
+      if (topSearchRef.current && !topSearchRef.current.contains(e.target)) {
+        setTopSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const toggleRail = () => {
+    setRailExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('jn_ind_rail_expanded', String(next));
+      } catch {}
+      return next;
+    });
+  };
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 15;
@@ -327,7 +362,7 @@ export default function AdminDashboard() {
   const areaD = `${pathD} L ${chartPoints[chartPoints.length - 1].x} 200 L ${chartPoints[0].x} 200 Z`;
 
   const navigation = [
-    { id: 'overview', label: 'Tổng quan', icon: LuLayoutDashboard },
+    { id: 'overview', label: 'Tổng quan', icon: LuChartNoAxesColumn },
     {
       id: 'jobs',
       label: 'Tin tuyển dụng',
@@ -355,7 +390,7 @@ export default function AdminDashboard() {
   const currentSection = sectionDetails[section] || sectionDetails.overview;
   const copy = sectionCopy[section] || sectionCopy.jobs;
 
-  // Lọc danh sách hiện tại
+  // Lọc danh sách hiện tại (hỗ trợ tất cả, cần xử lý, và từng nhãn trạng thái chi tiết)
   const currentRecords = section === 'overview' ? [] : (records[section] || []);
   const filteredRecords = useMemo(() => {
     if (section === 'overview') return [];
@@ -363,7 +398,12 @@ export default function AdminDashboard() {
       const matchSearch = `${rec.primary} ${rec.secondary} ${rec.category} ${rec.status}`
         .toLowerCase()
         .includes(search.toLowerCase());
-      const matchStatus = statusFilter === 'all' || pendingStatuses.has(rec.status);
+      const matchStatus =
+        statusFilter === 'all'
+          ? true
+          : statusFilter === 'pending'
+          ? pendingStatuses.has(rec.status)
+          : rec.status === statusFilter;
       return matchSearch && matchStatus;
     });
   }, [section, currentRecords, search, statusFilter]);
@@ -668,152 +708,179 @@ export default function AdminDashboard() {
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   }, []);
 
+  const isExpandedView = railExpanded || mobileMenuOpen;
+  const adminAccountLabel = user?.email || user?.username || user?.fullName || 'admin@jobnest.vn';
+  const currentPendingCount = currentRecords.filter((r) => pendingStatuses.has(r.status)).length;
+  const sectionStatusOpts = SECTION_STATUS_OPTIONS[section] || [];
+
   return (
-    <div className="jn-admin-root jn-ent-admin">
+    <div className={`ind-shell ${railExpanded ? 'is-expanded' : ''}`}>
       {/* Mobile Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="jn-admin-backdrop"
+          className="ind-rail-backdrop d-lg-none"
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Slim Dark Sidebar (212px) — Synced 100% with Employer */}
-      <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
-        <div className="jn-admin-brand">
-          <Link to="/" className="ent-brand-logo-wrap">
-            <img
-              src="/images/jobnest-logo-darkmode.png"
-              alt="JobNest Admin"
-              className="ent-brand-logo-img"
-            />
-          </Link>
-          <button
-            type="button"
-            className="jn-admin-close-btn d-lg-none"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Đóng menu"
-          >
-            <LuX />
-          </button>
-        </div>
-
-        {/* 1 nút hành động chính nổi bật nhất */}
+      {/* Collapsible Dark Charcoal Left Rail (Indeed Style) */}
+      <aside className={`ind-rail ${mobileMenuOpen ? 'is-mobile-open' : ''}`}>
         <button
           type="button"
-          className="ent-sidebar-cta"
+          className="ind-rail-toggle"
+          onClick={() => {
+            if (window.innerWidth < 992) {
+              setMobileMenuOpen(false);
+            } else {
+              toggleRail();
+            }
+          }}
+          title={isExpandedView ? 'Thu gọn thanh điều hướng' : 'Mở rộng thanh điều hướng'}
+          aria-label={isExpandedView ? 'Thu gọn' : 'Mở rộng'}
+        >
+          {isExpandedView ? <LuX size={18} /> : <LuMenu size={18} />}
+          {isExpandedView && <span>Thu gọn</span>}
+        </button>
+
+        {/* Crisp White Create CTA Button */}
+        <button
+          type="button"
+          className="ind-rail-cta"
+          title="Thêm doanh nghiệp mới"
           onClick={() => {
             setTab('companies');
             setShowCreate(true);
           }}
         >
-          + Thêm doanh nghiệp
+          <span className="ind-rail-cta-left">
+            <LuPlus size={18} strokeWidth={2.5} />
+            {isExpandedView && <span>Thêm doanh nghiệp</span>}
+          </span>
+          {isExpandedView && <LuChevronRight size={15} />}
         </button>
 
-        <div className="ent-sidebar-section-label">Quản trị</div>
-
-        {/* Danh mục tinh gọn — chỉ chữ sắc nét, gỡ icon thừa */}
-        <nav className="jn-admin-nav">
+        {/* Navigation Links */}
+        <nav className="ind-rail-nav" aria-label="Điều hướng Quản trị viên">
           {navigation.map((item) => {
+            const Icon = item.icon;
             const active = section === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                title={!isExpandedView ? item.label : undefined}
                 onClick={() => setTab(item.id)}
-                className={`jn-admin-nav-btn ${active ? 'active' : ''}`}
+                className={`ind-rail-item ${active ? 'active' : ''}`}
               >
-                <span>{item.label}</span>
-                {item.count && (
-                  <span className={`jn-admin-nav-count ${item.urgent ? '' : 'is-subtle'}`}>
-                    {item.count}
+                <span className="ind-rail-item-left">
+                  <span className="ind-rail-item-icon">
+                    <Icon size={18} />
+                  </span>
+                  {isExpandedView && <span className="ind-rail-item-label">{item.label}</span>}
+                </span>
+                {!isExpandedView && item.urgent && item.count && (
+                  <span className="ind-rail-dot" aria-hidden="true" />
+                )}
+                {isExpandedView && (
+                  <span className="ind-rail-item-right">
+                    {item.count && (
+                      <span className={`ind-rail-badge ${item.urgent ? 'is-urgent' : ''}`}>
+                        {item.count}
+                      </span>
+                    )}
+                    <LuChevronRight size={14} />
                   </span>
                 )}
               </button>
             );
           })}
         </nav>
-
-        {/* Footer siêu gọn */}
-        <div className="ent-sidebar-footer">
-          <div className="ent-sidebar-user">
-            <div className="ent-sidebar-user-name">{user?.fullName || 'Quản trị viên'}</div>
-            <div className="ent-sidebar-user-role">Quản trị hệ thống</div>
-          </div>
-          <div className="ent-sidebar-text-links">
-            <Link to="/" className="ent-sidebar-text-link">
-              Sàn việc làm
-            </Link>
-            <button
-              type="button"
-              className="ent-sidebar-text-link danger"
-              onClick={() => {
-                logout();
-                navigate('/login');
-              }}
-            >
-              Đăng xuất
-            </button>
-          </div>
-        </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="jn-admin-main">
-        {/* Slim Crisp Top Header (58px) */}
-        <header className="jn-admin-header">
-          <div className="jn-admin-header-left" style={{ minWidth: 0 }}>
+      {/* Main Column */}
+      <div className="ind-main">
+        {/* Crisp Pure White Top Utility Header (56px) */}
+        <header className="ind-topbar">
+          <div className="ind-topbar-left">
             <button
               type="button"
-              className="jn-admin-menu-toggle"
+              className="ind-mobile-menu-btn"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Mở menu"
             >
-              <LuMenu />
+              <LuMenu size={18} />
             </button>
-            <h1 className="ent-header-title">
-              {section === 'overview' ? 'Tổng quan hệ thống' : currentSection.title}
-            </h1>
+
+            <button
+              type="button"
+              className="ind-brand-link border-0 bg-transparent p-0"
+              onClick={() => setTab('overview')}
+              style={{ cursor: 'pointer' }}
+            >
+              <img
+                src="/images/jobnest-logo.png"
+                alt="JobNest"
+                className="ind-brand-logo"
+              />
+              <span className="ind-role-tag d-none d-sm-inline-block">Quản trị</span>
+            </button>
           </div>
 
-          <div className="jn-admin-header-right">
-            {/* Thanh tìm kiếm toàn cục gọn nhẹ */}
-            <div className="jn-admin-header-search d-none d-sm-block" style={{ position: 'relative', width: '240px' }}>
-              <LuSearch className="jn-admin-search-icon" />
+          <div className="ind-topbar-right">
+            {/* Tìm kiếm nhanh toàn hệ thống */}
+            <div ref={topSearchRef} className="ind-topbar-search d-none d-md-block me-1">
+              <LuSearch size={14} className="ind-topbar-search-icon" />
               <input
                 type="text"
+                className="ind-topbar-search-input"
                 placeholder="Tìm tin, công ty, thành viên..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onFocus={() => setTopSearchOpen(true)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setTopSearchOpen(true);
+                  setPage(1);
+                }}
               />
-              {search.trim().length > 0 && (
-                <div className="jn-admin-search-dropdown">
+              {topSearchOpen && search.trim().length > 0 && (
+                <div className="ind-search-popover">
                   <div className="d-flex align-items-center justify-content-between px-2 py-1 border-bottom mb-1">
-                    <span className="small fw-bold text-muted">Kết quả tìm kiếm ({globalSearchResults.length})</span>
+                    <span className="small fw-bold text-muted">
+                      Kết quả tìm kiếm ({globalSearchResults.length})
+                    </span>
                     <button
                       type="button"
-                      className="btn btn-sm btn-link p-0 text-muted small text-decoration-none"
-                      onClick={() => setSearch('')}
+                      className="btn btn-sm btn-link p-0 text-muted text-decoration-none"
+                      onClick={() => {
+                        setSearch('');
+                        setTopSearchOpen(false);
+                      }}
                     >
-                      <LuX size={12} />
+                      <LuX size={13} />
                     </button>
                   </div>
                   {globalSearchResults.map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      className="jn-admin-search-result-item"
+                      className="ind-dropdown-item justify-content-between"
                       onClick={() => {
                         setTab(item.tab);
                         setSearch(item.primary);
+                        setTopSearchOpen(false);
                       }}
                     >
-                      <div className="text-truncate me-2" style={{ maxWidth: '240px' }}>
+                      <div className="text-truncate me-2" style={{ maxWidth: '215px' }}>
                         <div className="small fw-semibold text-dark text-truncate">{item.primary}</div>
-                        <div className="text-muted" style={{ fontSize: '11px' }}>{item.secondary}</div>
+                        <div className="text-muted text-truncate" style={{ fontSize: '11px' }}>
+                          {item.secondary}
+                        </div>
                       </div>
-                      <span className="badge bg-light text-secondary border" style={{ fontSize: '10px' }}>
+                      <span
+                        className="badge bg-light text-secondary border flex-shrink-0"
+                        style={{ fontSize: '10px' }}
+                      >
                         {item.typeLabel}
                       </span>
                     </button>
@@ -828,79 +895,103 @@ export default function AdminDashboard() {
             </div>
 
             {/* Chuông thông báo kiểm duyệt */}
-            <div style={{ position: 'relative' }}>
+            <div ref={notifMenuRef} style={{ position: 'relative' }}>
               <button
                 type="button"
-                className="jn-admin-icon-btn"
-                onClick={() => setNotificationsOpen(!notificationsOpen)}
+                className="ind-util-btn"
+                onClick={() => setNotificationsOpen((o) => !o)}
                 title="Thông báo kiểm duyệt"
               >
-                <LuBell />
+                <LuBell size={15} />
+                <span className="d-none d-lg-inline">Thông báo</span>
                 {totalModerationCount > 0 && (
-                  <span className="jn-admin-notification-badge">{totalModerationCount}</span>
+                  <span className="ind-util-badge">{totalModerationCount}</span>
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="jn-admin-notif-dropdown">
-                  <div className="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
-                    <div className="fw-bold text-dark small">Thông báo quản trị</div>
-                    <span className="badge" style={{ backgroundColor: '#fff7ed', color: '#ea580c', border: '1px solid #fed7aa', fontSize: '11px' }}>
-                      {totalModerationCount} việc cần xử lý
+                <div className="ind-dropdown-menu" style={{ width: '320px' }}>
+                  <div className="ind-dropdown-header d-flex align-items-center justify-content-between">
+                    <span className="fw-bold text-dark small">Hàng đợi kiểm duyệt</span>
+                    <span
+                      className="ind-metric-pill is-accent"
+                      style={{ fontSize: '11px' }}
+                    >
+                      {totalModerationCount} cần xử lý
                     </span>
                   </div>
 
-                  <div className="d-flex flex-column gap-1">
-                    {records.reports.filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ').map((rep) => (
-                      <button
-                        key={rep.id}
-                        type="button"
-                        className="jn-admin-notif-item"
-                        onClick={() => {
-                          setNotificationsOpen(false);
-                          setTab('reports');
-                        }}
-                      >
-                        <div className="text-truncate flex-grow-1">
-                          <div className="small fw-semibold text-dark text-truncate">Báo cáo: {rep.primary}</div>
-                          <div className="text-muted" style={{ fontSize: '11px' }}>{rep.secondary} · {rep.date}</div>
-                        </div>
-                      </button>
-                    ))}
+                  <div className="d-flex flex-column gap-1" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                    {records.reports
+                      .filter((r) => r.status !== 'Đã xử lý' && r.status !== 'Bác bỏ')
+                      .map((rep) => (
+                        <button
+                          key={rep.id}
+                          type="button"
+                          className="ind-dropdown-item"
+                          onClick={() => {
+                            setNotificationsOpen(false);
+                            setTab('reports');
+                          }}
+                        >
+                          <div className="text-truncate flex-grow-1">
+                            <div className="small fw-semibold text-dark text-truncate">
+                              Báo cáo: {rep.primary}
+                            </div>
+                            <div className="text-muted text-truncate" style={{ fontSize: '11px' }}>
+                              {rep.secondary} · {rep.date}
+                            </div>
+                          </div>
+                        </button>
+                      ))}
 
-                    {records.companies.filter((c) => c.status === 'Chờ xác minh').slice(0, 2).map((co) => (
-                      <button
-                        key={co.id}
-                        type="button"
-                        className="jn-admin-notif-item"
-                        onClick={() => {
-                          setNotificationsOpen(false);
-                          setTab('companies');
-                        }}
-                      >
-                        <div className="text-truncate flex-grow-1">
-                          <div className="small fw-semibold text-dark text-truncate">DN chờ duyệt: {co.primary}</div>
-                          <div className="text-muted" style={{ fontSize: '11px' }}>{co.secondary} · {co.date}</div>
-                        </div>
-                      </button>
-                    ))}
+                    {records.companies
+                      .filter((c) => c.status === 'Chờ xác minh')
+                      .slice(0, 2)
+                      .map((co) => (
+                        <button
+                          key={co.id}
+                          type="button"
+                          className="ind-dropdown-item"
+                          onClick={() => {
+                            setNotificationsOpen(false);
+                            setTab('companies');
+                          }}
+                        >
+                          <div className="text-truncate flex-grow-1">
+                            <div className="small fw-semibold text-dark text-truncate">
+                              DN chờ duyệt: {co.primary}
+                            </div>
+                            <div className="text-muted text-truncate" style={{ fontSize: '11px' }}>
+                              {co.secondary} · {co.date}
+                            </div>
+                          </div>
+                        </button>
+                      ))}
 
-                    {records.jobs.filter((j) => j.status === 'Chờ duyệt').slice(0, 2).map((job) => (
-                      <button
-                        key={job.id}
-                        type="button"
-                        className="jn-admin-notif-item"
-                        onClick={() => {
-                          setNotificationsOpen(false);
-                          setTab('jobs');
-                        }}
-                      >
-                        <div className="text-truncate flex-grow-1">
-                          <div className="small fw-semibold text-dark text-truncate">Tin chờ duyệt: {job.primary}</div>
-                          <div className="text-muted" style={{ fontSize: '11px' }}>{job.secondary} · {job.date}</div>
-                        </div>
-                      </button>
-                    ))}
+                    {records.jobs
+                      .filter((j) => j.status === 'Chờ duyệt')
+                      .slice(0, 2)
+                      .map((job) => (
+                        <button
+                          key={job.id}
+                          type="button"
+                          className="ind-dropdown-item"
+                          onClick={() => {
+                            setNotificationsOpen(false);
+                            setTab('jobs');
+                          }}
+                        >
+                          <div className="text-truncate flex-grow-1">
+                            <div className="small fw-semibold text-dark text-truncate">
+                              Tin chờ duyệt: {job.primary}
+                            </div>
+                            <div className="text-muted text-truncate" style={{ fontSize: '11px' }}>
+                              {job.secondary} · {job.date}
+                            </div>
+                          </div>
+                        </button>
+                      ))}
 
                     {totalModerationCount === 0 && (
                       <div className="p-3 text-center text-muted small">
@@ -909,7 +1000,7 @@ export default function AdminDashboard() {
                     )}
                   </div>
 
-                  <div className="pt-2 mt-2 border-top d-flex justify-content-between align-items-center">
+                  <div className="pt-2 mt-1 border-top px-2 pb-1 d-flex justify-content-between align-items-center">
                     <button
                       type="button"
                       className="btn btn-sm btn-link p-0 text-decoration-none small"
@@ -917,14 +1008,15 @@ export default function AdminDashboard() {
                       onClick={() => {
                         setNotificationsOpen(false);
                         setTab(pendingReportsCount > 0 ? 'reports' : 'jobs');
+                        setStatusFilter('pending');
                       }}
                     >
                       Đến trang kiểm duyệt →
                     </button>
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-secondary py-0.5 px-2"
-                      style={{ fontSize: '11px' }}
+                      className="ind-btn ind-btn-outline"
+                      style={{ height: '26px', padding: '0 10px', fontSize: '11.5px' }}
                       onClick={() => setNotificationsOpen(false)}
                     >
                       Đóng
@@ -933,18 +1025,121 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
+
+            <Link to="/jobs" className="ind-util-btn d-none d-lg-inline-flex">
+              <LuGlobe size={15} />
+              <span>Sàn việc làm</span>
+            </Link>
+
+            <span className="ind-util-divider d-none d-sm-inline-block" />
+
+            {/* Menu tài khoản Admin */}
+            <div ref={accountMenuRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="ind-util-btn"
+                onClick={() => setUserDropdownOpen((o) => !o)}
+                aria-expanded={userDropdownOpen}
+              >
+                <LuUser size={15} />
+                <span className="text-truncate d-none d-sm-inline" style={{ maxWidth: '165px' }}>
+                  {adminAccountLabel}
+                </span>
+                <LuChevronDown size={14} />
+              </button>
+
+              {userDropdownOpen && (
+                <div className="ind-dropdown-menu">
+                  <div className="ind-dropdown-header">
+                    <div className="fw-bold small text-dark text-truncate">
+                      {user?.fullName || 'Quản trị viên'}
+                    </div>
+                    <div className="text-muted" style={{ fontSize: '11.5px' }}>
+                      Quản trị hệ thống · {todayFormatted}
+                    </div>
+                  </div>
+                  <Link
+                    to="/employer/company-profile"
+                    className="ind-dropdown-item"
+                    onClick={() => setUserDropdownOpen(false)}
+                  >
+                    <LuBuilding2 size={14} />
+                    <span>Hồ sơ doanh nghiệp</span>
+                  </Link>
+                  <Link
+                    to="/"
+                    className="ind-dropdown-item"
+                    onClick={() => setUserDropdownOpen(false)}
+                  >
+                    <LuGlobe size={14} />
+                    <span>Về trang chủ JobNest</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="ind-dropdown-item is-danger"
+                    onClick={() => {
+                      logout();
+                      navigate('/login');
+                    }}
+                  >
+                    <LuLogOut size={14} />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
-        {/* Content Container */}
-        <main className="jn-admin-content-container">
-          {section !== 'overview' && (
-            <div className="jn-admin-page-header mb-4">
-              <p className="jn-admin-page-desc mb-0">{currentSection.description}</p>
-            </div>
-          )}
+        {/* Main Pure White Workspace */}
+        <main className="ind-content">
+          {/* Page Title Bar (Indeed Header) */}
+          <div className="ind-page-head">
+            <h1 className="ind-page-title">
+              {section === 'overview' ? 'Tổng quan hệ thống' : currentSection.title}
+            </h1>
 
-          {/* OVERVIEW SECTION — Mẫu 1 Enterprise Bento Dashboard */}
+            {section === 'overview' || section === 'companies' ? (
+              <button
+                type="button"
+                className="ind-action-link"
+                onClick={() => {
+                  if (section !== 'companies') {
+                    setTab('companies');
+                    setShowCreate(true);
+                  } else {
+                    setShowCreate((prev) => !prev);
+                  }
+                }}
+              >
+                <LuPlus size={15} />
+                <span>Thêm doanh nghiệp</span>
+              </button>
+            ) : (
+              <button type="button" className="ind-action-link" onClick={exportCsv}>
+                <LuArrowDownToLine size={15} />
+                <span>Xuất CSV</span>
+              </button>
+            )}
+          </div>
+
+          {/* Primary Underline Section Tabs (Exact Indeed Pattern) */}
+          <div className="ind-primary-tabs" role="tablist">
+            {navigation.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={section === item.id}
+                className={`ind-primary-tab ${section === item.id ? 'active' : ''}`}
+                onClick={() => setTab(item.id)}
+              >
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* OVERVIEW SECTION */}
           {section === 'overview' && (() => {
             const activeRangeKey = range === '30 ngày' ? '30 ngày' : '7 ngày';
             const barData = trendsSeries[activeRangeKey] || buildEmptySeries()[activeRangeKey];
@@ -988,7 +1183,7 @@ export default function AdminDashboard() {
                 })),
             ].slice(0, 5);
 
-            // Đếm số việc làm đang tuyển thực tế của từng công ty để hiển thị ở khối "Doanh nghiệp nổi bật"
+            // Đếm số việc làm đang tuyển thực tế của từng công ty
             const jobCountByCompanyName = new Map();
             records.jobs.forEach((j) => {
               if (j.status === 'Đang tuyển') {
@@ -1006,83 +1201,91 @@ export default function AdminDashboard() {
               .slice(0, 4);
 
             return (
-              <div className="d-flex flex-column gap-4">
-                {/* 1. Hàng 4 Thẻ KPI Số Lớn Nổi Bật (Gỡ icon thừa, tập trung con số & trạng thái) */}
-                <div className="ent-kpi-grid">
-                  <button type="button" className="ent-kpi-card ent-kpi-card--accent" onClick={() => setTab('jobs')}>
-                    <div className="ent-kpi-label">
+              <div>
+                {/* 1. Flat 4-Metric Hairline Strip */}
+                <div className="ind-metrics-strip">
+                  <button type="button" className="ind-metric-box" onClick={() => setTab('jobs')}>
+                    <div className="ind-metric-top">
                       <span>Việc làm đang tuyển</span>
-                      <span className="ent-kpi-tag ent-kpi-tag--orange">{loading ? '...' : `${records.jobs.length} tổng`}</span>
+                      <span className="ind-metric-pill is-accent">
+                        {loading ? '...' : `${records.jobs.length} tổng`}
+                      </span>
                     </div>
-                    <div className="ent-kpi-value">{loading ? '—' : activeJobsCount}</div>
-                    <div className="ent-kpi-sub">{loading ? 'Đang đồng bộ từ máy chủ...' : `${pausedJobsCount} tạm ẩn · ${pendingJobsCount} chờ duyệt`}</div>
+                    <div className="ind-metric-val">{loading ? '—' : activeJobsCount}</div>
+                    <div className="ind-metric-sub">
+                      {loading ? 'Đang đồng bộ từ máy chủ...' : `${pausedJobsCount} tạm ẩn · ${pendingJobsCount} chờ duyệt`}
+                    </div>
                   </button>
 
-                  <button type="button" className="ent-kpi-card" onClick={() => setTab('companies')}>
-                    <div className="ent-kpi-label">
+                  <button type="button" className="ind-metric-box" onClick={() => setTab('companies')}>
+                    <div className="ind-metric-top">
                       <span>Doanh nghiệp đối tác</span>
-                      <span className="ent-kpi-tag ent-kpi-tag--green">{loading ? '...' : `${verifiedCompaniesCount} xác thực`}</span>
+                      <span className="ind-metric-pill is-green">
+                        {loading ? '...' : `${verifiedCompaniesCount} xác thực`}
+                      </span>
                     </div>
-                    <div className="ent-kpi-value">{loading ? '—' : records.companies.length}</div>
-                    <div className="ent-kpi-sub">Đang hoạt động trên nền tảng</div>
+                    <div className="ind-metric-val">{loading ? '—' : records.companies.length}</div>
+                    <div className="ind-metric-sub">Đang hoạt động trên nền tảng</div>
                   </button>
 
-                  <button type="button" className="ent-kpi-card" onClick={() => setTab('users')}>
-                    <div className="ent-kpi-label">
+                  <button type="button" className="ind-metric-box" onClick={() => setTab('users')}>
+                    <div className="ind-metric-top">
                       <span>Hồ sơ ứng tuyển</span>
-                      <span className="ent-kpi-tag">{loading ? '...' : `${records.users.length} thành viên`}</span>
+                      <span className="ind-metric-pill">
+                        {loading ? '...' : `${records.users.length} thành viên`}
+                      </span>
                     </div>
-                    <div className="ent-kpi-value">{loading ? '—' : totalApplicationsCount}</div>
-                    <div className="ent-kpi-sub">Đồng bộ trực tiếp từ ứng viên</div>
+                    <div className="ind-metric-val">{loading ? '—' : totalApplicationsCount}</div>
+                    <div className="ind-metric-sub">Đồng bộ trực tiếp từ ứng viên</div>
                   </button>
 
                   <button
                     type="button"
-                    className="ent-kpi-card"
+                    className="ind-metric-box"
                     onClick={() => {
                       setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
                       setStatusFilter('pending');
                     }}
                   >
-                    <div className="ent-kpi-label">
+                    <div className="ind-metric-top">
                       <span>Cần kiểm duyệt</span>
-                      <span className={`ent-kpi-tag ${totalModerationCount > 0 ? 'ent-kpi-tag--orange' : 'ent-kpi-tag--green'}`}>
+                      <span className={`ind-metric-pill ${totalModerationCount > 0 ? 'is-accent' : 'is-green'}`}>
                         {loading ? '...' : (totalModerationCount > 0 ? 'Ưu tiên' : 'Ổn định')}
                       </span>
                     </div>
-                    <div className={`ent-kpi-value ${totalModerationCount > 0 ? 'ent-kpi-value--orange' : ''}`}>
+                    <div className={`ind-metric-val ${totalModerationCount > 0 ? 'is-accent' : ''}`}>
                       {loading ? '—' : totalModerationCount}
                     </div>
-                    <div className="ent-kpi-sub">
+                    <div className="ind-metric-sub">
                       {loading ? 'Đang kiểm tra hàng đợi...' : (totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng')}
                     </div>
                   </button>
                 </div>
 
-                {/* 2. Hàng giữa Bento 60% / 40%: Biểu đồ ứng tuyển + Cần duyệt gấp */}
-                <div className="ent-bento-mid">
-                  {/* Trái: Biểu đồ cột cam đứng */}
-                  <div className="ent-card">
-                    <div className="ent-card-head">
+                {/* 2. 2-Column Split: Application Trend Chart + Urgent Queue */}
+                <div className="ind-split-grid">
+                  {/* Trái: Biểu đồ cột ứng tuyển */}
+                  <div className="ind-panel">
+                    <div className="ind-panel-head">
                       <div>
-                        <h2 className="ent-card-title">
-                          Biểu đồ ứng tuyển {activeRangeKey}
-                        </h2>
-                        <p className="ent-card-sub">
+                        <h2 className="ind-panel-title">Biểu đồ ứng tuyển {activeRangeKey}</h2>
+                        <p className="ind-panel-sub">
                           Số lượng hồ sơ ứng viên nộp thực tế theo ngày
                         </p>
                       </div>
-                      <div className="ent-range-pills">
+                      <div className="d-flex align-items-center gap-1">
                         <button
                           type="button"
-                          className={`ent-range-pill ${activeRangeKey === '7 ngày' ? 'active' : ''}`}
+                          className={`ind-btn ${activeRangeKey === '7 ngày' ? 'ind-btn-dark' : 'ind-btn-outline'}`}
+                          style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
                           onClick={() => setRange('7 ngày')}
                         >
                           7 ngày
                         </button>
                         <button
                           type="button"
-                          className={`ent-range-pill ${activeRangeKey === '30 ngày' ? 'active' : ''}`}
+                          className={`ind-btn ${activeRangeKey === '30 ngày' ? 'ind-btn-dark' : 'ind-btn-outline'}`}
+                          style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
                           onClick={() => setRange('30 ngày')}
                         >
                           30 ngày
@@ -1090,34 +1293,34 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    <div className={`ent-bar-chart ${barData.length === 6 ? 'ent-bar-chart--6' : ''}`}>
+                    <div className={`ind-bar-chart ${barData.length === 6 ? 'ind-bar-chart--6' : ''}`}>
                       {barData.map((d, idx) => {
                         const val = Number(d.applications || 0);
                         const heightPct = val > 0 ? Math.max(Math.round((val / barMax) * 100), 14) : 6;
                         return (
-                          <div key={idx} className="ent-bar-col">
-                            <span className={`ent-bar-num ${val === 0 ? 'is-zero' : ''}`}>
+                          <div key={idx} className="ind-bar-col">
+                            <span className={`ind-bar-val ${val === 0 ? 'is-zero' : ''}`}>
                               {val}
                             </span>
-                            <div className="ent-bar-track">
+                            <div className="ind-bar-track">
                               <div
-                                className={`ent-bar-fill ${val === 0 ? 'is-zero' : ''}`}
+                                className={`ind-bar-fill ${val === 0 ? 'is-zero' : ''}`}
                                 style={{ height: `${heightPct}%` }}
                               />
                             </div>
-                            <span className="ent-bar-label">{d.date}</span>
+                            <span className="ind-bar-date">{d.date}</span>
                           </div>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Phải: Hàng đợi Cần duyệt gấp (1-Click Duyệt xanh lá + Xem) */}
-                  <div className="ent-card">
-                    <div className="ent-card-head">
+                  {/* Phải: Hàng đợi Cần duyệt gấp */}
+                  <div className="ind-panel">
+                    <div className="ind-panel-head">
                       <div>
-                        <h2 className="ent-card-title">Cần duyệt gấp</h2>
-                        <p className="ent-card-sub">
+                        <h2 className="ind-panel-title">Cần duyệt gấp</h2>
+                        <p className="ind-panel-sub">
                           {urgentQueue.length > 0
                             ? `${urgentQueue.length} yêu cầu đang chờ quản trị viên duyệt`
                             : 'Không còn mục chờ duyệt — hiển thị tin mới nhất'}
@@ -1125,29 +1328,38 @@ export default function AdminDashboard() {
                       </div>
                       <button
                         type="button"
-                        className="ent-btn-view"
+                        className="ind-btn ind-btn-outline"
+                        style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
                         onClick={() => setTab('jobs')}
                       >
                         Tất cả
                       </button>
                     </div>
 
-                    <div className="ent-urgent-list">
+                    <div>
                       {urgentQueue.length > 0 ? (
                         urgentQueue.map((item) => (
-                          <div key={item.id} className="ent-urgent-row">
-                            <div className="ent-urgent-info">
-                              <div className="ent-urgent-title" title={item.title}>
+                          <div key={item.id} className="ind-queue-row">
+                            <div className="ind-queue-info">
+                              <div className="ind-queue-title" title={item.title}>
                                 {item.title}
                               </div>
-                              <div className="ent-urgent-meta" title={item.subtitle}>
+                              <div className="ind-queue-meta" title={item.subtitle}>
                                 {item.subtitle}
                               </div>
                             </div>
-                            <div className="ent-urgent-actions">
+                            <div className="d-flex align-items-center gap-1 flex-shrink-0">
                               <button
                                 type="button"
-                                className="ent-btn-approve"
+                                className="ind-btn"
+                                style={{
+                                  height: '28px',
+                                  padding: '0 10px',
+                                  fontSize: '12px',
+                                  background: '#15803d',
+                                  border: '1px solid #15803d',
+                                  color: '#ffffff',
+                                }}
                                 onClick={() => handleQuickApproveOverview(item)}
                               >
                                 Duyệt
@@ -1156,14 +1368,16 @@ export default function AdminDashboard() {
                                 <Link
                                   to={item.viewUrl}
                                   target="_blank"
-                                  className="ent-btn-view"
+                                  className="ind-btn ind-btn-outline"
+                                  style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
                                 >
                                   Xem
                                 </Link>
                               ) : (
                                 <button
                                   type="button"
-                                  className="ent-btn-view"
+                                  className="ind-btn ind-btn-outline"
+                                  style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
                                   onClick={() => setTab(item.tab)}
                                 >
                                   Xem
@@ -1176,33 +1390,22 @@ export default function AdminDashboard() {
                         records.jobs.slice(0, 4).map((job) => {
                           const rawJobId = job.raw?.id || job.id.replace(/^job-/, '');
                           return (
-                            <div key={job.id} className="ent-urgent-row">
-                              <div className="ent-urgent-info">
-                                <div className="ent-urgent-title" title={job.primary}>
+                            <div key={job.id} className="ind-queue-row">
+                              <div className="ind-queue-info">
+                                <div className="ind-queue-title" title={job.primary}>
                                   {job.primary}
                                 </div>
-                                <div className="ent-urgent-meta" title={job.secondary}>
+                                <div className="ind-queue-meta" title={job.secondary}>
                                   {job.secondary} · {job.date}
                                 </div>
                               </div>
-                              <div className="ent-urgent-actions">
-                                <span
-                                  className="badge"
-                                  style={{
-                                    backgroundColor: '#e8f8ef',
-                                    color: '#15803d',
-                                    fontWeight: 600,
-                                    fontSize: '11.5px',
-                                    padding: '5px 9px',
-                                    borderRadius: '7px',
-                                  }}
-                                >
-                                  {job.status}
-                                </span>
+                              <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span className="ind-metric-pill is-green">{job.status}</span>
                                 <Link
                                   to={`/jobs/${rawJobId}`}
                                   target="_blank"
-                                  className="ent-btn-view"
+                                  className="ind-btn ind-btn-outline"
+                                  style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
                                 >
                                   Xem
                                 </Link>
@@ -1215,25 +1418,26 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* 3. Hàng dưới toàn chiều ngang: Doanh nghiệp nổi bật (4 thẻ) */}
-                <div className="ent-card">
-                  <div className="ent-card-head">
+                {/* 3. Doanh nghiệp nổi bật */}
+                <div className="ind-panel">
+                  <div className="ind-panel-head">
                     <div>
-                      <h2 className="ent-card-title">Doanh nghiệp nổi bật</h2>
-                      <p className="ent-card-sub">
+                      <h2 className="ind-panel-title">Doanh nghiệp nổi bật</h2>
+                      <p className="ind-panel-sub">
                         Các đối tác tuyển dụng hàng đầu đã xác thực trên JobNest
                       </p>
                     </div>
                     <button
                       type="button"
-                      className="ent-btn-view"
+                      className="ind-btn ind-btn-outline"
+                      style={{ height: '30px', padding: '0 12px', fontSize: '12.5px' }}
                       onClick={() => setTab('companies')}
                     >
                       Quản lý {records.companies.length} công ty →
                     </button>
                   </div>
 
-                  <div className="ent-company-row-grid">
+                  <div className="ind-company-grid">
                     {featuredCompanies.map((co) => {
                       const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
                       const logoSrc = co.raw?.logo || co.raw?.logoUrl;
@@ -1245,34 +1449,41 @@ export default function AdminDashboard() {
                           key={co.id}
                           to={`/companies?id=${rawCoId}`}
                           target="_blank"
-                          className="ent-company-tile"
+                          className="ind-company-tile"
                         >
                           {logoSrc ? (
                             <img
                               src={logoSrc}
                               alt={co.primary}
-                              className="ent-company-logo"
+                              className="ind-company-logo"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
                             />
                           ) : (
-                            <div className="ent-company-logo-fallback">
+                            <div
+                              className="ind-company-logo d-flex align-items-center justify-content-center fw-bold"
+                              style={{ background: '#fff7ed', color: '#ea580c' }}
+                            >
                               {(co.primary || 'C').charAt(0).toUpperCase()}
                             </div>
                           )}
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <div className="ent-company-name-row">
-                              <span className="ent-company-name" title={co.primary}>
+                            <div className="d-flex align-items-center gap-1">
+                              <span className="ind-company-name" title={co.primary}>
                                 {co.primary}
                               </span>
                               {isVerified && (
-                                <span className="ent-verified-badge" title="Đã xác thực">
+                                <span
+                                  className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                                  style={{ width: '15px', height: '15px', background: '#ecfdf5', color: '#15803d' }}
+                                  title="Đã xác thực"
+                                >
                                   <LuCheck size={10} />
                                 </span>
                               )}
                             </div>
-                            <div className="ent-company-jobs">
+                            <div className="ind-company-sub">
                               {openCount} việc làm đang tuyển
                             </div>
                           </div>
@@ -1287,53 +1498,96 @@ export default function AdminDashboard() {
 
           {/* MANAGEMENT SECTION (Jobs, Companies, Users, Reports) */}
           {section !== 'overview' && (
-            <div className="d-flex flex-column gap-4">
-              {/* Toolbar Card */}
-              <div className="jn-card jn-mgmt-toolbar">
-                <div className="jn-filter-tabs">
-                  <button
-                    type="button"
-                    className={`jn-filter-tab ${statusFilter === 'all' ? 'active' : ''}`}
-                    onClick={() => setStatusFilter('all')}
-                  >
-                    <span>Tất cả</span>
-                    <span className="jn-filter-count">{currentRecords.length}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`jn-filter-tab ${statusFilter === 'pending' ? 'active' : ''}`}
-                    onClick={() => setStatusFilter('pending')}
-                  >
-                    <span>Cần xử lý</span>
-                    <span className="jn-filter-count">
-                      {currentRecords.filter((r) => pendingStatuses.has(r.status)).length}
-                    </span>
-                  </button>
-                </div>
+            <div>
+              {/* Secondary Status Pipeline Sub-Tabs (Exact Indeed Pattern: Label · count) */}
+              <div className="ind-status-tabs" role="tablist">
+                <button
+                  type="button"
+                  className={`ind-status-tab ${statusFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => {
+                    setStatusFilter('all');
+                    setPage(1);
+                  }}
+                >
+                  Tất cả · {currentRecords.length}
+                </button>
+                <span className="ind-status-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`ind-status-tab ${statusFilter === 'pending' ? 'active' : ''}`}
+                  onClick={() => {
+                    setStatusFilter('pending');
+                    setPage(1);
+                  }}
+                >
+                  Cần xử lý · {currentPendingCount}
+                </button>
+                {sectionStatusOpts.length > 0 && (
+                  <>
+                    <span className="ind-status-sep" aria-hidden="true" />
+                    {sectionStatusOpts.map((opt) => {
+                      const optCount = currentRecords.filter((r) => r.status === opt.label).length;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`ind-status-tab ${statusFilter === opt.label ? 'active' : ''}`}
+                          onClick={() => {
+                            setStatusFilter(opt.label);
+                            setPage(1);
+                          }}
+                        >
+                          {opt.label} · {optCount}
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
 
-                <div className="jn-mgmt-actions">
-                  <div className="jn-admin-header-search d-none d-sm-block" style={{ width: '220px' }}>
-                    <LuSearch className="jn-admin-search-icon" />
+              {/* Filter Pill Toolbar */}
+              <div className="ind-filter-bar">
+                <div className="ind-filter-group">
+                  <div className="ind-search-pill" style={{ minWidth: '280px' }}>
+                    <LuSearch size={15} className="text-muted flex-shrink-0" />
                     <input
                       type="text"
-                      placeholder="Tìm kiếm..."
+                      placeholder={`Tìm ${copy.singular} theo tên, danh mục...`}
                       value={search}
-                      onChange={(e) => setSearch(e.target.value)}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(1);
+                      }}
                     />
+                    {search && (
+                      <button
+                        type="button"
+                        className="border-0 bg-transparent text-muted p-0 d-inline-flex"
+                        onClick={() => {
+                          setSearch('');
+                          setPage(1);
+                        }}
+                        aria-label="Xóa tìm kiếm"
+                      >
+                        <LuX size={14} />
+                      </button>
+                    )}
                   </div>
+                </div>
 
-                  <button type="button" className="jn-btn jn-btn-outline" onClick={exportCsv}>
-                    <LuArrowDownToLine />
+                <div className="ind-filter-group">
+                  <button type="button" className="ind-btn ind-btn-outline" onClick={exportCsv}>
+                    <LuArrowDownToLine size={15} />
                     <span>Xuất CSV</span>
                   </button>
 
                   {section === 'companies' && (
                     <button
                       type="button"
-                      className="jn-btn jn-btn-primary"
+                      className="ind-btn ind-btn-primary"
                       onClick={() => setShowCreate(!showCreate)}
                     >
-                      <LuPlus />
+                      <LuPlus size={15} />
                       <span>Thêm doanh nghiệp</span>
                     </button>
                   )}
@@ -1343,7 +1597,7 @@ export default function AdminDashboard() {
               {/* Error Alert Banner (explicit BE error display) */}
               {errorNotice && (
                 <div
-                  className="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-0"
+                  className="alert alert-danger d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-3"
                   role="alert"
                   style={{ borderRadius: '6px', fontSize: '13.5px' }}
                 >
@@ -1359,14 +1613,14 @@ export default function AdminDashboard() {
 
               {/* Alert Feedback */}
               {notice && (
-                <div className="jn-alert-notice" role="status">
+                <div className="jn-alert-notice mb-3" role="status">
                   {notice}
                 </div>
               )}
 
               {/* Inline Add Company + Provision Employer Account Form */}
               {showCreate && (
-                <div className="jn-card p-4">
+                <div className="ind-panel p-4 mb-3">
                   <form onSubmit={handleCreate} className="row g-3 align-items-end">
                     <div className="col-12 col-md-4">
                       <label className="form-label small fw-bold text-dark">{copy.primaryLabel} *</label>
@@ -1411,7 +1665,7 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="col-12 col-md-1 d-flex gap-1">
-                      <button type="submit" className="jn-btn jn-btn-primary w-100 justify-content-center">
+                      <button type="submit" className="ind-btn ind-btn-primary w-100 justify-content-center">
                         Tạo
                       </button>
                     </div>
@@ -1431,107 +1685,126 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Main Data Table */}
-              <div className="jn-card">
-                <div className="d-flex align-items-center justify-content-between p-4 border-bottom">
+              {/* Main Hairline Data Panel */}
+              <div className="ind-panel">
+                <div className="ind-panel-head">
                   <div>
-                    <h2 className="fs-6 fw-bold text-dark mb-1">Danh sách {copy.singular}</h2>
-                    <p className="text-muted small mb-0">
-                      Hiển thị {filteredRecords.length} trên {currentRecords.length} mục dữ liệu thật
+                    <h2 className="ind-panel-title">Danh sách {copy.singular}</h2>
+                    <p className="ind-panel-sub">
+                      Hiển thị {filteredRecords.length} trên {currentRecords.length} mục dữ liệu thật · {currentSection.description}
                     </p>
                   </div>
-                  <span className="badge bg-light text-muted fw-normal d-none d-sm-inline-block">
+                  <span className="ind-metric-pill d-none d-sm-inline-block">
                     Cập nhật thời gian thực
                   </span>
                 </div>
 
-                <div className="jn-table-wrapper">
-                  <table className="jn-table">
-                    <thead>
-                      <tr>
-                        <th>{copy.primaryLabel}</th>
-                        <th>Danh mục</th>
-                        <th>Ngày tạo</th>
-                        <th>Trạng thái</th>
-                        <th className="text-end">Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {paginatedRecords.map((record) => (
-                        <tr key={record.id}>
-                          <td>
-                            <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '300px' }}>
-                              {record.primary}
-                            </div>
-                            <div className="text-muted small text-truncate" style={{ maxWidth: '300px' }}>
-                              {record.secondary}
-                            </div>
-                            {section === 'jobs' && record.status === 'Từ chối' && record.raw?.rejectionReason && (
-                              <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '300px' }}>
-                                <strong>Lý do:</strong> {record.raw.rejectionReason}
-                              </div>
-                            )}
-                          </td>
-                          <td className="text-secondary">{record.category}</td>
-                          <td className="text-muted">{record.date}</td>
-                          <td>
-                            <select
-                              className={`sg-status-select ${getStatusSelectTone(record.status)}`}
-                              value={statusLabelToCode(section, record.status)}
-                              onChange={(e) => handleStatusChange(record.id, e.target.value)}
-                              aria-label={`Trạng thái ${record.primary}`}
-                            >
-                              {(SECTION_STATUS_OPTIONS[section] || []).map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td className="text-end">
-                            <div className="d-inline-flex gap-1">
-                              {section === 'companies' && (
-                                <Link
-                                  to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
-                                  className="jn-btn-icon text-decoration-none"
-                                  title="Thêm Ảnh bìa, Logo & Công nghệ (Tools)"
-                                >
-                                  <LuPencil />
-                                </Link>
-                              )}
-                              <button
-                                type="button"
-                                className="jn-btn-icon text-danger"
-                                title="Xóa mục này"
-                                onClick={() => handleAction(record.id, 'delete')}
-                              >
-                                <LuTrash2 />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-
-                      {filteredRecords.length === 0 && (
+                {filteredRecords.length === 0 ? (
+                  <div className="ind-empty-state">
+                    <div className="ind-empty-title">
+                      {loading ? 'Đang tải dữ liệu từ máy chủ...' : `Không tìm thấy ${copy.singular} nào`}
+                    </div>
+                    <p className="ind-empty-desc">
+                      {loading
+                        ? 'Vui lòng chờ trong giây lát khi hệ thống đồng bộ bản ghi mới nhất.'
+                        : 'Thử thay đổi bộ lọc trạng thái hoặc xóa từ khóa tìm kiếm để xem toàn bộ danh sách.'}
+                    </p>
+                    {!loading && (statusFilter !== 'all' || search) && (
+                      <button
+                        type="button"
+                        className="ind-btn ind-btn-outline"
+                        onClick={() => {
+                          setStatusFilter('all');
+                          setSearch('');
+                          setPage(1);
+                        }}
+                      >
+                        Đặt lại bộ lọc
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="ind-table-wrap">
+                    <table className="ind-table">
+                      <thead>
                         <tr>
-                          <td colSpan={5} className="text-center py-5 text-muted">
-                            {loading ? 'Đang tải dữ liệu từ Backend...' : `Không tìm thấy ${copy.singular} nào.`}
-                          </td>
+                          <th>{copy.primaryLabel}</th>
+                          <th>Danh mục</th>
+                          <th>Ngày tạo</th>
+                          <th>Trạng thái</th>
+                          <th className="text-end">Thao tác</th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {paginatedRecords.map((record) => (
+                          <tr key={record.id}>
+                            <td>
+                              <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '320px' }}>
+                                {record.primary}
+                              </div>
+                              <div className="text-muted small text-truncate" style={{ maxWidth: '320px' }}>
+                                {record.secondary}
+                              </div>
+                              {section === 'jobs' && record.status === 'Từ chối' && record.raw?.rejectionReason && (
+                                <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '320px' }}>
+                                  <strong>Lý do:</strong> {record.raw.rejectionReason}
+                                </div>
+                              )}
+                            </td>
+                            <td className="text-secondary">{record.category}</td>
+                            <td className="text-muted">{record.date}</td>
+                            <td>
+                              <select
+                                className={`sg-status-select ${getStatusSelectTone(record.status)}`}
+                                value={statusLabelToCode(section, record.status)}
+                                onChange={(e) => handleStatusChange(record.id, e.target.value)}
+                                aria-label={`Trạng thái ${record.primary}`}
+                              >
+                                {(SECTION_STATUS_OPTIONS[section] || []).map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="text-end">
+                              <div className="d-inline-flex gap-1">
+                                {section === 'companies' && (
+                                  <Link
+                                    to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
+                                    className="jn-btn-icon text-decoration-none"
+                                    title="Thêm Ảnh bìa, Logo & Công nghệ (Tools)"
+                                  >
+                                    <LuPencil />
+                                  </Link>
+                                )}
+                                <button
+                                  type="button"
+                                  className="jn-btn-icon text-danger"
+                                  title="Xóa mục này"
+                                  onClick={() => handleAction(record.id, 'delete')}
+                                >
+                                  <LuTrash2 />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
                 {/* Table Pagination Footer */}
-                <div className="d-flex align-items-center justify-content-between p-3 border-top small text-muted">
+                <div className="d-flex align-items-center justify-content-between px-3 py-2 border-top small text-muted bg-white">
                   <span>
                     Hiển thị {filteredRecords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredRecords.length)} trên {filteredRecords.length} kết quả
                   </span>
                   <div className="d-flex align-items-center gap-2">
                     <button
                       type="button"
-                      className="jn-btn jn-btn-outline py-1 px-2"
+                      className="ind-btn ind-btn-outline"
+                      style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
                       disabled={safePage <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
@@ -1545,7 +1818,8 @@ export default function AdminDashboard() {
                     </span>
                     <button
                       type="button"
-                      className="jn-btn jn-btn-outline py-1 px-2"
+                      className="ind-btn ind-btn-outline"
+                      style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
                       disabled={safePage >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     >
@@ -1556,13 +1830,18 @@ export default function AdminDashboard() {
               </div>
             </div>
           )}
-
-          {/* Footer */}
-          <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
-            <span>JobNest Control Room · Trung tâm vận hành quản trị</span>
-            <span>Đồng bộ dữ liệu thời gian thực</span>
-          </footer>
         </main>
+
+        {/* Minimal Indeed-style Bottom Footer */}
+        <footer className="ind-footer">
+          <span>© 2026 JobNest · Trung tâm Quản trị</span>
+          <div className="ind-footer-links">
+            <Link to="/jobs">Sàn việc làm</Link>
+            <Link to="/companies">Doanh nghiệp</Link>
+            <Link to="/about">Về JobNest</Link>
+            <Link to="/support">Hỗ trợ</Link>
+          </div>
+        </footer>
       </div>
 
       {/* Modal nhập lý do từ chối tin tuyển dụng */}
@@ -1571,7 +1850,7 @@ export default function AdminDashboard() {
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{ background: 'rgba(15, 23, 42, 0.55)', zIndex: 2000 }}
         >
-          <div className="bg-white rounded-4 shadow-lg p-4 w-100" style={{ maxWidth: '480px' }}>
+          <div className="bg-white rounded-3 shadow-lg p-4 w-100" style={{ maxWidth: '480px', border: '1px solid #d4d2d0' }}>
             <div className="d-flex justify-content-between align-items-start mb-2">
               <div>
                 <h5 className="fw-bold text-dark mb-1">Từ chối tin tuyển dụng</h5>
@@ -1602,12 +1881,12 @@ export default function AdminDashboard() {
               <div className="d-flex justify-content-end gap-2">
                 <button
                   type="button"
-                  className="jn-btn jn-btn-outline"
+                  className="ind-btn ind-btn-outline"
                   onClick={() => setRejectModal({ show: false, id: '', rawId: '', title: '', reason: '' })}
                 >
                   Hủy bỏ
                 </button>
-                <button type="submit" className="btn btn-danger fw-semibold px-3" style={{ borderRadius: '9px' }}>
+                <button type="submit" className="btn btn-danger fw-semibold px-3" style={{ borderRadius: '8px' }}>
                   Xác nhận từ chối
                 </button>
               </div>

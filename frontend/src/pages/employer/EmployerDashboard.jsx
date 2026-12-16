@@ -126,47 +126,69 @@ export default function EmployerDashboard() {
   );
 
   return (
-    <div className="d-flex flex-column gap-4">
-      {/* 1. Prominent 4-Card Bento KPI Grid (Synced 100% with Admin) */}
-      <div className="ent-kpi-grid">
-        <Link to="/employer/jobs" className="ent-kpi-card ent-kpi-card--accent">
-          <div className="ent-kpi-label">
+    <div>
+      {/* 1. Indeed-style Heading & Primary Underline Tabs */}
+      <div className="ind-page-head">
+        <h1 className="ind-page-title">Tổng quan tuyển dụng</h1>
+        <Link to="/employer/post-job" className="ind-action-link">
+          <FaPlus size={11} />
+          <span>Đăng tin mới</span>
+        </Link>
+      </div>
+
+      <div className="ind-primary-tabs">
+        <span className="ind-primary-tab active">Tổng quan tuyển dụng</span>
+        <Link to="/employer/jobs" className="ind-primary-tab">
+          Tin tuyển dụng
+        </Link>
+        <Link to="/employer/applications" className="ind-primary-tab">
+          Quản lý ứng viên
+        </Link>
+        <Link to="/employer/company-profile" className="ind-primary-tab">
+          Hồ sơ công ty
+        </Link>
+      </div>
+
+      {/* 2. Flat Hairline 4-Metric Strip (No bulky cards) */}
+      <div className="ind-metrics-strip">
+        <Link to="/employer/jobs" className="ind-metric-box">
+          <div className="ind-metric-top">
             <span>Tin đang tuyển</span>
-            <span className="ent-kpi-tag ent-kpi-tag--orange">
+            <span className="ind-metric-pill is-accent">
               {loadingJobs ? '...' : `${jobs.length} tổng`}
             </span>
           </div>
-          <div className="ent-kpi-value">{loadingJobs ? '—' : activeJobsCount}</div>
-          <div className="ent-kpi-sub">Vị trí đang hiển thị công khai</div>
+          <div className="ind-metric-val">{loadingJobs ? '—' : activeJobsCount}</div>
+          <div className="ind-metric-sub">Vị trí đang hiển thị công khai</div>
         </Link>
 
-        <Link to="/employer/applications" className="ent-kpi-card">
-          <div className="ent-kpi-label">
+        <Link to="/employer/applications" className="ind-metric-box">
+          <div className="ind-metric-top">
             <span>Hồ sơ đã nhận</span>
-            <span className="ent-kpi-tag ent-kpi-tag--orange">
+            <span className="ind-metric-pill is-accent">
               {loadingApps ? '...' : `${pendingAppsCount} mới`}
             </span>
           </div>
-          <div className="ent-kpi-value">{loadingApps ? '—' : totalApps}</div>
-          <div className="ent-kpi-sub">{pendingAppsCount} hồ sơ đang chờ xem</div>
+          <div className="ind-metric-val">{loadingApps ? '—' : totalApps}</div>
+          <div className="ind-metric-sub">{pendingAppsCount} hồ sơ đang chờ xem</div>
         </Link>
 
-        <Link to="/employer/applications?status=ACCEPTED" className="ent-kpi-card">
-          <div className="ent-kpi-label">
-            <span>Phù hợp / Phỏng vấn</span>
-            <span className="ent-kpi-tag ent-kpi-tag--green">{pct(interviewCount)}%</span>
+        <Link to="/employer/applications?status=INTERVIEW" className="ind-metric-box">
+          <div className="ind-metric-top">
+            <span>Phỏng vấn / Phù hợp</span>
+            <span className="ind-metric-pill is-green">{pct(interviewCount)}%</span>
           </div>
-          <div className="ent-kpi-value">{loadingApps ? '—' : interviewCount}</div>
-          <div className="ent-kpi-sub">Ứng viên đã duyệt mời phỏng vấn</div>
+          <div className="ind-metric-val">{loadingApps ? '—' : interviewCount}</div>
+          <div className="ind-metric-sub">Ứng viên đã duyệt / mời phỏng vấn</div>
         </Link>
 
-        <Link to="/employer/applications" className="ent-kpi-card">
-          <div className="ent-kpi-label">
+        <Link to="/employer/applications" className="ind-metric-box">
+          <div className="ind-metric-top">
             <span>Tỷ lệ phản hồi</span>
-            <span className="ent-kpi-tag">{reviewedTotal}/{totalApps}</span>
+            <span className="ind-metric-pill">{reviewedTotal}/{totalApps}</span>
           </div>
-          <div className="ent-kpi-value">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
-          <div className="ent-kpi-sub">Hồ sơ đã được xử lý</div>
+          <div className="ind-metric-val">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
+          <div className="ind-metric-sub">Hồ sơ đã được xử lý</div>
         </Link>
       </div>
 

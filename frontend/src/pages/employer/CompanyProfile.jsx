@@ -330,21 +330,38 @@ export default function CompanyProfile() {
         .company-profile-page .company-profile__muted { color: #71717a !important; }
         .company-profile-page select.form-select { -webkit-appearance: none; -moz-appearance: none; appearance: none; }
       `}</style>
-      <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div className="jn-admin-page-header">
-          <h1 className="jn-admin-page-title">Hồ sơ Thương hiệu Doanh nghiệp</h1>
-          <p className="jn-admin-page-desc">
-            Thông tin này hiển thị công khai trên trang chi tiết công ty <code>/companies</code> và các thẻ việc làm.
-          </p>
+      <div>
+        <div className="ind-page-head">
+          <div>
+            <h1 className="ind-page-title">Hồ sơ thương hiệu doanh nghiệp</h1>
+            <p className="ind-panel-sub mb-0">
+              Thông tin này hiển thị công khai trên trang chi tiết công ty <code>/companies</code> và các thẻ việc làm.
+            </p>
+          </div>
+          <Link
+            to={`/companies?id=${companyId}`}
+            target="_blank"
+            className="ind-action-link"
+          >
+            <span>Xem trang công ty #{companyId}</span>
+            <FaExternalLinkAlt size={12} />
+          </Link>
         </div>
-        <Link
-          to={`/companies?id=${companyId}`}
-          target="_blank"
-          className="company-profile__preview btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2"
-        >
-          <span>Xem trang công ty #{companyId}</span>
-          <FaExternalLinkAlt size={12} />
-        </Link>
+
+        <div className="ind-primary-tabs mb-0">
+          <Link to="/employer/dashboard" className="ind-primary-tab">
+            Tổng quan tuyển dụng
+          </Link>
+          <Link to="/employer/jobs" className="ind-primary-tab">
+            Tin tuyển dụng
+          </Link>
+          <Link to="/employer/applications" className="ind-primary-tab">
+            Quản lý ứng viên
+          </Link>
+          <span className="ind-primary-tab active">
+            Hồ sơ công ty
+          </span>
+        </div>
       </div>
 
       {/* Bộ chọn Doanh nghiệp: chỉ dành cho Admin (NTD chỉ được quản trị đúng công ty của mình) */}

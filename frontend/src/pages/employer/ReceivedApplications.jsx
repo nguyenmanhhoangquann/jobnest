@@ -36,6 +36,7 @@ export default function ReceivedApplications() {
   const [applications, setApplications] = useState([]);
   const [filterStatus, setFilterStatus] = useState(() => statusParam || 'ALL');
   const [selectedJob, setSelectedJob] = useState(() => jobParam || 'ALL');
+  const [sortBy, setSortBy] = useState('newest');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState(null);
@@ -404,7 +405,7 @@ export default function ReceivedApplications() {
   }, [applications]);
 
   const filtered = useMemo(() => {
-    return applications.filter((app) => {
+    const list = applications.filter((app) => {
       // Giữ lại ứng viên đang mở rộng xem chi tiết để không bị nhảy mất đột ngột khi nhà tuyển dụng đang thao tác
       const isCurrentlyExpanded = expandedIds.includes(app.id);
       if (filterStatus === 'PENDING') {
@@ -423,7 +424,15 @@ export default function ReceivedApplications() {
       }
       return true;
     });
-  }, [applications, filterStatus, selectedJob, searchKeyword, expandedIds]);
+
+    if (sortBy === 'oldest') {
+      return [...list].sort((a, b) => new Date(a.appliedAt || 0) - new Date(b.appliedAt || 0));
+    }
+    if (sortBy === 'score_desc') {
+      return [...list].sort((a, b) => Number(b.aiScore || 0) - Number(a.aiScore || 0));
+    }
+    return [...list].sort((a, b) => new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0));
+  }, [applications, filterStatus, selectedJob, searchKeyword, expandedIds, sortBy]);
 
   useEffect(() => {
     if (appIdParam && applications.length > 0) {
@@ -466,144 +475,170 @@ export default function ReceivedApplications() {
   };
 
   return (
-    <div className="figma-app-workspace d-flex flex-column gap-4">
-      {/* 1. Unified Page Header */}
-      <div className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-        <div className="jn-admin-page-header">
-          <h1 className="jn-admin-page-title">Quản lý ứng viên</h1>
-          <p className="jn-admin-page-desc">
-            Theo dõi, chấm điểm AI và phản hồi hồ sơ ứng tuyển tập trung tại một nơi.
-          </p>
+    <div className="figma-app-workspace">
+      {/* 1. Indeed-style Page Heading Row: Inline Job Selector + Right Orange Link */}
+      <div className="ind-page-head">
+        <div className="ind-title-select-wrap">
+          <select
+            className="ind-title-select"
+            value={selectedJob}
+            onChange={(e) => setSelectedJob(e.target.value)}
+            aria-label="Chọn vị trí tuyển dụng"
+          >
+            <option value="ALL">Tất cả tin đang mở &amp; tạm ẩn ({uniqueJobs.length})</option>
+            {uniqueJobs.map((title) => (
+              <option key={title} value={title}>
+                {title}
+              </option>
+            ))}
+          </select>
+          <FaChevronDown size={13} className="ind-title-select-chevron" />
         </div>
-        <div className="d-flex align-items-center gap-2">
-          <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
-            <FaPlus size={12} />
-            <span>Đăng tin mới</span>
-          </Link>
-        </div>
+
+        <Link to="/employer/post-job" className="ind-action-link">
+          <FaPlus size={11} />
+          <span>Đăng tin mới</span>
+        </Link>
       </div>
 
-      {/* 2. Bốn thẻ tóm tắt số liệu chuẩn Figma */}
-      <div className="row g-3 mb-4">
-        <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100">
-            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Tổng ứng viên</span>
-            <div className="h3 fw-bold text-dark mb-1">{counts.ALL}</div>
-            <span className="text-muted" style={{ fontSize: '12px' }}>Hồ sơ trong hệ thống</span>
-          </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100">
-            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Chưa xem</span>
-            <div className="h3 fw-bold mb-1" style={{ color: '#ea580c' }}>{counts.PENDING}</div>
-            <span style={{ fontSize: '12px', color: '#ea580c' }}>Cần xem xét phản hồi</span>
-          </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100">
-            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Phù hợp</span>
-            <div className="h3 fw-bold text-success mb-1">{counts.ACCEPTED}</div>
-            <span className="text-success" style={{ fontSize: '12px' }}>Đã duyệt / Phỏng vấn</span>
-          </div>
-        </div>
-        <div className="col-6 col-lg-3">
-          <div className="figma-stat-card h-100">
-            <span className="text-muted fw-semibold d-block mb-1" style={{ fontSize: '13px' }}>Không phù hợp</span>
-            <div className="h3 fw-bold text-secondary mb-1">{counts.REJECTED}</div>
-            <span className="text-secondary" style={{ fontSize: '12px' }}>Chưa đạt tiêu chí JD</span>
-          </div>
-        </div>
+      {/* 2. Primary Underline Navigation Tabs */}
+      <div className="ind-primary-tabs">
+        <Link to="/employer/dashboard" className="ind-primary-tab">
+          Tổng quan tuyển dụng
+        </Link>
+        <Link to="/employer/jobs" className="ind-primary-tab">
+          Tin tuyển dụng
+        </Link>
+        <span className="ind-primary-tab active">
+          Quản lý ứng viên
+        </span>
+        <Link to="/employer/company-profile" className="ind-primary-tab">
+          Hồ sơ công ty
+        </Link>
       </div>
 
-      {/* 3. Khung Master-Detail Split Pane chuẩn Figma */}
-      <div className="figma-main-card mb-4">
-        {/* Top Control Bar: Tabs + Filter/Search */}
-        <div className="p-3 border-bottom d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 bg-white">
-          <div className="d-flex gap-1 overflow-auto scrollbar-none pb-1 pb-lg-0">
-            {[
-              { key: 'ALL', label: 'Tất cả', count: counts.ALL },
-              { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
-              { key: 'INTERVIEW', label: 'Phỏng vấn', count: counts.INTERVIEW },
-              { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
-              { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
-            ].map((tab) => {
-              const isActive = filterStatus === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`figma-tab-btn ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setFilterStatus(tab.key)}
-                >
-                  <span>{tab.label}</span>
-                  <span style={{ opacity: isActive ? 0.75 : 0.6, fontSize: '12px' }}>
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      {/* 3. Secondary Pipeline Status Tabs with Inline Counts (Exact Indeed Pattern) */}
+      <div className="ind-status-tabs">
+        {[
+          { key: 'ALL', label: 'Tất cả hồ sơ', count: counts.ALL },
+          { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
+          { key: 'INTERVIEW', label: 'Phỏng vấn', count: counts.INTERVIEW },
+          { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
+          { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
+        ].map((tab, idx) => (
+          <React.Fragment key={tab.key}>
+            {idx === 1 && <span className="ind-status-sep" aria-hidden="true" />}
+            <button
+              type="button"
+              className={`ind-status-tab ${filterStatus === tab.key ? 'active' : ''}`}
+              onClick={() => setFilterStatus(tab.key)}
+            >
+              <span>{tab.label}</span>
+              <span>· {tab.count}</span>
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
 
-          <div className="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
-            <div className="figma-search-box" style={{ minWidth: '220px', maxWidth: '300px' }}>
-              <FaSearch size={13} className="text-muted flex-shrink-0" />
-              <input
-                type="text"
-                className="figma-search-input"
-                placeholder="Tìm tên hoặc vị trí..."
-                value={searchKeyword}
-                onChange={(e) => setSearchKeyword(e.target.value)}
-              />
-            </div>
+      {/* 4. Rounded Pill Filter Bar (Sort by + Position + Search) */}
+      <div className="ind-filter-bar">
+        <div className="ind-filter-group">
+          <select
+            className="ind-pill-select"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sắp xếp hồ sơ"
+          >
+            <option value="newest">Sắp xếp: Ngày nộp (mới nhất)</option>
+            <option value="oldest">Sắp xếp: Ngày nộp (cũ nhất)</option>
+            <option value="score_desc">Sắp xếp: Độ phù hợp AI cao nhất</option>
+          </select>
 
-            {uniqueJobs.length > 0 && (
-              <select
-                className="form-select form-select-sm"
-                style={{ width: '220px', height: '38px', borderRadius: '2px', fontSize: '13px' }}
-                value={selectedJob}
-                onChange={(e) => setSelectedJob(e.target.value)}
-              >
-                <option value="ALL">Tất cả vị trí ({uniqueJobs.length})</option>
-                {uniqueJobs.map((title) => (
-                  <option key={title} value={title}>
-                    {title}
-                  </option>
-                ))}
-              </select>
-            )}
+          {uniqueJobs.length > 0 && (
+            <select
+              className="ind-pill-select"
+              style={{ maxWidth: '240px' }}
+              value={selectedJob}
+              onChange={(e) => setSelectedJob(e.target.value)}
+              aria-label="Lọc theo vị trí"
+            >
+              <option value="ALL">Vị trí: Tất cả ({uniqueJobs.length})</option>
+              {uniqueJobs.map((title) => (
+                <option key={title} value={title}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div className="ind-search-pill">
+            <FaSearch size={13} className="text-muted flex-shrink-0" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm ứng viên..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+            />
           </div>
         </div>
 
-        {/* Content Body: Danh sách ứng viên (trái) + Form chi tiết (phải) */}
+        {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
+          <button
+            type="button"
+            className="ind-btn ind-btn-outline"
+            onClick={() => {
+              setFilterStatus('ALL');
+              setSelectedJob('ALL');
+              setSearchKeyword('');
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+        )}
+      </div>
+
+      {/* 5. Crisp Hairline-Bordered Main Panel */}
+      <div className="ind-panel">
         {loading ? (
-          <div className="text-center py-5">
-            <Spinner size="lg" className="my-4 text-primary" />
-            <p className="text-muted">Đang tải danh sách hồ sơ ứng viên...</p>
+          <div className="ind-empty-state">
+            <Spinner size="lg" className="mb-3" />
+            <p className="ind-empty-desc mb-0">Đang tải danh sách hồ sơ ứng viên...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-5 text-center bg-white">
-            <EmptyState
-              title="Không tìm thấy hồ sơ nào"
-              description="Chưa có hồ sơ ứng tuyển nào khớp với tiêu chí tìm kiếm hiện tại."
-            />
+          <div className="ind-empty-state">
+            <svg width="136" height="86" viewBox="0 0 136 86" fill="none" aria-hidden="true">
+              <ellipse cx="68" cy="70" rx="56" ry="12" fill="#FFF7ED" />
+              <rect x="52" y="18" width="32" height="24" rx="3" fill="#EA580C" />
+              <rect x="56" y="25" width="24" height="5" rx="2" fill="#FFF7ED" />
+              <rect x="49" y="44" width="38" height="6" rx="3" fill="#C2410C" />
+              <path d="M54 50L50 72M82 50L86 72" stroke="#9A3412" strokeWidth="3.5" strokeLinecap="round" />
+              <rect x="96" y="48" width="24" height="5" rx="2" fill="#E4E2E0" />
+              <path d="M100 53V71M116 53V71" stroke="#D4D2D0" strokeWidth="3" strokeLinecap="round" />
+              <path d="M26 70V54M26 58C20 55 18 49 21 44C25 47 26 52 26 58ZM26 55C32 51 34 45 31 40C27 44 26 49 26 55Z" fill="#15803D" stroke="#166534" strokeWidth="1.5" />
+              <rect x="20" y="64" width="12" height="9" rx="2" fill="#595959" />
+            </svg>
+            <div className="ind-empty-title">Ứng viên ứng tuyển sẽ hiển thị tại đây.</div>
+            <p className="ind-empty-desc">
+              {filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword
+                ? 'Không có hồ sơ nào khớp với bộ lọc hiện tại.'
+                : 'Khi ứng viên nộp CV vào các tin tuyển dụng của doanh nghiệp, hồ sơ sẽ tự động xuất hiện tại đây.'}
+            </p>
             {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
-              <div className="mt-3">
-                <button
-                  type="button"
-                  className="figma-btn-white"
-                  onClick={() => {
-                    setFilterStatus('ALL');
-                    setSelectedJob('ALL');
-                    setSearchKeyword('');
-                  }}
-                >
-                  Đặt lại bộ lọc
-                </button>
-              </div>
+              <button
+                type="button"
+                className="ind-btn ind-btn-outline"
+                onClick={() => {
+                  setFilterStatus('ALL');
+                  setSelectedJob('ALL');
+                  setSearchKeyword('');
+                }}
+              >
+                Đặt lại bộ lọc
+              </button>
             )}
           </div>
         ) : (
-          <div className="figma-candidates-vertical-list">
+          <div className="figma-candidates-vertical-list" style={{ background: '#ffffff', padding: '14px 16px' }}>
             <div className="d-flex justify-content-between align-items-center px-1 pb-1 mb-1 border-bottom">
               <span className="small text-muted fw-bold">{filtered.length} ứng viên trong danh sách</span>
               <span className="small text-muted" style={{ fontSize: '12px' }}>

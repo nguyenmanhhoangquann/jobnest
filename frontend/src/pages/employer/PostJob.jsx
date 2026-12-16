@@ -163,12 +163,12 @@ export default function PostJob() {
 
   return (
     <div className="post-job-page d-flex flex-column gap-4">
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div className="jn-admin-page-header">
-          <h1 className="jn-admin-page-title">
+      <div className="ind-page-head mb-0">
+        <div>
+          <h1 className="ind-page-title">
             {isEdit ? 'Chỉnh sửa tin tuyển dụng' : 'Đăng tin tuyển dụng mới'}
           </h1>
-          <p className="jn-admin-page-desc">
+          <p className="ind-panel-sub mb-0">
             {isEdit ? 'Cập nhật thông tin bài đăng tuyển dụng trên hệ thống' : 'Tiếp cận hàng nghìn ứng viên tiềm năng trên hệ thống JobNest'}
           </p>
         </div>
@@ -176,14 +176,14 @@ export default function PostJob() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="jn-btn jn-btn-outline"
+            className="ind-btn ind-btn-outline"
           >
             <FaArrowLeft size={12} />
             <span>Quay lại</span>
           </button>
           <button
             type="button"
-            className="btn btn-brand-soft d-inline-flex align-items-center gap-2"
+            className="ind-btn ind-btn-primary"
             onClick={handleGenerateAiJd}
             disabled={generatingAi}
           >

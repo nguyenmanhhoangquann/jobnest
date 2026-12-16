@@ -78,6 +78,17 @@ export default function EmployerJobs() {
     }
   };
 
+  const statusCounts = useMemo(() => {
+    const upper = (j) => String(j.status || 'ACTIVE').toUpperCase();
+    return {
+      ALL: jobs.length,
+      ACTIVE: jobs.filter((j) => upper(j) === 'ACTIVE').length,
+      PENDING: jobs.filter((j) => upper(j) === 'PENDING').length,
+      REJECTED: jobs.filter((j) => upper(j) === 'REJECTED').length,
+      PAUSED: jobs.filter((j) => upper(j) === 'PAUSED').length,
+    };
+  }, [jobs]);
+
   const filteredJobs = useMemo(() => {
     return jobs.filter((j) => {
       const st = String(j.status || 'ACTIVE').toUpperCase();
@@ -92,97 +103,113 @@ export default function EmployerJobs() {
   }, [jobs, searchKeyword, statusFilter]);
 
   return (
-    <div className="employer-jobs-page d-flex flex-column gap-4">
-      {/* 1. Unified Page Header */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div className="jn-admin-page-header">
-          <h1 className="jn-admin-page-title">Tin tuyển dụng của bạn</h1>
-          <p className="jn-admin-page-desc">
-            Quản lý, chỉnh sửa và theo dõi hiệu quả các bài đăng tuyển dụng đang hoạt động ({jobs.length} tin).
-          </p>
-        </div>
-
-        <div className="d-flex gap-2">
-          <Link to="/employer/post-job" className="jn-btn jn-btn-primary text-decoration-none">
-            <FaPlus size={12} /> <span>Đăng tin mới</span>
-          </Link>
-        </div>
+    <div className="employer-jobs-page">
+      {/* 1. Indeed-style Page Head */}
+      <div className="ind-page-head">
+        <h1 className="ind-page-title">Tin tuyển dụng của bạn</h1>
+        <Link to="/employer/post-job" className="ind-action-link">
+          <FaPlus size={11} />
+          <span>Đăng tin mới</span>
+        </Link>
       </div>
 
-      {/* 2. Unified Toolbar Card */}
-      <div className="jn-card p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-        <div className="small text-muted">
-          Hiển thị <strong className="text-dark">{filteredJobs.length}</strong> trên {jobs.length} tin tuyển dụng
-        </div>
+      {/* 2. Primary Underline Navigation Tabs */}
+      <div className="ind-primary-tabs">
+        <Link to="/employer/dashboard" className="ind-primary-tab">
+          Tổng quan tuyển dụng
+        </Link>
+        <span className="ind-primary-tab active">
+          Tin tuyển dụng
+        </span>
+        <Link to="/employer/applications" className="ind-primary-tab">
+          Quản lý ứng viên
+        </Link>
+        <Link to="/employer/company-profile" className="ind-primary-tab">
+          Hồ sơ công ty
+        </Link>
+      </div>
 
-        <div className="d-flex flex-wrap align-items-center gap-2">
-          <select
-            className="form-select form-select-sm"
-            style={{ width: 'auto', minWidth: '150px' }}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Lọc theo trạng thái"
-          >
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="ACTIVE">Đang tuyển</option>
-            <option value="PENDING">Chờ Admin duyệt</option>
-            <option value="REJECTED">Bị từ chối</option>
-            <option value="PAUSED">Tạm ẩn</option>
-          </select>
+      {/* 3. Secondary Status Underline Tabs with Inline Counts */}
+      <div className="ind-status-tabs">
+        {[
+          { key: 'ALL', label: 'Tất cả tin', count: statusCounts.ALL },
+          { key: 'ACTIVE', label: 'Đang tuyển', count: statusCounts.ACTIVE },
+          { key: 'PENDING', label: 'Chờ duyệt', count: statusCounts.PENDING },
+          { key: 'REJECTED', label: 'Bị từ chối', count: statusCounts.REJECTED },
+          { key: 'PAUSED', label: 'Tạm ẩn', count: statusCounts.PAUSED },
+        ].map((tab, idx) => (
+          <React.Fragment key={tab.key}>
+            {idx === 1 && <span className="ind-status-sep" aria-hidden="true" />}
+            <button
+              type="button"
+              className={`ind-status-tab ${statusFilter === tab.key ? 'active' : ''}`}
+              onClick={() => setStatusFilter(tab.key)}
+            >
+              <span>{tab.label}</span>
+              <span>· {tab.count}</span>
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
 
-          <div className="input-group" style={{ maxWidth: '280px' }}>
-            <span className="input-group-text">
-              <FaSearch size={12} />
-            </span>
+      {/* 4. Rounded Pill Filter Bar */}
+      <div className="ind-filter-bar">
+        <div className="ind-filter-group">
+          <div className="ind-search-pill" style={{ minWidth: '280px' }}>
+            <FaSearch size={13} className="text-muted flex-shrink-0" />
             <input
               type="text"
-              className="form-control form-control-sm"
               placeholder="Tìm theo tiêu đề, địa điểm..."
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
             />
           </div>
         </div>
+        <span className="small text-muted">
+          Hiển thị <strong className="text-dark">{filteredJobs.length}</strong> / {jobs.length} tin tuyển dụng
+        </span>
       </div>
 
       {loading ? (
-        <div className="text-center py-5">
-          <Spinner size="lg" className="my-4 text-warning" />
-          <p className="text-muted">Đang tải danh sách bài đăng...</p>
+        <div className="ind-panel">
+          <div className="ind-empty-state">
+            <Spinner size="lg" className="mb-3" />
+            <p className="ind-empty-desc mb-0">Đang tải danh sách bài đăng...</p>
+          </div>
         </div>
       ) : filteredJobs.length === 0 ? (
-        <div className="card border-0 shadow-sm rounded-3 p-5 text-center bg-white">
-          <EmptyState
-            title="Không tìm thấy bài đăng nào"
-            description={
-              searchKeyword
-                ? 'Không có bài đăng nào khớp với từ khóa tìm kiếm của bạn.'
-                : 'Bạn chưa có bài đăng tuyển dụng nào đang hoạt động.'
-            }
-          />
-          {searchKeyword ? (
-            <div className="mt-3">
+        <div className="ind-panel">
+          <div className="ind-empty-state">
+            <FaBriefcase size={38} className="text-muted opacity-50 mb-2" />
+            <div className="ind-empty-title">Không tìm thấy tin tuyển dụng nào</div>
+            <p className="ind-empty-desc">
+              {searchKeyword || statusFilter !== 'ALL'
+                ? 'Không có bài đăng nào khớp với bộ lọc hiện tại.'
+                : 'Bạn chưa đăng tin tuyển dụng nào trên JobNest.'}
+            </p>
+            {searchKeyword || statusFilter !== 'ALL' ? (
               <button
                 type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => setSearchKeyword('')}
+                className="ind-btn ind-btn-outline"
+                onClick={() => {
+                  setSearchKeyword('');
+                  setStatusFilter('ALL');
+                }}
               >
-                Xóa từ khóa tìm kiếm
+                Đặt lại bộ lọc
               </button>
-            </div>
-          ) : (
-            <div className="mt-3">
-              <Link to="/employer/post-job" className="btn btn-sm btn-brand fw-semibold">
-                <FaPlus className="me-1" /> Tạo tin tuyển dụng đầu tiên
+            ) : (
+              <Link to="/employer/post-job" className="ind-btn ind-btn-primary">
+                <FaPlus size={11} /> Tạo tin tuyển dụng đầu tiên
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       ) : (
-        <div className="card border-0 shadow-sm rounded-3 bg-white overflow-hidden">
-          <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-              <thead className="table-light text-muted small">
+        <div className="ind-panel">
+          <div className="ind-table-wrap">
+            <table className="ind-table">
+              <thead>
                 <tr>
                   <th scope="col" className="ps-3 py-3">Bài đăng tuyển dụng</th>
                   <th scope="col" className="py-3">Mức lương &amp; Khu vực</th>

@@ -1,158 +1,269 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { LuMenu, LuX } from 'react-icons/lu';
+import {
+  LuMenu,
+  LuX,
+  LuPlus,
+  LuBriefcase,
+  LuUsers,
+  LuBuilding2,
+  LuChartNoAxesColumn,
+  LuChevronRight,
+  LuChevronDown,
+  LuCircleHelp,
+  LuBell,
+  LuGlobe,
+  LuUser,
+  LuLogOut,
+} from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
 import '../../styles/admin-control-room.css';
 import '../../styles/employer-workspace.css';
 import '../../styles/swiss-workspace.css';
-import '../../styles/admin-enterprise.css';
-
-const PAGE_TITLES = {
-  '/employer/dashboard': 'Tổng quan tuyển dụng',
-  '/employer/post-job': 'Đăng tin tuyển dụng',
-  '/employer/applications': 'Hồ sơ ứng tuyển',
-  '/employer/jobs': 'Tin tuyển dụng đã đăng',
-  '/employer/company-profile': 'Hồ sơ công ty',
-};
+import '../../styles/indeed-workspace.css';
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [railExpanded, setRailExpanded] = useState(() => {
+    try {
+      return localStorage.getItem('jn_ind_rail_expanded') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const toggleRail = () => {
+    setRailExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('jn_ind_rail_expanded', String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const currentTitle = location.pathname.startsWith('/employer/edit-job')
-    ? 'Chỉnh sửa tin tuyển dụng'
-    : (PAGE_TITLES[location.pathname] || 'Cổng Nhà tuyển dụng');
-
-  const displayName = user?.companyName || user?.fullName || 'Doanh nghiệp tuyển dụng';
+  const displayName = user?.companyName || user?.fullName || user?.username || 'Nhà tuyển dụng';
+  const accountLabel = user?.email || user?.username || displayName;
 
   const navItems = [
-    { to: '/employer/dashboard', label: 'Tổng quan' },
-    { to: '/employer/applications', label: 'Hồ sơ ứng tuyển' },
-    { to: '/employer/jobs', label: 'Tin đã đăng' },
-    { to: '/employer/company-profile', label: 'Hồ sơ công ty' },
+    { to: '/employer/dashboard', label: 'Tổng quan', icon: LuChartNoAxesColumn },
+    { to: '/employer/jobs', label: 'Tin tuyển dụng', icon: LuBriefcase },
+    { to: '/employer/applications', label: 'Ứng viên', icon: LuUsers },
+    { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },
   ];
 
+  const isExpandedView = railExpanded || mobileOpen;
+
   return (
-    <div className="jn-admin-root jn-ent-admin dashboard-container">
+    <div className={`ind-shell ${railExpanded ? 'is-expanded' : ''}`}>
       {/* Mobile Backdrop */}
-      {mobileMenuOpen && (
+      {mobileOpen && (
         <div
-          className="jn-admin-backdrop"
-          onClick={() => setMobileMenuOpen(false)}
+          className="ind-rail-backdrop d-lg-none"
+          onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Slim Dark Sidebar (212px) — Synced 100% with Admin */}
-      <aside className={`jn-admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
-        <div className="jn-admin-brand">
-          <Link to="/" className="ent-brand-logo-wrap">
-            <img
-              src="/images/jobnest-logo-darkmode.png"
-              alt="JobNest Employer"
-              className="ent-brand-logo-img"
-            />
-          </Link>
-          <button
-            type="button"
-            className="jn-admin-close-btn d-lg-none"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Đóng menu"
-          >
-            <LuX />
-          </button>
-        </div>
+      {/* Collapsible Dark Charcoal Left Rail (Indeed Employer Style) */}
+      <aside className={`ind-rail ${mobileOpen ? 'is-mobile-open' : ''}`}>
+        <button
+          type="button"
+          className="ind-rail-toggle"
+          onClick={() => {
+            if (window.innerWidth < 992) {
+              setMobileOpen(false);
+            } else {
+              toggleRail();
+            }
+          }}
+          title={isExpandedView ? 'Thu gọn thanh điều hướng' : 'Mở rộng thanh điều hướng'}
+          aria-label={isExpandedView ? 'Thu gọn' : 'Mở rộng'}
+        >
+          {isExpandedView ? <LuX size={18} /> : <LuMenu size={18} />}
+          {isExpandedView && <span>Thu gọn</span>}
+        </button>
 
-        {/* 1 nút hành động chính nổi bật nhất */}
+        {/* Crisp White Create CTA Button */}
         <Link
           to="/employer/post-job"
-          className="ent-sidebar-cta"
-          onClick={() => setMobileMenuOpen(false)}
+          className="ind-rail-cta"
+          title="Đăng tin tuyển dụng mới"
+          onClick={() => setMobileOpen(false)}
         >
-          + Đăng tin mới
+          <span className="ind-rail-cta-left">
+            <LuPlus size={18} strokeWidth={2.5} />
+            {isExpandedView && <span>Đăng tin mới</span>}
+          </span>
+          {isExpandedView && <LuChevronRight size={15} />}
         </Link>
 
-        <div className="ent-sidebar-section-label">Tuyển dụng</div>
-
-        {/* Danh mục tinh gọn — chỉ chữ rõ nét, gỡ icon thừa */}
-        <nav className="jn-admin-nav">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => setMobileMenuOpen(false)}
-              className={({ isActive }) =>
-                `jn-admin-nav-btn text-decoration-none ${isActive ? 'active' : ''}`
-              }
-            >
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
+        {/* Navigation Links */}
+        <nav className="ind-rail-nav" aria-label="Điều hướng Nhà tuyển dụng">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                title={!isExpandedView ? item.label : undefined}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) => `ind-rail-item ${isActive ? 'active' : ''}`}
+              >
+                <span className="ind-rail-item-left">
+                  <span className="ind-rail-item-icon">
+                    <Icon size={18} />
+                  </span>
+                  {isExpandedView && <span className="ind-rail-item-label">{item.label}</span>}
+                </span>
+                {isExpandedView && (
+                  <span className="ind-rail-item-right">
+                    <LuChevronRight size={14} />
+                  </span>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
-
-        {/* Footer siêu gọn */}
-        <div className="ent-sidebar-footer">
-          <div className="ent-sidebar-user">
-            <div className="ent-sidebar-user-name" title={displayName}>
-              {displayName}
-            </div>
-            <div className="ent-sidebar-user-role">Nhà tuyển dụng</div>
-          </div>
-          <div className="ent-sidebar-text-links">
-            <Link to="/" className="ent-sidebar-text-link">
-              Sàn việc làm
-            </Link>
-            <button
-              type="button"
-              className="ent-sidebar-text-link danger"
-              onClick={handleLogout}
-            >
-              Đăng xuất
-            </button>
-          </div>
-        </div>
       </aside>
 
-      {/* Main Content Shell */}
-      <div className="jn-admin-main">
-        {/* Slim Crisp Top Header (58px) */}
-        <header className="jn-admin-header">
-          <div className="jn-admin-header-left" style={{ minWidth: 0 }}>
+      {/* Main Column */}
+      <div className="ind-main">
+        {/* Crisp Pure White Top Utility Header (56px) */}
+        <header className="ind-topbar">
+          <div className="ind-topbar-left">
             <button
               type="button"
-              className="jn-admin-menu-toggle"
-              onClick={() => setMobileMenuOpen(true)}
+              className="ind-mobile-menu-btn"
+              onClick={() => setMobileOpen(true)}
               aria-label="Mở menu"
             >
-              <LuMenu />
+              <LuMenu size={18} />
             </button>
-            <h1 className="ent-header-title">{currentTitle}</h1>
+
+            <Link to="/employer/dashboard" className="ind-brand-link">
+              <img
+                src="/images/jobnest-logo.png"
+                alt="JobNest"
+                className="ind-brand-logo"
+              />
+              <span className="ind-role-tag d-none d-sm-inline-block">Nhà tuyển dụng</span>
+            </Link>
           </div>
 
-          <div className="jn-admin-header-right">
-            <span className="ent-header-sub d-none d-md-inline text-truncate" style={{ maxWidth: '280px' }}>
-              {displayName}
-            </span>
+          <div className="ind-topbar-right">
+            <Link to="/support" className="ind-util-btn d-none d-md-inline-flex">
+              <LuCircleHelp size={15} />
+              <span>Trợ giúp</span>
+            </Link>
+            <Link to="/notifications" className="ind-util-btn">
+              <LuBell size={15} />
+              <span className="d-none d-sm-inline">Thông báo</span>
+            </Link>
+            <Link to="/jobs" className="ind-util-btn d-none d-md-inline-flex">
+              <LuGlobe size={15} />
+              <span>Sàn việc làm</span>
+            </Link>
+
+            <span className="ind-util-divider d-none d-sm-inline-block" />
+
+            <div ref={accountRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="ind-util-btn"
+                onClick={() => setAccountOpen((o) => !o)}
+                aria-expanded={accountOpen}
+              >
+                <LuUser size={15} />
+                <span className="text-truncate d-none d-sm-inline" style={{ maxWidth: '170px' }}>
+                  {accountLabel}
+                </span>
+                <LuChevronDown size={14} />
+              </button>
+
+              {accountOpen && (
+                <div className="ind-dropdown-menu">
+                  <div className="ind-dropdown-header">
+                    <div className="fw-bold small text-dark text-truncate">{displayName}</div>
+                    <div className="text-muted" style={{ fontSize: '11.5px' }}>
+                      Tài khoản Nhà tuyển dụng
+                    </div>
+                  </div>
+                  <Link
+                    to="/profile"
+                    className="ind-dropdown-item"
+                    onClick={() => setAccountOpen(false)}
+                  >
+                    <LuUser size={14} />
+                    <span>Thông tin tài khoản &amp; Mật khẩu</span>
+                  </Link>
+                  <Link
+                    to="/employer/company-profile"
+                    className="ind-dropdown-item"
+                    onClick={() => setAccountOpen(false)}
+                  >
+                    <LuBuilding2 size={14} />
+                    <span>Hồ sơ công ty</span>
+                  </Link>
+                  <Link
+                    to="/"
+                    className="ind-dropdown-item"
+                    onClick={() => setAccountOpen(false)}
+                  >
+                    <LuGlobe size={14} />
+                    <span>Về trang chủ JobNest</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="ind-dropdown-item is-danger"
+                    onClick={handleLogout}
+                  >
+                    <LuLogOut size={14} />
+                    <span>Đăng xuất</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
-        {/* Unified Content Container */}
-        <main className="jn-admin-content-container dashboard-main">
+        {/* Main Pure White Workspace */}
+        <main className="ind-content">
           <Outlet />
-
-          <footer className="mt-4 pt-3 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between small text-muted">
-            <span>JobNest · Cổng Nhà tuyển dụng</span>
-            <span>Đồng bộ dữ liệu thời gian thực</span>
-          </footer>
         </main>
+
+        {/* Minimal Indeed-style Bottom Footer */}
+        <footer className="ind-footer">
+          <span>© 2026 JobNest · Cổng Nhà tuyển dụng</span>
+          <div className="ind-footer-links">
+            <Link to="/jobs">Sàn việc làm</Link>
+            <Link to="/companies">Doanh nghiệp</Link>
+            <Link to="/about">Về JobNest</Link>
+            <Link to="/support">Hỗ trợ</Link>
+          </div>
+        </footer>
       </div>
 
       <BackToTopButton />
