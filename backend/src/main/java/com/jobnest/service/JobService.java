@@ -340,12 +340,18 @@ public class JobService {
                 company = companyRepository.save(Company.builder()
                         .name(employer.getCompanyName())
                         .location(request.getLocation() != null ? request.getLocation() : "Hà Nội")
-                        .logoUrl("/images/companies/fpt.svg")
                         .build());
             }
         }
         if (company == null) {
             company = companyRepository.findAll().stream().findFirst().orElse(null);
+        }
+        if (company != null && "SUSPENDED".equalsIgnoreCase(company.getStatus())
+                && employer.getRole() != com.jobnest.entity.Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Doanh nghiệp của bạn hiện đang bị Quản trị viên tạm khóa, không thể đăng tin mới"
+            );
         }
 
         String resolvedArea = deriveAreaFromLocation(request.getLocation(), request.getArea());

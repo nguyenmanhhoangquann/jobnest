@@ -30,7 +30,9 @@ export const adminApi = {
   },
 
   deleteJob: async (id) => {
-    return await axiosClient.delete(`/admin/jobs/${id}`);
+    const res = await axiosClient.delete(`/admin/jobs/${id}`);
+    companyApi.invalidateCache();
+    return res;
   },
 
   // Lấy toàn bộ danh sách doanh nghiệp thật từ Backend
@@ -53,11 +55,15 @@ export const adminApi = {
   },
 
   deleteCompany: async (id) => {
-    return await axiosClient.delete(`/admin/companies/${id}`);
+    const res = await axiosClient.delete(`/admin/companies/${id}`);
+    companyApi.invalidateCache();
+    return res;
   },
 
   createCompany: async (payload) => {
-    return await axiosClient.post('/admin/companies', payload);
+    const res = await axiosClient.post('/admin/companies', payload);
+    companyApi.invalidateCache();
+    return res;
   },
 
   toggleUserLock: async (id) => {
@@ -69,11 +75,15 @@ export const adminApi = {
   },
 
   toggleCompanyVerify: async (id) => {
-    return await axiosClient.patch(`/admin/companies/${id}/toggle-verify`);
+    const res = await axiosClient.patch(`/admin/companies/${id}/toggle-verify`);
+    companyApi.invalidateCache();
+    return res;
   },
 
   updateCompanyStatus: async (id, status) => {
-    return await axiosClient.patch(`/admin/companies/${id}/status`, { status });
+    const res = await axiosClient.patch(`/admin/companies/${id}/status`, { status });
+    companyApi.invalidateCache();
+    return res;
   },
 
   updateJobStatus: async (id, status, reason = '') => {
@@ -81,7 +91,9 @@ export const adminApi = {
     if (reason && String(reason).trim()) {
       payload.reason = String(reason).trim();
     }
-    return await axiosClient.patch(`/admin/jobs/${id}/status`, payload);
+    const res = await axiosClient.patch(`/admin/jobs/${id}/status`, payload);
+    companyApi.invalidateCache();
+    return res;
   },
 
   deleteReport: async (id) => {

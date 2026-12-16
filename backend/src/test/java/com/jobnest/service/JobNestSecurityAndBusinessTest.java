@@ -1,6 +1,7 @@
 package com.jobnest.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jobnest.controller.CompanyController;
 import com.jobnest.dto.AuthRequest;
 import com.jobnest.dto.AuthResponse;
 import com.jobnest.dto.JobCreateRequest;
@@ -44,6 +45,8 @@ class JobNestSecurityAndBusinessTest {
     @InjectMocks private JobService jobService;
 
     @InjectMocks private NotificationService notificationService;
+
+    @InjectMocks private CompanyController companyController;
 
     @Test
     @DisplayName("TC01: Đăng ký tài khoản ứng viên hợp lệ trả về JWT")
@@ -320,5 +323,66 @@ class JobNestSecurityAndBusinessTest {
 
         assertEquals("INTERVIEW", app.getStatus());
         verify(notificationRepository).save(any(Notification.class));
+    }
+
+    @Test
+    @DisplayName("E2E-FIX: Nhà tuyển dụng thuộc doanh nghiệp đang SUSPENDED không được đăng tin mới (403 Forbidden)")
+    void suspendedCompanyEmployerCannotCreateJob_throws403() {
+        User employer = User.builder().id(21L).username("hr_susp").role(Role.EMPLOYER).companyName("Suspended Co").build();
+        Company suspended = Company.builder().id(50L).name("Suspended Co").status("SUSPENDED").build();
+        JobCreateRequest req = new JobCreateRequest();
+        req.setTitle("Backend Dev");
+
+        when(companyRepository.findByName("Suspended Co")).thenReturn(Optional.of(suspended));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> jobService.createJob(req, employer));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(jobRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("E2E-FIX: Đổi tên công ty tự động đồng bộ User.companyName để NTD giữ quyền sở hữu cho các lần sửa tiếp theo")
+    void companyRenameSyncsLinkedEmployerCompanyName() {
+        Company existing = Company.builder().id(60L).name("Old Corp").status("VERIFIED").build();
+        User employer = User.builder().id(22L).username("hr_old").role(Role.EMPLOYER)
+                .companyName("Old Corp").displayName("Old Corp").build();
+
+        when(companyRepository.findById(60L)).thenReturn(Optional.of(existing));
+        when(companyRepository.findByName("New Corp")).thenReturn(Optional.empty());
+        when(companyRepository.save(any(Company.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(userRepository.findByCompanyNameIgnoreCase("Old Corp")).thenReturn(java.util.List.of(employer));
+        when(jobRepository.findByCompanyId(60L)).thenReturn(java.util.List.of());
+
+        java.util.Map<String, Object> payload = java.util.Map.of("name", "New Corp");
+        var resp1 = companyController.updateCompanyProfile(60L, payload, employer);
+
+        assertEquals(HttpStatus.OK, resp1.getStatusCode());
+        assertEquals("New Corp", employer.getCompanyName());
+        assertEquals("New Corp", employer.getDisplayName());
+        verify(userRepository).saveAll(any());
+
+        // Lần cập nhật thứ 2 với user đã được đồng bộ tên mới phải thành công (200 OK, không còn 403)
+        var resp2 = companyController.updateCompanyProfile(60L, java.util.Map.of("headline", "Updated"), employer);
+        assertEquals(HttpStatus.OK, resp2.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("E2E-FIX: Chi tiết doanh nghiệp công khai loại bỏ các tin tuyển dụng đã hết hạn deadline")
+    void companyDetailExcludesExpiredJobs() {
+        Company comp = Company.builder().id(61L).name("Active Corp").status("VERIFIED").verified(true).build();
+        Job validJob = Job.builder().id(1L).title("Valid Job").status("ACTIVE").deadline("2099-12-31").company(comp).build();
+        Job expiredJob = Job.builder().id(2L).title("Expired Job").status("ACTIVE").deadline("2020-01-01").company(comp).build();
+        Job pendingJob = Job.builder().id(3L).title("Pending Job").status("PENDING").deadline("2099-12-31").company(comp).build();
+
+        when(companyRepository.findById(61L)).thenReturn(Optional.of(comp));
+        when(jobRepository.findByCompanyId(61L)).thenReturn(java.util.List.of(validJob, expiredJob, pendingJob));
+
+        var resp = companyController.getCompanyDetail(61L, null);
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        assertNotNull(resp.getBody());
+        assertEquals(1, resp.getBody().getJobs().size());
+        assertEquals(1L, resp.getBody().getJobs().get(0).get("id"));
+        assertNull(resp.getBody().getLogo());
     }
 }

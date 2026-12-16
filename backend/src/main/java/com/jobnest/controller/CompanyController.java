@@ -2,8 +2,10 @@ package com.jobnest.controller;
 
 import com.jobnest.entity.Company;
 import com.jobnest.entity.Job;
+import com.jobnest.entity.User;
 import com.jobnest.repository.CompanyRepository;
 import com.jobnest.repository.JobRepository;
+import com.jobnest.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +31,7 @@ public class CompanyController {
 
     private final CompanyRepository companyRepository;
     private final JobRepository jobRepository;
+    private final UserRepository userRepository;
 
     @Value("${app.upload-dir:./uploads}")
     private String uploadDir;
@@ -211,7 +214,7 @@ public class CompanyController {
                 .shortName(c.getName())
                 .slug("company-" + c.getId())
                 .industry(industryStr)
-                .logo(c.getLogoUrl() != null ? toPublicImageUrl(c.getId(), "logo", c.getLogoUrl()) : "/images/companies/fpt.svg")
+                .logo(c.getLogoUrl() != null && !c.getLogoUrl().isBlank() ? toPublicImageUrl(c.getId(), "logo", c.getLogoUrl()) : null)
                 .cover(coverUrl != null ? toPublicImageUrl(c.getId(), "cover", coverUrl) : null)
                 .location(c.getLocation() != null ? c.getLocation() : "Hà Nội")
                 .size(sizeStr)
@@ -329,7 +332,7 @@ public class CompanyController {
         List<JobRepository.ActiveJobSummaryProjection> allJobs = jobRepository.findActiveJobSummaries();
 
         Map<Long, List<JobRepository.ActiveJobSummaryProjection>> jobsByCompany = allJobs.stream()
-                .filter(j -> j.getCompanyId() != null)
+                .filter(j -> j.getCompanyId() != null && !com.jobnest.service.JobService.isDeadlineExpired(j.getDeadline()))
                 .collect(Collectors.groupingBy(JobRepository.ActiveJobSummaryProjection::getCompanyId));
 
         List<CompanyResponse> response = companies.stream()
@@ -371,12 +374,14 @@ public class CompanyController {
         }
 
         List<Job> cJobs = jobRepository.findByCompanyId(c.getId()).stream()
-                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .filter(j -> (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                        && !com.jobnest.service.JobService.isDeadlineExpired(j.getDeadline()))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(mapToResponse(c, cJobs));
     }
 
     @PutMapping("/{id}")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> updateCompanyProfile(
             @PathVariable Long id,
             @RequestBody Map<String, Object> payload,
@@ -402,7 +407,19 @@ public class CompanyController {
             }
         }
 
-        if (payload.containsKey("name") && payload.get("name") != null) c.setName(String.valueOf(payload.get("name")));
+        String oldName = c.getName();
+        String newName = payload.containsKey("name") && payload.get("name") != null
+                ? String.valueOf(payload.get("name")).trim()
+                : "";
+        if (!newName.isEmpty() && (oldName == null || !newName.equalsIgnoreCase(oldName))) {
+            java.util.Optional<Company> existingSameName = companyRepository.findByName(newName);
+            if (existingSameName.isPresent() && !existingSameName.get().getId().equals(c.getId())) {
+                return ResponseEntity.status(409).body(Map.of(
+                        "message", "Tên doanh nghiệp \"" + newName + "\" đã tồn tại trong hệ thống"
+                ));
+            }
+            c.setName(newName);
+        }
         if (payload.containsKey("industry") && payload.get("industry") != null) c.setIndustry(String.valueOf(payload.get("industry")));
         if (payload.containsKey("size") && payload.get("size") != null) c.setSize(String.valueOf(payload.get("size")));
         if (payload.containsKey("headline") && payload.get("headline") != null) c.setHeadline(String.valueOf(payload.get("headline")));
@@ -464,6 +481,22 @@ public class CompanyController {
         }
 
         Company saved = companyRepository.save(c);
-        return ResponseEntity.ok(mapToResponse(saved, jobRepository.findByCompanyId(saved.getId())));
+        if (!newName.isEmpty() && oldName != null && !newName.equalsIgnoreCase(oldName) && userRepository != null) {
+            List<User> linkedUsers = userRepository.findByCompanyNameIgnoreCase(oldName);
+            if (linkedUsers != null && !linkedUsers.isEmpty()) {
+                for (User u : linkedUsers) {
+                    u.setCompanyName(newName);
+                    if (oldName.equalsIgnoreCase(u.getDisplayName())) {
+                        u.setDisplayName(newName);
+                    }
+                }
+                userRepository.saveAll(linkedUsers);
+            }
+        }
+        List<Job> activeCompanyJobs = jobRepository.findByCompanyId(saved.getId()).stream()
+                .filter(j -> (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                        && !com.jobnest.service.JobService.isDeadlineExpired(j.getDeadline()))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(mapToResponse(saved, activeCompanyJobs));
     }
 }

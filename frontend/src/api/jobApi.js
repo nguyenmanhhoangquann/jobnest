@@ -1,4 +1,5 @@
 import axiosClient from './axiosClient.js';
+import companyApi from './companyApi.js';
 import { mockJobs } from '../mock/jobs.js';
 import { mockCompanies } from '../mock/companies.js';
 
@@ -228,22 +229,20 @@ export const jobApi = {
   // Lấy danh sách việc làm có lọc và phân trang (Mục 15.5)
   getJobs: async (params = {}) => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/jobs', { params });
-        if (res && (Array.isArray(res.content) || Array.isArray(res))) {
-          return Array.isArray(res)
-            ? {
-                content: res,
-                totalElements: res.length,
-                totalPages: 1,
-                number: 0,
-                size: res.length,
-              }
-            : res;
-        }
-      } catch {
-        // Fallback to mock data below
+      const res = await axiosClient.get('/jobs', { params });
+      if (Array.isArray(res)) {
+        return {
+          content: res,
+          totalElements: res.length,
+          totalPages: 1,
+          number: 0,
+          size: res.length,
+        };
       }
+      if (res && Array.isArray(res.content)) {
+        return res;
+      }
+      return { content: [], totalElements: 0, totalPages: 1, number: 0, size: Number(params.size) || 12 };
     }
 
     await new Promise((r) => setTimeout(r, 200));
@@ -349,6 +348,7 @@ export const jobApi = {
   // Đăng tin tuyển dụng (Tích hợp backend thực tế - không nuốt lỗi)
   createJob: async (data) => {
     const backendJob = await axiosClient.post('/jobs', data);
+    companyApi.invalidateCache();
     jobsState.unshift(backendJob);
     try {
       const custom = loadCustomJobs();
@@ -360,6 +360,7 @@ export const jobApi = {
   // Sửa tin tuyển dụng (Tích hợp backend thực tế - không nuốt lỗi)
   updateJob: async (id, data) => {
     const backendUpdated = await axiosClient.put(`/jobs/${id}`, data);
+    companyApi.invalidateCache();
     jobsState = jobsState.map((j) => (String(j.id) === String(id) ? backendUpdated : j));
     try {
       const custom = loadCustomJobs().map((j) => (String(j.id) === String(id) ? backendUpdated : j));
@@ -371,6 +372,7 @@ export const jobApi = {
   // Gỡ / Xóa tin tuyển dụng (Tích hợp backend thực tế - không nuốt lỗi)
   deleteJob: async (id) => {
     await axiosClient.delete(`/jobs/${id}`);
+    companyApi.invalidateCache();
     jobsState = jobsState.filter((j) => String(j.id) !== String(id));
     try {
       const custom = loadCustomJobs().filter((j) => String(j.id) !== String(id));

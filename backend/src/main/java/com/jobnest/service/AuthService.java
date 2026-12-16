@@ -93,7 +93,6 @@ public class AuthService {
                         .industry("Công nghệ & Dịch vụ")
                         .verified(false)
                         .status("PENDING")
-                        .logoUrl("/images/companies/fpt.svg")
                         .build());
             }
         }

@@ -47,7 +47,7 @@ public class JobController {
                 ? Sort.by(Sort.Direction.DESC, "salaryMax")
                 : ("salary_asc".equalsIgnoreCase(sort)
                     ? Sort.by(Sort.Direction.ASC, "salaryMin")
-                    : Sort.by(Sort.Direction.DESC, "createdAt"));
+                    : Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by(Sort.Direction.DESC, "id")));
         Pageable pageable = PageRequest.of(pageIndex, size, sortObj);
         return ResponseEntity.ok(jobService.getJobs(keyword, category, area, jobType, experience, position, salaryMin, salaryMax, salary, pageable, currentUser));
     }

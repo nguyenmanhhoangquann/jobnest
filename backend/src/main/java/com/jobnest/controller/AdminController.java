@@ -356,13 +356,15 @@ public class AdminController {
                 ? body.get("industry").trim() : "Công nghệ & Dịch vụ";
         String location = body.get("location") != null && !body.get("location").isBlank()
                 ? body.get("location").trim() : "Hà Nội";
+        String logoUrl = body.get("logoUrl") != null && !body.get("logoUrl").isBlank()
+                ? body.get("logoUrl").trim() : null;
         com.jobnest.entity.Company saved = companyRepository.save(com.jobnest.entity.Company.builder()
                 .name(name)
                 .industry(industry)
                 .location(location)
                 .verified(true)
                 .status("VERIFIED")
-                .logoUrl("/images/companies/fpt.svg")
+                .logoUrl(logoUrl)
                 .build());
 
         UserDto createdEmployer = null;

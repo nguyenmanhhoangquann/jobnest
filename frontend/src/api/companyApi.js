@@ -113,6 +113,17 @@ let companiesInFlight = null;
 const MEMORY_CACHE_TTL_MS = 60000;
 
 const companyApi = {
+  invalidateCache: () => {
+    companiesMemoryCache = null;
+    companiesMemoryCacheAt = 0;
+    companiesInFlight = null;
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(LIVE_SNAPSHOT_KEY);
+      }
+    } catch {}
+  },
+
   // Chỉ trả về dữ liệu THẬT đã đồng bộ từ DB (memory hoặc sessionStorage), KHÔNG bao giờ trả mockCompanies khi USE_MOCK=false
   getInitialCompanies: () => {
     if (USE_MOCK) return mockCompanies;

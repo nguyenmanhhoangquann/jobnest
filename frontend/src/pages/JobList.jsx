@@ -13,6 +13,8 @@ export default function JobList() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
   const [showAllFilters, setShowAllFilters] = useState(false);
 
   // Đọc filters trực tiếp từ URL query params
@@ -91,7 +93,9 @@ export default function JobList() {
 
   // Tải danh sách công việc mỗi khi URL params thay đổi
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     jobApi
       .getJobs({
         keyword: filters.keyword,
@@ -105,15 +109,27 @@ export default function JobList() {
         size: 10,
       })
       .then((data) => {
+        if (!active) return;
         setJobs(data.content || []);
         setTotalPages(data.totalPages || 1);
         setTotalElements(data.totalElements || 0);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err) => {
+        if (!active) return;
+        setJobs([]);
+        setTotalPages(1);
+        setTotalElements(0);
+        setLoadError(
+          err?.response?.data?.message ||
+            'Không thể tải danh sách việc làm từ máy chủ lúc này. Vui lòng thử lại.'
+        );
         setLoading(false);
       });
-  }, [filters]);
+    return () => {
+      active = false;
+    };
+  }, [filters, retryKey]);
 
   // Danh sách chip lọc đang kích hoạt
   const activeChips = useMemo(() => {
@@ -707,9 +723,20 @@ export default function JobList() {
           </div>
         </div>
 
-        {/* Trạng thái Loading / Danh sách / Empty */}
+        {/* Trạng thái Loading / Lỗi / Danh sách / Empty */}
         {loading ? (
           <LoadingGrid count={6} />
+        ) : loadError ? (
+          <div className="alert alert-danger d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              onClick={() => setRetryKey((k) => k + 1)}
+            >
+              Thử lại
+            </button>
+          </div>
         ) : jobs.length === 0 ? (
           <EmptyState
             title="Không tìm thấy việc làm phù hợp"

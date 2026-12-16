@@ -597,9 +597,11 @@ export default function Companies() {
     const init = companyApi.getInitialCompanies();
     return !init.some((c) => String(c.id) === String(selectedCompanyId));
   });
+  const [detailNotFound, setDetailNotFound] = useState(false);
 
   useEffect(() => {
     let active = true;
+    setDetailNotFound(false);
 
     if (selectedCompanyId) {
       const alreadyHas = companiesList.some((c) => String(c.id) === String(selectedCompanyId));
@@ -607,7 +609,12 @@ export default function Companies() {
       companyApi
         .getCompanyDetail(selectedCompanyId)
         .then((detail) => {
-          if (!active || !detail) return;
+          if (!active) return;
+          if (!detail) {
+            setDetailNotFound(true);
+            return;
+          }
+          setDetailNotFound(false);
           setCompaniesList((current) => {
             const exists = current.some((c) => String(c.id) === String(detail.id));
             if (exists) {
@@ -616,7 +623,9 @@ export default function Companies() {
             return [detail, ...current];
           });
         })
-        .catch(() => {})
+        .catch(() => {
+          if (active) setDetailNotFound(true);
+        })
         .finally(() => {
           if (active) setLoadingDetail(false);
         });
@@ -1049,6 +1058,29 @@ export default function Companies() {
       >
         <div className="spinner-border" style={{ color: '#ea580c' }} role="status" />
         <p className="text-muted mt-3 small">Đang tải hồ sơ doanh nghiệp...</p>
+      </div>
+    );
+  }
+
+  if (selectedCompanyId && !selectedCompany && (detailNotFound || !loadingDetail)) {
+    return (
+      <div
+        className="container-app py-5 text-center"
+        style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <div className="card border shadow-sm p-4" style={{ maxWidth: '460px', borderRadius: '12px' }}>
+          <h4 className="fw-bold text-dark mb-2">Doanh nghiệp không khả dụng</h4>
+          <p className="text-muted small mb-4">
+            Doanh nghiệp không tồn tại hoặc đang tạm ngừng hoạt động trên hệ thống JobNest.
+          </p>
+          <button
+            type="button"
+            className="btn btn-brand fw-semibold px-4"
+            onClick={() => setSearchParams(new URLSearchParams())}
+          >
+            Quay lại danh sách doanh nghiệp
+          </button>
+        </div>
       </div>
     );
   }

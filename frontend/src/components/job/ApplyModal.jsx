@@ -78,6 +78,18 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
     },
   });
 
+  useEffect(() => {
+    if (show) {
+      reset({
+        fullName: user?.fullName || '',
+        email: user?.email || '',
+        phone: user?.phone || '',
+        coverLetter: '',
+      });
+      setFileError('');
+    }
+  }, [show, user, reset]);
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) {
