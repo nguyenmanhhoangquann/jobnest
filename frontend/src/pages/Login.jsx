@@ -236,10 +236,10 @@ export default function Login() {
         </h1>
         <p className="ind-auth-desc">
           {forgotStep === 'EMAIL'
-            ? 'Nhập Email hoặc Tên đăng nhập để nhận mã xác thực 6 số qua Gmail (hỗ trợ cả tài khoản Google muốn đặt mật khẩu riêng).'
+            ? 'Nhập Email hoặc Tên đăng nhập để nhận mã OTP 6 số qua Gmail.'
             : forgotStep === 'RESET'
-            ? `Nhập mã OTP xác thực đã gửi tới ${demoOtpBanner?.maskedTarget || forgotEmail} và mật khẩu mới.`
-            : 'Đăng nhập JobNest bằng Google hoặc tài khoản cá nhân để tiếp tục.'}
+            ? `Nhập mã OTP gửi tới ${demoOtpBanner?.maskedTarget || forgotEmail} và mật khẩu mới.`
+            : 'Đăng nhập bằng Google hoặc tài khoản cá nhân để tiếp tục.'}
         </p>
 
         {forgotStep === 'NONE' && (
@@ -380,7 +380,7 @@ export default function Login() {
             </div>
 
             <div className="ind-auth-quick">
-              <span className="ind-auth-quick-label">Tài khoản mẫu (1 chạm):</span>
+              <span className="ind-auth-quick-label">Thử nhanh:</span>
               <div className="ind-auth-quick-row">
                 <button
                   type="button"
@@ -404,7 +404,7 @@ export default function Login() {
                   onClick={() => handleQuickFill('admin', '123456', 'CANDIDATE')}
                   title="Đăng nhập tài khoản Quản trị Admin (admin / 123456)"
                 >
-                  Admin (Quản trị)
+                  Admin
                 </button>
               </div>
             </div>
@@ -583,10 +583,6 @@ export default function Login() {
             </div>
           </form>
         )}
-
-        <p className="ind-auth-terms">
-          Bằng việc tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
-        </p>
       </div>
 
       <footer className="ind-auth-footer">

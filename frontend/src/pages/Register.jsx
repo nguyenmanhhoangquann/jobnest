@@ -184,7 +184,7 @@ export default function Register() {
         <img src="/images/jobnest-logo.png" alt="JobNest" />
       </Link>
 
-      <div className="ind-auth-card">
+      <div className="ind-auth-card is-register">
         <h1 className="ind-auth-title">
           {step === 'OTP'
             ? 'Xác nhận email của bạn'
@@ -246,103 +246,107 @@ export default function Register() {
             </div>
 
             <form onSubmit={handleSubmit(onFormSubmit)}>
-              <div className="ind-auth-field">
-                <label className="ind-auth-label">
-                  Họ và tên <span className="ind-auth-req">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="ind-auth-input"
-                  placeholder="Nguyễn Văn A"
-                  disabled={loading}
-                  {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
-                />
-                {errors.fullName && (
-                  <span className="ind-auth-field-error">{errors.fullName.message}</span>
-                )}
-              </div>
-
-              <div className="ind-auth-field">
-                <label className="ind-auth-label">
-                  Tên đăng nhập <span className="ind-auth-req">*</span>
-                </label>
-                <input
-                  type="text"
-                  className="ind-auth-input"
-                  placeholder="VD: hoangquan"
-                  disabled={loading}
-                  {...register('username', {
-                    required: 'Vui lòng nhập tên đăng nhập',
-                    minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
-                  })}
-                />
-                {errors.username && (
-                  <span className="ind-auth-field-error">{errors.username.message}</span>
-                )}
-              </div>
-
-              <div className="ind-auth-field">
-                <label className="ind-auth-label">
-                  {roleTab === 'EMPLOYER' ? 'Email công ty' : 'Email xác thực'}{' '}
-                  <span className="ind-auth-req">*</span>
-                </label>
-                <input
-                  type="email"
-                  className="ind-auth-input"
-                  placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@gmail.com'}
-                  disabled={loading}
-                  {...register('email', {
-                    required: 'Vui lòng nhập email',
-                    pattern: {
-                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                      message: 'Email không đúng định dạng',
-                    },
-                  })}
-                />
-                {errors.email && (
-                  <span className="ind-auth-field-error">{errors.email.message}</span>
-                )}
-              </div>
-
-              <div className="ind-auth-field">
-                <label className="ind-auth-label">
-                  Mật khẩu <span className="ind-auth-req">*</span>
-                </label>
-                <div className="ind-auth-input-wrap">
+              <div className="ind-auth-grid-2">
+                <div className="ind-auth-field">
+                  <label className="ind-auth-label">
+                    Họ và tên <span className="ind-auth-req">*</span>
+                  </label>
                   <input
-                    type={showPassword ? 'text' : 'password'}
-                    className="ind-auth-input has-eye"
-                    placeholder="Tối thiểu 6 ký tự"
+                    type="text"
+                    className="ind-auth-input"
+                    placeholder="Nguyễn Văn A"
                     disabled={loading}
-                    {...register('password', {
-                      required: 'Vui lòng nhập mật khẩu',
-                      minLength: { value: 6, message: 'Tối thiểu 6 ký tự' },
+                    {...register('fullName', { required: 'Vui lòng nhập họ tên' })}
+                  />
+                  {errors.fullName && (
+                    <span className="ind-auth-field-error">{errors.fullName.message}</span>
+                  )}
+                </div>
+
+                <div className="ind-auth-field">
+                  <label className="ind-auth-label">
+                    Tên đăng nhập <span className="ind-auth-req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    className="ind-auth-input"
+                    placeholder="VD: hoangquan"
+                    disabled={loading}
+                    {...register('username', {
+                      required: 'Vui lòng nhập tên đăng nhập',
+                      minLength: { value: 3, message: 'Tối thiểu 3 ký tự' },
                     })}
                   />
-                  <button
-                    type="button"
-                    className="ind-auth-eye-btn"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  >
-                    {showPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
-                  </button>
+                  {errors.username && (
+                    <span className="ind-auth-field-error">{errors.username.message}</span>
+                  )}
                 </div>
-                {errors.password && (
-                  <span className="ind-auth-field-error">{errors.password.message}</span>
-                )}
+              </div>
+
+              <div className="ind-auth-grid-2">
+                <div className="ind-auth-field">
+                  <label className="ind-auth-label">
+                    {roleTab === 'EMPLOYER' ? 'Email công ty' : 'Email xác thực'}{' '}
+                    <span className="ind-auth-req">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    className="ind-auth-input"
+                    placeholder={roleTab === 'EMPLOYER' ? 'hr@company.com' : 'you@gmail.com'}
+                    disabled={loading}
+                    {...register('email', {
+                      required: 'Vui lòng nhập email',
+                      pattern: {
+                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                        message: 'Email không đúng định dạng',
+                      },
+                    })}
+                  />
+                  {errors.email && (
+                    <span className="ind-auth-field-error">{errors.email.message}</span>
+                  )}
+                </div>
+
+                <div className="ind-auth-field">
+                  <label className="ind-auth-label">
+                    Mật khẩu <span className="ind-auth-req">*</span>
+                  </label>
+                  <div className="ind-auth-input-wrap">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      className="ind-auth-input has-eye"
+                      placeholder="Tối thiểu 6 ký tự"
+                      disabled={loading}
+                      {...register('password', {
+                        required: 'Vui lòng nhập mật khẩu',
+                        minLength: { value: 6, message: 'Tối thiểu 6 ký tự' },
+                      })}
+                    />
+                    <button
+                      type="button"
+                      className="ind-auth-eye-btn"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    >
+                      {showPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <span className="ind-auth-field-error">{errors.password.message}</span>
+                  )}
+                </div>
               </div>
 
               {roleTab === 'EMPLOYER' && (
-                <>
+                <div className="ind-auth-grid-2">
                   <div className="ind-auth-field">
                     <label className="ind-auth-label">
-                      Tên công ty / Doanh nghiệp <span className="ind-auth-req">*</span>
+                      Tên công ty <span className="ind-auth-req">*</span>
                     </label>
                     <input
                       type="text"
                       className="ind-auth-input"
-                      placeholder="VD: Công ty TNHH Công nghệ..."
+                      placeholder="VD: Công ty TNHH..."
                       disabled={loading}
                       {...register('companyName', {
                         required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập tên công ty' : false,
@@ -370,7 +374,7 @@ export default function Register() {
                       <span className="ind-auth-field-error">{errors.phone.message}</span>
                     )}
                   </div>
-                </>
+                </div>
               )}
 
               <button type="submit" className="ind-auth-submit" disabled={loading}>
@@ -477,10 +481,6 @@ export default function Register() {
             Đăng nhập ngay
           </Link>
         </div>
-
-        <p className="ind-auth-terms">
-          Bằng việc đăng ký, bạn đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của JobNest.
-        </p>
       </div>
 
       <footer className="ind-auth-footer">
