@@ -11,7 +11,7 @@ import {
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import JobCard from '../../components/job/JobCard.jsx';
+import JobCard, { resolveCompanyLogo } from '../../components/job/JobCard.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import LoadingGrid from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -24,6 +24,7 @@ export default function SavedJobs() {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [jobs, setJobs] = useState(() => (user?.id ? jobApi.getSavedJobsList() : []));
   const [companies, setCompanies] = useState(() => (user?.id ? companyApi.getInitialFollowedCompanies() : []));
+  const [failedLogos, setFailedLogos] = useState(() => new Set());
   const [loading, setLoading] = useState(() => {
     if (!user?.id) return false;
     const hasCachedJobs = jobApi.getSavedJobsList().length > 0;
@@ -223,17 +224,39 @@ export default function SavedJobs() {
                 <div className="d-flex flex-column gap-3">
                   {companies.map((comp) => {
                     const compName = comp.name || 'Doanh nghiệp uy tín';
-                    const logoUrl = comp.logo || comp.logoUrl;
+                    const logoUrl = resolveCompanyLogo({
+                      name: compName,
+                      logoUrl: comp.logoUrl,
+                      logo: comp.logo,
+                    });
+                    const showLogo = logoUrl && !failedLogos.has(logoUrl);
+                    const compInitial = compName.trim().charAt(0).toUpperCase() || 'C';
                     const location = comp.location || comp.hq || 'Toàn quốc';
                     const jobsCount = comp.jobs?.length || 0;
 
                     return (
                       <div key={comp.id} className="saved-comp-card">
                         <div className="saved-comp-logo">
-                          {logoUrl ? (
-                            <img src={logoUrl} alt={compName} />
+                          {showLogo ? (
+                            <img
+                              src={logoUrl}
+                              alt={compName}
+                              onError={() =>
+                                setFailedLogos((prev) => {
+                                  if (prev.has(logoUrl)) return prev;
+                                  const next = new Set(prev);
+                                  next.add(logoUrl);
+                                  return next;
+                                })
+                              }
+                            />
                           ) : (
-                            <FaBuilding size={20} className="text-muted" />
+                            <span
+                              className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100 rounded-2"
+                              style={{ background: '#fff7ed', color: '#c2410c', fontSize: '18px' }}
+                            >
+                              {compInitial}
+                            </span>
                           )}
                         </div>
 

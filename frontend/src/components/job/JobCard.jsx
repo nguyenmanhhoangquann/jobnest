@@ -20,7 +20,7 @@ const BACKEND_ORIGIN = (
     : 'http://localhost:8080/api')
 ).replace(/\/api\/?$/, '');
 
-const resolveCompanyLogo = (company) => {
+export const resolveCompanyLogo = (company) => {
   const name = (company?.name || '').toLowerCase();
   const url = company?.logoUrl || company?.logo || '';
 

@@ -15,6 +15,7 @@ import {
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { resolveCompanyLogo } from '../job/JobCard.jsx';
 import { showToast } from '../common/ToastHost.jsx';
 import '../../styles/saved-jobs-drawer.css';
 
@@ -35,6 +36,17 @@ export default function SavedJobsDrawer({
   const [activeTab, setActiveTab] = useState(initialTab);
   const [followedCompanies, setFollowedCompanies] = useState([]);
   const [internalJobs, setInternalJobs] = useState(savedJobs);
+  const [failedLogos, setFailedLogos] = useState(() => new Set());
+
+  const markLogoFailed = useCallback((url) => {
+    if (!url) return;
+    setFailedLogos((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  }, []);
 
   const loadSavedJobs = useCallback(() => {
     if (!user?.id) {
@@ -305,21 +317,32 @@ export default function SavedJobsDrawer({
             ) : (
               internalJobs.map((job) => {
                 const compName = job.company?.name || job.companyName || 'Doanh nghiệp uy tín';
-                const logoUrl = job.company?.logoUrl || job.logoUrl;
+                const logoUrl = resolveCompanyLogo({
+                  name: compName,
+                  logoUrl: job.company?.logoUrl || job.logoUrl,
+                  logo: job.company?.logo || job.logo,
+                });
+                const showLogo = logoUrl && !failedLogos.has(logoUrl);
+                const compInitial = compName.trim().charAt(0).toUpperCase() || 'J';
                 const location = job.location || 'Toàn quốc';
 
                 return (
                   <div key={job.id} className="saved-drawer-card">
                     <div className="saved-drawer-logo-wrap">
-                      {logoUrl ? (
+                      {showLogo ? (
                         <img
                           src={logoUrl}
                           alt={compName}
                           className="saved-drawer-logo-img"
-                          onError={(e) => { e.target.style.display = 'none'; }}
+                          onError={() => markLogoFailed(logoUrl)}
                         />
                       ) : (
-                        <FaBriefcase size={18} className="text-muted" />
+                        <span
+                          className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100 rounded-2"
+                          style={{ background: '#fff7ed', color: '#c2410c', fontSize: '16px' }}
+                        >
+                          {compInitial}
+                        </span>
                       )}
                     </div>
 
@@ -398,20 +421,34 @@ export default function SavedJobsDrawer({
               </button>
             </div>
           ) : (
-            followedCompanies.map((comp) => (
-              <div key={comp.id} className="saved-drawer-card align-items-center">
-                <div className="saved-drawer-logo-wrap">
-                  {comp.logo ? (
-                    <img
-                      src={comp.logo}
-                      alt={comp.name}
-                      className="saved-drawer-logo-img"
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
-                  ) : (
-                    <FaBuilding size={18} className="text-muted" />
-                  )}
-                </div>
+            followedCompanies.map((comp) => {
+              const compDisplayName = comp.shortName || comp.name || 'Doanh nghiệp';
+              const compLogo = resolveCompanyLogo({
+                name: comp.name || compDisplayName,
+                logoUrl: comp.logoUrl,
+                logo: comp.logo,
+              });
+              const showCompLogo = compLogo && !failedLogos.has(compLogo);
+              const compInitial = compDisplayName.trim().charAt(0).toUpperCase() || 'C';
+              return (
+                <div key={comp.id} className="saved-drawer-card align-items-center">
+                  <div className="saved-drawer-logo-wrap">
+                    {showCompLogo ? (
+                      <img
+                        src={compLogo}
+                        alt={comp.name}
+                        className="saved-drawer-logo-img"
+                        onError={() => markLogoFailed(compLogo)}
+                      />
+                    ) : (
+                      <span
+                        className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100 rounded-2"
+                        style={{ background: '#fff7ed', color: '#c2410c', fontSize: '16px' }}
+                      >
+                        {compInitial}
+                      </span>
+                    )}
+                  </div>
 
                 <div className="saved-drawer-card-info">
                   <span
@@ -445,7 +482,8 @@ export default function SavedJobsDrawer({
                   </button>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </aside>
