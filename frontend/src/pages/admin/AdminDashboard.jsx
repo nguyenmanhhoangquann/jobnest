@@ -1200,73 +1200,108 @@ export default function AdminDashboard() {
               })
               .slice(0, 4);
 
+            const totalJobsNum = records.jobs.length;
+            const jobDonutBg = (() => {
+              if (totalJobsNum <= 0) return '#e4e2e0';
+              const p1 = Math.round((activeJobsCount / totalJobsNum) * 100);
+              const p2 = p1 + Math.round((pendingJobsCount / totalJobsNum) * 100);
+              return `conic-gradient(#15803d 0% ${p1}%, #ea580c ${p1}% ${p2}%, #94a3b8 ${p2}% 100%)`;
+            })();
+
             return (
               <div>
-                {/* 1. Flat 4-Metric Hairline Strip */}
-                <div className="ind-metrics-strip">
-                  <button type="button" className="ind-metric-box" onClick={() => setTab('jobs')}>
-                    <div className="ind-metric-top">
-                      <span>Việc làm đang tuyển</span>
-                      <span className="ind-metric-pill is-accent">
-                        {loading ? '...' : `${records.jobs.length} tổng`}
-                      </span>
+                {/* 1. Analytics Snapshot Box (Indeed Analytics Pattern — Donut + Borderless 2x2 Cluster) */}
+                <div className="ind-analytics-box">
+                  <div className="ind-analytics-head">
+                    <div>
+                      <h2 className="ind-panel-title" style={{ fontSize: '16px' }}>Tổng quan vận hành nền tảng</h2>
+                      <p className="ind-panel-sub">Cập nhật ngày {todayFormatted} · Dữ liệu đồng bộ từ máy chủ</p>
                     </div>
-                    <div className="ind-metric-val">{loading ? '—' : activeJobsCount}</div>
-                    <div className="ind-metric-sub">
-                      {loading ? 'Đang đồng bộ từ máy chủ...' : `${pausedJobsCount} tạm ẩn · ${pendingJobsCount} chờ duyệt`}
-                    </div>
-                  </button>
+                    <button
+                      type="button"
+                      className="ind-text-link"
+                      onClick={() => {
+                        setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
+                        setStatusFilter('pending');
+                      }}
+                    >
+                      Mở hàng đợi kiểm duyệt →
+                    </button>
+                  </div>
 
-                  <button type="button" className="ind-metric-box" onClick={() => setTab('companies')}>
-                    <div className="ind-metric-top">
-                      <span>Doanh nghiệp đối tác</span>
-                      <span className="ind-metric-pill is-green">
-                        {loading ? '...' : `${verifiedCompaniesCount} xác thực`}
-                      </span>
+                  <div className="ind-snapshot-layout">
+                    <div className="ind-donut-wrap" style={{ background: jobDonutBg }}>
+                      <div className="ind-donut-hole">
+                        <strong>{loading ? '—' : totalJobsNum}</strong>
+                        <span>Tin tuyển dụng</span>
+                      </div>
                     </div>
-                    <div className="ind-metric-val">{loading ? '—' : records.companies.length}</div>
-                    <div className="ind-metric-sub">Đang hoạt động trên nền tảng</div>
-                  </button>
 
-                  <button type="button" className="ind-metric-box" onClick={() => setTab('users')}>
-                    <div className="ind-metric-top">
-                      <span>Hồ sơ ứng tuyển</span>
-                      <span className="ind-metric-pill">
-                        {loading ? '...' : `${records.users.length} thành viên`}
-                      </span>
-                    </div>
-                    <div className="ind-metric-val">{loading ? '—' : totalApplicationsCount}</div>
-                    <div className="ind-metric-sub">Đồng bộ trực tiếp từ ứng viên</div>
-                  </button>
+                    <div className="ind-stat-cluster">
+                      <button type="button" className="ind-stat-item" onClick={() => setTab('jobs')}>
+                        <span className="ind-stat-label">
+                          <span className="ind-dot is-green" />
+                          <span>Việc làm đang tuyển</span>
+                        </span>
+                        <span className="ind-stat-num">{loading ? '—' : activeJobsCount}</span>
+                        <span className="ind-stat-sub">
+                          {loading ? 'Đang đồng bộ...' : `${pausedJobsCount} tạm ẩn · ${pendingJobsCount} chờ duyệt`}
+                        </span>
+                      </button>
 
-                  <button
-                    type="button"
-                    className="ind-metric-box"
-                    onClick={() => {
-                      setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
-                      setStatusFilter('pending');
-                    }}
-                  >
-                    <div className="ind-metric-top">
-                      <span>Cần kiểm duyệt</span>
-                      <span className={`ind-metric-pill ${totalModerationCount > 0 ? 'is-accent' : 'is-green'}`}>
-                        {loading ? '...' : (totalModerationCount > 0 ? 'Ưu tiên' : 'Ổn định')}
-                      </span>
+                      <button type="button" className="ind-stat-item" onClick={() => setTab('companies')}>
+                        <span className="ind-stat-label">
+                          <span className="ind-dot is-amber" />
+                          <span>Doanh nghiệp đối tác</span>
+                        </span>
+                        <span className="ind-stat-num">{loading ? '—' : records.companies.length}</span>
+                        <span className="ind-stat-sub">
+                          {loading ? 'Đang tải...' : `${verifiedCompaniesCount} đã xác thực`}
+                        </span>
+                      </button>
+
+                      <button type="button" className="ind-stat-item" onClick={() => setTab('users')}>
+                        <span className="ind-stat-label">
+                          <span className="ind-dot is-gray" />
+                          <span>Hồ sơ ứng tuyển</span>
+                        </span>
+                        <span className="ind-stat-num">{loading ? '—' : totalApplicationsCount}</span>
+                        <span className="ind-stat-sub">
+                          {loading ? 'Đang tải...' : `${records.users.length} thành viên đã đăng ký`}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="ind-stat-item"
+                        onClick={() => {
+                          setTab(pendingJobsCount > 0 ? 'jobs' : pendingReportsCount > 0 ? 'reports' : 'companies');
+                          setStatusFilter('pending');
+                        }}
+                      >
+                        <span className="ind-stat-label">
+                          <span className={`ind-dot ${totalModerationCount > 0 ? 'is-orange' : 'is-green'}`} />
+                          <span>Cần kiểm duyệt</span>
+                        </span>
+                        <span
+                          className="ind-stat-num"
+                          style={totalModerationCount > 0 ? { color: '#ea580c' } : undefined}
+                        >
+                          {loading ? '—' : totalModerationCount}
+                        </span>
+                        <span className="ind-stat-sub">
+                          {loading ? 'Đang kiểm tra...' : (totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng')}
+                        </span>
+                      </button>
                     </div>
-                    <div className={`ind-metric-val ${totalModerationCount > 0 ? 'is-accent' : ''}`}>
-                      {loading ? '—' : totalModerationCount}
-                    </div>
-                    <div className="ind-metric-sub">
-                      {loading ? 'Đang kiểm tra hàng đợi...' : (totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng')}
-                    </div>
-                  </button>
+                  </div>
                 </div>
 
                 {/* 2. 2-Column Split: Application Trend Chart + Urgent Queue */}
                 <div className="ind-split-grid">
                   {/* Trái: Biểu đồ cột ứng tuyển */}
-                  <div className="ind-panel">
-                    <div className="ind-panel-head">
+                  <div className="ind-analytics-box mb-0">
+                    <div className="ind-analytics-head mb-2">
                       <div>
                         <h2 className="ind-panel-title">Biểu đồ ứng tuyển {activeRangeKey}</h2>
                         <p className="ind-panel-sub">
@@ -1293,7 +1328,7 @@ export default function AdminDashboard() {
                       </div>
                     </div>
 
-                    <div className={`ind-bar-chart ${barData.length === 6 ? 'ind-bar-chart--6' : ''}`}>
+                    <div className={`ind-bar-chart px-0 ${barData.length === 6 ? 'ind-bar-chart--6' : ''}`}>
                       {barData.map((d, idx) => {
                         const val = Number(d.applications || 0);
                         const heightPct = val > 0 ? Math.max(Math.round((val / barMax) * 100), 14) : 6;
@@ -1316,8 +1351,8 @@ export default function AdminDashboard() {
                   </div>
 
                   {/* Phải: Hàng đợi Cần duyệt gấp */}
-                  <div className="ind-panel">
-                    <div className="ind-panel-head">
+                  <div className="ind-analytics-box mb-0">
+                    <div className="ind-analytics-head mb-2">
                       <div>
                         <h2 className="ind-panel-title">Cần duyệt gấp</h2>
                         <p className="ind-panel-sub">
@@ -1328,18 +1363,18 @@ export default function AdminDashboard() {
                       </div>
                       <button
                         type="button"
-                        className="ind-btn ind-btn-outline"
-                        style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
+                        className="ind-text-link p-0"
+                        style={{ fontSize: '13px' }}
                         onClick={() => setTab('jobs')}
                       >
-                        Tất cả
+                        Tất cả →
                       </button>
                     </div>
 
                     <div>
                       {urgentQueue.length > 0 ? (
                         urgentQueue.map((item) => (
-                          <div key={item.id} className="ind-queue-row">
+                          <div key={item.id} className="ind-queue-row px-0">
                             <div className="ind-queue-info">
                               <div className="ind-queue-title" title={item.title}>
                                 {item.title}
@@ -1390,7 +1425,7 @@ export default function AdminDashboard() {
                         records.jobs.slice(0, 4).map((job) => {
                           const rawJobId = job.raw?.id || job.id.replace(/^job-/, '');
                           return (
-                            <div key={job.id} className="ind-queue-row">
+                            <div key={job.id} className="ind-queue-row px-0">
                               <div className="ind-queue-info">
                                 <div className="ind-queue-title" title={job.primary}>
                                   {job.primary}
@@ -1400,7 +1435,10 @@ export default function AdminDashboard() {
                                 </div>
                               </div>
                               <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                                <span className="ind-metric-pill is-green">{job.status}</span>
+                                <span className="ind-status-pill" style={{ padding: '3px 9px', fontSize: '11.5px' }}>
+                                  <span className="ind-dot is-green" />
+                                  <span>{job.status}</span>
+                                </span>
                                 <Link
                                   to={`/jobs/${rawJobId}`}
                                   target="_blank"
@@ -1419,8 +1457,8 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* 3. Doanh nghiệp nổi bật */}
-                <div className="ind-panel">
-                  <div className="ind-panel-head">
+                <div className="ind-analytics-box mt-3">
+                  <div className="ind-analytics-head mb-3">
                     <div>
                       <h2 className="ind-panel-title">Doanh nghiệp nổi bật</h2>
                       <p className="ind-panel-sub">
@@ -1429,15 +1467,15 @@ export default function AdminDashboard() {
                     </div>
                     <button
                       type="button"
-                      className="ind-btn ind-btn-outline"
-                      style={{ height: '30px', padding: '0 12px', fontSize: '12.5px' }}
+                      className="ind-text-link p-0"
+                      style={{ fontSize: '13.5px' }}
                       onClick={() => setTab('companies')}
                     >
                       Quản lý {records.companies.length} công ty →
                     </button>
                   </div>
 
-                  <div className="ind-company-grid">
+                  <div className="ind-company-grid p-0">
                     {featuredCompanies.map((co) => {
                       const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
                       const logoSrc = co.raw?.logo || co.raw?.logoUrl;
@@ -1545,7 +1583,7 @@ export default function AdminDashboard() {
                 )}
               </div>
 
-              {/* Filter Pill Toolbar */}
+              {/* Borderless Pill Filter Bar + Inline Result Count */}
               <div className="ind-filter-bar">
                 <div className="ind-filter-group">
                   <div className="ind-search-pill" style={{ minWidth: '280px' }}>
@@ -1573,6 +1611,9 @@ export default function AdminDashboard() {
                       </button>
                     )}
                   </div>
+                  <span className="small text-muted">
+                    <strong className="text-dark">{filteredRecords.length}</strong> / {currentRecords.length} {copy.singular}
+                  </span>
                 </div>
 
                 <div className="ind-filter-group">
@@ -1620,7 +1661,7 @@ export default function AdminDashboard() {
 
               {/* Inline Add Company + Provision Employer Account Form */}
               {showCreate && (
-                <div className="ind-panel p-4 mb-3">
+                <div className="ind-form-section mb-3">
                   <form onSubmit={handleCreate} className="row g-3 align-items-end">
                     <div className="col-12 col-md-4">
                       <label className="form-label small fw-bold text-dark">{copy.primaryLabel} *</label>
@@ -1675,7 +1716,8 @@ export default function AdminDashboard() {
                       </span>
                       <button
                         type="button"
-                        className="btn btn-link btn-sm p-0 text-muted text-decoration-none"
+                        className="ind-text-link ind-text-link--muted p-0"
+                        style={{ fontSize: '12.5px' }}
                         onClick={() => setShowCreate(false)}
                       >
                         Đóng form
@@ -1685,46 +1727,34 @@ export default function AdminDashboard() {
                 </div>
               )}
 
-              {/* Main Hairline Data Panel */}
-              <div className="ind-panel">
-                <div className="ind-panel-head">
-                  <div>
-                    <h2 className="ind-panel-title">Danh sách {copy.singular}</h2>
-                    <p className="ind-panel-sub">
-                      Hiển thị {filteredRecords.length} trên {currentRecords.length} mục dữ liệu thật · {currentSection.description}
-                    </p>
+              {/* Full-Bleed Flat Table on Pure White Canvas (Exact Indeed Pattern) */}
+              {filteredRecords.length === 0 ? (
+                <div className="ind-empty-state">
+                  <div className="ind-empty-title">
+                    {loading ? 'Đang tải dữ liệu từ máy chủ...' : `Không tìm thấy ${copy.singular} nào`}
                   </div>
-                  <span className="ind-metric-pill d-none d-sm-inline-block">
-                    Cập nhật thời gian thực
-                  </span>
+                  <p className="ind-empty-desc">
+                    {loading
+                      ? 'Vui lòng chờ trong giây lát khi hệ thống đồng bộ bản ghi mới nhất.'
+                      : 'Thử thay đổi bộ lọc trạng thái hoặc xóa từ khóa tìm kiếm để xem toàn bộ danh sách.'}
+                  </p>
+                  {!loading && (statusFilter !== 'all' || search) && (
+                    <button
+                      type="button"
+                      className="ind-btn ind-btn-outline"
+                      onClick={() => {
+                        setStatusFilter('all');
+                        setSearch('');
+                        setPage(1);
+                      }}
+                    >
+                      Đặt lại bộ lọc
+                    </button>
+                  )}
                 </div>
-
-                {filteredRecords.length === 0 ? (
-                  <div className="ind-empty-state">
-                    <div className="ind-empty-title">
-                      {loading ? 'Đang tải dữ liệu từ máy chủ...' : `Không tìm thấy ${copy.singular} nào`}
-                    </div>
-                    <p className="ind-empty-desc">
-                      {loading
-                        ? 'Vui lòng chờ trong giây lát khi hệ thống đồng bộ bản ghi mới nhất.'
-                        : 'Thử thay đổi bộ lọc trạng thái hoặc xóa từ khóa tìm kiếm để xem toàn bộ danh sách.'}
-                    </p>
-                    {!loading && (statusFilter !== 'all' || search) && (
-                      <button
-                        type="button"
-                        className="ind-btn ind-btn-outline"
-                        onClick={() => {
-                          setStatusFilter('all');
-                          setSearch('');
-                          setPage(1);
-                        }}
-                      >
-                        Đặt lại bộ lọc
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="ind-table-wrap">
+              ) : (
+                <>
+                  <div className="ind-fullbleed-table-wrap">
                     <table className="ind-table">
                       <thead>
                         <tr>
@@ -1737,97 +1767,105 @@ export default function AdminDashboard() {
                       </thead>
                       <tbody>
                         {paginatedRecords.map((record) => (
-                          <tr key={record.id}>
-                            <td>
-                              <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '320px' }}>
-                                {record.primary}
-                              </div>
-                              <div className="text-muted small text-truncate" style={{ maxWidth: '320px' }}>
-                                {record.secondary}
-                              </div>
-                              {section === 'jobs' && record.status === 'Từ chối' && record.raw?.rejectionReason && (
-                                <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '320px' }}>
-                                  <strong>Lý do:</strong> {record.raw.rejectionReason}
+                          <React.Fragment key={record.id}>
+                            <tr>
+                              <td>
+                                <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '340px' }}>
+                                  {record.primary}
                                 </div>
-                              )}
-                            </td>
-                            <td className="text-secondary">{record.category}</td>
-                            <td className="text-muted">{record.date}</td>
-                            <td>
-                              <select
-                                className={`sg-status-select ${getStatusSelectTone(record.status)}`}
-                                value={statusLabelToCode(section, record.status)}
-                                onChange={(e) => handleStatusChange(record.id, e.target.value)}
-                                aria-label={`Trạng thái ${record.primary}`}
-                              >
-                                {(SECTION_STATUS_OPTIONS[section] || []).map((opt) => (
-                                  <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                            <td className="text-end">
-                              <div className="d-inline-flex gap-1">
-                                {section === 'companies' && (
-                                  <Link
-                                    to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
-                                    className="jn-btn-icon text-decoration-none"
-                                    title="Thêm Ảnh bìa, Logo & Công nghệ (Tools)"
-                                  >
-                                    <LuPencil />
-                                  </Link>
-                                )}
-                                <button
-                                  type="button"
-                                  className="jn-btn-icon text-danger"
-                                  title="Xóa mục này"
-                                  onClick={() => handleAction(record.id, 'delete')}
+                                <div className="text-muted small text-truncate" style={{ maxWidth: '340px' }}>
+                                  {record.secondary}
+                                </div>
+                              </td>
+                              <td className="text-secondary">{record.category}</td>
+                              <td className="text-muted">{record.date}</td>
+                              <td>
+                                <select
+                                  className={`sg-status-select ${getStatusSelectTone(record.status)}`}
+                                  value={statusLabelToCode(section, record.status)}
+                                  onChange={(e) => handleStatusChange(record.id, e.target.value)}
+                                  aria-label={`Trạng thái ${record.primary}`}
                                 >
-                                  <LuTrash2 />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
+                                  {(SECTION_STATUS_OPTIONS[section] || []).map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="text-end">
+                                <div className="d-inline-flex gap-1">
+                                  {section === 'companies' && (
+                                    <Link
+                                      to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
+                                      className="jn-btn-icon text-decoration-none"
+                                      title="Thêm Ảnh bìa, Logo & Công nghệ (Tools)"
+                                    >
+                                      <LuPencil />
+                                    </Link>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="jn-btn-icon text-danger"
+                                    title="Xóa mục này"
+                                    onClick={() => handleAction(record.id, 'delete')}
+                                  >
+                                    <LuTrash2 />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                            {section === 'jobs' && record.status === 'Từ chối' && record.raw?.rejectionReason && (
+                              <tr>
+                                <td colSpan={5} style={{ paddingTop: '4px', paddingBottom: '12px' }}>
+                                  <div className="ind-row-warning-strip">
+                                    <span>
+                                      <strong>Lý do từ chối:</strong> {record.raw.rejectionReason}
+                                    </span>
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                )}
 
-                {/* Table Pagination Footer */}
-                <div className="d-flex align-items-center justify-content-between px-3 py-2 border-top small text-muted bg-white">
-                  <span>
-                    Hiển thị {filteredRecords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredRecords.length)} trên {filteredRecords.length} kết quả
-                  </span>
-                  <div className="d-flex align-items-center gap-2">
-                    <button
-                      type="button"
-                      className="ind-btn ind-btn-outline"
-                      style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
-                      disabled={safePage <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                      Trước
-                    </button>
-                    <span
-                      className="px-2 py-1 rounded text-white fw-bold"
-                      style={{ backgroundColor: '#ea580c', fontSize: '12px' }}
-                    >
-                      {safePage} / {totalPages}
+                  {/* Flat Pagination Row */}
+                  <div className="d-flex align-items-center justify-content-between pt-3 small text-muted">
+                    <span>
+                      Hiển thị {filteredRecords.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredRecords.length)} trên {filteredRecords.length} kết quả
                     </span>
-                    <button
-                      type="button"
-                      className="ind-btn ind-btn-outline"
-                      style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
-                      disabled={safePage >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    >
-                      Sau
-                    </button>
+                    <div className="d-flex align-items-center gap-2">
+                      <button
+                        type="button"
+                        className="ind-btn ind-btn-outline"
+                        style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
+                        disabled={safePage <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      >
+                        Trước
+                      </button>
+                      <span
+                        className="px-2 py-1 rounded text-white fw-bold"
+                        style={{ backgroundColor: '#ea580c', fontSize: '12px' }}
+                      >
+                        {safePage} / {totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        className="ind-btn ind-btn-outline"
+                        style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
+                        disabled={safePage >= totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      >
+                        Sau
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </>
+              )}
             </div>
           )}
         </main>

@@ -123,10 +123,10 @@ export default function EmployerJobs() {
 
   return (
     <div className="employer-jobs-page">
-      {/* 1. Indeed-style Page Head */}
+      {/* 1. Indeed-style Page Head (Single Solid Orange CTA) */}
       <div className="ind-page-head">
         <h1 className="ind-page-title">Tin tuyển dụng của bạn</h1>
-        <Link to="/employer/post-job" className="ind-action-link">
+        <Link to="/employer/post-job" className="ind-btn ind-btn-primary">
           <FaPlus size={11} />
           <span>Đăng tin mới</span>
         </Link>
@@ -171,7 +171,7 @@ export default function EmployerJobs() {
         ))}
       </div>
 
-      {/* 4. Rounded Pill Filter Bar */}
+      {/* 4. Borderless Pill Filter Bar */}
       <div className="ind-filter-bar">
         <div className="ind-filter-group">
           <div className="ind-search-pill" style={{ minWidth: '280px' }}>
@@ -190,195 +190,199 @@ export default function EmployerJobs() {
       </div>
 
       {loading ? (
-        <div className="ind-panel">
-          <div className="ind-empty-state">
-            <Spinner size="lg" className="mb-3" />
-            <p className="ind-empty-desc mb-0">Đang tải danh sách bài đăng...</p>
-          </div>
+        <div className="ind-empty-state">
+          <Spinner size="lg" className="mb-3" />
+          <p className="ind-empty-desc mb-0">Đang tải danh sách bài đăng...</p>
         </div>
       ) : loadError ? (
-        <div className="ind-panel">
-          <div className="ind-empty-state">
-            <div className="ind-empty-title text-danger">Không thể tải tin tuyển dụng</div>
-            <p className="ind-empty-desc">{loadError}</p>
-            <button
-              type="button"
-              className="ind-btn ind-btn-primary"
-              onClick={() => setRetryKey((k) => k + 1)}
-            >
-              Thử lại
-            </button>
-          </div>
+        <div className="ind-empty-state">
+          <div className="ind-empty-title text-danger">Không thể tải tin tuyển dụng</div>
+          <p className="ind-empty-desc">{loadError}</p>
+          <button
+            type="button"
+            className="ind-btn ind-btn-primary"
+            onClick={() => setRetryKey((k) => k + 1)}
+          >
+            Thử lại
+          </button>
         </div>
       ) : filteredJobs.length === 0 ? (
-        <div className="ind-panel">
-          <div className="ind-empty-state">
-            <FaBriefcase size={38} className="text-muted opacity-50 mb-2" />
-            <div className="ind-empty-title">Không tìm thấy tin tuyển dụng nào</div>
-            <p className="ind-empty-desc">
-              {searchKeyword || statusFilter !== 'ALL'
-                ? 'Không có bài đăng nào khớp với bộ lọc hiện tại.'
-                : 'Bạn chưa đăng tin tuyển dụng nào trên JobNest.'}
-            </p>
-            {searchKeyword || statusFilter !== 'ALL' ? (
-              <button
-                type="button"
-                className="ind-btn ind-btn-outline"
-                onClick={() => {
-                  setSearchKeyword('');
-                  setStatusFilter('ALL');
-                }}
-              >
-                Đặt lại bộ lọc
-              </button>
-            ) : (
-              <Link to="/employer/post-job" className="ind-btn ind-btn-primary">
-                <FaPlus size={11} /> Tạo tin tuyển dụng đầu tiên
-              </Link>
-            )}
-          </div>
+        <div className="ind-empty-state">
+          <FaBriefcase size={38} className="text-muted opacity-50 mb-2" />
+          <div className="ind-empty-title">Không tìm thấy tin tuyển dụng nào</div>
+          <p className="ind-empty-desc">
+            {searchKeyword || statusFilter !== 'ALL'
+              ? 'Không có bài đăng nào khớp với bộ lọc hiện tại.'
+              : 'Bạn chưa đăng tin tuyển dụng nào trên JobNest.'}
+          </p>
+          {searchKeyword || statusFilter !== 'ALL' ? (
+            <button
+              type="button"
+              className="ind-btn ind-btn-outline"
+              onClick={() => {
+                setSearchKeyword('');
+                setStatusFilter('ALL');
+              }}
+            >
+              Đặt lại bộ lọc
+            </button>
+          ) : (
+            <Link to="/employer/post-job" className="ind-btn ind-btn-primary">
+              <FaPlus size={11} /> Tạo tin tuyển dụng đầu tiên
+            </Link>
+          )}
         </div>
       ) : (
-        <div className="ind-panel">
-          <div className="ind-table-wrap">
-            <table className="ind-table">
-              <thead>
-                <tr>
-                  <th scope="col" className="ps-3 py-3">Bài đăng tuyển dụng</th>
-                  <th scope="col" className="py-3">Mức lương &amp; Khu vực</th>
-                  <th scope="col" className="py-3 text-center">Hồ sơ</th>
-                  <th scope="col" className="py-3">Hạn nộp</th>
-                  <th scope="col" className="py-3">Trạng thái</th>
-                  <th scope="col" className="text-end pe-3 py-3">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredJobs.map((job) => (
-                  <tr key={job.id}>
-                    <td className="ps-3 py-3">
-                      <div className="d-flex align-items-center gap-1.5 mb-1 flex-wrap">
-                        <span className="badge bg-light text-muted border" style={{ fontSize: '11px' }}>
-                          #{job.id}
-                        </span>
-                        {job.jobType && (
-                          <span className="badge bg-primary-subtle text-primary" style={{ fontSize: '11px' }}>
-                            {job.jobType === 'FULL_TIME'
-                              ? 'Toàn thời gian'
-                              : job.jobType === 'PART_TIME'
-                              ? 'Bán thời gian'
-                              : 'Thực tập'}
-                          </span>
-                        )}
-                      </div>
-                      <Link
-                        to={`/jobs/${job.id}`}
-                        state={{ from: '/employer/jobs' }}
-                        className="fw-bold text-dark text-decoration-none d-block small"
-                        style={{ maxWidth: '250px' }}
-                      >
-                        {job.title}
-                      </Link>
-                      {String(job.status || '').toUpperCase() === 'REJECTED' && job.rejectionReason && (
-                        <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '250px' }}>
-                          <strong>Lý do từ chối:</strong> {job.rejectionReason}
-                        </div>
-                      )}
-                    </td>
+        <div className="ind-fullbleed-table-wrap">
+          <table className="ind-table">
+            <thead>
+              <tr>
+                <th scope="col">Bài đăng tuyển dụng</th>
+                <th scope="col">Ứng viên</th>
+                <th scope="col">Hạn nộp</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredJobs.map((job) => {
+                const stUpper = String(job.status || 'ACTIVE').toUpperCase();
+                const dotClass =
+                  stUpper === 'PENDING'
+                    ? 'is-amber'
+                    : stUpper === 'REJECTED'
+                    ? 'is-red'
+                    : stUpper === 'PAUSED'
+                    ? 'is-gray'
+                    : 'is-green';
+                const statusLabel =
+                  stUpper === 'PENDING'
+                    ? 'Chờ duyệt'
+                    : stUpper === 'REJECTED'
+                    ? 'Bị từ chối'
+                    : stUpper === 'PAUSED'
+                    ? 'Tạm ẩn'
+                    : 'Đang tuyển';
+                const jobTypeLabel =
+                  job.jobType === 'PART_TIME'
+                    ? 'Bán thời gian'
+                    : job.jobType === 'INTERN'
+                    ? 'Thực tập'
+                    : 'Toàn thời gian';
+                const candCount = appCountByJobId[String(job.id)] || 0;
 
-                    <td>
-                      <div className="d-flex flex-column gap-1 small" style={{ fontSize: '12px' }}>
-                        <span className="text-success fw-semibold d-inline-flex align-items-center gap-1">
-                          <FaMoneyBillWave size={12} />
-                          {job.salaryText || 'Thỏa thuận'}
-                        </span>
-                        <span className="text-muted d-inline-flex align-items-center gap-1">
-                          <FaMapMarkerAlt size={11} className="text-secondary" />
-                          {job.location || 'Toàn quốc'}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="text-center">
-                      <Link
-                        to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
-                        className="badge bg-light text-dark border text-decoration-none px-2 py-1"
-                        style={{ fontSize: '12px' }}
-                      >
-                        <strong>{appCountByJobId[String(job.id)] || 0}</strong> CV
-                      </Link>
-                    </td>
-
-                    <td className="text-muted small text-nowrap">
-                      <span className="d-inline-flex align-items-center gap-1">
-                        <FaCalendarAlt size={11} className="text-muted" />
-                        {job.deadline ? (job.deadline.includes('T') ? job.deadline.split('T')[0] : job.deadline) : 'Không giới hạn'}
-                      </span>
-                    </td>
-
-                    <td className="text-nowrap">
-                      {String(job.status || 'ACTIVE').toUpperCase() === 'PENDING' ? (
-                        <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                          ● Chờ duyệt
-                        </span>
-                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'REJECTED' ? (
-                        <span className="badge bg-danger text-white px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                          ● Bị từ chối
-                        </span>
-                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
-                        <span className="badge bg-secondary-subtle text-secondary border px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                          ● Tạm ẩn
-                        </span>
-                      ) : (
-                        <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                          ● Đang tuyển
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="text-end pe-3 text-nowrap">
-                      <div className="emp-action-group d-inline-flex gap-1">
+                return (
+                  <React.Fragment key={job.id}>
+                    <tr>
+                      <td>
                         <Link
                           to={`/jobs/${job.id}`}
                           state={{ from: '/employer/jobs' }}
-                          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 px-2"
-                          title="Xem trên cộng đồng"
+                          className="ind-table-link d-inline-block text-truncate"
+                          style={{ maxWidth: '340px' }}
                         >
-                          <FaEye size={11} />
+                          {job.title}
                         </Link>
+                        <div className="text-muted mt-1" style={{ fontSize: '12.5px' }}>
+                          {jobTypeLabel} · {job.location || 'Toàn quốc'} · {job.salaryText || 'Thỏa thuận'}
+                        </div>
+                      </td>
+
+                      <td>
                         <Link
-                          to={`/employer/edit-job/${job.id}`}
-                          state={{ from: '/employer/jobs' }}
-                          className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1 px-2"
-                          title={String(job.status || '').toUpperCase() === 'REJECTED' ? 'Sửa & gửi duyệt lại' : 'Chỉnh sửa nội dung tin'}
+                          to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
+                          className="ind-cand-pill"
                         >
-                          <FaEdit size={11} /> <span>{String(job.status || '').toUpperCase() === 'REJECTED' ? 'Sửa lại' : 'Sửa'}</span>
+                          <strong>{candCount}</strong>
+                          <span className="text-muted">hồ sơ</span>
                         </Link>
-                        {!['PENDING', 'REJECTED'].includes(String(job.status || 'ACTIVE').toUpperCase()) && (
+                      </td>
+
+                      <td className="text-muted small text-nowrap">
+                        <span className="d-inline-flex align-items-center gap-1">
+                          <FaCalendarAlt size={11} className="text-muted" />
+                          {job.deadline ? (job.deadline.includes('T') ? job.deadline.split('T')[0] : job.deadline) : 'Không giới hạn'}
+                        </span>
+                      </td>
+
+                      <td className="text-nowrap">
+                        <span className="ind-status-pill">
+                          <span className={`ind-dot ${dotClass}`} />
+                          <span>{statusLabel}</span>
+                        </span>
+                      </td>
+
+                      <td className="text-end text-nowrap">
+                        <div className="d-inline-flex align-items-center gap-1">
+                          <Link
+                            to={`/jobs/${job.id}`}
+                            state={{ from: '/employer/jobs' }}
+                            className="ind-btn ind-btn-outline"
+                            style={{ height: '32px', padding: '0 10px', fontSize: '12.5px' }}
+                            title="Xem trên cộng đồng"
+                          >
+                            <FaEye size={12} />
+                          </Link>
+                          <Link
+                            to={`/employer/edit-job/${job.id}`}
+                            state={{ from: '/employer/jobs' }}
+                            className="ind-btn ind-btn-outline"
+                            style={{ height: '32px', padding: '0 10px', fontSize: '12.5px' }}
+                            title={stUpper === 'REJECTED' ? 'Sửa & gửi duyệt lại' : 'Chỉnh sửa nội dung tin'}
+                          >
+                            <FaEdit size={11} />
+                            <span>{stUpper === 'REJECTED' ? 'Sửa lại' : 'Sửa'}</span>
+                          </Link>
+                          {!['PENDING', 'REJECTED'].includes(stUpper) && (
+                            <button
+                              type="button"
+                              className="ind-btn ind-btn-outline"
+                              style={{ height: '32px', padding: '0 10px', fontSize: '12.5px' }}
+                              disabled={togglingId === job.id}
+                              onClick={() => handleTogglePause(job)}
+                              title={stUpper === 'PAUSED' ? 'Mở tuyển lại' : 'Tạm ẩn tin này'}
+                            >
+                              <span>{stUpper === 'PAUSED' ? 'Mở lại' : 'Tạm ẩn'}</span>
+                            </button>
+                          )}
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-warning text-dark d-inline-flex align-items-center gap-1 px-2"
-                            disabled={togglingId === job.id}
-                            onClick={() => handleTogglePause(job)}
-                            title={String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở tuyển lại' : 'Tạm ẩn tin này'}
+                            className="ind-btn ind-btn-outline text-danger"
+                            style={{ height: '32px', padding: '0 10px', fontSize: '12.5px' }}
+                            onClick={() => handleRemoveJob(job.id, job.title)}
+                            title="Gỡ tin này khỏi cộng đồng"
                           >
-                            <span>{String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở' : 'Ẩn'}</span>
+                            <FaTrash size={11} />
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2"
-                          onClick={() => handleRemoveJob(job.id, job.title)}
-                          title="Gỡ tin này khỏi cộng đồng"
-                        >
-                          <FaTrash size={11} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        </div>
+                      </td>
+                    </tr>
+
+                    {stUpper === 'REJECTED' && (
+                      <tr>
+                        <td colSpan={5} style={{ paddingTop: '4px', paddingBottom: '14px' }}>
+                          <div className="ind-row-warning-strip">
+                            <span>
+                              <strong>Tin chưa được phê duyệt:</strong>{' '}
+                              {job.rejectionReason || 'Nội dung chưa đáp ứng tiêu chuẩn kiểm duyệt của JobNest.'}
+                            </span>
+                            <Link
+                              to={`/employer/edit-job/${job.id}`}
+                              state={{ from: '/employer/jobs' }}
+                              className="ind-btn ind-btn-outline"
+                              style={{ height: '30px', padding: '0 12px', fontSize: '12.5px' }}
+                            >
+                              Sửa &amp; gửi duyệt lại
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

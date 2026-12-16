@@ -47,6 +47,7 @@ export default function EmployerDashboard() {
   const [applications, setApplications] = useState(() => initialCache?.applications || []);
   const [loadingJobs, setLoadingJobs] = useState(!initialCache);
   const [loadingApps, setLoadingApps] = useState(!initialCache);
+  const [activeDetailTab, setActiveDetailTab] = useState('jobs');
 
   // Tải song song độc lập từng nguồn (không block lẫn nhau) + cập nhật cache theo user.id
   useEffect(() => {
@@ -125,12 +126,20 @@ export default function EmployerDashboard() {
     [applications]
   );
 
+  const donutBackground = useMemo(() => {
+    if (totalApps <= 0) return '#e4e2e0';
+    const p1 = Math.round((pendingAppsCount / totalApps) * 100);
+    const p2 = p1 + Math.round((viewedAppsCount / totalApps) * 100);
+    const p3 = p2 + Math.round((interviewCount / totalApps) * 100);
+    return `conic-gradient(#ea580c 0% ${p1}%, #f59e0b ${p1}% ${p2}%, #15803d ${p2}% ${p3}%, #94a3b8 ${p3}% 100%)`;
+  }, [totalApps, pendingAppsCount, viewedAppsCount, interviewCount]);
+
   return (
     <div>
       {/* 1. Indeed-style Heading & Primary Underline Tabs */}
       <div className="ind-page-head">
         <h1 className="ind-page-title">Tổng quan tuyển dụng</h1>
-        <Link to="/employer/post-job" className="ind-action-link">
+        <Link to="/employer/post-job" className="ind-btn ind-btn-primary">
           <FaPlus size={11} />
           <span>Đăng tin mới</span>
         </Link>
@@ -149,62 +158,67 @@ export default function EmployerDashboard() {
         </Link>
       </div>
 
-      {/* 2. Flat Hairline 4-Metric Strip (No bulky cards) */}
-      <div className="ind-metrics-strip">
-        <Link to="/employer/jobs" className="ind-metric-box">
-          <div className="ind-metric-top">
-            <span>Tin đang tuyển</span>
-            <span className="ind-metric-pill is-accent">
-              {loadingJobs ? '...' : `${jobs.length} tổng`}
-            </span>
+      {/* 2. Analytics Snapshot Box (Indeed Analytics Pattern: Donut + Borderless 2x2 Cluster) */}
+      <div className="ind-analytics-box">
+        <div className="ind-analytics-head">
+          <div>
+            <h2 className="ind-panel-title" style={{ fontSize: '16px' }}>Tổng quan hiệu suất tuyển dụng</h2>
+            <p className="ind-panel-sub">{todayLabel} · Dữ liệu đồng bộ trực tiếp từ hệ thống</p>
           </div>
-          <div className="ind-metric-val">{loadingJobs ? '—' : activeJobsCount}</div>
-          <div className="ind-metric-sub">Vị trí đang hiển thị công khai</div>
-        </Link>
+          <Link to="/employer/applications" className="ind-text-link">
+            Xem toàn bộ hồ sơ →
+          </Link>
+        </div>
 
-        <Link to="/employer/applications" className="ind-metric-box">
-          <div className="ind-metric-top">
-            <span>Hồ sơ đã nhận</span>
-            <span className="ind-metric-pill is-accent">
-              {loadingApps ? '...' : `${pendingAppsCount} mới`}
-            </span>
-          </div>
-          <div className="ind-metric-val">{loadingApps ? '—' : totalApps}</div>
-          <div className="ind-metric-sub">{pendingAppsCount} hồ sơ đang chờ xem</div>
-        </Link>
-
-        <Link to="/employer/applications?status=INTERVIEW" className="ind-metric-box">
-          <div className="ind-metric-top">
-            <span>Phỏng vấn / Phù hợp</span>
-            <span className="ind-metric-pill is-green">{pct(interviewCount)}%</span>
-          </div>
-          <div className="ind-metric-val">{loadingApps ? '—' : interviewCount}</div>
-          <div className="ind-metric-sub">Ứng viên đã duyệt / mời phỏng vấn</div>
-        </Link>
-
-        <Link to="/employer/applications" className="ind-metric-box">
-          <div className="ind-metric-top">
-            <span>Tỷ lệ phản hồi</span>
-            <span className="ind-metric-pill">{reviewedTotal}/{totalApps}</span>
-          </div>
-          <div className="ind-metric-val">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</div>
-          <div className="ind-metric-sub">Hồ sơ đã được xử lý</div>
-        </Link>
-      </div>
-
-      {/* 3. Hàng 1: Quy trình tuyển dụng + Cần xử lý */}
-      <div className="figma-dashboard-grid">
-        <div className="figma-card-box">
-          <div className="figma-card-box-header">
-            <div>
-              <h2>Quy trình tuyển dụng</h2>
-              <p>Số liệu thực tế từ hệ thống</p>
+        <div className="ind-snapshot-layout">
+          <div className="ind-donut-wrap" style={{ background: donutBackground }}>
+            <div className="ind-donut-hole">
+              <strong>{loadingApps ? '—' : totalApps}</strong>
+              <span>Hồ sơ nhận</span>
             </div>
-            <Link to="/employer/applications" className="figma-header-link">
-              Xem hồ sơ
+          </div>
+
+          <div className="ind-stat-cluster">
+            <Link to="/employer/jobs" className="ind-stat-item">
+              <span className="ind-stat-label">
+                <span className="ind-dot is-orange" />
+                <span>Tin đang tuyển</span>
+              </span>
+              <span className="ind-stat-num">{loadingJobs ? '—' : activeJobsCount}</span>
+              <span className="ind-stat-sub">Trên tổng {jobs.length} vị trí đã đăng</span>
+            </Link>
+
+            <Link to="/employer/applications" className="ind-stat-item">
+              <span className="ind-stat-label">
+                <span className="ind-dot is-amber" />
+                <span>Hồ sơ chờ xử lý</span>
+              </span>
+              <span className="ind-stat-num">{loadingApps ? '—' : pendingAppsCount}</span>
+              <span className="ind-stat-sub">{viewedAppsCount} hồ sơ đã xem trước</span>
+            </Link>
+
+            <Link to="/employer/applications?status=INTERVIEW" className="ind-stat-item">
+              <span className="ind-stat-label">
+                <span className="ind-dot is-green" />
+                <span>Phỏng vấn &amp; Phù hợp</span>
+              </span>
+              <span className="ind-stat-num">{loadingApps ? '—' : interviewCount}</span>
+              <span className="ind-stat-sub">Chiếm {pct(interviewCount)}% tổng hồ sơ</span>
+            </Link>
+
+            <Link to="/employer/applications" className="ind-stat-item">
+              <span className="ind-stat-label">
+                <span className="ind-dot is-gray" />
+                <span>Tỷ lệ phản hồi</span>
+              </span>
+              <span className="ind-stat-num">{loadingApps ? '—' : `${pct(reviewedTotal)}%`}</span>
+              <span className="ind-stat-sub">Đã xử lý {reviewedTotal}/{totalApps} hồ sơ</span>
             </Link>
           </div>
+        </div>
 
+        {/* Compact 5-Stage Pipeline Bar inside the same container */}
+        <div className="pt-4 mt-4 border-top">
           <div className="figma-funnel-grid">
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
@@ -262,16 +276,130 @@ export default function EmployerDashboard() {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Khối Cần xử lý */}
-        <div className="figma-card-box">
-          <div className="figma-card-box-header">
-            <div>
-              <h2>Cần xử lý</h2>
-              <p>{pendingAppsCount > 0 ? `${pendingAppsCount} hồ sơ đang chờ duyệt` : 'Mọi hồ sơ đã được cập nhật'}</p>
+      {/* 3. Single Tabbed Workspace Box (Indeed ROI-style inline underline tabs) */}
+      <div className="ind-analytics-box">
+        <div className="ind-inline-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeDetailTab === 'jobs'}
+            className={`ind-inline-tab ${activeDetailTab === 'jobs' ? 'active' : ''}`}
+            onClick={() => setActiveDetailTab('jobs')}
+          >
+            Tin tuyển dụng · {jobs.length}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeDetailTab === 'candidates'}
+            className={`ind-inline-tab ${activeDetailTab === 'candidates' ? 'active' : ''}`}
+            onClick={() => setActiveDetailTab('candidates')}
+          >
+            Ứng viên phù hợp · {acceptedApps.length}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeDetailTab === 'todo'}
+            className={`ind-inline-tab ${activeDetailTab === 'todo' ? 'active' : ''}`}
+            onClick={() => setActiveDetailTab('todo')}
+          >
+            Cần xử lý · {pendingAppsCount}
+          </button>
+        </div>
+
+        {activeDetailTab === 'jobs' && (
+          <div>
+            {jobs.length === 0 ? (
+              <div className="py-4 text-center text-muted small">
+                {loadingJobs ? 'Đang tải danh sách tin tuyển dụng...' : 'Chưa có tin tuyển dụng nào đang mở.'}
+              </div>
+            ) : (
+              <div className="ind-table-wrap">
+                <table className="ind-table">
+                  <thead>
+                    <tr>
+                      <th>Vị trí</th>
+                      <th>Trạng thái</th>
+                      <th>Ứng viên</th>
+                      <th className="text-end">Hạn nộp</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {jobs.slice(0, 5).map((job, idx) => {
+                      const candCount = appCountByJobId.get(String(job.id)) || 0;
+                      const deadlineStr = job.deadline ? String(job.deadline).split('T')[0] : 'Đang mở';
+                      const st = String(job.status || 'ACTIVE').toUpperCase();
+                      const dotClass =
+                        st === 'PENDING' ? 'is-amber' : st === 'REJECTED' ? 'is-red' : st === 'PAUSED' ? 'is-gray' : 'is-green';
+                      const stLabel =
+                        st === 'PENDING' ? 'Chờ duyệt' : st === 'REJECTED' ? 'Từ chối' : st === 'PAUSED' ? 'Tạm ẩn' : 'Đang tuyển';
+
+                      return (
+                        <tr key={job.id || idx}>
+                          <td>
+                            <Link to={`/jobs/${job.id}`} target="_blank" className="ind-table-link">
+                              {job.title}
+                            </Link>
+                            <div className="text-muted small">
+                              {job.location || 'Hà Nội'} · {job.salaryText || 'Thỏa thuận'}
+                            </div>
+                          </td>
+                          <td>
+                            <span className="ind-status-pill">
+                              <span className={`ind-dot ${dotClass}`} />
+                              <span>{stLabel}</span>
+                            </span>
+                          </td>
+                          <td className="fw-semibold">{candCount} hồ sơ</td>
+                          <td className="text-end text-muted small">{deadlineStr}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <div className="pt-3 mt-2 border-top d-flex justify-content-end">
+              <Link to="/employer/jobs" className="ind-text-link">
+                Xem tất cả tin →
+              </Link>
             </div>
           </div>
+        )}
 
+        {activeDetailTab === 'candidates' && (
+          <div>
+            {acceptedApps.length === 0 ? (
+              <div className="py-4 text-center text-muted small">
+                {loadingApps ? 'Đang tải danh sách ứng viên...' : 'Chưa có ứng viên nào được duyệt phỏng vấn.'}
+              </div>
+            ) : (
+              <div>
+                {acceptedApps.map((app) => (
+                  <div key={app.id} className="figma-schedule-item">
+                    <span className="figma-schedule-time" style={{ color: '#ea580c' }}>
+                      {app.aiScore ? `${app.aiScore}%` : 'PV'}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="figma-schedule-name text-truncate">{app.candidate?.fullName || 'Ứng viên'}</p>
+                      <p className="figma-schedule-job text-truncate">{app.jobTitle}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="pt-3 mt-2 border-top d-flex justify-content-end">
+              <Link to="/employer/applications?status=INTERVIEW" className="ind-text-link">
+                Xem danh sách hồ sơ →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {activeDetailTab === 'todo' && (
           <div className="d-flex flex-column">
             <Link to="/employer/applications" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-orange" />
@@ -282,10 +410,10 @@ export default function EmployerDashboard() {
               <FaChevronRight size={12} className="text-muted opacity-50" />
             </Link>
 
-            <Link to="/employer/applications?status=ACCEPTED" className="figma-todo-item">
+            <Link to="/employer/applications?status=INTERVIEW" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-orange" />
               <div className="flex-grow-1 min-w-0">
-                <span className="figma-todo-title">{interviewCount} ứng viên đã duyệt phỏng vấn</span>
+                <span className="figma-todo-title">{interviewCount} ứng viên đã duyệt phỏng vấn / phù hợp</span>
                 <span className="figma-todo-sub">Theo dõi lịch phỏng vấn</span>
               </div>
               <FaChevronRight size={12} className="text-muted opacity-50" />
@@ -294,134 +422,13 @@ export default function EmployerDashboard() {
             <Link to="/employer/jobs" className="figma-todo-item">
               <span className="figma-todo-dot figma-todo-dot-amber" />
               <div className="flex-grow-1 min-w-0">
-                <span className="figma-todo-title">{jobs.length} tin tuyển dụng đang mở</span>
+                <span className="figma-todo-title">{jobs.length} tin tuyển dụng đang quản lý</span>
                 <span className="figma-todo-sub">Quản lý tin đã đăng</span>
               </div>
               <FaChevronRight size={12} className="text-muted opacity-50" />
             </Link>
           </div>
-        </div>
-      </div>
-
-      {/* 4. Hàng 2: Tin đang tuyển + Ứng viên đã duyệt phỏng vấn */}
-      <div className="figma-dashboard-grid">
-        <div className="figma-card-box">
-          <div className="figma-card-box-header">
-            <div>
-              <h2>Tin đang tuyển</h2>
-              <p>Các vị trí đang hoạt động trên hệ thống</p>
-            </div>
-            <Link to="/employer/jobs" className="figma-header-link">
-              Xem tất cả
-            </Link>
-          </div>
-
-          <div className="figma-jobs-table-head d-none d-sm-grid">
-            <span>VỊ TRÍ</span>
-            <span>TRẠNG THÁI</span>
-            <span>ỨNG VIÊN</span>
-            <span>HẠN NỘP</span>
-          </div>
-
-          <div className="d-flex flex-column">
-            {jobs.length === 0 ? (
-              <div className="p-4 text-center text-muted small">
-                {loadingJobs ? 'Đang tải danh sách tin tuyển dụng...' : 'Chưa có tin tuyển dụng nào đang mở.'}
-              </div>
-            ) : (
-              jobs.slice(0, 5).map((job, idx) => {
-                const candCount = appCountByJobId.get(String(job.id)) || 0;
-                const deadlineStr = job.deadline ? String(job.deadline).split('T')[0] : 'Đang mở';
-
-                return (
-                  <Link
-                    key={job.id || idx}
-                    to={`/jobs/${job.id}`}
-                    target="_blank"
-                    className="figma-job-row-item"
-                  >
-                    <div className="min-w-0">
-                      <strong className="d-block text-dark text-truncate" style={{ fontSize: '14px' }}>
-                        {job.title}
-                      </strong>
-                      <span className="text-muted" style={{ fontSize: '12px' }}>
-                        {job.location || 'Hà Nội'} · {job.salaryText || 'Thỏa thuận'}
-                      </span>
-                    </div>
-
-                    <div>
-                      {String(job.status || 'ACTIVE').toUpperCase() === 'PENDING' ? (
-                        <span className="figma-status-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
-                          Chờ duyệt
-                        </span>
-                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'REJECTED' ? (
-                        <span className="figma-status-chip" style={{ background: '#fee2e2', color: '#b91c1c' }}>
-                          Từ chối
-                        </span>
-                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
-                        <span className="figma-status-chip" style={{ background: '#f1f5f9', color: '#475569' }}>
-                          Tạm ẩn
-                        </span>
-                      ) : (
-                        <span className="figma-status-chip figma-status-chip-active">
-                          Đang tuyển
-                        </span>
-                      )}
-                    </div>
-
-                    <span className="d-none d-sm-block text-dark fw-semibold" style={{ fontSize: '14px' }}>
-                      {candCount}
-                    </span>
-
-                    <span className="d-none d-sm-block text-muted" style={{ fontSize: '13px' }}>
-                      {deadlineStr}
-                    </span>
-                  </Link>
-                );
-              })
-            )}
-          </div>
-        </div>
-
-        {/* Khối Ứng viên đã duyệt phỏng vấn */}
-        <div className="figma-card-box">
-          <div className="figma-card-box-header">
-            <div>
-              <h2>Ứng viên phù hợp</h2>
-              <p>{todayLabel}</p>
-            </div>
-          </div>
-
-          <div className="d-flex flex-column flex-grow-1">
-            {acceptedApps.length === 0 ? (
-              <div className="p-4 text-center text-muted small">
-                {loadingApps ? 'Đang tải danh sách ứng viên...' : 'Chưa có ứng viên nào được duyệt phỏng vấn.'}
-              </div>
-            ) : (
-              acceptedApps.map((app) => (
-                <div key={app.id} className="figma-schedule-item">
-                  <span className="figma-schedule-time" style={{ color: '#ea580c' }}>
-                    {app.aiScore ? `${app.aiScore}%` : 'PV'}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="figma-schedule-name text-truncate">{app.candidate?.fullName || 'Ứng viên'}</p>
-                    <p className="figma-schedule-job text-truncate">{app.jobTitle}</p>
-                  </div>
-                </div>
-              ))
-            )}
-
-            <div className="p-3 mt-auto border-top">
-              <Link
-                to="/employer/applications?status=ACCEPTED"
-                className="btn btn-link p-0 text-decoration-none fw-semibold"
-                style={{ color: '#ea580c', fontSize: '13px' }}
-              >
-                Xem danh sách hồ sơ →
-              </Link>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

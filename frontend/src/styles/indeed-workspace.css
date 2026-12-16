@@ -1253,3 +1253,443 @@
   padding: 6px;
   z-index: 1070;
 }
+
+/* ================= 4. AUTHENTIC INDEED ANTI-BOXY PRIMITIVES ================= */
+
+/* Full-Bleed Flat Table (Indeed Jobs Pattern — no boxed card wrapper) */
+.ind-fullbleed-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border-top: 1px solid var(--ind-border);
+  border-bottom: 1px solid var(--ind-border);
+}
+
+.ind-table-link {
+  color: var(--ind-ink);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(45, 45, 45, 0.35);
+}
+
+.ind-table-link:hover {
+  color: var(--ind-accent);
+  text-decoration-color: var(--ind-accent);
+}
+
+.ind-cand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--ind-border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ind-ink);
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ind-cand-pill:hover {
+  border-color: var(--ind-ink);
+  background: #faf9f8;
+  color: #111111;
+}
+
+.ind-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--ind-border-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ind-ink);
+  white-space: nowrap;
+}
+
+.ind-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: #767676;
+}
+
+.ind-dot.is-green {
+  background: #15803d;
+}
+
+.ind-dot.is-amber {
+  background: #d97706;
+}
+
+.ind-dot.is-red {
+  background: #dc2626;
+}
+
+.ind-dot.is-gray {
+  background: #767676;
+}
+
+.ind-dot.is-orange {
+  background: #ea580c;
+}
+
+.ind-row-warning-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fdf2f2;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #7f1d1d;
+  font-size: 13px;
+}
+
+/* Analytics Snapshot & Borderless 2x2 Stat Cluster (Indeed Analytics Pattern) */
+.ind-analytics-box {
+  background: #ffffff;
+  border: 1px solid var(--ind-border);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .ind-analytics-box {
+    padding: 18px 16px;
+  }
+}
+
+.ind-analytics-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ind-snapshot-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .ind-snapshot-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.ind-donut-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ind-donut-hole {
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+}
+
+.ind-donut-hole strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ind-ink);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.ind-donut-hole span {
+  font-size: 12px;
+  color: var(--ind-faint);
+  margin-top: 2px;
+}
+
+.ind-stat-cluster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+}
+
+@media (max-width: 575px) {
+  .ind-stat-cluster {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.ind-stat-item {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  text-align: left;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  color: inherit;
+  transition: opacity 0.14s ease;
+}
+
+.ind-stat-item:hover {
+  opacity: 0.85;
+}
+
+.ind-stat-item:hover .ind-stat-num {
+  color: var(--ind-accent);
+}
+
+.ind-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ind-muted);
+}
+
+.ind-stat-num {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ind-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.14s ease;
+}
+
+.ind-stat-sub {
+  font-size: 12px;
+  color: var(--ind-faint);
+}
+
+.ind-inline-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-bottom: 1px solid var(--ind-border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ind-inline-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ind-inline-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ind-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ind-inline-tab:hover {
+  color: var(--ind-ink);
+}
+
+.ind-inline-tab.active {
+  color: var(--ind-ink);
+  font-weight: 700;
+}
+
+.ind-inline-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  background: var(--ind-ink);
+}
+
+/* Centered Single-Column Editorial Forms & Accordion Disclosure */
+.ind-form-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.ind-form-section {
+  background: #ffffff;
+  border: 1px solid var(--ind-border);
+  border-radius: 12px;
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  box-shadow: none;
+}
+
+@media (max-width: 575px) {
+  .ind-form-section {
+    padding: 18px 16px;
+  }
+}
+
+.ind-form-section-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ind-ink);
+  margin: 0 0 4px;
+}
+
+.ind-form-section-sub {
+  font-size: 13px;
+  color: var(--ind-faint);
+  margin: 0 0 18px;
+}
+
+.ind-accordion {
+  background: #ffffff;
+  border: 1px solid var(--ind-border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.ind-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 24px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ind-ink);
+  transition: background-color 0.14s ease;
+}
+
+.ind-accordion-btn:hover {
+  background: #faf9f8;
+}
+
+.ind-accordion-meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ind-faint);
+}
+
+.ind-accordion-body {
+  padding: 18px 24px 22px;
+  border-top: 1px solid #f0efed;
+}
+
+.ind-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 14px;
+  margin-top: 8px;
+}
+
+.ind-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--ind-accent);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ind-text-link:hover {
+  background: var(--ind-accent-soft);
+  color: var(--ind-accent-hover);
+}
+
+.ind-text-link--muted {
+  color: var(--ind-muted);
+  font-weight: 600;
+}
+
+.ind-text-link--muted:hover {
+  background: #f3f2f1;
+  color: var(--ind-ink);
+}
+
+/* Flat Hairline Candidate Rows Override (strip nested card clutter) */
+.ind-shell .figma-candidates-vertical-list {
+  gap: 0 !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+  border-top: 1px solid var(--ind-border);
+}
+
+.ind-shell .figma-candidate-card-vertical {
+  border: none !important;
+  border-bottom: 1px solid var(--ind-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  margin: 0 !important;
+}
+
+.ind-shell .figma-candidate-summary-bar {
+  padding: 16px 8px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.ind-shell .figma-candidate-summary-bar:hover {
+  background: #faf9f8 !important;
+}
+
+.ind-shell .figma-candidate-mini-page {
+  background: #faf9f8 !important;
+  border-top: 1px solid var(--ind-border) !important;
+  padding: 20px 18px !important;
+}
+
+.ind-shell .figma-section-card {
+  border: 1px solid var(--ind-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}

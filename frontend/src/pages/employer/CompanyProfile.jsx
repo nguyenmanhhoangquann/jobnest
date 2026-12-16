@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
-import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck, FaSearch, FaTimes } from 'react-icons/fa';
+import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck, FaSearch, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { Link, useSearchParams } from 'react-router-dom';
 
 export default function CompanyProfile() {
@@ -186,6 +186,9 @@ export default function CompanyProfile() {
   };
 
   const [techPillar, setTechPillar] = useState('ENGINEERING');
+  const [openTechAcc, setOpenTechAcc] = useState(false);
+  const [openGalleryAcc, setOpenGalleryAcc] = useState(false);
+  const [openMapPreview, setOpenMapPreview] = useState(false);
 
   const compressImageFile = (file, maxDim, quality = 0.72, preferPng = false) =>
     new Promise((resolve, reject) => {
@@ -414,9 +417,9 @@ export default function CompanyProfile() {
       </div>
 
       {/* Bộ chọn Doanh nghiệp: chỉ dành cho Admin (NTD chỉ được quản trị đúng công ty của mình) */}
-      {user?.role === 'ADMIN' ? (
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body p-3">
+      <div className="ind-form-shell" style={{ maxWidth: '780px', paddingBottom: '0' }}>
+        {user?.role === 'ADMIN' ? (
+          <div className="ind-form-section">
             <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
               <span className="fw-semibold small text-dark">Quản trị hồ sơ doanh nghiệp (Chế độ Admin)</span>
               <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
@@ -489,443 +492,468 @@ export default function CompanyProfile() {
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="card border-0 shadow-sm mb-4">
-          <div className="card-body py-2.5 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div className="d-flex align-items-center gap-2">
-              <FaBuilding style={{ color: '#ea580c' }} />
-              <span className="small text-muted">Doanh nghiệp của bạn:</span>
-              <strong className="small text-dark">{formData.name || user?.companyName}</strong>
+        ) : (
+          <div className="ind-form-section py-3">
+            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div className="d-flex align-items-center gap-2">
+                <FaBuilding style={{ color: '#ea580c' }} />
+                <span className="small text-muted">Doanh nghiệp của bạn:</span>
+                <strong className="small text-dark">{formData.name || user?.companyName}</strong>
+              </div>
+              <span className="ind-metric-pill" style={{ fontSize: '11.5px' }}>
+                ID #{companyId} · Bảo vệ quyền sở hữu
+              </span>
             </div>
-            <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
-              ID #{companyId} · Bảo vệ quyền sở hữu
-            </span>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {savedSuccess && (
-        <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-4" style={{ borderRadius: '6px' }}>
-          <FaCheckCircle className="text-success fs-5" />
-          <div>
-            <strong>Lưu thành công!</strong> Hồ sơ công ty và nhận diện thương hiệu đã được cập nhật đồng bộ.
+        <div className="ind-form-shell" style={{ maxWidth: '780px', paddingBottom: '0' }}>
+          <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-3" style={{ borderRadius: '8px' }}>
+            <FaCheckCircle className="text-success fs-5" />
+            <div>
+              <strong>Lưu thành công!</strong> Hồ sơ công ty và nhận diện thương hiệu đã được cập nhật đồng bộ.
+            </div>
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit}>
-        {/* Card: Ảnh bìa & Logo */}
-        <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px', overflow: 'hidden' }}>
-          <div className="card-header bg-white py-3 border-bottom">
-            <strong className="company-profile__section-title">Nhận diện hình ảnh (Cover Banner & Logo)</strong>
-          </div>
-          <div className="card-body p-4">
-            {/* Banner Preview */}
-            <div className="mb-4 position-relative">
-              <label className="form-label fw-semibold small company-profile__muted">Ảnh bìa toàn cảnh (Panoramic Cover Banner - 1200x400):</label>
-              <div
-                style={{
-                  height: '200px',
-                  width: '100%',
-                  borderRadius: '6px',
-                  backgroundImage: `url('${formData.cover || '/images/companies/covers/fpt-cover.jpg'}')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  border: '1px solid #e2e8f0',
-                  position: 'relative',
-                }}
-              >
-                <label
-                  className="btn btn-sm btn-light position-absolute bottom-0 end-0 m-3 shadow-sm d-inline-flex align-items-center gap-1"
-                  style={{ borderRadius: '6px', cursor: 'pointer' }}
-                >
-                  <FaCamera /> Thay đổi ảnh bìa
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(e) => handleImageUpload('cover', e)}
-                  />
-                </label>
-              </div>
-            </div>
+      <form onSubmit={handleSubmit} className="ind-form-shell" style={{ maxWidth: '780px' }}>
+        {/* Open Section 1: Nhận diện hình ảnh */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Nhận diện hình ảnh</h2>
+          <p className="ind-form-section-sub">Ảnh bìa và logo đại diện hiển thị trên trang công ty.</p>
 
-            {/* Logo Preview & URL */}
-            <div className="d-flex align-items-center gap-4 flex-wrap mb-4">
-              <div
-                className="bg-white border rounded d-flex align-items-center justify-content-center p-2"
-                style={{ width: '96px', height: '96px', borderRadius: '8px' }}
+          <div className="mb-4 position-relative">
+            <label className="form-label fw-semibold small company-profile__muted">Ảnh bìa toàn cảnh (1200×400):</label>
+            <div
+              style={{
+                height: '185px',
+                width: '100%',
+                borderRadius: '8px',
+                backgroundImage: `url('${formData.cover || '/images/companies/covers/fpt-cover.jpg'}')`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                border: '1px solid #e4e2e0',
+                position: 'relative',
+              }}
+            >
+              <label
+                className="ind-btn ind-btn-outline position-absolute bottom-0 end-0 m-3"
+                style={{ height: '32px', fontSize: '12.5px', cursor: 'pointer' }}
               >
-                <img
-                  src={formData.logo || '/images/companies/fpt.png'}
-                  alt="Logo"
-                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                  onError={(e) => {
-                    e.target.src = '/images/companies/fpt.png';
-                  }}
+                <FaCamera /> Thay đổi ảnh bìa
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => handleImageUpload('cover', e)}
                 />
-              </div>
-              <div className="flex-grow-1">
-                <label className="form-label fw-semibold small company-profile__muted">Tải lên Logo doanh nghiệp:</label>
-                <div className="d-flex gap-2">
-                  <label className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1" style={{ borderRadius: '6px' }}>
-                    <FaImage /> Chọn tệp ảnh logo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={(e) => handleImageUpload('logo', e)}
-                    />
-                  </label>
-                  <input
-                    type="text"
-                    name="logo"
-                    className="form-control form-control-sm"
-                    style={{ borderRadius: '6px' }}
-                    placeholder="Hoặc nhập đường dẫn ảnh logo URL..."
-                    value={formData.logo}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
+              </label>
             </div>
+          </div>
 
-            {/* BỘ SƯU TẬP ẢNH DOANH NGHIỆP (3 - 5 ảnh văn phòng, sảnh, sự kiện) */}
-            <div className="pt-3 border-top">
-              <div className="d-flex align-items-center justify-content-between mb-2">
-                <div>
-                  <label className="form-label fw-semibold small mb-0 text-dark">
-                    Bộ sưu tập ảnh môi trường &amp; văn phòng (Campus Gallery):
-                  </label>
-                  <span className="text-muted d-block" style={{ fontSize: '11px' }}>
-                    Tải lên ảnh thực tế không gian làm việc, phòng họp, sự kiện nội bộ để hiển thị tại trang /companies
-                  </span>
-                </div>
-                <label
-                  className="btn btn-brand-soft btn-sm d-inline-flex align-items-center gap-1"
-                  style={{ cursor: 'pointer', fontSize: '12.5px' }}
-                >
-                  <FaCamera size={12} /> Thêm ảnh vào bộ sưu tập
+          <div className="d-flex align-items-center gap-4 flex-wrap">
+            <div
+              className="bg-white border rounded d-flex align-items-center justify-content-center p-2"
+              style={{ width: '88px', height: '88px', borderRadius: '8px' }}
+            >
+              <img
+                src={formData.logo || '/images/companies/fpt.png'}
+                alt="Logo"
+                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                onError={(e) => {
+                  e.target.src = '/images/companies/fpt.png';
+                }}
+              />
+            </div>
+            <div className="flex-grow-1">
+              <label className="form-label fw-semibold small company-profile__muted">Logo doanh nghiệp:</label>
+              <div className="d-flex gap-2 flex-wrap">
+                <label className="ind-btn ind-btn-outline" style={{ height: '34px', fontSize: '12.5px', cursor: 'pointer' }}>
+                  <FaImage /> Chọn tệp logo
                   <input
                     type="file"
                     accept="image/*"
                     hidden
-                    onChange={handleAddPhoto}
+                    onChange={(e) => handleImageUpload('logo', e)}
                   />
                 </label>
-              </div>
-
-              {/* Danh sách ảnh trong bộ sưu tập */}
-              <div className="d-flex flex-wrap gap-3 mt-3">
-                {(formData.photos || []).map((imgUrl, idx) => (
-                  <div
-                    key={idx}
-                    className="position-relative border rounded shadow-sm overflow-hidden"
-                    style={{ width: '130px', height: '90px', background: '#f8fafc' }}
-                  >
-                    <img
-                      src={imgUrl}
-                      alt={`Gallery ${idx + 1}`}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex align-items-center justify-content-center"
-                      style={{ width: '22px', height: '22px', borderRadius: '50%', fontSize: '11px' }}
-                      onClick={() => handleRemovePhoto(idx)}
-                      title="Xóa ảnh này"
-                    >
-                      ×
-                    </button>
-                    <span
-                      className="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1.5 py-0.5"
-                      style={{ fontSize: '9px' }}
-                    >
-                      Ảnh {idx + 1}
-                    </span>
-                  </div>
-                ))}
-
-                {(!formData.photos || formData.photos.length === 0) && (
-                  <div
-                    className="border border-dashed rounded p-3 text-center text-muted w-100"
-                    style={{ background: '#F8FAFC', fontSize: '12px', borderColor: '#CBD5E1' }}
-                  >
-                    Chưa có ảnh nào trong bộ sưu tập riêng. Hệ thống đang hiển thị bộ ảnh nhận diện mặc định của doanh nghiệp.
-                  </div>
-                )}
+                <input
+                  type="text"
+                  name="logo"
+                  className="form-control form-control-sm flex-grow-1"
+                  style={{ borderRadius: '8px', minWidth: '200px' }}
+                  placeholder="Hoặc nhập đường dẫn ảnh logo URL..."
+                  value={formData.logo}
+                  onChange={handleChange}
+                />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Card: Thông tin cơ bản */}
-        <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: '8px' }}>
-          <div className="card-header bg-white py-3 border-bottom">
-            <strong className="company-profile__section-title">Thông tin chung & Trụ sở</strong>
-          </div>
-          <div className="card-body p-4">
-            <div className="row g-3">
-              <div className="col-md-8">
-                <label className="form-label fw-semibold small">Tên đầy đủ công ty / Tập đoàn:</label>
-                <input
-                  type="text"
-                  name="name"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label fw-semibold small">Tên viết tắt (Brand Short Name):</label>
-                <input
-                  type="text"
-                  name="shortName"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.shortName}
-                  onChange={handleChange}
-                />
-              </div>
+        {/* Open Section 2: Thông tin doanh nghiệp & Trụ sở */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Thông tin doanh nghiệp &amp; Trụ sở</h2>
+          <p className="ind-form-section-sub">Thông tin cơ bản, quy mô và địa điểm làm việc chính.</p>
 
-              <div className="col-md-4">
-                <label className="form-label fw-semibold small">Lĩnh vực hoạt động:</label>
-                <input
-                  type="text"
-                  name="industry"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.industry}
-                  onChange={handleChange}
-                />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label fw-semibold small">Quy mô nhân sự:</label>
-                <select
-                  name="size"
-                  className="form-select form-select-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.size}
-                  onChange={handleChange}
-                >
-                  <option value="1 - 50 nhân sự">1 - 50 nhân sự</option>
-                  <option value="50 - 200 nhân sự">50 - 200 nhân sự</option>
-                  <option value="200 - 500 nhân sự">200 - 500 nhân sự</option>
-                  <option value="500 - 1.000 nhân sự">500 - 1.000 nhân sự</option>
-                  <option value="1.000 - 5.000 nhân sự">1.000 - 5.000 nhân sự</option>
-                  <option value="10.000+ nhân sự">10.000+ nhân sự</option>
-                </select>
-              </div>
-              <div className="col-md-4">
-                <label className="form-label fw-semibold small">Website chính thức:</label>
-                <input
-                  type="url"
-                  name="website"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.website}
-                  onChange={handleChange}
-                />
-              </div>
+          <div className="row g-3">
+            <div className="col-md-8">
+              <label className="form-label fw-semibold small">Tên đầy đủ công ty / Tập đoàn *</label>
+              <input
+                type="text"
+                name="name"
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                required
+                value={formData.name}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label fw-semibold small">Tên viết tắt</label>
+              <input
+                type="text"
+                name="shortName"
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                value={formData.shortName}
+                onChange={handleChange}
+              />
+            </div>
 
-              <div className="col-12">
-                <div className="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
-                  <label className="form-label fw-semibold small mb-0">
-                    Địa chỉ trụ sở chính (Hiển thị định vị ghim Google Maps):
-                  </label>
+            <div className="col-md-4">
+              <label className="form-label fw-semibold small">Lĩnh vực hoạt động</label>
+              <input
+                type="text"
+                name="industry"
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                value={formData.industry}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="col-md-4">
+              <label className="form-label fw-semibold small">Quy mô nhân sự</label>
+              <select
+                name="size"
+                className="form-select form-select-sm"
+                style={{ borderRadius: '8px' }}
+                value={formData.size}
+                onChange={handleChange}
+              >
+                <option value="1 - 50 nhân sự">1 - 50 nhân sự</option>
+                <option value="50 - 200 nhân sự">50 - 200 nhân sự</option>
+                <option value="200 - 500 nhân sự">200 - 500 nhân sự</option>
+                <option value="500 - 1.000 nhân sự">500 - 1.000 nhân sự</option>
+                <option value="1.000 - 5.000 nhân sự">1.000 - 5.000 nhân sự</option>
+                <option value="10.000+ nhân sự">10.000+ nhân sự</option>
+              </select>
+            </div>
+            <div className="col-md-4">
+              <label className="form-label fw-semibold small">Website chính thức</label>
+              <input
+                type="url"
+                name="website"
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                value={formData.website}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="col-12">
+              <div className="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-2">
+                <label className="form-label fw-semibold small mb-0">
+                  Địa chỉ trụ sở chính *
+                </label>
+                <div className="d-flex align-items-center gap-3">
                   {formData.location?.trim() && (
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formData.location.trim())}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="small fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
-                      style={{ color: '#ea580c', fontSize: '12px' }}
-                    >
-                      <span>Mở trên Google Maps</span>
-                      <FaExternalLinkAlt size={10} />
-                    </a>
+                    <>
+                      <button
+                        type="button"
+                        className="ind-text-link ind-text-link--muted p-0"
+                        style={{ fontSize: '12px' }}
+                        onClick={() => setOpenMapPreview((o) => !o)}
+                      >
+                        {openMapPreview ? 'Ẩn bản đồ' : 'Xem trước bản đồ'}
+                      </button>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formData.location.trim())}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ind-text-link p-0"
+                        style={{ fontSize: '12px' }}
+                      >
+                        <span>Mở Google Maps</span>
+                        <FaExternalLinkAlt size={10} />
+                      </a>
+                    </>
                   )}
                 </div>
-                <div className="input-group input-group-sm">
-                  <span className="input-group-text bg-white">
-                    <FaMapMarkerAlt className="text-danger" />
-                  </span>
-                  <input
-                    type="text"
-                    name="location"
-                    className="form-control"
-                    style={{ borderRadius: '0 6px 6px 0' }}
-                    required
-                    placeholder="VD: Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội (hoặc tọa độ 21.0285, 105.8542)"
-                    value={formData.location}
-                    onChange={handleChange}
+              </div>
+              <div className="input-group input-group-sm">
+                <span className="input-group-text bg-white">
+                  <FaMapMarkerAlt className="text-danger" />
+                </span>
+                <input
+                  type="text"
+                  name="location"
+                  className="form-control"
+                  style={{ borderRadius: '0 8px 8px 0' }}
+                  required
+                  placeholder="VD: Số 10 Phạm Văn Bạch, P. Dịch Vọng Hậu, Q. Cầu Giấy, Hà Nội"
+                  value={formData.location}
+                  onChange={handleChange}
+                />
+              </div>
+              {openMapPreview && formData.location?.trim() && (
+                <div
+                  className="mt-2 overflow-hidden"
+                  style={{ height: '200px', borderRadius: '8px', border: '1px solid #e4e2e0' }}
+                >
+                  <iframe
+                    title="Xem trước vị trí trụ sở trên Google Maps"
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(formData.location.trim())}&output=embed`}
+                    style={{ width: '100%', height: '100%', border: 'none' }}
+                    loading="lazy"
                   />
                 </div>
-                {formData.location?.trim() && (
-                  <div
-                    className="mt-2 overflow-hidden"
-                    style={{ height: '210px', borderRadius: '6px', border: '1px solid #e4e4e7' }}
-                  >
-                    <iframe
-                      title="Xem trước vị trí trụ sở trên Google Maps"
-                      src={`https://www.google.com/maps?q=${encodeURIComponent(formData.location.trim())}&output=embed`}
-                      style={{ width: '100%', height: '100%', border: 'none' }}
-                      loading="lazy"
-                    />
-                  </div>
-                )}
-              </div>
+              )}
+            </div>
 
-              <div className="col-12">
-                <label className="form-label fw-semibold small">
-                  Mô hình không gian làm việc (Work Model):
-                </label>
-                <select
-                  name="workModel"
-                  className="form-select form-select-sm"
-                  style={{ borderRadius: '6px' }}
-                  value={formData.workModel}
-                  onChange={handleChange}
-                >
-                  <option value="Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)">Mô hình Hybrid linh hoạt (3 ngày tại VP, 2 ngày từ xa)</option>
-                  <option value="Tại văn phòng toàn thời gian (100% On-site)">Tại văn phòng toàn thời gian (100% On-site)</option>
-                  <option value="Làm việc từ xa hoàn toàn (100% Remote)">Làm việc từ xa hoàn toàn (100% Remote)</option>
-                  <option value="Linh hoạt tự do (Flexible Hours & Location)">Linh hoạt tự do (Flexible Hours &amp; Location)</option>
-                </select>
-              </div>
+            <div className="col-12">
+              <label className="form-label fw-semibold small">Mô hình làm việc (Work Model)</label>
+              <select
+                name="workModel"
+                className="form-select form-select-sm"
+                style={{ borderRadius: '8px' }}
+                value={formData.workModel}
+                onChange={handleChange}
+              >
+                <option value="Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)">Mô hình Hybrid linh hoạt (3 ngày tại VP, 2 ngày từ xa)</option>
+                <option value="Tại văn phòng toàn thời gian (100% On-site)">Tại văn phòng toàn thời gian (100% On-site)</option>
+                <option value="Làm việc từ xa hoàn toàn (100% Remote)">Làm việc từ xa hoàn toàn (100% Remote)</option>
+                <option value="Linh hoạt tự do (Flexible Hours & Location)">Linh hoạt tự do (Flexible Hours &amp; Location)</option>
+              </select>
+            </div>
 
-              <div className="col-12">
-                <label className="form-label fw-semibold small d-flex align-items-center justify-content-between mb-2">
-                  <span>Kho công nghệ &amp; Kỹ năng (Chọn nhanh theo phân loại):</span>
-                  <div className="d-flex align-items-center gap-2">
-                    <button
-                      type="button"
-                      className="btn btn-link btn-sm text-danger text-decoration-none p-0"
-                      style={{ fontSize: '11px' }}
-                      onClick={handleClearAllTech}
-                    >
-                      Bỏ chọn tất cả (Xóa rỗng)
-                    </button>
-                    <span className="text-muted" style={{ fontSize: '11px' }}>• Click icon để chọn/bỏ</span>
-                  </div>
-                </label>
+            <div className="col-12">
+              <label className="form-label fw-semibold small">Tiêu đề chính (Headline / Slogan)</label>
+              <input
+                type="text"
+                name="headline"
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                placeholder="Ví dụ: Tại FPT, chúng tôi hiểu rõ tầm quan trọng của công nghệ..."
+                value={formData.headline}
+                onChange={handleChange}
+              />
+            </div>
 
-                {/* 3 Tabs phân loại chuẩn Built In: ENGINEERING, PRODUCT, SALES & MARKETING */}
-                <div className="d-flex gap-2 mb-2">
-                  {[
-                    { key: 'ENGINEERING', label: 'Engineering (Kỹ thuật)' },
-                    { key: 'PRODUCT', label: 'Product & Design' },
-                    { key: 'MARKETING', label: 'Sales & Marketing' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      className={`company-profile__pillar btn btn-sm py-1 px-3 fw-semibold ${
-                        techPillar === tab.key ? 'btn-brand' : 'btn-outline-secondary'
-                      }`}
-                      style={{ fontSize: '12px' }}
-                      onClick={() => setTechPillar(tab.key)}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Grid icon công nghệ theo Tab đã chọn */}
-                <div
-                  className="company-profile__tech-grid p-3 bg-light rounded border mb-3"
-                  style={{ maxHeight: '280px', overflowY: 'auto' }}
-                >
-                  <div className="row g-2">
-                    {COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar).map((tech) => {
-                      const selected = formData.techStack
-                        .toLowerCase()
-                        .includes(tech.name.toLowerCase());
-                      return (
-                        <div key={tech.name} className="col-6 col-sm-4 col-md-3">
-                          <button
-                            type="button"
-                            className={`company-profile__tech-card btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-2 transition-all ${selected ? 'is-selected' : 'btn-white bg-white border text-dark'}`}
-                            style={{ fontSize: '12px' }}
-                            onClick={() => handleToggleTech(tech.name)}
-                          >
-                            <div className="d-flex align-items-center gap-2 text-truncate">
-                              <img
-                                src={tech.logo}
-                                alt={tech.name}
-                                style={{ width: '18px', height: '18px', objectFit: 'contain' }}
-                              />
-                              <div className="text-truncate">
-                                <div className="company-profile__tech-name fw-medium text-truncate">{tech.name}</div>
-                                <div style={{ fontSize: '9.5px', opacity: 0.75 }}>{tech.category}</div>
-                              </div>
-                            </div>
-                            {selected && <FaCheck size={10} className="shrink-0 ms-1" />}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Phần bổ sung nếu kho chưa có */}
-                <label className="form-label small text-muted mb-1">
-                  ✏️ Công nghệ bổ sung khác (gõ tay nếu kho trên chưa có, ngăn cách bởi dấu phẩy):
-                </label>
-                <input
-                  type="text"
-                  name="techStack"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  placeholder="Danh sách công nghệ đã chọn và bổ sung..."
-                  value={formData.techStack}
-                  onChange={handleChange}
-                />
-              </div>
-
-              {/* Tiêu đề chính & Tiêu đề phụ (Slogan / Sứ mệnh doanh nghiệp) */}
-              <div className="col-12">
-                <label className="form-label fw-semibold small">
-                  Tiêu đề chính (Headline / Slogan nổi bật):
-                </label>
-                <input
-                  type="text"
-                  name="headline"
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  placeholder="Ví dụ: Tại FPT, chúng tôi hiểu rõ tầm quan trọng của công nghệ..."
-                  value={formData.headline}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="col-12">
-                <label className="form-label fw-semibold small">
-                  Tiêu đề phụ / Mô tả sứ mệnh (Sub-headline):
-                </label>
-                <textarea
-                  name="subHeadline"
-                  rows={3}
-                  className="form-control form-control-sm"
-                  style={{ borderRadius: '6px' }}
-                  placeholder="Ví dụ: Chúng tôi luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ..."
-                  value={formData.subHeadline}
-                  onChange={handleChange}
-                />
-              </div>
+            <div className="col-12">
+              <label className="form-label fw-semibold small">Mô tả sứ mệnh (Sub-headline)</label>
+              <textarea
+                name="subHeadline"
+                rows={3}
+                className="form-control form-control-sm"
+                style={{ borderRadius: '8px' }}
+                placeholder="Ví dụ: Chúng tôi luôn tin tưởng rằng sự kết nối và đồng hành cùng các đội ngũ..."
+                value={formData.subHeadline}
+                onChange={handleChange}
+              />
             </div>
           </div>
         </div>
 
-        {/* Nút Submit */}
-        <div className="d-flex justify-content-end gap-2 pb-5">
+        {/* Accordion 1 (Collapsible): Kho công nghệ & Kỹ năng */}
+        <div className="ind-accordion">
+          <button
+            type="button"
+            className="ind-accordion-btn"
+            onClick={() => setOpenTechAcc((o) => !o)}
+            aria-expanded={openTechAcc}
+          >
+            <div>
+              <div>Kho công nghệ &amp; Kỹ năng</div>
+              <div className="ind-accordion-meta">
+                {formData.techStack
+                  ? `${formData.techStack.split(',').filter((s) => s.trim()).length} công nghệ đã chọn`
+                  : 'Chưa chọn công nghệ'}
+              </div>
+            </div>
+            {openTechAcc ? <FaChevronUp size={13} className="text-muted" /> : <FaChevronDown size={13} className="text-muted" />}
+          </button>
+
+          <div className={`ind-accordion-body ${openTechAcc ? '' : 'd-none'}`}>
+            <div className="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+              <div className="d-flex gap-2 flex-wrap">
+                {[
+                  { key: 'ENGINEERING', label: 'Engineering' },
+                  { key: 'PRODUCT', label: 'Product & Design' },
+                  { key: 'MARKETING', label: 'Sales & Marketing' },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`company-profile__pillar btn btn-sm py-1 px-3 fw-semibold ${
+                      techPillar === tab.key ? 'btn-brand' : 'btn-outline-secondary'
+                    }`}
+                    style={{ fontSize: '12px' }}
+                    onClick={() => setTechPillar(tab.key)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn btn-link btn-sm text-danger text-decoration-none p-0"
+                style={{ fontSize: '11.5px' }}
+                onClick={handleClearAllTech}
+              >
+                Xóa tất cả
+              </button>
+            </div>
+
+            <div
+              className="company-profile__tech-grid p-3 bg-light rounded border mb-3"
+              style={{ maxHeight: '260px', overflowY: 'auto' }}
+            >
+              <div className="row g-2">
+                {COMPANY_TECH_STACK.filter((t) => t.pillar === techPillar).map((tech) => {
+                  const selected = formData.techStack
+                    .toLowerCase()
+                    .includes(tech.name.toLowerCase());
+                  return (
+                    <div key={tech.name} className="col-6 col-sm-4 col-md-3">
+                      <button
+                        type="button"
+                        className={`company-profile__tech-card btn btn-sm w-100 d-flex align-items-center justify-content-between text-start p-2 transition-all ${selected ? 'is-selected' : 'btn-white bg-white border text-dark'}`}
+                        style={{ fontSize: '12px' }}
+                        onClick={() => handleToggleTech(tech.name)}
+                      >
+                        <div className="d-flex align-items-center gap-2 text-truncate">
+                          <img
+                            src={tech.logo}
+                            alt={tech.name}
+                            style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+                          />
+                          <div className="text-truncate">
+                            <div className="company-profile__tech-name fw-medium text-truncate">{tech.name}</div>
+                            <div style={{ fontSize: '9.5px', opacity: 0.75 }}>{tech.category}</div>
+                          </div>
+                        </div>
+                        {selected && <FaCheck size={10} className="shrink-0 ms-1" />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <label className="form-label small text-muted mb-1">
+              Công nghệ bổ sung khác (ngăn cách bởi dấu phẩy):
+            </label>
+            <input
+              type="text"
+              name="techStack"
+              className="form-control form-control-sm"
+              style={{ borderRadius: '8px' }}
+              placeholder="Danh sách công nghệ đã chọn và bổ sung..."
+              value={formData.techStack}
+              onChange={handleChange}
+            />
+          </div>
+        </div>
+
+        {/* Accordion 2 (Collapsible): Bộ sưu tập ảnh văn phòng */}
+        <div className="ind-accordion">
+          <button
+            type="button"
+            className="ind-accordion-btn"
+            onClick={() => setOpenGalleryAcc((o) => !o)}
+            aria-expanded={openGalleryAcc}
+          >
+            <div>
+              <div>Bộ sưu tập ảnh môi trường &amp; văn phòng</div>
+              <div className="ind-accordion-meta">{(formData.photos || []).length} ảnh</div>
+            </div>
+            {openGalleryAcc ? <FaChevronUp size={13} className="text-muted" /> : <FaChevronDown size={13} className="text-muted" />}
+          </button>
+
+          <div className={`ind-accordion-body ${openGalleryAcc ? '' : 'd-none'}`}>
+            <div className="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+              <span className="text-muted" style={{ fontSize: '12px' }}>
+                Ảnh không gian làm việc, phòng họp, sự kiện hiển thị tại trang /companies
+              </span>
+              <label
+                className="ind-btn ind-btn-outline"
+                style={{ height: '32px', fontSize: '12.5px', cursor: 'pointer' }}
+              >
+                <FaCamera size={12} /> Thêm ảnh vào bộ sưu tập
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={handleAddPhoto}
+                />
+              </label>
+            </div>
+
+            <div className="d-flex flex-wrap gap-3 mt-3">
+              {(formData.photos || []).map((imgUrl, idx) => (
+                <div
+                  key={idx}
+                  className="position-relative border rounded overflow-hidden"
+                  style={{ width: '130px', height: '90px', background: '#f8fafc' }}
+                >
+                  <img
+                    src={imgUrl}
+                    alt={`Gallery ${idx + 1}`}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex align-items-center justify-content-center"
+                    style={{ width: '22px', height: '22px', borderRadius: '50%', fontSize: '11px' }}
+                    onClick={() => handleRemovePhoto(idx)}
+                    title="Xóa ảnh này"
+                  >
+                    ×
+                  </button>
+                  <span
+                    className="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1.5 py-0.5"
+                    style={{ fontSize: '9px' }}
+                  >
+                    Ảnh {idx + 1}
+                  </span>
+                </div>
+              ))}
+
+              {(!formData.photos || formData.photos.length === 0) && (
+                <div
+                  className="border border-dashed rounded p-3 text-center text-muted w-100"
+                  style={{ background: '#faf9f8', fontSize: '12px', borderColor: '#d4d2d0' }}
+                >
+                  Chưa có ảnh riêng trong bộ sưu tập. Hệ thống sẽ hiển thị ảnh nhận diện mặc định.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Footer: Bare link + Single Solid Orange CTA */}
+        <div className="ind-form-footer">
+          <Link to={`/companies?id=${companyId}`} target="_blank" className="ind-text-link ind-text-link--muted">
+            Xem trang công ty
+          </Link>
           <button
             type="submit"
-            className="company-profile__save btn btn-brand d-inline-flex align-items-center gap-2 px-4 py-2"
-            style={{ fontWeight: 600 }}
+            className="ind-btn ind-btn-primary"
+            style={{ height: '42px', padding: '0 22px', fontSize: '14px' }}
             disabled={saving}
           >
             {saving ? (

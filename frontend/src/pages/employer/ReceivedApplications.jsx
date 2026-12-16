@@ -619,8 +619,8 @@ export default function ReceivedApplications() {
         )}
       </div>
 
-      {/* 5. Crisp Hairline-Bordered Main Panel */}
-      <div className="ind-panel">
+      {/* 5. Open Pure White Canvas (Exact Indeed Manage Candidates Look) */}
+      <div className="bg-white">
         {loading ? (
           <div className="ind-empty-state">
             <Spinner size="lg" className="mb-3" />
@@ -672,8 +672,8 @@ export default function ReceivedApplications() {
             )}
           </div>
         ) : (
-          <div className="figma-candidates-vertical-list" style={{ background: '#ffffff', padding: '14px 16px' }}>
-            <div className="d-flex justify-content-between align-items-center px-1 pb-1 mb-1 border-bottom">
+          <div className="figma-candidates-vertical-list">
+            <div className="d-flex justify-content-between align-items-center py-2 mb-1">
               <span className="small text-muted fw-bold">{filtered.length} ứng viên trong danh sách</span>
               <span className="small text-muted" style={{ fontSize: '12px' }}>
                 Nhấn vào từng thanh để xem hoặc thu gọn trang mini chi tiết
