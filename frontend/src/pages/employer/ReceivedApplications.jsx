@@ -523,23 +523,7 @@ export default function ReceivedApplications() {
         </Link>
       </div>
 
-      {/* 2. Primary Underline Navigation Tabs */}
-      <div className="ind-primary-tabs">
-        <Link to="/employer/dashboard" className="ind-primary-tab">
-          Tổng quan tuyển dụng
-        </Link>
-        <Link to="/employer/jobs" className="ind-primary-tab">
-          Tin tuyển dụng
-        </Link>
-        <span className="ind-primary-tab active">
-          Quản lý ứng viên
-        </span>
-        <Link to="/employer/company-profile" className="ind-primary-tab">
-          Hồ sơ công ty
-        </Link>
-      </div>
-
-      {/* 3. Secondary Pipeline Status Tabs with Inline Counts (Exact Indeed Pattern) */}
+      {/* 2. Secondary Pipeline Status Tabs with Inline Counts (Exact Indeed Pattern) */}
       <div className="ind-status-tabs">
         {[
           { key: 'ALL', label: 'Tất cả hồ sơ', count: counts.ALL },

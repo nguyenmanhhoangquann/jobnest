@@ -145,19 +145,6 @@ export default function EmployerDashboard() {
         </Link>
       </div>
 
-      <div className="ind-primary-tabs">
-        <span className="ind-primary-tab active">Tổng quan tuyển dụng</span>
-        <Link to="/employer/jobs" className="ind-primary-tab">
-          Tin tuyển dụng
-        </Link>
-        <Link to="/employer/applications" className="ind-primary-tab">
-          Quản lý ứng viên
-        </Link>
-        <Link to="/employer/company-profile" className="ind-primary-tab">
-          Hồ sơ công ty
-        </Link>
-      </div>
-
       {/* 2. Analytics Snapshot Box (Indeed Analytics Pattern: Donut + Borderless 2x2 Cluster) */}
       <div className="ind-analytics-box">
         <div className="ind-analytics-head">

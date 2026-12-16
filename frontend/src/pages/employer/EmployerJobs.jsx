@@ -132,23 +132,7 @@ export default function EmployerJobs() {
         </Link>
       </div>
 
-      {/* 2. Primary Underline Navigation Tabs */}
-      <div className="ind-primary-tabs">
-        <Link to="/employer/dashboard" className="ind-primary-tab">
-          Tổng quan tuyển dụng
-        </Link>
-        <span className="ind-primary-tab active">
-          Tin tuyển dụng
-        </span>
-        <Link to="/employer/applications" className="ind-primary-tab">
-          Quản lý ứng viên
-        </Link>
-        <Link to="/employer/company-profile" className="ind-primary-tab">
-          Hồ sơ công ty
-        </Link>
-      </div>
-
-      {/* 3. Secondary Status Underline Tabs with Inline Counts */}
+      {/* 2. Secondary Status Underline Tabs with Inline Counts */}
       <div className="ind-status-tabs">
         {[
           { key: 'ALL', label: 'Tất cả tin', count: statusCounts.ALL },

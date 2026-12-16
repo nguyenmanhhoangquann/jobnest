@@ -399,21 +399,6 @@ export default function CompanyProfile() {
             <FaExternalLinkAlt size={12} />
           </Link>
         </div>
-
-        <div className="ind-primary-tabs mb-0">
-          <Link to="/employer/dashboard" className="ind-primary-tab">
-            Tổng quan tuyển dụng
-          </Link>
-          <Link to="/employer/jobs" className="ind-primary-tab">
-            Tin tuyển dụng
-          </Link>
-          <Link to="/employer/applications" className="ind-primary-tab">
-            Quản lý ứng viên
-          </Link>
-          <span className="ind-primary-tab active">
-            Hồ sơ công ty
-          </span>
-        </div>
       </div>
 
       {/* Bộ chọn Doanh nghiệp: chỉ dành cho Admin (NTD chỉ được quản trị đúng công ty của mình) */}

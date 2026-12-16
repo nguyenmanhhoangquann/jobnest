@@ -1273,60 +1273,39 @@ export default function AdminDashboard() {
               {section === 'overview' ? 'Tổng quan hệ thống' : currentSection.title}
             </h1>
 
-            {section === 'overview' || section === 'companies' ? (
+            {section === 'overview' ? (
               <button
                 type="button"
                 className="ind-action-link"
                 onClick={() => {
-                  if (section !== 'companies') {
-                    setTab('companies');
-                    setShowCreate(true);
-                  } else {
-                    setShowCreate((prev) => !prev);
-                  }
+                  setTab('companies');
+                  setShowCreate(true);
                 }}
               >
                 <LuPlus size={15} />
                 <span>Thêm doanh nghiệp</span>
               </button>
+            ) : section === 'companies' ? (
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" className="ind-action-link" onClick={exportCsv}>
+                  <LuArrowDownToLine size={15} />
+                  <span>Xuất CSV</span>
+                </button>
+                <button
+                  type="button"
+                  className="ind-btn ind-btn-primary"
+                  onClick={() => setShowCreate((prev) => !prev)}
+                >
+                  <LuPlus size={15} />
+                  <span>Thêm doanh nghiệp</span>
+                </button>
+              </div>
             ) : (
               <button type="button" className="ind-action-link" onClick={exportCsv}>
                 <LuArrowDownToLine size={15} />
                 <span>Xuất CSV</span>
               </button>
             )}
-          </div>
-
-          {/* Primary Underline Section Tabs (Exact Indeed Pattern) */}
-          <div className="ind-primary-tabs" role="tablist">
-            {navigation.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={section === item.id}
-                className={`ind-primary-tab ${section === item.id ? 'active' : ''}`}
-                onClick={() => setTab(item.id)}
-              >
-                <span>{item.label}</span>
-                {item.id === 'moderation' && totalModerationCount > 0 && (
-                  <span
-                    style={{
-                      marginLeft: '6px',
-                      background: '#fff7ed',
-                      color: '#c2410c',
-                      border: '1px solid #fed7aa',
-                      borderRadius: '999px',
-                      padding: '1px 7px',
-                      fontSize: '11.5px',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {totalModerationCount}
-                  </span>
-                )}
-              </button>
-            ))}
           </div>
 
           {/* OVERVIEW SECTION */}
@@ -1786,13 +1765,6 @@ export default function AdminDashboard() {
                     <strong className="text-dark">{filteredModerationQueue.length}</strong> / {moderationQueue.length} mục chờ duyệt
                   </span>
                 </div>
-
-                <div className="ind-filter-group">
-                  <button type="button" className="ind-btn ind-btn-outline" onClick={exportCsv}>
-                    <LuArrowDownToLine size={15} />
-                    <span>Xuất CSV</span>
-                  </button>
-                </div>
               </div>
 
               {/* Error Alert Banner */}
@@ -2050,24 +2022,6 @@ export default function AdminDashboard() {
                   <span className="small text-muted">
                     <strong className="text-dark">{filteredRecords.length}</strong> / {currentRecords.length} {copy.singular}
                   </span>
-                </div>
-
-                <div className="ind-filter-group">
-                  <button type="button" className="ind-btn ind-btn-outline" onClick={exportCsv}>
-                    <LuArrowDownToLine size={15} />
-                    <span>Xuất CSV</span>
-                  </button>
-
-                  {section === 'companies' && (
-                    <button
-                      type="button"
-                      className="ind-btn ind-btn-primary"
-                      onClick={() => setShowCreate(!showCreate)}
-                    >
-                      <LuPlus size={15} />
-                      <span>Thêm doanh nghiệp</span>
-                    </button>
-                  )}
                 </div>
               </div>
 
