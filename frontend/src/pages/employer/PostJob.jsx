@@ -155,7 +155,7 @@ export default function PostJob() {
         navigate('/employer/jobs');
       }
     } catch (err) {
-      showToast('error', err.message || 'Lỗi khi lưu tin tuyển dụng.');
+      showToast('error', err?.response?.data?.message || err?.message || 'Lỗi khi lưu tin tuyển dụng.');
     } finally {
       setSubmitting(false);
     }

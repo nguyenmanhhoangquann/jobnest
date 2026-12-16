@@ -467,8 +467,17 @@ public class JobService {
             String nextStatus = request.getStatus().trim().toUpperCase();
             if (employer.getRole() == com.jobnest.entity.Role.ADMIN) {
                 job.setStatus(nextStatus);
-            } else if ("PAUSED".equals(nextStatus) || ("ACTIVE".equals(nextStatus) && "PAUSED".equals(prevStatus))) {
-                // NTD chỉ được tạm ẩn hoặc mở lại tin đã được duyệt, không thể tự duyệt tin PENDING/REJECTED
+            } else {
+                boolean validEmployerToggle =
+                        ("PAUSED".equals(nextStatus) && "ACTIVE".equals(prevStatus))
+                        || ("ACTIVE".equals(nextStatus) && "PAUSED".equals(prevStatus))
+                        || nextStatus.equals(prevStatus);
+                if (!validEmployerToggle) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Tin đang chờ duyệt hoặc bị từ chối không thể chuyển trạng thái trực tiếp; hãy chờ Quản trị viên kiểm duyệt"
+                    );
+                }
                 job.setStatus(nextStatus);
             }
         } else if (employer.getRole() != com.jobnest.entity.Role.ADMIN && contentChanged) {

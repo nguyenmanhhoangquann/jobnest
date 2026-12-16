@@ -385,4 +385,75 @@ class JobNestSecurityAndBusinessTest {
         assertEquals(1L, resp.getBody().getJobs().get(0).get("id"));
         assertNull(resp.getBody().getLogo());
     }
+
+    @Test
+    @DisplayName("EMP-FIX: Tự đăng ký Nhà tuyển dụng trùng tên công ty có sẵn bị chặn 409 Conflict")
+    void employerSelfRegisterExistingCompany_throws409() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("emp_hijack");
+        req.setEmail("hijack@test.vn");
+        req.setPassword("123456");
+        req.setRole("EMPLOYER");
+        req.setCompanyName("TẬP ĐOÀN CÔNG NGHỆ FPT");
+
+        when(userRepository.existsByUsername("emp_hijack")).thenReturn(false);
+        when(userRepository.existsByEmail("hijack@test.vn")).thenReturn(false);
+        when(companyRepository.findByNameIgnoreCase("TẬP ĐOÀN CÔNG NGHỆ FPT"))
+                .thenReturn(Optional.of(Company.builder().id(1L).name("TẬP ĐOÀN CÔNG NGHỆ FPT").build()));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(req));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("EMP-FIX: Tự đăng ký Nhà tuyển dụng thiếu tên công ty bị chặn 400 Bad Request")
+    void employerSelfRegisterBlankCompany_throws400() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("emp_nocomp");
+        req.setEmail("nocomp@test.vn");
+        req.setPassword("123456");
+        req.setRole("EMPLOYER");
+        req.setCompanyName("   ");
+
+        when(userRepository.existsByUsername("emp_nocomp")).thenReturn(false);
+        when(userRepository.existsByEmail("nocomp@test.vn")).thenReturn(false);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> authService.register(req));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("EMP-FIX: Chặn NTD lách kiểm duyệt PENDING/REJECTED qua PAUSED, nhưng cho phép toggle ACTIVE <-> PAUSED")
+    void employerCannotBypassApprovalViaPaused_throws400() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job pendingJob = Job.builder().id(11L).title("Pending Job").status("PENDING").employer(employer).company(company).build();
+        Job rejectedJob = Job.builder().id(12L).title("Rejected Job").status("REJECTED").employer(employer).company(company).build();
+        Job activeJob = Job.builder().id(13L).title("Active Job").status("ACTIVE").employer(employer).company(company).build();
+
+        JobCreateRequest pauseReq = new JobCreateRequest();
+        pauseReq.setStatus("PAUSED");
+
+        when(jobRepository.findById(11L)).thenReturn(Optional.of(pendingJob));
+        ResponseStatusException exPending = assertThrows(ResponseStatusException.class,
+                () -> jobService.updateJob(11L, pauseReq, employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exPending.getStatusCode());
+
+        when(jobRepository.findById(12L)).thenReturn(Optional.of(rejectedJob));
+        ResponseStatusException exRejected = assertThrows(ResponseStatusException.class,
+                () -> jobService.updateJob(12L, pauseReq, employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exRejected.getStatusCode());
+
+        when(jobRepository.findById(13L)).thenReturn(Optional.of(activeJob));
+        when(jobRepository.save(any(Job.class))).thenAnswer(inv -> inv.getArgument(0));
+        var paused = jobService.updateJob(13L, pauseReq, employer);
+        assertEquals("PAUSED", paused.getStatus());
+
+        JobCreateRequest resumeReq = new JobCreateRequest();
+        resumeReq.setStatus("ACTIVE");
+        var resumed = jobService.updateJob(13L, resumeReq, employer);
+        assertEquals("ACTIVE", resumed.getStatus());
+    }
 }

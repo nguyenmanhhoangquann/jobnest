@@ -7,12 +7,13 @@ import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, F
 import { Link, useSearchParams } from 'react-router-dom';
 
 export default function CompanyProfile() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [searchParams] = useSearchParams();
   const queryCompanyId = searchParams.get('companyId') || searchParams.get('id');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [noCompanyMatch, setNoCompanyMatch] = useState(false);
 
   // Default to company id 1 (or matched by name/user id)
   const [companyId, setCompanyId] = useState(1);
@@ -57,8 +58,9 @@ export default function CompanyProfile() {
     async function loadProfile() {
       const initial = companyApi.getInitialCompanies();
       if (initial.length === 0) setLoading(true);
+      setNoCompanyMatch(false);
       try {
-        const companies = await companyApi.getCompanies();
+        const companies = await companyApi.getCompanies(undefined, { force: true });
         if (cancelled) return;
         setAllCompanies(companies);
         const userCompName = (user?.companyName || '').trim().toLowerCase();
@@ -67,9 +69,9 @@ export default function CompanyProfile() {
         })();
         const isAdminUser = user?.role === 'ADMIN';
         const matchedByUser = userCompName
-          ? companies.find(
+          ? companies.find((c) => c.name && c.name.trim().toLowerCase() === userCompName) ||
+            companies.find(
               (c) =>
-                (c.name && c.name.trim().toLowerCase() === userCompName) ||
                 (c.name && c.name.toLowerCase().includes(userCompName)) ||
                 (c.shortName && c.shortName.toLowerCase().includes(userCompName))
             )
@@ -80,7 +82,12 @@ export default function CompanyProfile() {
             (savedId && companies.find((c) => String(c.id) === String(savedId))) ||
             matchedByUser ||
             companies[0]
-          : matchedByUser || companies[0];
+          : matchedByUser;
+
+        if (!isAdminUser && !matched) {
+          setNoCompanyMatch(true);
+          return;
+        }
 
         if (matched) {
           setCompanyId(matched.id);
@@ -101,6 +108,24 @@ export default function CompanyProfile() {
             workModel: matched.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
             techStack: matched.techStack || (skills || 'Java, Spring Boot, React, MySQL, Docker'),
           });
+
+          // Tải chi tiết đầy đủ (gồm bộ ảnh gallery `photos`) ngay lần đầu vào trang
+          companyApi
+            .getCompanyDetail(matched.id)
+            .then((detail) => {
+              if (cancelled || !detail) return;
+              setFormData((prev) => ({
+                ...prev,
+                photos: Array.isArray(detail.photos) ? detail.photos : prev.photos,
+                description: detail.description || prev.description,
+                headline: detail.headline ?? prev.headline,
+                subHeadline: detail.subHeadline ?? prev.subHeadline,
+                workModel: detail.workModel || prev.workModel,
+                techStack: detail.techStack ?? prev.techStack,
+                website: detail.website || prev.website,
+              }));
+            })
+            .catch(() => {});
         }
       } catch (error) {
         if (!cancelled) showToast('error', error?.message || 'Không tải được hồ sơ công ty.');
@@ -283,6 +308,7 @@ export default function CompanyProfile() {
       description: formData.description || formData.subHeadline,
       techStack: formData.techStack,
       skills: skillsArray,
+      photosExplicit: true,
     };
 
     try {
@@ -294,7 +320,11 @@ export default function CompanyProfile() {
             ...prev,
             cover: res.company.cover ?? prev.cover,
             logo: res.company.logo ?? prev.logo,
+            photos: Array.isArray(res.company.photos) ? res.company.photos : prev.photos,
           }));
+          if (user?.role !== 'ADMIN' && res.company.name && res.company.name !== user?.companyName) {
+            updateUser({ companyName: res.company.name, displayName: res.company.name });
+          }
         }
         setSavedSuccess(true);
         showToast('success', 'Đã lưu và cập nhật hồ sơ công ty.');
@@ -314,6 +344,25 @@ export default function CompanyProfile() {
       <div className="text-center py-5">
         <div className="spinner-border" style={{ color: '#ea580c' }} role="status" />
         <p className="text-muted mt-2">Đang tải hồ sơ thương hiệu...</p>
+      </div>
+    );
+  }
+
+  if (noCompanyMatch && user?.role !== 'ADMIN') {
+    return (
+      <div className="ind-panel p-4">
+        <h2 className="fs-5 fw-bold text-dark mb-2">Chưa liên kết hồ sơ doanh nghiệp</h2>
+        <p className="text-muted small mb-3">
+          Tài khoản Nhà tuyển dụng của bạn chưa được gắn với hồ sơ doanh nghiệp khớp trên hệ thống. Vui lòng liên hệ Quản trị viên để kiểm tra hoặc tạo hồ sơ doanh nghiệp cho tài khoản <strong>{user?.username}</strong>.
+        </p>
+        <div className="d-flex gap-2">
+          <Link to="/employer/dashboard" className="ind-btn ind-btn-outline">
+            Về Tổng quan
+          </Link>
+          <Link to="/support" className="ind-btn ind-btn-primary">
+            Liên hệ hỗ trợ
+          </Link>
+        </div>
       </div>
     );
   }

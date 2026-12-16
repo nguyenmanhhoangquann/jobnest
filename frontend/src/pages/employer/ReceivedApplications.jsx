@@ -39,6 +39,8 @@ export default function ReceivedApplications() {
   const [sortBy, setSortBy] = useState('newest');
   const [searchKeyword, setSearchKeyword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
   const [reviewingId, setReviewingId] = useState(null);
   const [selectedReview, setSelectedReview] = useState(null);
   const [expandedIds, setExpandedIds] = useState(() => (appIdParam ? [Number(appIdParam)] : []));
@@ -273,10 +275,21 @@ export default function ReceivedApplications() {
   };
 
   useEffect(() => {
+    setFilterStatus(statusParam || 'ALL');
+  }, [statusParam]);
+
+  useEffect(() => {
+    setSelectedJob(jobParam || 'ALL');
+  }, [jobParam]);
+
+  useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     applicationApi
       .getReceivedApplications({ size: 200 })
       .then((data) => {
+        if (!active) return;
         const rawList = Array.isArray(data) ? data : data?.content || [];
         const sanitized = rawList.map(sanitizeApplication);
         setApplications(sanitized);
@@ -295,11 +308,20 @@ export default function ReceivedApplications() {
         setCandidateNotes(initialNotes);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err) => {
+        if (!active) return;
         setApplications([]);
+        setLoadError(
+          err?.response?.data?.message ||
+            err?.message ||
+            'Không thể tải danh sách hồ sơ ứng viên lúc này. Vui lòng thử lại.'
+        );
         setLoading(false);
       });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [retryKey]);
 
   const handleOpenInterviewModal = (app) => {
     const today = new Date();
@@ -379,8 +401,8 @@ export default function ReceivedApplications() {
         )
       );
       showToast('success', `Đã phân tích CV: Mức độ phù hợp ${review.score}%`);
-    } catch {
-      showToast('error', 'Lỗi khi phân tích tiêu chí hồ sơ.');
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || err?.message || 'Lỗi khi phân tích tiêu chí hồ sơ.');
     } finally {
       setReviewingId(null);
     }
@@ -603,6 +625,18 @@ export default function ReceivedApplications() {
           <div className="ind-empty-state">
             <Spinner size="lg" className="mb-3" />
             <p className="ind-empty-desc mb-0">Đang tải danh sách hồ sơ ứng viên...</p>
+          </div>
+        ) : loadError ? (
+          <div className="ind-empty-state">
+            <div className="ind-empty-title text-danger">Không thể tải hồ sơ ứng viên</div>
+            <p className="ind-empty-desc">{loadError}</p>
+            <button
+              type="button"
+              className="ind-btn ind-btn-primary"
+              onClick={() => setRetryKey((k) => k + 1)}
+            >
+              Thử lại
+            </button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="ind-empty-state">

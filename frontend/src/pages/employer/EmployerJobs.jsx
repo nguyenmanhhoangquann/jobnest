@@ -21,29 +21,48 @@ export default function EmployerJobs() {
   const [jobs, setJobs] = useState([]);
   const [appCountByJobId, setAppCountByJobId] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [retryKey, setRetryKey] = useState(0);
   const [searchKeyword, setSearchKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [togglingId, setTogglingId] = useState(null);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setLoadError('');
     Promise.all([
-      jobApi.getMyJobs().catch(() => []),
+      jobApi.getMyJobs(),
       applicationApi.getReceivedApplications({ size: 200 }).catch(() => []),
-    ]).then(([jobsData, appsData]) => {
-      const list = Array.isArray(jobsData) ? jobsData : jobsData?.content || [];
-      setJobs(list);
+    ])
+      .then(([jobsData, appsData]) => {
+        if (!active) return;
+        const list = Array.isArray(jobsData) ? jobsData : jobsData?.content || [];
+        setJobs(list);
 
-      const apps = Array.isArray(appsData) ? appsData : appsData?.content || [];
-      const counts = {};
-      apps.forEach((a) => {
-        const key = String(a.jobId || '');
-        if (key) counts[key] = (counts[key] || 0) + 1;
+        const apps = Array.isArray(appsData) ? appsData : appsData?.content || [];
+        const counts = {};
+        apps.forEach((a) => {
+          const key = String(a.jobId || '');
+          if (key) counts[key] = (counts[key] || 0) + 1;
+        });
+        setAppCountByJobId(counts);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setJobs([]);
+        setLoadError(
+          err?.response?.data?.message ||
+            err?.message ||
+            'Không thể tải danh sách tin tuyển dụng lúc này.'
+        );
+        setLoading(false);
       });
-      setAppCountByJobId(counts);
-      setLoading(false);
-    });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [retryKey]);
 
   const handleRemoveJob = async (jobId, jobTitle) => {
     if (!window.confirm(`Bạn có chắc muốn gỡ tin tuyển dụng "${jobTitle}" khỏi cộng đồng không?`)) {
@@ -175,6 +194,20 @@ export default function EmployerJobs() {
           <div className="ind-empty-state">
             <Spinner size="lg" className="mb-3" />
             <p className="ind-empty-desc mb-0">Đang tải danh sách bài đăng...</p>
+          </div>
+        </div>
+      ) : loadError ? (
+        <div className="ind-panel">
+          <div className="ind-empty-state">
+            <div className="ind-empty-title text-danger">Không thể tải tin tuyển dụng</div>
+            <p className="ind-empty-desc">{loadError}</p>
+            <button
+              type="button"
+              className="ind-btn ind-btn-primary"
+              onClick={() => setRetryKey((k) => k + 1)}
+            >
+              Thử lại
+            </button>
           </div>
         </div>
       ) : filteredJobs.length === 0 ? (

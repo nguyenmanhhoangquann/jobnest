@@ -72,6 +72,21 @@ public class AuthService {
             }
         }
 
+        String cleanCompanyName = null;
+        if (role == Role.EMPLOYER) {
+            cleanCompanyName = request.getCompanyName() != null ? request.getCompanyName().trim() : "";
+            if (cleanCompanyName.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập tên doanh nghiệp khi đăng ký tài khoản Nhà tuyển dụng");
+            }
+            if (companyRepository != null && (companyRepository.findByNameIgnoreCase(cleanCompanyName).isPresent()
+                    || companyRepository.findByName(cleanCompanyName).isPresent())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Doanh nghiệp \"" + cleanCompanyName + "\" đã tồn tại trên hệ thống. Vui lòng liên hệ Quản trị viên để được cấp tài khoản nhân sự."
+                );
+            }
+        }
+
         User user = User.builder()
                 .username(request.getUsername().trim())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -79,16 +94,15 @@ public class AuthService {
                 .email(request.getEmail())
                 .phone(request.getPhone())
                 .fullName(request.getFullName())
-                .companyName(role == Role.EMPLOYER ? request.getCompanyName() : null)
-                .displayName(role == Role.EMPLOYER && request.getCompanyName() != null ? request.getCompanyName() : request.getFullName())
+                .companyName(role == Role.EMPLOYER ? cleanCompanyName : null)
+                .displayName(role == Role.EMPLOYER ? cleanCompanyName : request.getFullName())
                 .build();
 
         User saved = userRepository.save(user);
-        if (role == Role.EMPLOYER && saved.getCompanyName() != null && !saved.getCompanyName().isBlank()) {
-            String cname = saved.getCompanyName().trim();
-            if (companyRepository != null && companyRepository.findByName(cname).isEmpty()) {
+        if (role == Role.EMPLOYER && cleanCompanyName != null && !cleanCompanyName.isBlank()) {
+            if (companyRepository != null && companyRepository.findByNameIgnoreCase(cleanCompanyName).isEmpty()) {
                 companyRepository.save(Company.builder()
-                        .name(cname)
+                        .name(cleanCompanyName)
                         .location("Hà Nội")
                         .industry("Công nghệ & Dịch vụ")
                         .verified(false)
