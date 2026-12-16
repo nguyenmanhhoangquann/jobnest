@@ -1,22 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  FaUserCheck,
-  FaBriefcase,
-  FaMapMarkerAlt,
-  FaDollarSign,
-  FaLaptopCode,
-  FaIndustry,
-  FaCheck,
-  FaTimes,
-  FaArrowLeft,
-  FaSave,
-  FaSlidersH,
-} from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { LuBriefcase, LuSave, LuCheck, LuX } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import userApi from '../../api/userApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
-import '../../styles/job-preferences.css';
+import { Spinner } from '../../components/common/Loading.jsx';
 
 const DEFAULT_PREFERENCES = {
   status: 'actively_looking', // actively_looking | open_to_offers | not_interested
@@ -59,13 +47,19 @@ const INDUSTRIES_LIST = [
   'Y tế & Chăm sóc sức khỏe (HealthTech)',
 ];
 
+function getPrefStorageKey(userId) {
+  return `jn_job_preferences_u_${userId || 'guest'}`;
+}
+
 export default function JobPreferences() {
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const storageKey = getPrefStorageKey(user?.id);
 
   const [formData, setFormData] = useState(() => {
     try {
-      const saved = localStorage.getItem('jn_job_preferences');
+      const saved =
+        localStorage.getItem(getPrefStorageKey(user?.id)) ||
+        localStorage.getItem('jn_job_preferences');
       if (saved) return { ...DEFAULT_PREFERENCES, ...JSON.parse(saved) };
     } catch {
       // Fallback to default
@@ -86,17 +80,16 @@ export default function JobPreferences() {
         const merged = { ...DEFAULT_PREFERENCES, ...prefs };
         setFormData(merged);
         try {
-          localStorage.setItem('jn_job_preferences', JSON.stringify(merged));
+          localStorage.setItem(storageKey, JSON.stringify(merged));
         } catch {}
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, []);
+  }, [storageKey]);
 
-  // Sync user display name if present
-  const userName = user?.displayName || user?.username || 'Ứng viên';
+  const userName = user?.displayName || user?.fullName || user?.username || 'Ứng viên';
 
   const handleStatusChange = (status) => {
     setFormData((prev) => ({ ...prev, status }));
@@ -179,7 +172,7 @@ export default function JobPreferences() {
     try {
       await userApi.savePreferences(formData);
       try {
-        localStorage.setItem('jn_job_preferences', JSON.stringify(formData));
+        localStorage.setItem(storageKey, JSON.stringify(formData));
       } catch {}
       showToast('success', 'Đã lưu nguyện vọng nghề nghiệp lên máy chủ thành công!', 'THÀNH CÔNG');
       setSavedSuccess(true);
@@ -192,133 +185,152 @@ export default function JobPreferences() {
   };
 
   return (
-    <div className="job-preferences-page">
-      {/* Header Banner */}
-      <section className="jp-header-banner">
-        <div className="container-app">
-          <div className="jp-breadcrumb">
-            <Link to="/">Trang chủ</Link>
-            <span>/</span>
-            <span>Hồ sơ cá nhân</span>
-            <span>/</span>
-            <span className="text-white">Chỉnh sửa bản thân</span>
-          </div>
+    <div className="ind-form-shell" style={{ maxWidth: '780px' }}>
+      {/* Indeed Editorial Page Header */}
+      <div className="ind-page-head">
+        <div>
+          <h1 className="ind-page-title">Nguyện vọng tìm việc</h1>
+          <p className="ind-panel-sub">
+            Xin chào <strong>{userName}</strong>. Thiết lập mục tiêu nghề nghiệp, mức lương kỳ vọng và kỹ năng để JobNest gợi ý việc làm phù hợp.
+          </p>
+        </div>
 
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-            <div>
-              <h1 className="jp-title">Chỉnh sửa bản thân & Nguyện vọng</h1>
-              <p className="jp-subtitle">
-                Xin chào <strong>{userName}</strong>. Thiết lập mục tiêu sự nghiệp, mức lương kỳ vọng và môi trường mong muốn để thuật toán JobNest kết nối việc làm chuẩn xác nhất.
+        <Link to="/jobs" className="ind-btn ind-btn-outline">
+          <LuBriefcase size={14} />
+          <span>Khám phá việc làm</span>
+        </Link>
+      </div>
+
+      <form onSubmit={handleSave}>
+        {/* Section 1: Trạng thái tìm việc */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Trạng thái tìm việc hiện tại</h2>
+          <p className="ind-form-section-sub">
+            Nhà tuyển dụng sẽ biết được mức độ sẵn sàng chuyển việc của bạn khi tiếp cận hồ sơ.
+          </p>
+
+          <div className="ind-status-option-grid">
+            <button
+              type="button"
+              className={`ind-status-option ${formData.status === 'actively_looking' ? 'is-active' : ''}`}
+              onClick={() => handleStatusChange('actively_looking')}
+            >
+              <div className="ind-status-option-title">
+                <span className="ind-dot is-green" />
+                <span>Đang tích cực tìm việc</span>
+              </div>
+              <p className="ind-status-option-desc">
+                Sẵn sàng phỏng vấn và nhận offer việc làm ngay trong thời gian này.
               </p>
-            </div>
-            <Link to="/jobs" className="btn btn-outline-light d-inline-flex align-items-center gap-2">
-              <FaArrowLeft size={12} /> Xem danh sách việc làm
-            </Link>
+            </button>
+
+            <button
+              type="button"
+              className={`ind-status-option ${formData.status === 'open_to_offers' ? 'is-active' : ''}`}
+              onClick={() => handleStatusChange('open_to_offers')}
+            >
+              <div className="ind-status-option-title">
+                <span className="ind-dot is-amber" />
+                <span>Mở lòng với cơ hội tốt</span>
+              </div>
+              <p className="ind-status-option-desc">
+                Hiện vẫn đang đi làm nhưng muốn lắng nghe các cơ hội đãi ngộ hấp dẫn hơn.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              className={`ind-status-option ${formData.status === 'not_interested' ? 'is-active' : ''}`}
+              onClick={() => handleStatusChange('not_interested')}
+            >
+              <div className="ind-status-option-title">
+                <span className="ind-dot is-gray" />
+                <span>Tạm thời chưa có nhu cầu</span>
+              </div>
+              <p className="ind-status-option-desc">
+                Đang hài lòng với công việc hiện tại và tạm hạn chế nhận đề xuất mới.
+              </p>
+            </button>
           </div>
         </div>
-      </section>
 
-      {/* Main Preferences Form Container */}
-      <main className="container-app py-4" style={{ maxWidth: '960px' }}>
-        <form onSubmit={handleSave}>
-          {/* Card 1: Trạng thái tìm việc (Built In Match Mode Status) */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaUserCheck className="text-warning" size={17} />
-              Trạng thái tìm việc hiện tại
-            </h2>
-            <p className="jp-card-desc">
-              Nhà tuyển dụng sẽ biết được mức độ sẵn sàng chuyển việc của bạn khi tiếp cận hồ sơ.
-            </p>
+        {/* Section 2: Chức danh mục tiêu & Cấp bậc */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Chức danh mục tiêu &amp; Cấp bậc</h2>
+          <p className="ind-form-section-sub">
+            Những vai trò công việc bạn muốn theo đuổi tiếp theo trong sự nghiệp.
+          </p>
 
-            <div className="jp-status-grid">
-              {/* Option 1: Actively looking */}
-              <div
-                className={`jp-status-option ${formData.status === 'actively_looking' ? 'jp-status-option--active' : ''}`}
-                onClick={() => handleStatusChange('actively_looking')}
-              >
-                <div className="d-flex align-items-center mb-1">
-                  <span className="jp-status-indicator bg-success" />
-                  <div className="jp-status-name">Đang tích cực tìm việc</div>
-                </div>
-                <p className="jp-status-desc">
-                  Sẵn sàng phỏng vấn và nhận offer việc làm ngay trong thời gian này.
-                </p>
-              </div>
-
-              {/* Option 2: Open to offers */}
-              <div
-                className={`jp-status-option ${formData.status === 'open_to_offers' ? 'jp-status-option--active' : ''}`}
-                onClick={() => handleStatusChange('open_to_offers')}
-              >
-                <div className="d-flex align-items-center mb-1">
-                  <span className="jp-status-indicator bg-warning" />
-                  <div className="jp-status-name">Mở lòng với cơ hội tốt</div>
-                </div>
-                <p className="jp-status-desc">
-                  Hiện vẫn đang đi làm nhưng muốn lắng nghe các cơ hội đãi ngộ hấp dẫn hơn.
-                </p>
-              </div>
-
-              {/* Option 3: Not looking */}
-              <div
-                className={`jp-status-option ${formData.status === 'not_interested' ? 'jp-status-option--active' : ''}`}
-                onClick={() => handleStatusChange('not_interested')}
-              >
-                <div className="d-flex align-items-center mb-1">
-                  <span className="jp-status-indicator bg-secondary" />
-                  <div className="jp-status-name">Tạm thời chưa có nhu cầu</div>
-                </div>
-                <p className="jp-status-desc">
-                  Đang hài lòng với công việc và tạm khóa nhận thông báo cơ hội mới.
-                </p>
-              </div>
+          <div className="mb-3">
+            <label className="ind-label">Chức danh hoặc từ khóa công việc mong muốn</label>
+            <input
+              type="text"
+              className="ind-input"
+              placeholder="Ví dụ: Frontend Engineer, Java Backend Developer, Fullstack Web..."
+              value={formData.desiredTitles}
+              onChange={(e) => setFormData({ ...formData, desiredTitles: e.target.value })}
+            />
+            <div className="ind-field-hint">
+              Ngăn cách các chức danh bằng dấu phẩy để hệ thống tối ưu bộ lọc.
             </div>
           </div>
 
-          {/* Card 2: Chức danh mong muốn & Giới thiệu bản thân */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaBriefcase className="text-primary" size={17} />
-              Chức danh mục tiêu & Cấp bậc
-            </h2>
-            <p className="jp-card-desc">
-              Những vai trò công việc bạn muốn theo đuổi tiếp theo trong sự nghiệp.
-            </p>
-
-            <div className="mb-3">
-              <label className="form-label fw-bold small text-dark">
-                Chức danh hoặc từ khóa công việc mong muốn
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Ví dụ: Frontend Engineer, Java Backend Developer, Fullstack Web..."
-                value={formData.desiredTitles}
-                onChange={(e) => setFormData({ ...formData, desiredTitles: e.target.value })}
-              />
-              <div className="form-text small">
-                Ngăn cách các chức danh bằng dấu phẩy để hệ thống tối ưu bộ lọc.
-              </div>
+          <div className="mb-3">
+            <label className="ind-label">Cấp bậc kinh nghiệm mong muốn</label>
+            <div className="ind-chip-group">
+              {[
+                { id: 'intern', label: 'Thực tập sinh / Mới ra trường' },
+                { id: 'junior', label: 'Junior (1 - 2 năm)' },
+                { id: 'mid', label: 'Mid-level (2 - 5 năm)' },
+                { id: 'senior', label: 'Senior (5+ năm)' },
+                { id: 'lead', label: 'Trưởng nhóm / Quản lý' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`ind-chip ${formData.experienceLevel === item.id ? 'is-active' : ''}`}
+                  onClick={() => setFormData({ ...formData, experienceLevel: item.id })}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="mb-3">
-              <label className="form-label fw-bold small text-dark mb-2">
-                Cấp bậc kinh nghiệm mong muốn
-              </label>
-              <div className="jp-chip-group">
+          <div>
+            <label className="ind-label">Giới thiệu ngắn gọn về bản thân (Bio)</label>
+            <textarea
+              className="ind-textarea"
+              rows={3}
+              placeholder="Tóm tắt ngắn về kinh nghiệm, định hướng và thế mạnh nổi bật của bạn..."
+              value={formData.bio}
+              onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+            />
+          </div>
+        </div>
+
+        {/* Section 3: Hình thức làm việc & Địa điểm */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Hình thức làm việc &amp; Địa điểm</h2>
+          <p className="ind-form-section-sub">
+            Lựa chọn chế độ làm việc và khu vực địa lý phù hợp với bạn.
+          </p>
+
+          <div className="row g-3 mb-3">
+            <div className="col-12 col-md-6">
+              <label className="ind-label">Loại hình hợp đồng</label>
+              <div className="ind-chip-group">
                 {[
-                  { id: 'intern', label: 'Thực tập sinh / Mới ra trường' },
-                  { id: 'junior', label: 'Junior (1 - 2 năm kinh nghiệm)' },
-                  { id: 'mid', label: 'Mid-level (2 - 5 năm kinh nghiệm)' },
-                  { id: 'senior', label: 'Senior (5+ năm kinh nghiệm)' },
-                  { id: 'lead', label: 'Trưởng nhóm / Quản lý' },
+                  { id: 'FULL_TIME', label: 'Toàn thời gian' },
+                  { id: 'PART_TIME', label: 'Bán thời gian' },
+                  { id: 'INTERN', label: 'Thực tập' },
+                  { id: 'CONTRACT', label: 'Freelance / Hợp đồng' },
                 ].map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={`jp-chip ${formData.experienceLevel === item.id ? 'jp-chip--active' : ''}`}
-                    onClick={() => setFormData({ ...formData, experienceLevel: item.id })}
+                    className={`ind-chip ${formData.workTypes.includes(item.id) ? 'is-active' : ''}`}
+                    onClick={() => toggleWorkType(item.id)}
                   >
                     {item.label}
                   </button>
@@ -326,236 +338,176 @@ export default function JobPreferences() {
               </div>
             </div>
 
-            <div>
-              <label className="form-label fw-bold small text-dark">
-                Giới thiệu ngắn gọn về bản thân (Bio)
-              </label>
-              <textarea
-                className="form-control"
-                rows={3}
-                placeholder="Tóm tắt ngắn về kinh nghiệm, định hướng và thế mạnh nổi bật của bạn..."
-                value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-              />
-            </div>
-          </div>
-
-          {/* Card 3: Hình thức làm việc & Địa điểm */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaMapMarkerAlt className="text-danger" size={17} />
-              Hình thức làm việc & Địa điểm
-            </h2>
-            <p className="jp-card-desc">
-              Lựa chọn chế độ làm việc và khu vực địa lý phù hợp với lối sống của bạn.
-            </p>
-
-            <div className="row g-4">
-              <div className="col-12 col-md-6">
-                <label className="form-label fw-bold small text-dark mb-2">
-                  Loại hình hợp đồng
-                </label>
-                <div className="jp-chip-group">
-                  {[
-                    { id: 'FULL_TIME', label: 'Toàn thời gian' },
-                    { id: 'PART_TIME', label: 'Bán thời gian' },
-                    { id: 'INTERN', label: 'Thực tập' },
-                    { id: 'CONTRACT', label: 'Freelance / Hợp đồng' },
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`jp-chip ${formData.workTypes.includes(item.id) ? 'jp-chip--active' : ''}`}
-                      onClick={() => toggleWorkType(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="col-12 col-md-6">
-                <label className="form-label fw-bold small text-dark mb-2">
-                  Chế độ văn phòng
-                </label>
-                <div className="jp-chip-group">
-                  {[
-                    { id: 'REMOTE', label: 'Làm từ xa (Remote)' },
-                    { id: 'HYBRID', label: 'Linh hoạt (Hybrid)' },
-                    { id: 'ONSITE', label: 'Tại văn phòng (On-site)' },
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`jp-chip ${formData.workplaceSettings.includes(item.id) ? 'jp-chip--active' : ''}`}
-                      onClick={() => toggleSetting(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label className="form-label fw-bold small text-dark mb-2">
-                Khu vực ưu tiên làm việc
-              </label>
-              <div className="jp-chip-group">
-                {['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'Toàn quốc'].map((loc) => (
+            <div className="col-12 col-md-6">
+              <label className="ind-label">Chế độ văn phòng</label>
+              <div className="ind-chip-group">
+                {[
+                  { id: 'REMOTE', label: 'Từ xa (Remote)' },
+                  { id: 'HYBRID', label: 'Linh hoạt (Hybrid)' },
+                  { id: 'ONSITE', label: 'Tại văn phòng (On-site)' },
+                ].map((item) => (
                   <button
-                    key={loc}
+                    key={item.id}
                     type="button"
-                    className={`jp-chip ${formData.locations.includes(loc) ? 'jp-chip--active' : ''}`}
-                    onClick={() => toggleLocation(loc)}
+                    className={`ind-chip ${formData.workplaceSettings.includes(item.id) ? 'is-active' : ''}`}
+                    onClick={() => toggleSetting(item.id)}
                   >
-                    {loc}
+                    {item.label}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Card 4: Mức lương kỳ vọng */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaDollarSign className="text-success" size={17} />
-              Mức lương mong muốn
-            </h2>
-            <p className="jp-card-desc">
-              Mức lương tối thiểu bạn mong muốn nhận được khi chuyển việc.
-            </p>
-
-            <div className="row align-items-center g-3">
-              <div className="col-12 col-sm-6 col-md-4">
-                <div className="input-group">
-                  <input
-                    type="number"
-                    min="5"
-                    max="150"
-                    step="1"
-                    className="form-control form-control-lg fw-bold"
-                    value={formData.targetSalaryMin}
-                    onChange={(e) =>
-                      setFormData({ ...formData, targetSalaryMin: Number(e.target.value) || 0 })
-                    }
-                  />
-                  <span className="input-group-text bg-light fw-bold">triệu / tháng</span>
-                </div>
-              </div>
-              <div className="col-12 col-sm-6 col-md-8">
-                <span className="text-muted small">
-                  Tương đương khoảng <strong>{(formData.targetSalaryMin * 12).toLocaleString()} triệu VNĐ / năm</strong> (chưa gồm thưởng hiệu quả & lương tháng 13).
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 5: Kỹ năng cốt lõi (Skills & Tech Stack Tags) */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaLaptopCode className="text-info" size={17} />
-              Kỹ năng & Công nghệ thế mạnh
-            </h2>
-            <p className="jp-card-desc">
-              Thêm các ngôn ngữ, framework, công cụ bạn thành thạo để khớp lệnh AI tốt nhất.
-            </p>
-
-            <div className="jp-tag-wrap mb-2">
-              {formData.skills.map((skill) => (
-                <span key={skill} className="jp-tag-badge">
-                  {skill}
+          <div>
+            <label className="ind-label">Khu vực ưu tiên làm việc</label>
+            <div className="ind-chip-group">
+              {['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'Toàn quốc'].map(
+                (loc) => (
                   <button
+                    key={loc}
                     type="button"
-                    className="jp-tag-remove"
-                    onClick={() => handleRemoveSkill(skill)}
-                    aria-label={`Xóa ${skill}`}
+                    className={`ind-chip ${formData.locations.includes(loc) ? 'is-active' : ''}`}
+                    onClick={() => toggleLocation(loc)}
                   >
-                    <FaTimes size={11} />
+                    {loc}
                   </button>
-                </span>
-              ))}
+                )
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Section 4: Mức lương kỳ vọng */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Mức lương mong muốn</h2>
+          <p className="ind-form-section-sub">
+            Mức lương tối thiểu bạn mong muốn nhận được khi chuyển việc.
+          </p>
+
+          <div className="d-flex flex-wrap align-items-center gap-3">
+            <div className="d-inline-flex align-items-center gap-2">
               <input
-                type="text"
-                className="jp-tag-input"
-                placeholder="Nhập kỹ năng rồi bấm Enter (ví dụ: Docker, AWS...)"
-                value={skillInput}
-                onChange={(e) => setSkillInput(e.target.value)}
-                onKeyDown={handleSkillKeyDown}
+                type="number"
+                min="5"
+                max="150"
+                step="1"
+                className="ind-input fw-bold"
+                style={{ width: '110px' }}
+                value={formData.targetSalaryMin}
+                onChange={(e) =>
+                  setFormData({ ...formData, targetSalaryMin: Number(e.target.value) || 0 })
+                }
               />
-            </div>
-
-            <div className="small text-muted mb-2">Gợi ý kỹ năng phổ biến:</div>
-            <div className="jp-quick-skills">
-              {SUGGESTED_SKILLS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className="jp-quick-skill-btn"
-                  onClick={() => handleAddSkill(s)}
-                >
-                  + {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Card 6: Ngành nghề quan tâm */}
-          <div className="jp-card">
-            <h2 className="jp-card-title">
-              <FaIndustry className="text-warning" size={17} />
-              Lĩnh vực doanh nghiệp quan tâm
-            </h2>
-            <p className="jp-card-desc">
-              Chọn các ngành nghề bạn muốn làm việc hoặc phát triển chuyên môn.
-            </p>
-
-            <div className="jp-chip-group">
-              {INDUSTRIES_LIST.map((ind) => (
-                <button
-                  key={ind}
-                  type="button"
-                  className={`jp-chip ${formData.industries.includes(ind) ? 'jp-chip--active' : ''}`}
-                  onClick={() => toggleIndustry(ind)}
-                >
-                  {ind}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Sticky Bottom Actions */}
-          <div className="jp-sticky-actions">
-            <div className="container-app d-flex justify-content-between align-items-center">
-              <span className="text-muted small">
-                {savedSuccess ? (
-                  <span className="text-success fw-bold d-inline-flex align-items-center gap-1">
-                    <FaCheck size={12} /> Đã cập nhật thành công!
-                  </span>
-                ) : (
-                  'Những thay đổi sẽ lập tức áp dụng cho gợi ý việc làm của bạn'
-                )}
+              <span style={{ fontSize: '13.5px', fontWeight: 600, color: '#2d2d2d' }}>
+                triệu VNĐ / tháng
               </span>
+            </div>
+            <span style={{ fontSize: '12.5px', color: '#595959' }}>
+              Tương đương khoảng{' '}
+              <strong>{(formData.targetSalaryMin * 12).toLocaleString()} triệu VNĐ / năm</strong>{' '}
+              (chưa gồm thưởng &amp; lương tháng 13).
+            </span>
+          </div>
+        </div>
 
-              <div className="d-flex align-items-center gap-2">
+        {/* Section 5: Kỹ năng cốt lõi */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Kỹ năng &amp; Công nghệ thế mạnh</h2>
+          <p className="ind-form-section-sub">
+            Thêm các ngôn ngữ, framework, công cụ bạn thành thạo để nhận gợi ý việc làm chính xác.
+          </p>
+
+          <div className="ind-tag-box mb-3">
+            {formData.skills.map((skill) => (
+              <span key={skill} className="ind-tag-pill">
+                <span>{skill}</span>
                 <button
                   type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={() => {
-                    setFormData(DEFAULT_PREFERENCES);
-                    showToast('info', 'Đã đặt lại về mặc định.');
-                  }}
+                  className="ind-tag-remove"
+                  onClick={() => handleRemoveSkill(skill)}
+                  aria-label={`Xóa ${skill}`}
                 >
-                  Đặt lại
+                  <LuX size={12} />
                 </button>
-                <button type="submit" className="btn btn-jp-save d-inline-flex align-items-center gap-2">
-                  <FaSave size={14} /> Lưu thay đổi
-                </button>
-              </div>
-            </div>
+              </span>
+            ))}
+            <input
+              type="text"
+              className="ind-tag-input"
+              placeholder="Nhập kỹ năng rồi bấm Enter (VD: Docker, AWS...)"
+              value={skillInput}
+              onChange={(e) => setSkillInput(e.target.value)}
+              onKeyDown={handleSkillKeyDown}
+            />
           </div>
-        </form>
-      </main>
+
+          <div className="ind-field-hint mb-2">Gợi ý kỹ năng phổ biến:</div>
+          <div className="d-flex flex-wrap gap-2">
+            {SUGGESTED_SKILLS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className="ind-quick-skill"
+                onClick={() => handleAddSkill(s)}
+              >
+                + {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 6: Ngành nghề quan tâm */}
+        <div className="ind-form-section">
+          <h2 className="ind-form-section-title">Lĩnh vực doanh nghiệp quan tâm</h2>
+          <p className="ind-form-section-sub">
+            Chọn các ngành nghề bạn muốn làm việc hoặc phát triển chuyên môn.
+          </p>
+
+          <div className="ind-chip-group">
+            {INDUSTRIES_LIST.map((ind) => (
+              <button
+                key={ind}
+                type="button"
+                className={`ind-chip ${formData.industries.includes(ind) ? 'is-active' : ''}`}
+                onClick={() => toggleIndustry(ind)}
+              >
+                {ind}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Form Footer */}
+        <div className="ind-form-footer justify-content-between flex-wrap">
+          <span style={{ fontSize: '12.5px', color: '#595959' }}>
+            {savedSuccess ? (
+              <span className="fw-semibold d-inline-flex align-items-center gap-1" style={{ color: '#15803d' }}>
+                <LuCheck size={14} /> Đã lưu nguyện vọng thành công!
+              </span>
+            ) : (
+              'Thay đổi sẽ được áp dụng ngay cho gợi ý việc làm của bạn.'
+            )}
+          </span>
+
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="ind-btn ind-btn-outline"
+              onClick={() => {
+                setFormData(DEFAULT_PREFERENCES);
+                showToast('info', 'Đã đặt lại về mặc định.');
+              }}
+            >
+              Đặt lại mặc định
+            </button>
+            <button type="submit" className="ind-btn ind-btn-primary" disabled={saving}>
+              {saving ? <Spinner size="sm" /> : <LuSave size={14} />}
+              <span>Lưu nguyện vọng</span>
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }

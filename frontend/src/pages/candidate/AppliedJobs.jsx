@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { FaCalendarAlt, FaFilePdf, FaExternalLinkAlt, FaTrash } from 'react-icons/fa';
+import {
+  LuSearch,
+  LuFileText,
+  LuExternalLink,
+  LuTrash2,
+  LuCalendar,
+  LuBriefcase,
+} from 'react-icons/lu';
 import applicationApi from '../../api/applicationApi.js';
-import StatusBadge from '../../components/common/StatusBadge.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 
@@ -34,10 +39,21 @@ function resolveCvUrl(url) {
   return normalized;
 }
 
+const APP_STATUS_META = {
+  PENDING: { label: 'Chờ duyệt', dot: 'is-amber' },
+  REVIEWED: { label: 'Đã xem hồ sơ', dot: 'is-orange' },
+  INTERVIEW: { label: 'Mời phỏng vấn', dot: 'is-green' },
+  OFFERED: { label: 'Đã nhận Offer', dot: 'is-green' },
+  HIRED: { label: 'Đã trúng tuyển', dot: 'is-green' },
+  REJECTED: { label: 'Chưa phù hợp', dot: 'is-red' },
+};
+
 export default function AppliedJobs() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [searchKeyword, setSearchKeyword] = useState('');
 
   const handleOpenCv = async (rawUrl) => {
     const resolved = resolveCvUrl(rawUrl);
@@ -98,104 +114,210 @@ export default function AppliedJobs() {
     }
   };
 
-  return (
-    <div className="applied-jobs-page py-4">
-      <div className="container-app">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h1 className="fs-4 fw-bold mb-1">Việc làm đã ứng tuyển</h1>
-            <p className="text-muted small mb-0">Theo dõi tiến độ xét duyệt hồ sơ của bạn từ các nhà tuyển dụng</p>
-          </div>
-          <span className="badge bg-warning text-dark px-3 py-2 fw-semibold">
-            {applications.length} hồ sơ đã nộp
-          </span>
-        </div>
+  const statusCounts = useMemo(() => {
+    const upper = (a) => String(a.status || 'PENDING').toUpperCase();
+    return {
+      ALL: applications.length,
+      PENDING: applications.filter((a) => upper(a) === 'PENDING').length,
+      REVIEWED: applications.filter((a) => upper(a) === 'REVIEWED').length,
+      INTERVIEW: applications.filter((a) => upper(a) === 'INTERVIEW').length,
+      OFFERED: applications.filter((a) => ['OFFERED', 'HIRED'].includes(upper(a))).length,
+      REJECTED: applications.filter((a) => upper(a) === 'REJECTED').length,
+    };
+  }, [applications]);
 
-        {loading ? (
-          <div className="text-center py-5">
-            <Spinner size="lg" className="my-4" />
-            <p className="text-muted">Đang tải danh sách hồ sơ đã ứng tuyển...</p>
-          </div>
-        ) : loadError ? (
-          <div className="alert alert-danger d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-            <span>{loadError}</span>
-            <button type="button" className="btn btn-sm btn-danger" onClick={fetchMyApplications}>
-              Thử lại
-            </button>
-          </div>
-        ) : applications.length === 0 ? (
-          <EmptyState
-            title="Bạn chưa ứng tuyển công việc nào"
-            description="Hãy khám phá hàng ngàn cơ hội việc làm hấp dẫn và nộp hồ sơ ngay hôm nay."
-            actionText="Tìm kiếm việc làm ngay"
-            onAction={() => window.location.href = '/jobs'}
-          />
-        ) : (
-          <div className="card border shadow-sm">
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
-                  <tr>
-                    <th scope="col" className="ps-4">Vị trí công việc</th>
-                    <th scope="col">Công ty</th>
-                    <th scope="col">Ngày nộp</th>
-                    <th scope="col">Hồ sơ đính kèm</th>
-                    <th scope="col">Trạng thái</th>
-                    <th scope="col" className="text-end pe-4">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {applications.map((app) => (
-                    <tr key={app.id}>
-                      <td className="ps-4">
-                        <Link to={`/jobs/${app.jobId}`} className="fw-semibold text-dark text-decoration-none">
-                          {app.jobTitle}
-                        </Link>
-                      </td>
-                      <td className="text-muted">{app.companyName || 'Doanh nghiệp đối tác JobNest'}</td>
-                      <td className="text-muted small">
-                        <FaCalendarAlt className="me-1 text-muted" size={12} />
-                        {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : 'Gần đây'}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCv(app.cvUrl)}
-                          className="badge bg-light text-primary border text-decoration-none d-inline-flex align-items-center gap-1 py-1 px-2"
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <FaFilePdf size={12} className="text-danger" />
-                          <span>Xem CV</span>
-                        </button>
-                      </td>
-                      <td>
-                        <StatusBadge status={app.status || 'PENDING'} />
-                      </td>
-                      <td className="text-end pe-4">
-                        <div className="d-inline-flex align-items-center gap-2">
-                          <Link to={`/jobs/${app.jobId}`} className="btn btn-sm btn-outline-secondary">
-                            Xem JD <FaExternalLinkAlt size={10} className="ms-1" />
-                          </Link>
-                          {(!app.status || app.status === 'PENDING') && (
-                            <button
-                              type="button"
-                              onClick={() => handleWithdraw(app)}
-                              className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
-                              title="Hủy đơn ứng tuyển đang chờ duyệt"
-                            >
-                              <FaTrash size={10} /> Hủy đơn
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+  const filteredApps = useMemo(() => {
+    const kw = searchKeyword.trim().toLowerCase();
+    return applications.filter((app) => {
+      const st = String(app.status || 'PENDING').toUpperCase();
+      if (statusFilter !== 'ALL') {
+        if (statusFilter === 'OFFERED') {
+          if (!['OFFERED', 'HIRED'].includes(st)) return false;
+        } else if (st !== statusFilter) {
+          return false;
+        }
+      }
+      if (!kw) return true;
+      return (
+        (app.jobTitle || '').toLowerCase().includes(kw) ||
+        (app.companyName || '').toLowerCase().includes(kw)
+      );
+    });
+  }, [applications, statusFilter, searchKeyword]);
+
+  return (
+    <div>
+      {/* 1. Indeed-style Page Head */}
+      <div className="ind-page-head">
+        <div>
+          <h1 className="ind-page-title">Việc làm đã ứng tuyển</h1>
+          <p className="ind-panel-sub">
+            Theo dõi tiến độ xét duyệt hồ sơ của bạn từ các nhà tuyển dụng
+          </p>
+        </div>
+        <Link to="/jobs" className="ind-btn ind-btn-primary">
+          <LuSearch size={14} />
+          <span>Tìm việc làm mới</span>
+        </Link>
       </div>
+
+      {/* 2. Pipeline Status Tabs with Inline Counts */}
+      <div className="ind-status-tabs">
+        {[
+          { key: 'ALL', label: 'Tất cả hồ sơ', count: statusCounts.ALL },
+          { key: 'PENDING', label: 'Chờ duyệt', count: statusCounts.PENDING },
+          { key: 'REVIEWED', label: 'Đã xem', count: statusCounts.REVIEWED },
+          { key: 'INTERVIEW', label: 'Phỏng vấn', count: statusCounts.INTERVIEW },
+          { key: 'OFFERED', label: 'Offer / Nhận việc', count: statusCounts.OFFERED },
+          { key: 'REJECTED', label: 'Chưa phù hợp', count: statusCounts.REJECTED },
+        ].map((tab, idx) => (
+          <React.Fragment key={tab.key}>
+            {idx === 1 && <span className="ind-status-sep" aria-hidden="true" />}
+            <button
+              type="button"
+              className={`ind-status-tab ${statusFilter === tab.key ? 'active' : ''}`}
+              onClick={() => setStatusFilter(tab.key)}
+            >
+              <span>{tab.label}</span>
+              <span>· {tab.count}</span>
+            </button>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* 3. Filter Pill Bar */}
+      <div className="ind-filter-bar">
+        <div className="ind-filter-group">
+          <div className="ind-search-pill">
+            <LuSearch size={14} style={{ color: '#767676', flexShrink: 0 }} />
+            <input
+              type="text"
+              placeholder="Tìm theo vị trí hoặc tên công ty..."
+              value={searchKeyword}
+              onChange={(e) => setSearchKeyword(e.target.value)}
+            />
+          </div>
+        </div>
+        <span style={{ fontSize: '12.5px', color: '#767676' }}>
+          Hiển thị {filteredApps.length} / {applications.length} hồ sơ
+        </span>
+      </div>
+
+      {/* 4. Flat Full-Bleed Table / Empty State */}
+      {loading ? (
+        <div className="ind-empty-state">
+          <Spinner size="lg" />
+          <p className="ind-empty-desc mt-3 mb-0">Đang tải danh sách hồ sơ đã ứng tuyển...</p>
+        </div>
+      ) : loadError ? (
+        <div className="ind-row-warning-strip">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="ind-btn ind-btn-outline ind-btn-sm"
+            onClick={fetchMyApplications}
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : filteredApps.length === 0 ? (
+        <div className="ind-empty-state">
+          <LuBriefcase size={34} style={{ color: '#a8a29e' }} />
+          <h3 className="ind-empty-title">
+            {applications.length === 0
+              ? 'Bạn chưa ứng tuyển công việc nào'
+              : 'Không có hồ sơ nào khớp bộ lọc'}
+          </h3>
+          <p className="ind-empty-desc">
+            {applications.length === 0
+              ? 'Hãy khám phá hàng ngàn cơ hội việc làm phù hợp và nộp hồ sơ ngay hôm nay.'
+              : 'Thử thay đổi trạng thái hoặc từ khóa tìm kiếm để xem các hồ sơ khác.'}
+          </p>
+          {applications.length === 0 && (
+            <Link to="/jobs" className="ind-btn ind-btn-primary">
+              Khám phá việc làm ngay
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="ind-fullbleed-table-wrap">
+          <table className="ind-table">
+            <thead>
+              <tr>
+                <th scope="col">Vị trí công việc</th>
+                <th scope="col">Công ty</th>
+                <th scope="col">Ngày nộp</th>
+                <th scope="col">Hồ sơ đính kèm</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredApps.map((app) => {
+                const st = String(app.status || 'PENDING').toUpperCase();
+                const meta = APP_STATUS_META[st] || APP_STATUS_META.PENDING;
+                return (
+                  <tr key={app.id}>
+                    <td>
+                      <Link to={`/jobs/${app.jobId}`} className="ind-table-link">
+                        {app.jobTitle}
+                      </Link>
+                    </td>
+                    <td style={{ color: '#595959' }}>
+                      {app.companyName || 'Doanh nghiệp đối tác JobNest'}
+                    </td>
+                    <td style={{ color: '#595959', fontSize: '13px', whiteSpace: 'nowrap' }}>
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <LuCalendar size={13} />
+                        {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : 'Gần đây'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCv(app.cvUrl)}
+                        className="ind-cand-pill"
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <LuFileText size={13} style={{ color: '#ea580c' }} />
+                        <span>Xem CV</span>
+                      </button>
+                    </td>
+                    <td>
+                      <span className="ind-status-pill">
+                        <span className={`ind-dot ${meta.dot}`} />
+                        <span>{meta.label}</span>
+                      </span>
+                    </td>
+                    <td className="text-end">
+                      <div className="d-inline-flex align-items-center gap-2">
+                        <Link
+                          to={`/jobs/${app.jobId}`}
+                          className="ind-btn ind-btn-outline ind-btn-sm"
+                        >
+                          <span>Xem JD</span>
+                          <LuExternalLink size={12} />
+                        </Link>
+                        {(!app.status || st === 'PENDING') && (
+                          <button
+                            type="button"
+                            onClick={() => handleWithdraw(app)}
+                            className="ind-btn ind-btn-danger-outline ind-btn-sm"
+                            title="Hủy đơn ứng tuyển đang chờ duyệt"
+                          >
+                            <LuTrash2 size={12} />
+                            <span>Hủy đơn</span>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

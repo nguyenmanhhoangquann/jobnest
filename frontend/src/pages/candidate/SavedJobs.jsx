@@ -1,21 +1,28 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  FaBookmark,
-  FaArrowRight,
-  FaTrashAlt,
-  FaBriefcase,
-  FaBuilding,
-  FaMapMarkerAlt,
-} from 'react-icons/fa';
+  LuBriefcase,
+  LuBuilding2,
+  LuTrash2,
+  LuMapPin,
+  LuExternalLink,
+  LuBookmark,
+  LuSearch,
+} from 'react-icons/lu';
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import JobCard, { resolveCompanyLogo } from '../../components/job/JobCard.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
-import LoadingGrid from '../../components/common/Loading.jsx';
+import { resolveCompanyLogo } from '../../components/job/JobCard.jsx';
+import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
-import '../../styles/saved-jobs.css';
+
+function formatSalaryText(job) {
+  if (job?.salary) return job.salary;
+  if (job?.salaryMin && job?.salaryMax) return `${job.salaryMin} - ${job.salaryMax} triệu`;
+  if (job?.salaryMin) return `Từ ${job.salaryMin} triệu`;
+  if (job?.salaryMax) return `Đến ${job.salaryMax} triệu`;
+  return 'Thỏa thuận';
+}
 
 export default function SavedJobs() {
   const { user } = useAuth();
@@ -28,9 +35,15 @@ export default function SavedJobs() {
   const [loading, setLoading] = useState(() => {
     if (!user?.id) return false;
     const hasCachedJobs = jobApi.getSavedJobsList().length > 0;
-    const hasCachedComps = companyApi.getFollowedIds().length === 0 || companyApi.getInitialFollowedCompanies().length > 0;
+    const hasCachedComps =
+      companyApi.getFollowedIds().length === 0 ||
+      companyApi.getInitialFollowedCompanies().length > 0;
     return initialTab === 'companies' ? !hasCachedComps : !hasCachedJobs;
   });
+
+  useEffect(() => {
+    setActiveTab(searchParams.get('tab') === 'companies' ? 'companies' : 'jobs');
+  }, [searchParams]);
 
   const loadData = useCallback(() => {
     if (!user?.id) {
@@ -53,7 +66,6 @@ export default function SavedJobs() {
       if (initialTab === 'companies') setLoading(false);
     }
 
-    // Gọi song song độc lập — việc làm đã lưu không bao giờ bị chặn bởi /api/companies
     jobApi
       .getSavedJobs()
       .then((jobsRes) => {
@@ -119,196 +131,290 @@ export default function SavedJobs() {
     showToast('info', `Đã bỏ quan tâm ${compName || 'doanh nghiệp'}.`, 'BỎ QUAN TÂM');
   };
 
-  return (
-    <div className="saved-jobs-page-root">
-      <div className="container" style={{ maxWidth: '980px' }}>
-        {/* Header Section */}
-        <div className="text-start">
-          <div className="saved-jobs-eyebrow">
-            <span className="saved-jobs-eyebrow-dot" />
-            <span>Mục quan tâm • Tuyển dụng & Doanh nghiệp đã lưu</span>
-          </div>
+  const markLogoFailed = (url) => {
+    setFailedLogos((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  };
 
-          <h1 className="saved-jobs-header-title">Mục yêu thích & Đã lưu</h1>
-          <p className="saved-jobs-header-desc">
-            Theo dõi các vị trí việc làm và doanh nghiệp bạn đã đánh dấu để ứng tuyển nhanh và không bỏ lỡ cơ hội.
+  return (
+    <div>
+      {/* 1. Indeed-style Page Head */}
+      <div className="ind-page-head">
+        <div>
+          <h1 className="ind-page-title">Mục quan tâm</h1>
+          <p className="ind-panel-sub">
+            Theo dõi các vị trí việc làm và doanh nghiệp bạn đã đánh dấu để ứng tuyển nhanh chóng.
           </p>
         </div>
 
-        {/* Double-Bezel Shell */}
-        <div className="saved-jobs-outer-shell">
-          <div className="saved-jobs-inner-core">
-            <div className="saved-jobs-toolbar">
-              <span className="fw-bold fs-6">
-                {activeTab === 'jobs' ? 'Danh sách việc làm đã lưu' : 'Danh sách doanh nghiệp quan tâm'}
-              </span>
-              <span className="saved-jobs-count-badge">
-                {activeTab === 'jobs' ? `${jobs.length} VỊ TRÍ ĐÃ LƯU` : `${companies.length} DOANH NGHIỆP`}
-              </span>
-            </div>
+        <Link
+          to={activeTab === 'companies' ? '/companies' : '/jobs'}
+          className="ind-btn ind-btn-primary"
+        >
+          <LuSearch size={14} />
+          <span>{activeTab === 'companies' ? 'Khám phá công ty' : 'Tìm thêm việc làm'}</span>
+        </Link>
+      </div>
 
-            {/* Tab switchers */}
-            <div className="saved-page-tabs">
-              <button
-                type="button"
-                className={`saved-page-tab-btn ${activeTab === 'jobs' ? 'saved-page-tab-btn--active' : ''}`}
-                onClick={() => handleTabChange('jobs')}
-              >
-                <FaBriefcase size={13} />
-                <span>Việc làm quan tâm</span>
-                <span className="saved-page-tab-badge">{jobs.length}</span>
-              </button>
-              <button
-                type="button"
-                className={`saved-page-tab-btn ${activeTab === 'companies' ? 'saved-page-tab-btn--active' : ''}`}
-                onClick={() => handleTabChange('companies')}
-              >
-                <FaBuilding size={13} />
-                <span>Công ty quan tâm</span>
-                <span className="saved-page-tab-badge">{companies.length}</span>
-              </button>
-            </div>
+      {/* 2. Indeed Underline Tabs */}
+      <div className="ind-status-tabs">
+        <button
+          type="button"
+          className={`ind-status-tab ${activeTab === 'jobs' ? 'active' : ''}`}
+          onClick={() => handleTabChange('jobs')}
+        >
+          <LuBriefcase size={14} />
+          <span>Việc làm quan tâm</span>
+          <span>· {jobs.length}</span>
+        </button>
+        <span className="ind-status-sep" aria-hidden="true" />
+        <button
+          type="button"
+          className={`ind-status-tab ${activeTab === 'companies' ? 'active' : ''}`}
+          onClick={() => handleTabChange('companies')}
+        >
+          <LuBuilding2 size={14} />
+          <span>Công ty quan tâm</span>
+          <span>· {companies.length}</span>
+        </button>
+      </div>
 
-            <div className="p-4">
-              {loading ? (
-                <LoadingGrid count={4} />
-              ) : activeTab === 'jobs' ? (
-                jobs.length === 0 ? (
-                  <EmptyState
-                    title="Bạn chưa lưu công việc nào"
-                    description="Bấm vào biểu tượng bookmark trên các thẻ việc làm để lưu lại và theo dõi tại đây."
-                    actionText="Khám phá việc làm ngay"
-                    onAction={() => (window.location.href = '/jobs')}
-                  />
-                ) : (
-                  <div className="d-flex flex-column gap-3">
-                    {jobs.map((job) => (
-                      <div key={job.id} className="position-relative">
-                        <JobCard
-                          job={{ ...job, saved: true }}
-                          onToggleSave={(id, isSaved) => {
-                            if (!isSaved) handleUnsave(id);
-                          }}
-                          extra={
-                            <div className="d-flex align-items-center justify-content-between w-100 pt-2 border-top mt-2">
+      {/* 3. Flat Full-Bleed Table / Empty State */}
+      {loading ? (
+        <div className="ind-empty-state">
+          <Spinner size="lg" />
+          <p className="ind-empty-desc mt-3 mb-0">Đang đồng bộ danh sách quan tâm...</p>
+        </div>
+      ) : activeTab === 'jobs' ? (
+        jobs.length === 0 ? (
+          <div className="ind-empty-state">
+            <LuBookmark size={36} style={{ color: '#a8a29e' }} />
+            <h3 className="ind-empty-title">Bạn chưa lưu công việc nào</h3>
+            <p className="ind-empty-desc">
+              Bấm vào biểu tượng lưu trên các thẻ việc làm để theo dõi và ứng tuyển thuận tiện tại đây.
+            </p>
+            <Link to="/jobs" className="ind-btn ind-btn-primary">
+              Khám phá việc làm ngay
+            </Link>
+          </div>
+        ) : (
+          <div className="ind-fullbleed-table-wrap">
+            <table className="ind-table">
+              <thead>
+                <tr>
+                  <th scope="col">Vị trí công việc</th>
+                  <th scope="col">Mức lương</th>
+                  <th scope="col">Địa điểm</th>
+                  <th scope="col" className="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {jobs.map((job) => {
+                  const companyName = job.companyName || job.company?.name || 'Doanh nghiệp đối tác';
+                  const logoUrl = resolveCompanyLogo(job);
+                  const showLogo = logoUrl && !failedLogos.has(logoUrl);
+                  const initial = companyName.trim().charAt(0).toUpperCase() || 'C';
+
+                  return (
+                    <tr key={job.id}>
+                      <td>
+                        <div className="d-flex align-items-center gap-3">
+                          <div
+                            className="d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+                            style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '6px',
+                              border: '1px solid #e4e2e0',
+                              background: '#ffffff',
+                              padding: showLogo ? '4px' : 0,
+                            }}
+                          >
+                            {showLogo ? (
+                              <img
+                                src={logoUrl}
+                                alt={companyName}
+                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                onError={() => markLogoFailed(logoUrl)}
+                              />
+                            ) : (
                               <span
-                                className="badge bg-light text-muted border small rounded-0"
-                                style={{ fontSize: '11px', padding: '4px 8px' }}
+                                className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100"
+                                style={{ background: '#fff7ed', color: '#c2410c', fontSize: '14px' }}
                               >
-                                Đã lưu trong mục quan tâm
+                                {initial}
                               </span>
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1.5 py-1 px-2.5 rounded-1"
-                                style={{ fontSize: '12px' }}
-                                onClick={() => handleUnsave(job.id)}
-                              >
-                                <FaTrashAlt size={11} />
-                                <span>Bỏ lưu</span>
-                              </button>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <Link to={`/jobs/${job.id}`} className="ind-table-link d-block text-truncate">
+                              {job.title}
+                            </Link>
+                            <div style={{ fontSize: '12.5px', color: '#595959' }} className="text-truncate">
+                              {companyName}
                             </div>
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )
-              ) : companies.length === 0 ? (
-                <EmptyState
-                  title="Bạn chưa quan tâm công ty nào"
-                  description="Bấm nút quan tâm trên danh sách doanh nghiệp để theo dõi hoạt động tuyển dụng mới nhất."
-                  actionText="Khám phá doanh nghiệp ngay"
-                  onAction={() => (window.location.href = '/companies')}
-                />
-              ) : (
-                <div className="d-flex flex-column gap-3">
-                  {companies.map((comp) => {
-                    const compName = comp.name || 'Doanh nghiệp uy tín';
-                    const logoUrl = resolveCompanyLogo({
-                      name: compName,
-                      logoUrl: comp.logoUrl,
-                      logo: comp.logo,
-                    });
-                    const showLogo = logoUrl && !failedLogos.has(logoUrl);
-                    const compInitial = compName.trim().charAt(0).toUpperCase() || 'C';
-                    const location = comp.location || comp.hq || 'Toàn quốc';
-                    const jobsCount = comp.jobs?.length || 0;
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="ind-status-pill">
+                          <span className="ind-dot is-green" />
+                          <span>{formatSalaryText(job)}</span>
+                        </span>
+                      </td>
+                      <td style={{ color: '#595959', fontSize: '13px' }}>
+                        <span className="d-inline-flex align-items-center gap-1">
+                          <LuMapPin size={13} />
+                          {job.location || 'Toàn quốc'}
+                        </span>
+                      </td>
+                      <td className="text-end">
+                        <div className="d-inline-flex align-items-center gap-2">
+                          <Link
+                            to={`/jobs/${job.id}`}
+                            className="ind-btn ind-btn-primary ind-btn-sm"
+                          >
+                            <span>Ứng tuyển</span>
+                            <LuExternalLink size={12} />
+                          </Link>
+                          <button
+                            type="button"
+                            className="ind-btn ind-btn-danger-outline ind-btn-sm"
+                            onClick={() => handleUnsave(job.id)}
+                          >
+                            <LuTrash2 size={12} />
+                            <span>Bỏ lưu</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
+      ) : companies.length === 0 ? (
+        <div className="ind-empty-state">
+          <LuBuilding2 size={36} style={{ color: '#a8a29e' }} />
+          <h3 className="ind-empty-title">Bạn chưa quan tâm công ty nào</h3>
+          <p className="ind-empty-desc">
+            Bấm nút quan tâm trên danh sách doanh nghiệp để theo dõi hoạt động tuyển dụng mới nhất.
+          </p>
+          <Link to="/companies" className="ind-btn ind-btn-primary">
+            Khám phá doanh nghiệp ngay
+          </Link>
+        </div>
+      ) : (
+        <div className="ind-fullbleed-table-wrap">
+          <table className="ind-table">
+            <thead>
+              <tr>
+                <th scope="col">Doanh nghiệp</th>
+                <th scope="col">Địa điểm</th>
+                <th scope="col">Vị trí đang tuyển</th>
+                <th scope="col" className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {companies.map((comp) => {
+                const compName = comp.name || 'Doanh nghiệp uy tín';
+                const logoUrl = resolveCompanyLogo({
+                  name: compName,
+                  logoUrl: comp.logoUrl,
+                  logo: comp.logo,
+                });
+                const showLogo = logoUrl && !failedLogos.has(logoUrl);
+                const compInitial = compName.trim().charAt(0).toUpperCase() || 'C';
+                const location = comp.location || comp.hq || 'Toàn quốc';
+                const jobsCount = comp.jobs?.length || comp.jobCount || 0;
 
-                    return (
-                      <div key={comp.id} className="saved-comp-card">
-                        <div className="saved-comp-logo">
+                return (
+                  <tr key={comp.id}>
+                    <td>
+                      <div className="d-flex align-items-center gap-3">
+                        <div
+                          className="d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '6px',
+                            border: '1px solid #e4e2e0',
+                            background: '#ffffff',
+                            padding: showLogo ? '4px' : 0,
+                          }}
+                        >
                           {showLogo ? (
                             <img
                               src={logoUrl}
                               alt={compName}
-                              onError={() =>
-                                setFailedLogos((prev) => {
-                                  if (prev.has(logoUrl)) return prev;
-                                  const next = new Set(prev);
-                                  next.add(logoUrl);
-                                  return next;
-                                })
-                              }
+                              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                              onError={() => markLogoFailed(logoUrl)}
                             />
                           ) : (
                             <span
-                              className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100 rounded-2"
-                              style={{ background: '#fff7ed', color: '#c2410c', fontSize: '18px' }}
+                              className="fw-bold d-inline-flex align-items-center justify-content-center w-100 h-100"
+                              style={{ background: '#fff7ed', color: '#c2410c', fontSize: '14px' }}
                             >
                               {compInitial}
                             </span>
                           )}
                         </div>
-
-                        <div className="flex-grow-1 min-w-0">
+                        <div className="min-w-0">
                           <Link
                             to={`/companies?id=${comp.id}`}
-                            className="fw-bold text-dark text-decoration-none d-block text-truncate"
-                            style={{ fontSize: '16px' }}
+                            className="ind-table-link d-block text-truncate"
                           >
                             {compName}
                           </Link>
-                          <div className="small text-muted mb-1">{comp.industry || 'Công nghệ thông tin'}</div>
-                          <div className="d-flex align-items-center gap-3 small text-secondary">
-                            <span>
-                              <FaBriefcase className="me-1 text-warning" size={12} />
-                              {jobsCount} vị trí đang tuyển
-                            </span>
-                            <span>
-                              <FaMapMarkerAlt className="me-1 text-muted" size={12} />
-                              {location}
-                            </span>
+                          <div style={{ fontSize: '12.5px', color: '#595959' }} className="text-truncate">
+                            {comp.industry || 'Công nghệ thông tin'}
                           </div>
                         </div>
-
-                        <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1.5 px-3 rounded-1"
-                            style={{ fontSize: '12.5px' }}
-                            onClick={() => handleUnfollowCompany(comp.id, compName)}
-                          >
-                            <FaTrashAlt size={11} />
-                            <span>Bỏ quan tâm</span>
-                          </button>
-                          <Link
-                            to={`/companies?id=${comp.id}`}
-                            className="btn btn-sm btn-dark d-inline-flex align-items-center gap-1 py-1.5 px-3 rounded-1 text-decoration-none"
-                            style={{ fontSize: '12.5px' }}
-                          >
-                            <span>Xem trang</span>
-                            <FaArrowRight size={10} />
-                          </Link>
-                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+                    </td>
+                    <td style={{ color: '#595959', fontSize: '13px' }}>
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <LuMapPin size={13} />
+                        {location}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="ind-status-pill">
+                        <span className={`ind-dot ${jobsCount > 0 ? 'is-green' : 'is-gray'}`} />
+                        <span>{jobsCount} vị trí đang tuyển</span>
+                      </span>
+                    </td>
+                    <td className="text-end">
+                      <div className="d-inline-flex align-items-center gap-2">
+                        <Link
+                          to={`/companies?id=${comp.id}`}
+                          className="ind-btn ind-btn-outline ind-btn-sm"
+                        >
+                          <span>Xem trang</span>
+                          <LuExternalLink size={12} />
+                        </Link>
+                        <button
+                          type="button"
+                          className="ind-btn ind-btn-danger-outline ind-btn-sm"
+                          onClick={() => handleUnfollowCompany(comp.id, compName)}
+                        >
+                          <LuTrash2 size={12} />
+                          <span>Bỏ quan tâm</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      </div>
+      )}
     </div>
   );
 }

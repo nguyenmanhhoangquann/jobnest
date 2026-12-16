@@ -1,10 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaUser, FaLock, FaSave, FaSlidersH, FaFilePdf, FaCheckCircle } from 'react-icons/fa';
+import {
+  LuUser,
+  LuLock,
+  LuSave,
+  LuFileText,
+  LuSlidersHorizontal,
+  LuCheck,
+} from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import userApi from '../../api/userApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
+
+const ROLE_LABELS = {
+  ADMIN: 'Quản trị viên',
+  EMPLOYER: 'Nhà tuyển dụng',
+  CANDIDATE: 'Người tìm việc',
+};
 
 export default function AccountProfile() {
   const { user, updateUser } = useAuth();
@@ -102,200 +115,209 @@ export default function AccountProfile() {
     }
   };
 
+  const roleText = ROLE_LABELS[user?.role] || 'Thành viên JobNest';
+
   return (
-    <div className="container py-4" style={{ maxWidth: '880px' }}>
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div className="ind-form-shell">
+      <div className="ind-page-head">
         <div>
-          <h1 className="fs-4 fw-bold text-dark mb-1">Tài khoản &amp; Thông tin cá nhân</h1>
-          <p className="text-muted small mb-0">
-            Cập nhật thông tin liên hệ và bảo mật tài khoản JobNest của bạn (đồng bộ trực tiếp cơ sở dữ liệu).
+          <h1 className="ind-page-title">Tài khoản &amp; Thông tin cá nhân</h1>
+          <p className="ind-panel-sub">
+            Cập nhật thông tin liên hệ và bảo mật tài khoản JobNest của bạn.
           </p>
         </div>
+
         {user?.role === 'CANDIDATE' && (
-          <div className="d-flex gap-2">
-            <Link to="/profile/job-preferences" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
-              <FaSlidersH size={12} /> Nguyện vọng tìm việc
+          <div className="d-flex align-items-center gap-2">
+            <Link to="/profile/job-preferences" className="ind-text-link ind-text-link--muted">
+              <LuSlidersHorizontal size={14} />
+              <span>Nguyện vọng</span>
             </Link>
-            <Link to="/candidate/resumes" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
-              <FaFilePdf size={12} /> Kho CV của tôi
+            <Link to="/candidate/resumes" className="ind-action-link">
+              <LuFileText size={14} />
+              <span>Kho CV của tôi</span>
             </Link>
           </div>
         )}
       </div>
 
-      <div className="card border shadow-sm" style={{ borderRadius: '12px', overflow: 'hidden' }}>
-        <div className="card-header bg-white border-bottom px-4 pt-3 pb-0">
-          <ul className="nav nav-tabs border-0">
-            <li className="nav-item">
-              <button
-                type="button"
-                className={`nav-link border-0 fw-semibold d-inline-flex align-items-center gap-2 ${
-                  activeTab === 'profile' ? 'active text-dark border-bottom border-3' : 'text-muted'
-                }`}
-                style={activeTab === 'profile' ? { borderBottomColor: '#ea580c' } : undefined}
-                onClick={() => setActiveTab('profile')}
-              >
-                <FaUser size={13} /> Thông tin cá nhân
-              </button>
-            </li>
-            <li className="nav-item">
-              <button
-                type="button"
-                className={`nav-link border-0 fw-semibold d-inline-flex align-items-center gap-2 ${
-                  activeTab === 'password' ? 'active text-dark border-bottom border-3' : 'text-muted'
-                }`}
-                style={activeTab === 'password' ? { borderBottomColor: '#ea580c' } : undefined}
-                onClick={() => setActiveTab('password')}
-              >
-                <FaLock size={13} /> Đổi mật khẩu
-              </button>
-            </li>
-          </ul>
+      {/* Indeed Flat Hairline Tabs */}
+      <div className="ind-status-tabs">
+        <button
+          type="button"
+          className={`ind-status-tab ${activeTab === 'profile' ? 'active' : ''}`}
+          onClick={() => setActiveTab('profile')}
+        >
+          <LuUser size={14} />
+          <span>Thông tin cá nhân</span>
+        </button>
+        <span className="ind-status-sep" aria-hidden="true" />
+        <button
+          type="button"
+          className={`ind-status-tab ${activeTab === 'password' ? 'active' : ''}`}
+          onClick={() => setActiveTab('password')}
+        >
+          <LuLock size={14} />
+          <span>Đổi mật khẩu</span>
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="ind-form-section text-center py-5">
+          <Spinner size="md" />
+          <p className="ind-panel-sub mt-2">Đang tải thông tin tài khoản...</p>
         </div>
-
-        <div className="card-body p-4">
-          {loading ? (
-            <div className="text-center py-5">
-              <Spinner size="md" />
-              <p className="text-muted small mt-2 mb-0">Đang tải thông tin tài khoản...</p>
+      ) : activeTab === 'profile' ? (
+        <form onSubmit={handleSaveProfile}>
+          <div className="ind-form-section">
+            <div
+              className="d-flex align-items-center gap-3 pb-3 mb-3"
+              style={{ borderBottom: '1px solid #efeeec' }}
+            >
+              <div
+                className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 overflow-hidden"
+                style={{ width: '52px', height: '52px', background: '#2d2d2d', fontSize: '18px' }}
+              >
+                {profileForm.avatarUrl ? (
+                  <img
+                    src={profileForm.avatarUrl}
+                    alt={profileForm.fullName}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  (profileForm.fullName || user?.username || 'U').charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="fw-bold text-dark" style={{ fontSize: '15px' }}>
+                  {profileForm.fullName || user?.username}
+                </div>
+                <div className="text-muted" style={{ fontSize: '12.5px' }}>
+                  @{user?.username} · {roleText}
+                </div>
+              </div>
             </div>
-          ) : activeTab === 'profile' ? (
-            <form onSubmit={handleSaveProfile}>
-              <div className="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-4">
-                <div
-                  className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0 overflow-hidden"
-                  style={{ width: '56px', height: '56px', background: '#ea580c', fontSize: '20px' }}
-                >
-                  {profileForm.avatarUrl ? (
-                    <img
-                      src={profileForm.avatarUrl}
-                      alt={profileForm.fullName}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                    />
-                  ) : (
-                    (profileForm.fullName || user?.username || 'U').charAt(0).toUpperCase()
-                  )}
-                </div>
-                <div>
-                  <div className="fw-bold text-dark">{profileForm.fullName || user?.username}</div>
-                  <div className="small text-muted">
-                    Tên đăng nhập: <strong>@{user?.username}</strong> · Vai trò:{' '}
-                    <span className="badge bg-secondary-subtle text-dark">{user?.role}</span>
-                  </div>
-                </div>
-              </div>
 
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold">Họ và tên *</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    required
-                    value={profileForm.fullName}
-                    onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })}
-                  />
-                </div>
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold">Tên hiển thị</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={profileForm.displayName}
-                    onChange={(e) => setProfileForm({ ...profileForm, displayName: e.target.value })}
-                  />
-                </div>
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold">Email liên hệ</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    value={profileForm.email}
-                    onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                  />
-                </div>
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-semibold">Số điện thoại</label>
-                  <input
-                    type="tel"
-                    className="form-control"
-                    placeholder="VD: 0912345678"
-                    value={profileForm.phone}
-                    onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  />
-                </div>
-                <div className="col-12">
-                  <label className="form-label small fw-semibold">Đường dẫn ảnh đại diện (Avatar URL)</label>
-                  <input
-                    type="url"
-                    className="form-control"
-                    placeholder="https://example.com/avatar.jpg"
-                    value={profileForm.avatarUrl}
-                    onChange={(e) => setProfileForm({ ...profileForm, avatarUrl: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="d-flex justify-content-end mt-4 pt-3 border-top">
-                <button
-                  type="submit"
-                  className="btn text-white fw-semibold d-inline-flex align-items-center gap-2 px-4"
-                  style={{ background: '#ea580c', borderColor: '#ea580c' }}
-                  disabled={saving}
-                >
-                  {saving ? <Spinner size="sm" /> : <FaSave size={13} />}
-                  <span>Lưu thay đổi</span>
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleChangePassword} style={{ maxWidth: '480px' }}>
-              <div className="mb-3">
-                <label className="form-label small fw-semibold">Mật khẩu hiện tại *</label>
+            <div className="row g-3">
+              <div className="col-12 col-md-6">
+                <label className="ind-label">Họ và tên *</label>
                 <input
-                  type="password"
-                  className="form-control"
+                  type="text"
+                  className="ind-input"
                   required
-                  value={passwordForm.currentPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                  value={profileForm.fullName}
+                  onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })}
                 />
               </div>
-              <div className="mb-3">
-                <label className="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+              <div className="col-12 col-md-6">
+                <label className="ind-label">Tên hiển thị</label>
+                <input
+                  type="text"
+                  className="ind-input"
+                  value={profileForm.displayName}
+                  onChange={(e) => setProfileForm({ ...profileForm, displayName: e.target.value })}
+                />
+              </div>
+              <div className="col-12 col-md-6">
+                <label className="ind-label">Email liên hệ</label>
+                <input
+                  type="email"
+                  className="ind-input"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                />
+              </div>
+              <div className="col-12 col-md-6">
+                <label className="ind-label">Số điện thoại</label>
+                <input
+                  type="tel"
+                  className="ind-input"
+                  placeholder="VD: 0912345678"
+                  value={profileForm.phone}
+                  onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                />
+              </div>
+              <div className="col-12">
+                <label className="ind-label">Đường dẫn ảnh đại diện (Avatar URL)</label>
+                <input
+                  type="url"
+                  className="ind-input"
+                  placeholder="https://example.com/avatar.jpg"
+                  value={profileForm.avatarUrl}
+                  onChange={(e) => setProfileForm({ ...profileForm, avatarUrl: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="ind-form-footer">
+            <button type="submit" className="ind-btn ind-btn-primary" disabled={saving}>
+              {saving ? <Spinner size="sm" /> : <LuSave size={14} />}
+              <span>Lưu thay đổi</span>
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleChangePassword}>
+          <div className="ind-form-section">
+            <h2 className="ind-form-section-title">Thay đổi mật khẩu đăng nhập</h2>
+            <p className="ind-form-section-sub">
+              Sử dụng mật khẩu tối thiểu 6 ký tự và không chia sẻ với người khác.
+            </p>
+
+            <div className="d-flex flex-column gap-3" style={{ maxWidth: '440px' }}>
+              <div>
+                <label className="ind-label">Mật khẩu hiện tại *</label>
                 <input
                   type="password"
-                  className="form-control"
+                  className="ind-input"
+                  required
+                  value={passwordForm.currentPassword}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, currentPassword: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="ind-label">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+                <input
+                  type="password"
+                  className="ind-input"
                   required
                   minLength={6}
                   value={passwordForm.newPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                  }
                 />
               </div>
-              <div className="mb-4">
-                <label className="form-label small fw-semibold">Nhập lại mật khẩu mới *</label>
+              <div>
+                <label className="ind-label">Nhập lại mật khẩu mới *</label>
                 <input
                   type="password"
-                  className="form-control"
+                  className="ind-input"
                   required
                   minLength={6}
                   value={passwordForm.confirmPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                  onChange={(e) =>
+                    setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                  }
                 />
               </div>
-              <button
-                type="submit"
-                className="btn text-white fw-semibold d-inline-flex align-items-center gap-2 px-4"
-                style={{ background: '#ea580c', borderColor: '#ea580c' }}
-                disabled={saving}
-              >
-                {saving ? <Spinner size="sm" /> : <FaCheckCircle size={13} />}
-                <span>Cập nhật mật khẩu</span>
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
+            </div>
+          </div>
+
+          <div className="ind-form-footer">
+            <button type="submit" className="ind-btn ind-btn-primary" disabled={saving}>
+              {saving ? <Spinner size="sm" /> : <LuCheck size={14} />}
+              <span>Cập nhật mật khẩu</span>
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

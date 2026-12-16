@@ -1,8 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import DashboardLayout from './components/layout/DashboardLayout.jsx';
+import CandidateLayout from './components/layout/CandidateLayout.jsx';
 import Home from './pages/Home.jsx';
 import JobList from './pages/JobList.jsx';
 import JobDetail from './pages/JobDetail.jsx';
@@ -29,6 +30,14 @@ import SalaryReport from './pages/SalaryReport.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import ToastHost from './components/common/ToastHost.jsx';
 import ScrollToTop from './components/common/ScrollToTop.jsx';
+
+function RoleAwareProfileLayout() {
+  const { user } = useAuth();
+  if (user?.role === 'EMPLOYER' || user?.role === 'ADMIN') {
+    return <DashboardLayout />;
+  }
+  return <CandidateLayout />;
+}
 
 function NotFoundPlaceholder() {
   return (
@@ -86,6 +95,40 @@ export default function App() {
             }
           />
 
+          {/* Tuyến đường Hồ sơ & Không gian Ứng viên (Indeed Workspace Layout) */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <RoleAwareProfileLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/profile" element={<AccountProfile />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute>
+                <CandidateLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/profile/job-preferences" element={<JobPreferences />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute allowedRole="CANDIDATE">
+                <CandidateLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/candidate/applied-jobs" element={<AppliedJobs />} />
+            <Route path="/candidate/saved-jobs" element={<SavedJobs />} />
+            <Route path="/saved-jobs" element={<SavedJobs />} />
+            <Route path="/candidate/resumes" element={<CandidateResumes />} />
+          </Route>
+
           {/* Tuyến đường giao diện chính (Mở tự do như các trang web bình thường) */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
@@ -101,56 +144,6 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Notifications />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Tuyến đường ứng viên (CANDIDATE) */}
-            <Route
-              path="/profile/job-preferences"
-              element={
-                <ProtectedRoute>
-                  <JobPreferences />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <AccountProfile />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/candidate/applied-jobs"
-              element={
-                <ProtectedRoute allowedRole="CANDIDATE">
-                  <AppliedJobs />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/candidate/saved-jobs"
-              element={
-                <ProtectedRoute allowedRole="CANDIDATE">
-                  <SavedJobs />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/saved-jobs"
-              element={
-                <ProtectedRoute allowedRole="CANDIDATE">
-                  <SavedJobs />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/candidate/resumes"
-              element={
-                <ProtectedRoute allowedRole="CANDIDATE">
-                  <CandidateResumes />
                 </ProtectedRoute>
               }
             />

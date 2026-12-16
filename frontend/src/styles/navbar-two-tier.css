@@ -372,9 +372,114 @@
   color: #ea580c;
 }
 
-/* Đảm bảo dropdown Thông báo & User Menu nổi lên trên mọi thành phần */
-.notif-menu,
-.user-dropdown-menu {
+/* Đảm bảo dropdown Thông báo nổi lên trên mọi thành phần */
+.notif-menu {
   z-index: 1060 !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Indeed-inspired Clean Account Dropdown Menu (Unified Candidate / Employer / Admin) */
+.jn-ind-user-menu {
+  min-width: 252px !important;
+  background: #ffffff !important;
+  border: 1px solid #d4d2d0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+  padding: 6px !important;
+  z-index: 1060 !important;
+  margin-top: 6px !important;
+}
+
+.jn-ind-user-head {
+  padding: 8px 10px 9px;
+  border-bottom: 1px solid #e4e2e0;
+  margin-bottom: 4px;
+}
+
+.jn-ind-user-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2d2d2d;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.jn-ind-user-role {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #595959;
+  margin-top: 2px;
+}
+
+.jn-ind-user-item {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px !important;
+  border: none;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: #2d2d2d !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  transform: none !important;
+}
+
+.jn-ind-user-item svg {
+  color: #595959;
+  flex-shrink: 0;
+}
+
+.jn-ind-user-item:hover,
+.jn-ind-user-item:focus,
+.jn-ind-user-item:active {
+  background: #f3f2f1 !important;
+  color: #111111 !important;
+  transform: none !important;
+}
+
+.jn-ind-user-item.is-accent {
+  color: #ea580c !important;
+  font-weight: 600 !important;
+}
+
+.jn-ind-user-item.is-accent svg {
+  color: #ea580c;
+}
+
+.jn-ind-user-item.is-accent:hover,
+.jn-ind-user-item.is-accent:focus {
+  background: #fff7ed !important;
+  color: #c2410c !important;
+}
+
+.jn-ind-user-item.is-muted {
+  color: #595959 !important;
+  font-size: 12.5px !important;
+}
+
+.jn-ind-user-item.is-danger {
+  color: #b91c1c !important;
+}
+
+.jn-ind-user-item.is-danger svg {
+  color: #b91c1c;
+}
+
+.jn-ind-user-item.is-danger:hover,
+.jn-ind-user-item.is-danger:focus,
+.jn-ind-user-item.is-danger:active {
+  background: #fef2f2 !important;
+  color: #991b1b !important;
+}
+
+.jn-ind-user-sep {
+  height: 1px;
+  background: #e4e2e0;
+  margin: 5px 4px;
 }

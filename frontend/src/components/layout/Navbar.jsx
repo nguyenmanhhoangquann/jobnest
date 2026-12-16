@@ -5,15 +5,7 @@ import {
   FaBell,
   FaUser,
   FaBriefcase,
-  FaSignOutAlt,
-  FaFileAlt,
   FaBookmark,
-  FaUsers,
-  FaPlusCircle,
-  FaChartBar,
-  FaBuilding,
-  FaCheckDouble,
-  FaCheckCircle,
   FaGift,
   FaArrowRight,
   FaChevronDown,
@@ -22,6 +14,22 @@ import {
   FaTimes,
   FaSearch,
 } from 'react-icons/fa';
+import {
+  LuUser,
+  LuCircleCheck,
+  LuFileText,
+  LuBookmark,
+  LuSlidersHorizontal,
+  LuLogOut,
+  LuChartBar,
+  LuUsers,
+  LuShieldCheck,
+  LuBuilding2,
+  LuPlus,
+  LuGlobe,
+  LuLogIn,
+  LuUserPlus,
+} from 'react-icons/lu';
 import { NAV_ITEMS } from '../../constants.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../common/ToastHost.jsx';
@@ -167,99 +175,124 @@ function UserMenu({ user, isAuth, onLogout }) {
         <FaChevronDown size={9} className="jobnest-avatar-chevron" />
       </Dropdown.Toggle>
 
-      <Dropdown.Menu className="user-dropdown-menu shadow-lg border-0 py-2" style={{ minWidth: '220px' }}>
+      <Dropdown.Menu className="jn-ind-user-menu">
         {isAuth ? (
           <>
-            <div className="px-3 py-2 border-bottom mb-1">
-              <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>
+            <div className="jn-ind-user-head">
+              <div className="jn-ind-user-name">
                 {user?.displayName || user?.fullName || user?.username || 'Tài khoản'}
               </div>
-              <small className={`badge ${isAdmin ? 'bg-danger' : isEmployer ? 'bg-warning text-dark' : 'bg-primary text-white'}`} style={{ fontSize: '11px' }}>
-                {isAdmin ? 'Quản trị viên (Admin)' : isEmployer ? 'Nhà tuyển dụng' : 'Người tìm việc'}
-              </small>
+              <div className="jn-ind-user-role">
+                {isAdmin ? 'Tài khoản Quản trị viên' : isEmployer ? 'Tài khoản Nhà tuyển dụng' : 'Tài khoản Ứng viên'}
+              </div>
             </div>
 
-        {isAdmin ? (
-          <>
-            <Dropdown.Item as={Link} to="/admin/dashboard" className="d-flex align-items-center gap-2 py-2">
-              <FaChartBar size={14} className="text-muted" /> Tổng quan Admin
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=users" className="d-flex align-items-center gap-2 py-2">
-              <FaUsers size={14} className="text-muted" /> Quản lý User & NTD
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=moderation" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckDouble size={14} className="text-muted" /> Kiểm duyệt &amp; Báo cáo
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBuilding size={13} className="text-muted" /> Xem Kênh Nhà Tuyển Dụng
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBriefcase size={13} className="text-muted" /> Xem Giao diện Tìm việc
-            </Dropdown.Item>
-          </>
-        ) : isEmployer ? (
-          <>
-            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2">
-              <FaChartBar size={14} className="text-muted" /> Bảng điều khiển NTD
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/applications" className="d-flex align-items-center gap-2 py-2">
-              <FaUsers size={14} className="text-muted" /> Hồ sơ ứng tuyển (CV)
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/post-job" className="d-flex align-items-center gap-2 py-2">
-              <FaPlusCircle size={14} className="text-muted" /> Đăng bài tuyển dụng
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/employer/jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBriefcase size={14} className="text-muted" /> Tin đã đăng
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/profile" className="d-flex align-items-center gap-2 py-2">
-              <FaUser size={13} className="text-muted" /> Tài khoản &amp; Mật khẩu
-            </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
-              <FaBriefcase size={13} className="text-muted" /> Xem việc làm phía Ứng viên
+            {isAdmin ? (
+              <>
+                <Dropdown.Item as={Link} to="/admin/dashboard" className="jn-ind-user-item">
+                  <LuChartBar size={15} />
+                  <span>Tổng quan Admin</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/admin/dashboard?tab=users" className="jn-ind-user-item">
+                  <LuUsers size={15} />
+                  <span>Quản lý User &amp; NTD</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/admin/dashboard?tab=moderation" className="jn-ind-user-item is-accent">
+                  <LuShieldCheck size={15} />
+                  <span>Kiểm duyệt &amp; Báo cáo</span>
+                </Dropdown.Item>
+                <div className="jn-ind-user-sep" />
+                <Dropdown.Item as={Link} to="/employer/dashboard" className="jn-ind-user-item is-muted">
+                  <LuBuilding2 size={14} />
+                  <span>Xem Kênh Nhà Tuyển Dụng</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/jobs" className="jn-ind-user-item is-muted">
+                  <LuGlobe size={14} />
+                  <span>Xem Giao diện Tìm việc</span>
+                </Dropdown.Item>
+              </>
+            ) : isEmployer ? (
+              <>
+                <Dropdown.Item as={Link} to="/employer/dashboard" className="jn-ind-user-item">
+                  <LuChartBar size={15} />
+                  <span>Bảng điều khiển NTD</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/applications" className="jn-ind-user-item">
+                  <LuUsers size={15} />
+                  <span>Hồ sơ ứng tuyển (CV)</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/post-job" className="jn-ind-user-item is-accent">
+                  <LuPlus size={15} />
+                  <span>Đăng bài tuyển dụng</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/jobs" className="jn-ind-user-item">
+                  <LuFileText size={15} />
+                  <span>Tin đã đăng</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/profile" className="jn-ind-user-item">
+                  <LuUser size={15} />
+                  <span>Tài khoản &amp; Mật khẩu</span>
+                </Dropdown.Item>
+                <div className="jn-ind-user-sep" />
+                <Dropdown.Item as={Link} to="/jobs" className="jn-ind-user-item is-muted">
+                  <LuGlobe size={14} />
+                  <span>Xem việc làm phía Ứng viên</span>
+                </Dropdown.Item>
+              </>
+            ) : (
+              <>
+                <Dropdown.Item as={Link} to="/profile" className="jn-ind-user-item">
+                  <LuUser size={15} />
+                  <span>Thông tin cá nhân &amp; Mật khẩu</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="jn-ind-user-item">
+                  <LuCircleCheck size={15} />
+                  <span>Việc làm đã ứng tuyển</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/candidate/resumes" className="jn-ind-user-item">
+                  <LuFileText size={15} />
+                  <span>Kho CV ứng tuyển (1-Click)</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/candidate/saved-jobs" className="jn-ind-user-item">
+                  <LuBookmark size={15} />
+                  <span>Mục quan tâm (Việc làm &amp; Công ty)</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/profile/job-preferences" className="jn-ind-user-item">
+                  <LuSlidersHorizontal size={15} />
+                  <span>Nguyện vọng tìm việc</span>
+                </Dropdown.Item>
+                <div className="jn-ind-user-sep" />
+                <Dropdown.Item as={Link} to="/jobs" className="jn-ind-user-item is-muted">
+                  <LuGlobe size={14} />
+                  <span>Khám phá việc làm mới</span>
+                </Dropdown.Item>
+              </>
+            )}
+
+            <div className="jn-ind-user-sep" />
+            <Dropdown.Item as="button" onClick={onLogout} className="jn-ind-user-item is-danger">
+              <LuLogOut size={15} />
+              <span>Đăng xuất</span>
             </Dropdown.Item>
           </>
         ) : (
           <>
-            <Dropdown.Item as={Link} to="/profile" className="d-flex align-items-center gap-2 py-2">
-              <FaUser size={13} className="text-muted" /> Thông tin cá nhân &amp; Mật khẩu
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckCircle className="text-secondary" /> Việc làm đã ứng tuyển
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/candidate/resumes" className="d-flex align-items-center gap-2 py-2">
-              <FaFileAlt className="text-secondary" /> Kho CV ứng tuyển (1-Click)
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/candidate/saved-jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBookmark size={14} className="text-muted" /> Công việc đã lưu
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaBriefcase size={14} className="text-muted" /> Khám phá việc làm mới
-            </Dropdown.Item>
-          </>
-        )}
-
-        <Dropdown.Divider />
-        <Dropdown.Item as="button" onClick={onLogout} className="d-flex align-items-center gap-2 py-2 text-danger">
-          <FaSignOutAlt size={14} /> Đăng xuất
-        </Dropdown.Item>
-          </>
-        ) : (
-          <>
-            <div className="px-3 py-2 border-bottom mb-1">
-              <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>Tài khoản cá nhân</div>
-              <small className="text-muted" style={{ fontSize: '11.5px' }}>Đăng nhập để xem gợi ý việc làm phù hợp</small>
+            <div className="jn-ind-user-head">
+              <div className="jn-ind-user-name">Tài khoản cá nhân</div>
+              <div className="jn-ind-user-role">Đăng nhập để xem gợi ý việc làm phù hợp</div>
             </div>
-            <Dropdown.Item as={Link} to="/login" className="d-flex align-items-center gap-2 py-2 fw-semibold text-primary">
-              <FaUser size={13} /> Đăng nhập
+            <Dropdown.Item as={Link} to="/login" className="jn-ind-user-item is-accent">
+              <LuLogIn size={15} />
+              <span>Đăng nhập</span>
             </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/register" className="d-flex align-items-center gap-2 py-2 text-dark">
-              <FaCheckCircle size={13} className="text-success" /> Đăng ký thành viên mới
+            <Dropdown.Item as={Link} to="/register" className="jn-ind-user-item">
+              <LuUserPlus size={15} />
+              <span>Đăng ký thành viên mới</span>
             </Dropdown.Item>
-            <Dropdown.Divider />
-            <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 text-secondary small">
-              <FaBuilding size={12} className="text-muted" /> Kênh Nhà Tuyển Dụng
+            <div className="jn-ind-user-sep" />
+            <Dropdown.Item as={Link} to="/employer/dashboard" className="jn-ind-user-item is-muted">
+              <LuBuilding2 size={14} />
+              <span>Kênh Nhà Tuyển Dụng</span>
             </Dropdown.Item>
           </>
         )}

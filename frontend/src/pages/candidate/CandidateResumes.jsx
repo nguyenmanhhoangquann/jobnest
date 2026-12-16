@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { FaFilePdf, FaUpload, FaTrash, FaStar, FaBriefcase } from 'react-icons/fa';
+import {
+  LuFileText,
+  LuUpload,
+  LuTrash2,
+  LuStar,
+  LuBriefcase,
+  LuExternalLink,
+} from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import userApi from '../../api/userApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -99,21 +106,21 @@ export default function CandidateResumes() {
   };
 
   return (
-    <div className="container py-4" style={{ maxWidth: '960px' }}>
-      <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      {/* 1. Indeed-style Page Head with Single Solid Orange CTA */}
+      <div className="ind-page-head">
         <div>
-          <h4 className="fw-bold mb-1 d-flex align-items-center gap-2 text-dark">
-            <FaFilePdf className="text-danger" /> Quản lý Kho CV Ứng Tuyển
-          </h4>
-          <p className="text-muted small mb-0">
-            Lưu trữ trực tiếp trên máy chủ JobNest để đồng bộ trên mọi thiết bị và ứng tuyển nhanh 1-Click.
+          <h1 className="ind-page-title">Kho CV ứng tuyển (1-Click)</h1>
+          <p className="ind-panel-sub">
+            Lưu trữ trực tiếp trên máy chủ JobNest để đồng bộ trên mọi thiết bị và tự động điền khi ứng tuyển.
           </p>
         </div>
+
         <label
-          className="btn text-white d-inline-flex align-items-center gap-2 fw-semibold"
-          style={{ borderRadius: '8px', cursor: uploading ? 'wait' : 'pointer', background: '#ea580c', borderColor: '#ea580c' }}
+          className="ind-btn ind-btn-primary"
+          style={{ cursor: uploading ? 'wait' : 'pointer', margin: 0 }}
         >
-          {uploading ? <Spinner size="sm" /> : <FaUpload />}
+          {uploading ? <Spinner size="sm" /> : <LuUpload size={14} />}
           <span>{uploading ? 'Đang tải lên...' : 'Tải lên CV mới'}</span>
           <input
             type="file"
@@ -125,95 +132,107 @@ export default function CandidateResumes() {
         </label>
       </div>
 
+      {/* 2. Flat Full-Bleed Table */}
       {loading ? (
-        <div className="text-center py-5 bg-white rounded border">
+        <div className="ind-empty-state">
           <Spinner size="md" />
-          <p className="text-muted small mt-2 mb-0">Đang đồng bộ kho CV từ máy chủ...</p>
+          <p className="ind-empty-desc mt-3 mb-0">Đang đồng bộ kho CV từ máy chủ...</p>
+        </div>
+      ) : resumes.length === 0 ? (
+        <div className="ind-empty-state">
+          <LuFileText size={36} style={{ color: '#a8a29e' }} />
+          <h3 className="ind-empty-title">Kho CV của bạn đang trống</h3>
+          <p className="ind-empty-desc">
+            Hãy tải lên bản CV PDF/DOCX đầu tiên (tối đa 5MB) để lưu đồng bộ trên tài khoản và nộp nhanh chỉ với 1 chạm.
+          </p>
         </div>
       ) : (
-        <div className="row g-3">
-          {resumes.map((cv) => (
-            <div key={cv.id} className="col-12">
-              <div
-                className={`card border ${cv.isDefault ? 'border-warning' : 'border-light'} shadow-sm`}
-                style={{ borderRadius: '10px' }}
-              >
-                <div className="card-body p-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                  <div className="d-flex align-items-center gap-3">
-                    <div
-                      className="bg-light rounded p-3 d-flex align-items-center justify-content-center text-danger"
-                      style={{ width: '56px', height: '56px' }}
-                    >
-                      <FaFilePdf size={28} />
+        <div className="ind-fullbleed-table-wrap">
+          <table className="ind-table">
+            <thead>
+              <tr>
+                <th scope="col">Hồ sơ CV</th>
+                <th scope="col">Tệp tin</th>
+                <th scope="col">Cập nhật</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="text-end">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {resumes.map((cv) => (
+                <tr key={cv.id}>
+                  <td>
+                    <div className="d-flex align-items-center gap-2">
+                      <LuFileText size={16} style={{ color: '#ea580c', flexShrink: 0 }} />
+                      <span className="fw-bold text-dark">{cv.name}</span>
                     </div>
-                    <div>
-                      <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <strong className="text-dark fs-6">{cv.name}</strong>
-                        {cv.isDefault && (
-                          <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                            Mặc định 1-Click
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-muted small mt-1">
-                        {cv.fileName} • {cv.size || 'PDF'} • Cập nhật: {formatUpdatedDate(cv.updatedAt)}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="d-flex align-items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handlePreviewResume(cv)}
-                      className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
-                      style={{ borderRadius: '6px' }}
-                      title="Xem nội dung CV"
-                    >
-                      <FaFilePdf size={11} /> Xem CV
-                    </button>
-                    {!cv.isDefault && (
+                  </td>
+                  <td style={{ color: '#595959', fontSize: '13px' }}>
+                    {cv.fileName} · {cv.size || 'PDF'}
+                  </td>
+                  <td style={{ color: '#595959', fontSize: '13px', whiteSpace: 'nowrap' }}>
+                    {formatUpdatedDate(cv.updatedAt)}
+                  </td>
+                  <td>
+                    {cv.isDefault ? (
+                      <span className="ind-status-pill">
+                        <span className="ind-dot is-green" />
+                        <span>Mặc định 1-Click</span>
+                      </span>
+                    ) : (
+                      <span style={{ color: '#767676', fontSize: '12.5px' }}>CV dự phòng</span>
+                    )}
+                  </td>
+                  <td className="text-end">
+                    <div className="d-inline-flex align-items-center gap-2">
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
-                        style={{ borderRadius: '6px' }}
-                        onClick={() => handleSetDefault(cv.id)}
+                        onClick={() => handlePreviewResume(cv)}
+                        className="ind-btn ind-btn-outline ind-btn-sm"
+                        title="Xem nội dung CV"
                       >
-                        <FaStar size={11} /> Đặt mặc định
+                        <span>Xem CV</span>
+                        <LuExternalLink size={12} />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-danger"
-                      style={{ borderRadius: '6px' }}
-                      onClick={() => handleDelete(cv.id, cv.name)}
-                      title="Xóa CV này"
-                    >
-                      <FaTrash size={12} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {resumes.length === 0 && (
-            <div className="col-12 text-center py-5 bg-white rounded border">
-              <FaFilePdf size={48} className="text-muted mb-3 opacity-50" />
-              <h6 className="fw-bold">Kho CV của bạn đang trống</h6>
-              <p className="text-muted small mb-0">
-                Hãy tải lên bản CV PDF/DOCX đầu tiên để lưu đồng bộ trên tài khoản và nộp nhanh chỉ với 1 chạm.
-              </p>
-            </div>
-          )}
+                      {!cv.isDefault && (
+                        <button
+                          type="button"
+                          className="ind-btn ind-btn-outline ind-btn-sm"
+                          onClick={() => handleSetDefault(cv.id)}
+                        >
+                          <LuStar size={12} />
+                          <span>Đặt mặc định</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="ind-btn ind-btn-danger-outline ind-btn-sm"
+                        onClick={() => handleDelete(cv.id, cv.name)}
+                        title="Xóa CV này"
+                      >
+                        <LuTrash2 size={12} />
+                        <span>Xóa</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
-      <div className="mt-4 p-3 bg-light rounded d-flex align-items-center justify-content-between flex-wrap gap-2">
-        <span className="small text-muted">
-          Khi ứng tuyển tại trang chi tiết việc làm, hệ thống sẽ tự động lấy CV mặc định từ kho hồ sơ của bạn.
+      {/* Subtle footer helper link */}
+      <div
+        className="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-4 pt-3"
+        style={{ borderTop: '1px solid #efeeec' }}
+      >
+        <span style={{ fontSize: '12.5px', color: '#767676' }}>
+          Khi ứng tuyển tại trang chi tiết việc làm, hệ thống tự động chọn CV mặc định trong kho hồ sơ của bạn.
         </span>
-        <Link to="/jobs" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" style={{ borderRadius: '6px' }}>
-          <FaBriefcase size={12} /> Khám phá việc làm ngay
+        <Link to="/jobs" className="ind-action-link">
+          <LuBriefcase size={14} />
+          <span>Khám phá việc làm ngay</span>
         </Link>
       </div>
     </div>
