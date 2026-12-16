@@ -10,7 +10,6 @@ import {
   FaBookmark,
   FaUsers,
   FaPlusCircle,
-  FaShieldAlt,
   FaChartBar,
   FaBuilding,
   FaCheckDouble,
@@ -176,10 +175,7 @@ function UserMenu({ user, isAuth, onLogout }) {
               <FaUsers size={14} className="text-muted" /> Quản lý User & NTD
             </Dropdown.Item>
             <Dropdown.Item as={Link} to="/admin/dashboard?tab=moderation" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckDouble size={14} className="text-muted" /> Kiểm duyệt (Tin, DN &amp; Báo cáo)
-            </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=reports" className="d-flex align-items-center gap-2 py-2">
-              <FaShieldAlt size={14} className="text-muted" /> Giám sát vi phạm / CV
+              <FaCheckDouble size={14} className="text-muted" /> Kiểm duyệt &amp; Báo cáo
             </Dropdown.Item>
             <Dropdown.Divider />
             <Dropdown.Item as={Link} to="/employer/dashboard" className="d-flex align-items-center gap-2 py-2 small text-secondary">

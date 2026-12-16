@@ -5,7 +5,6 @@ import {
   LuBriefcase,
   LuBuilding2,
   LuUsers,
-  LuCircleHelp,
   LuSearch,
   LuBell,
   LuMenu,
@@ -118,7 +117,8 @@ export default function AdminDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const section = searchParams.get('tab') || 'overview';
+  const rawTab = searchParams.get('tab') || 'overview';
+  const section = rawTab === 'reports' ? 'moderation' : rawTab;
 
   const [records, setRecords] = useState({
     jobs: [],
@@ -174,8 +174,14 @@ export default function AdminDashboard() {
     });
   };
   const [statusFilter, setStatusFilter] = useState('all');
-  const [moderationFilter, setModerationFilter] = useState('all');
+  const [moderationFilter, setModerationFilter] = useState(() => (rawTab === 'reports' ? 'reports' : 'all'));
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    if (rawTab === 'reports') {
+      setModerationFilter('reports');
+    }
+  }, [rawTab]);
   const PAGE_SIZE = 15;
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -333,7 +339,7 @@ export default function AdminDashboard() {
     });
     records.reports.forEach((r) => {
       if (`${r.primary} ${r.secondary} ${r.category}`.toLowerCase().includes(q)) {
-        res.push({ ...r, tab: 'reports', typeLabel: 'Báo cáo' });
+        res.push({ ...r, tab: 'moderation', subFilter: 'reports', typeLabel: 'Báo cáo' });
       }
     });
     return res.slice(0, 6);
@@ -392,13 +398,6 @@ export default function AdminDashboard() {
       icon: LuBuilding2,
     },
     { id: 'users', label: 'Thành viên', count: String(records.users.length), urgent: false, icon: LuUsers },
-    {
-      id: 'reports',
-      label: 'Báo cáo',
-      count: pendingReportsCount > 0 ? String(pendingReportsCount) : '',
-      urgent: pendingReportsCount > 0,
-      icon: LuCircleHelp,
-    },
   ];
 
   const currentSection = sectionDetails[section] || sectionDetails.overview;
@@ -462,31 +461,55 @@ export default function AdminDashboard() {
           date: r.date,
           status: r.status,
           viewUrl: targetType === 'JOB' && targetId ? `/jobs/${targetId}` : null,
-          tab: 'reports',
+          tab: 'moderation',
           raw: r.raw,
         });
       });
     return items;
   }, [records.jobs, records.companies, records.reports]);
 
+  // Toàn bộ báo cáo (kể cả đã xử lý / bác bỏ) cho tab con "Báo cáo vi phạm" trong Kiểm duyệt
+  const allReportModerationItems = useMemo(() => {
+    const mapped = records.reports.map((r) => {
+      const rawId = r.raw?.id || r.id.replace(/^report-/, '');
+      const targetId = r.raw?.targetId;
+      const targetType = r.raw?.targetType;
+      return {
+        id: r.id,
+        rawId,
+        kind: 'report',
+        typeLabel: 'Báo cáo vi phạm',
+        title: r.primary,
+        subtitle: r.secondary,
+        category: r.category,
+        date: r.date,
+        status: r.status,
+        viewUrl: targetType === 'JOB' && targetId ? `/jobs/${targetId}` : null,
+        tab: 'moderation',
+        raw: r.raw,
+      };
+    });
+    const isOpen = (st) => st !== 'Đã xử lý' && st !== 'Bác bỏ';
+    return mapped.sort((a, b) => Number(isOpen(b.status)) - Number(isOpen(a.status)));
+  }, [records.reports]);
+
   const filteredModerationQueue = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return moderationQueue.filter((item) => {
-      const matchKind =
-        moderationFilter === 'all'
-          ? true
-          : moderationFilter === 'jobs'
-          ? item.kind === 'job'
-          : moderationFilter === 'companies'
-          ? item.kind === 'company'
-          : item.kind === 'report';
-      if (!matchKind) return false;
-      if (!q) return true;
-      return `${item.title} ${item.subtitle} ${item.category} ${item.typeLabel} ${item.status}`
+    const sourceList =
+      moderationFilter === 'reports'
+        ? allReportModerationItems
+        : moderationQueue.filter((item) => {
+            if (moderationFilter === 'jobs') return item.kind === 'job';
+            if (moderationFilter === 'companies') return item.kind === 'company';
+            return true;
+          });
+    if (!q) return sourceList;
+    return sourceList.filter((item) =>
+      `${item.title} ${item.subtitle} ${item.category} ${item.typeLabel} ${item.status}`
         .toLowerCase()
-        .includes(q);
-    });
-  }, [moderationQueue, moderationFilter, search]);
+        .includes(q)
+    );
+  }, [moderationQueue, allReportModerationItems, moderationFilter, search]);
 
   // Lọc danh sách hiện tại (hỗ trợ tất cả, cần xử lý, và từng nhãn trạng thái chi tiết)
   const currentRecords = section === 'overview' || section === 'moderation' ? [] : (records[section] || []);
@@ -878,6 +901,50 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleReportStatusChange = async (item, nextCode) => {
+    setErrorNotice('');
+    setNotice('');
+    const opts = SECTION_STATUS_OPTIONS.reports || [];
+    const matchedOpt = opts.find((o) => o.value === nextCode);
+    const nextLabel = matchedOpt?.label || nextCode;
+    try {
+      const res = await reportApi.updateStatus(item.rawId, nextCode, `Admin chuyển sang ${nextLabel}`);
+      setRecords((prev) => ({
+        ...prev,
+        reports: prev.reports.map((r) => (r.id === item.id ? { ...r, status: nextLabel } : r)),
+      }));
+      const okMsg = res?.message || `Đã chuyển trạng thái báo cáo sang "${nextLabel}".`;
+      setNotice(okMsg);
+      showToast('success', okMsg);
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể cập nhật trạng thái báo cáo.');
+      setErrorNotice(`Lỗi cập nhật báo cáo: ${msg}`);
+      showToast('error', msg);
+    }
+  };
+
+  const handleDeleteReportFromModeration = async (item) => {
+    setErrorNotice('');
+    setNotice('');
+    if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn báo cáo "${item.title}"? Thao tác này không thể hoàn tác.`)) {
+      return;
+    }
+    try {
+      const res = await adminApi.deleteReport(item.rawId);
+      setRecords((prev) => ({
+        ...prev,
+        reports: prev.reports.filter((r) => r.id !== item.id),
+      }));
+      const okMsg = res?.message || 'Đã xóa báo cáo thành công trên máy chủ.';
+      setNotice(okMsg);
+      showToast('success', okMsg);
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể xóa báo cáo này trên máy chủ.');
+      setErrorNotice(`Lỗi xóa báo cáo: ${msg}`);
+      showToast('error', msg);
+    }
+  };
+
   const todayFormatted = useMemo(() => {
     const d = new Date();
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -1042,6 +1109,7 @@ export default function AdminDashboard() {
                       className="ind-dropdown-item justify-content-between"
                       onClick={() => {
                         setTab(item.tab);
+                        if (item.subFilter) setModerationFilter(item.subFilter);
                         setSearch(item.primary);
                         setTopSearchOpen(false);
                       }}
@@ -1106,7 +1174,8 @@ export default function AdminDashboard() {
                           className="ind-dropdown-item"
                           onClick={() => {
                             setNotificationsOpen(false);
-                            setTab('reports');
+                            setTab('moderation');
+                            setModerationFilter('reports');
                           }}
                         >
                           <div className="text-truncate flex-grow-1">
@@ -1348,7 +1417,7 @@ export default function AdminDashboard() {
                   title: r.primary,
                   subtitle: `${r.secondary} · Báo cáo vi phạm`,
                   viewUrl: null,
-                  tab: 'reports',
+                  tab: 'moderation',
                 })),
             ].slice(0, 5);
 
@@ -1580,7 +1649,10 @@ export default function AdminDashboard() {
                                   type="button"
                                   className="ind-btn ind-btn-outline"
                                   style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
-                                  onClick={() => setTab(item.tab)}
+                                  onClick={() => {
+                                    setTab(item.tab);
+                                    if (item.kind === 'report') setModerationFilter('reports');
+                                  }}
                                 >
                                   Xem
                                 </button>
@@ -1735,7 +1807,7 @@ export default function AdminDashboard() {
                   className={`ind-status-tab ${moderationFilter === 'reports' ? 'active' : ''}`}
                   onClick={() => setModerationFilter('reports')}
                 >
-                  Báo cáo vi phạm · {pendingReportsCount}
+                  Báo cáo vi phạm · {records.reports.length}
                 </button>
               </div>
 
@@ -1762,7 +1834,9 @@ export default function AdminDashboard() {
                     )}
                   </div>
                   <span className="small text-muted">
-                    <strong className="text-dark">{filteredModerationQueue.length}</strong> / {moderationQueue.length} mục chờ duyệt
+                    <strong className="text-dark">{filteredModerationQueue.length}</strong> /{' '}
+                    {moderationFilter === 'reports' ? records.reports.length : moderationQueue.length}{' '}
+                    {moderationFilter === 'reports' ? 'báo cáo' : 'mục chờ duyệt'}
                   </span>
                 </div>
               </div>
@@ -1796,18 +1870,22 @@ export default function AdminDashboard() {
                   <div className="ind-empty-title">
                     {loading
                       ? 'Đang tải hàng đợi kiểm duyệt...'
+                      : moderationFilter === 'reports' && records.reports.length === 0
+                      ? 'Chưa có báo cáo vi phạm nào'
                       : moderationQueue.length === 0
                       ? 'Hàng đợi kiểm duyệt đã sạch'
-                      : 'Không tìm thấy mục chờ duyệt phù hợp'}
+                      : 'Không tìm thấy mục phù hợp'}
                   </div>
                   <p className="ind-empty-desc">
                     {loading
                       ? 'Vui lòng chờ trong giây lát khi hệ thống đồng bộ bản ghi mới nhất.'
+                      : moderationFilter === 'reports' && records.reports.length === 0
+                      ? 'Khi ứng viên hoặc người dùng báo cáo tin tuyển dụng vi phạm, báo cáo sẽ xuất hiện tại đây.'
                       : moderationQueue.length === 0
                       ? 'Hiện chưa có tin tuyển dụng, doanh nghiệp mới hoặc báo cáo vi phạm nào đang chờ xử lý.'
                       : 'Thử thay đổi bộ lọc loại kiểm duyệt hoặc xóa từ khóa tìm kiếm.'}
                   </p>
-                  {!loading && moderationQueue.length === 0 && (
+                  {!loading && moderationQueue.length === 0 && moderationFilter !== 'reports' && (
                     <div className="d-flex flex-wrap justify-content-center gap-2 mt-2">
                       <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('jobs')}>
                         Xem tất cả Tin tuyển dụng
@@ -1815,12 +1893,18 @@ export default function AdminDashboard() {
                       <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('companies')}>
                         Xem Doanh nghiệp
                       </button>
-                      <button type="button" className="ind-btn ind-btn-outline" onClick={() => setTab('reports')}>
-                        Xem Báo cáo
-                      </button>
+                      {records.reports.length > 0 && (
+                        <button
+                          type="button"
+                          className="ind-btn ind-btn-outline"
+                          onClick={() => setModerationFilter('reports')}
+                        >
+                          Xem lịch sử Báo cáo ({records.reports.length})
+                        </button>
+                      )}
                     </div>
                   )}
-                  {!loading && moderationQueue.length > 0 && (moderationFilter !== 'all' || search) && (
+                  {!loading && (moderationFilter !== 'all' || search) && (
                     <button
                       type="button"
                       className="ind-btn ind-btn-outline"
@@ -1847,6 +1931,8 @@ export default function AdminDashboard() {
                     </thead>
                     <tbody>
                       {filteredModerationQueue.map((item) => {
+                        const isReport = item.kind === 'report';
+                        const isReportOpen = item.status !== 'Đã xử lý' && item.status !== 'Bác bỏ';
                         const approveLabel =
                           item.kind === 'job'
                             ? 'Duyệt'
@@ -1879,39 +1965,58 @@ export default function AdminDashboard() {
                             </td>
                             <td className="text-muted">{item.date}</td>
                             <td>
-                              <span className={getStatusBadgeClass(item.status)}>{item.status}</span>
+                              {isReport ? (
+                                <select
+                                  className={`sg-status-select ${getStatusSelectTone(item.status)}`}
+                                  value={statusLabelToCode('reports', item.status)}
+                                  onChange={(e) => handleReportStatusChange(item, e.target.value)}
+                                  aria-label={`Trạng thái ${item.title}`}
+                                >
+                                  {(SECTION_STATUS_OPTIONS.reports || []).map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <span className={getStatusBadgeClass(item.status)}>{item.status}</span>
+                              )}
                             </td>
                             <td className="text-end">
                               <div className="d-inline-flex align-items-center gap-1">
-                                <button
-                                  type="button"
-                                  className="ind-btn"
-                                  style={{
-                                    height: '28px',
-                                    padding: '0 10px',
-                                    fontSize: '12px',
-                                    background: '#15803d',
-                                    border: '1px solid #15803d',
-                                    color: '#ffffff',
-                                  }}
-                                  onClick={() => handleQuickApproveOverview(item)}
-                                >
-                                  {approveLabel}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ind-btn ind-btn-outline"
-                                  style={{
-                                    height: '28px',
-                                    padding: '0 10px',
-                                    fontSize: '12px',
-                                    color: '#b91c1c',
-                                  }}
-                                  onClick={() => handleModerationReject(item)}
-                                >
-                                  {rejectLabel}
-                                </button>
-                                {item.viewUrl ? (
+                                {(!isReport || isReportOpen) && (
+                                  <button
+                                    type="button"
+                                    className="ind-btn"
+                                    style={{
+                                      height: '28px',
+                                      padding: '0 10px',
+                                      fontSize: '12px',
+                                      background: '#15803d',
+                                      border: '1px solid #15803d',
+                                      color: '#ffffff',
+                                    }}
+                                    onClick={() => handleQuickApproveOverview(item)}
+                                  >
+                                    {approveLabel}
+                                  </button>
+                                )}
+                                {!isReport && (
+                                  <button
+                                    type="button"
+                                    className="ind-btn ind-btn-outline"
+                                    style={{
+                                      height: '28px',
+                                      padding: '0 10px',
+                                      fontSize: '12px',
+                                      color: '#b91c1c',
+                                    }}
+                                    onClick={() => handleModerationReject(item)}
+                                  >
+                                    {rejectLabel}
+                                  </button>
+                                )}
+                                {item.viewUrl && (
                                   <Link
                                     to={item.viewUrl}
                                     target="_blank"
@@ -1920,14 +2025,15 @@ export default function AdminDashboard() {
                                   >
                                     Xem
                                   </Link>
-                                ) : (
+                                )}
+                                {isReport && (
                                   <button
                                     type="button"
-                                    className="ind-btn ind-btn-outline"
-                                    style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
-                                    onClick={() => setTab(item.tab)}
+                                    className="jn-btn-icon text-danger"
+                                    title="Xóa báo cáo này"
+                                    onClick={() => handleDeleteReportFromModeration(item)}
                                   >
-                                    Xem
+                                    <LuTrash2 />
                                   </button>
                                 )}
                               </div>
