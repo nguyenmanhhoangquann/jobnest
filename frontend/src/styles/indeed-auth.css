@@ -40,6 +40,11 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+.ind-auth-card button:hover,
+.ind-auth-card button:active {
+  transform: none !important;
+}
+
 .ind-auth-title {
   font-size: 22px;
   font-weight: 700;
@@ -124,8 +129,10 @@
 .ind-auth-google-icon {
   position: absolute;
   left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  height: 20px;
   display: inline-flex;
   align-items: center;
 }
@@ -222,11 +229,13 @@
 
 .ind-auth-eye-btn {
   position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  right: 8px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: none;
   background: transparent;
   color: #595959;
@@ -235,11 +244,15 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transform: none !important;
 }
 
-.ind-auth-eye-btn:hover {
+.ind-auth-eye-btn:hover,
+.ind-auth-eye-btn:active,
+.ind-auth-eye-btn:focus {
   color: #2d2d2d;
   background-color: #f3f2f1;
+  transform: none !important;
 }
 
 .ind-auth-field-error {
