@@ -38,6 +38,9 @@ spring:
           starttls:
             enable: true
             required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
         debug: false
 
 app:
@@ -48,3 +51,7 @@ app:
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-2.5-flash}
+  mail:
+    resend-api-key: ${RESEND_API_KEY:}
+    resend-from: ${RESEND_FROM_EMAIL:JobNest <onboarding@resend.dev>}
+    allow-demo-otp-fallback: ${APP_MAIL_ALLOW_DEMO_FALLBACK:true}

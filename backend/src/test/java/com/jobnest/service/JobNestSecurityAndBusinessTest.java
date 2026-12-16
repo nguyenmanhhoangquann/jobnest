@@ -456,4 +456,73 @@ class JobNestSecurityAndBusinessTest {
         var resumed = jobService.updateJob(13L, resumeReq, employer);
         assertEquals("ACTIVE", resumed.getStatus());
     }
+
+    @Test
+    @DisplayName("AUTH-RESET-01: Đặt lại mật khẩu hoạt động với cả Email và Tên đăng nhập")
+    void resetPasswordByIdentifier_succeedsForEmailAndUsername() {
+        User candidate = User.builder()
+                .id(50L)
+                .username("ungvien_demo")
+                .email("ungvien@example.com")
+                .role(Role.CANDIDATE)
+                .enabled(true)
+                .password("old_hash")
+                .build();
+
+        when(userRepository.findByIdentifier("ungvien_demo")).thenReturn(Optional.of(candidate));
+        when(userRepository.findByIdentifier("ungvien@example.com")).thenReturn(Optional.of(candidate));
+        when(passwordEncoder.encode("newPass123")).thenReturn("encoded_new_123");
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        User updatedByUsername = authService.resetPasswordByIdentifier("ungvien_demo", "newPass123");
+        assertEquals("encoded_new_123", updatedByUsername.getPassword());
+
+        User updatedByEmail = authService.resetPasswordByIdentifier("ungvien@example.com", "newPass123");
+        assertEquals("encoded_new_123", updatedByEmail.getPassword());
+    }
+
+    @Test
+    @DisplayName("AUTH-RESET-02: Chặn đặt lại mật khẩu cho ADMIN (403), tài khoản bị khóa (403) và tài khoản không tồn tại (404)")
+    void resolveAccountForPasswordReset_blocksAdminAndLockedAndUnknown() {
+        User admin = User.builder().id(1L).username("admin").role(Role.ADMIN).enabled(true).build();
+        User locked = User.builder().id(2L).username("locked_user").role(Role.CANDIDATE).enabled(false).build();
+
+        when(userRepository.findByIdentifier("admin")).thenReturn(Optional.of(admin));
+        when(userRepository.findByIdentifier("locked_user")).thenReturn(Optional.of(locked));
+        when(userRepository.findByIdentifier("missing_user")).thenReturn(Optional.empty());
+
+        ResponseStatusException exAdmin = assertThrows(ResponseStatusException.class,
+                () -> authService.resolveAccountForPasswordReset("admin"));
+        assertEquals(HttpStatus.FORBIDDEN, exAdmin.getStatusCode());
+
+        ResponseStatusException exLocked = assertThrows(ResponseStatusException.class,
+                () -> authService.resolveAccountForPasswordReset("locked_user"));
+        assertEquals(HttpStatus.FORBIDDEN, exLocked.getStatusCode());
+
+        ResponseStatusException exMissing = assertThrows(ResponseStatusException.class,
+                () -> authService.resolveAccountForPasswordReset("missing_user"));
+        assertEquals(HttpStatus.NOT_FOUND, exMissing.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("AUTH-RESET-03: EmailService OTP dùng một lần, fallback rõ ràng khi chưa có SMTP và khóa sau 5 lần nhập sai")
+    void emailServiceVerifyOtp_enforcesOneTimeUseAndMaxAttempts() {
+        EmailService service = new EmailService(mock(org.springframework.mail.javamail.JavaMailSender.class));
+
+        EmailService.OtpDeliveryResult res1 = service.generateAndDeliverOtp("user@test.vn", "user@test.vn", "RESET_PASSWORD");
+        assertFalse(res1.emailSent());
+        assertEquals("DEMO_FALLBACK", res1.channel());
+        assertEquals(6, res1.otp().length());
+
+        // Đúng ở lần đầu -> hợp lệ và tự xóa (dùng lại sẽ false)
+        assertTrue(service.verifyOtp("USER@test.vn", res1.otp()));
+        assertFalse(service.verifyOtp("user@test.vn", res1.otp()));
+
+        // Nhập sai 5 lần -> vô hiệu hóa OTP hiện tại
+        EmailService.OtpDeliveryResult res2 = service.generateAndDeliverOtp("brute@test.vn", "brute@test.vn", "RESET_PASSWORD");
+        for (int i = 0; i < 5; i++) {
+            assertFalse(service.verifyOtp("brute@test.vn", "00000" + i));
+        }
+        assertFalse(service.verifyOtp("brute@test.vn", res2.otp()));
+    }
 }

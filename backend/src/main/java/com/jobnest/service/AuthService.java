@@ -214,24 +214,46 @@ public class AuthService {
         }
     }
 
-    public void resetPasswordByEmail(String email, String newPassword) {
-        if (email == null || email.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+    public User resolveAccountForPasswordReset(String identifier) {
+        String clean = identifier != null ? identifier.trim() : "";
+        if (clean.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập email hoặc tên đăng nhập");
         }
+        User user = userRepository.findByIdentifier(clean)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Không tìm thấy tài khoản khớp với email hoặc tên đăng nhập này"
+                ));
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Tài khoản Quản trị viên không hỗ trợ đặt lại mật khẩu qua biểu mẫu công khai"
+            );
+        }
+        if (Boolean.FALSE.equals(user.getEnabled())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ Quản trị viên"
+            );
+        }
+        return user;
+    }
+
+    public User resetPasswordByIdentifier(String identifier, String newPassword) {
         if (newPassword == null || newPassword.length() < 6) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu mới phải có ít nhất 6 ký tự");
         }
-        User user = userRepository.findByEmail(email.trim())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản với email này"));
-        if (user.getRole() == Role.ADMIN) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không thể đặt lại mật khẩu Quản trị viên qua biểu mẫu này");
-        }
+        User user = resolveAccountForPasswordReset(identifier);
         user.setPassword(passwordEncoder.encode(newPassword));
-        userRepository.save(user);
+        return userRepository.save(user);
+    }
+
+    public void resetPasswordByEmail(String email, String newPassword) {
+        resetPasswordByIdentifier(email, newPassword);
     }
 
     public boolean existsAccountByEmail(String email) {
-        return email != null && !email.isBlank() && userRepository.findByEmail(email.trim()).isPresent();
+        return email != null && !email.isBlank() && userRepository.findByIdentifier(email.trim()).isPresent();
     }
 
     public UserDto mapToDto(User user) {

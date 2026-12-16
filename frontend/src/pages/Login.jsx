@@ -31,12 +31,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Luồng Quên mật khẩu thật (OTP 6 số -> Đặt mật khẩu mới)
+  // Luồng Quên mật khẩu (Email hoặc Tên đăng nhập -> OTP 6 số -> Đặt mật khẩu mới)
   const [forgotStep, setForgotStep] = useState('NONE'); // NONE | EMAIL | RESET
   const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotAccountKey, setForgotAccountKey] = useState('');
   const [resetOtp, setResetOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+  const [demoOtpBanner, setDemoOtpBanner] = useState(null);
+  const [resetSuccessMsg, setResetSuccessMsg] = useState('');
   const [countdown, setCountdown] = useState(0);
 
   const { login, loginWithGoogle } = useAuth();
@@ -115,6 +120,7 @@ export default function Login() {
 
     setLoading(true);
     setErrorMsg('');
+    setResetSuccessMsg('');
 
     try {
       const loggedUser = await login(identifier.trim(), password);
@@ -129,20 +135,27 @@ export default function Login() {
   };
 
   const handleForgotSendOtp = async (e) => {
-    e.preventDefault();
-    if (!forgotEmail.trim()) {
-      setErrorMsg('Vui lòng nhập địa chỉ email đã đăng ký.');
+    if (e && e.preventDefault) e.preventDefault();
+    const targetIdentifier = forgotEmail.trim();
+    if (!targetIdentifier) {
+      setErrorMsg('Vui lòng nhập Email hoặc Tên đăng nhập đã đăng ký.');
       return;
     }
     setLoading(true);
     setErrorMsg('');
     try {
-      const res = await authApi.forgotPassword(forgotEmail.trim());
+      const res = await authApi.forgotPassword(targetIdentifier);
+      setForgotAccountKey(res?.accountIdentifier || targetIdentifier);
+      setDemoOtpBanner({
+        otp: res?.demoOtp || '',
+        emailSent: Boolean(res?.emailSent),
+        maskedTarget: res?.maskedTarget || targetIdentifier,
+      });
       setForgotStep('RESET');
       setCountdown(60);
-      showToast('success', res?.message || 'Mã OTP đặt lại mật khẩu đã được gửi về email của bạn.');
+      showToast('success', res?.message || 'Đã tạo mã OTP đặt lại mật khẩu.');
     } catch (err) {
-      setErrorMsg(err?.message || 'Không tìm thấy tài khoản gắn với email này.');
+      setErrorMsg(err?.message || 'Không tìm thấy tài khoản khớp với thông tin này.');
     } finally {
       setLoading(false);
     }
@@ -164,18 +177,24 @@ export default function Login() {
     }
     setLoading(true);
     setErrorMsg('');
+    const targetKey = forgotAccountKey || forgotEmail.trim();
     try {
       const res = await authApi.resetPassword({
-        email: forgotEmail.trim(),
+        identifier: targetKey,
+        email: targetKey,
         otp: resetOtp.trim(),
         newPassword,
       });
-      showToast('success', res?.message || 'Đặt lại mật khẩu thành công!');
-      setIdentifier(forgotEmail.trim());
+      const okMsg = res?.message || 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.';
+      showToast('success', okMsg);
+      setResetSuccessMsg(okMsg);
+      setIdentifier(res?.email || res?.username || targetKey);
       setPassword('');
       setResetOtp('');
       setNewPassword('');
       setConfirmNewPassword('');
+      setDemoOtpBanner(null);
+      setForgotAccountKey('');
       setForgotStep('NONE');
     } catch (err) {
       setErrorMsg(err?.message || 'Mã OTP không chính xác hoặc đã hết hạn.');
@@ -304,9 +323,9 @@ export default function Login() {
           </h1>
           <p className="split-form-desc">
             {forgotStep === 'EMAIL'
-              ? 'Nhập địa chỉ email đã đăng ký tài khoản để nhận mã xác thực 6 số.'
+              ? 'Nhập Email hoặc Tên đăng nhập đã đăng ký (hỗ trợ cả tài khoản từng đăng nhập bằng Google muốn đặt mật khẩu riêng).'
               : forgotStep === 'RESET'
-              ? `Nhập mã OTP đã gửi tới ${forgotEmail} và mật khẩu mới của bạn.`
+              ? `Nhập mã OTP xác thực cho tài khoản ${demoOtpBanner?.maskedTarget || forgotEmail} và mật khẩu mới của bạn.`
               : 'Đăng nhập bằng Email hoặc Tên đăng nhập để tiếp tục.'}
           </p>
 
@@ -328,6 +347,12 @@ export default function Login() {
                 <FaBuilding size={14} />
                 <span>Nhà tuyển dụng</span>
               </button>
+            </div>
+          )}
+
+          {forgotStep === 'NONE' && resetSuccessMsg && (
+            <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
+              {resetSuccessMsg}
             </div>
           )}
 
@@ -371,7 +396,11 @@ export default function Login() {
                       style={{ color: '#ea580c', fontSize: '11.5px' }}
                       onClick={() => {
                         setErrorMsg('');
-                        setForgotEmail(identifier.includes('@') ? identifier : '');
+                        setResetSuccessMsg('');
+                        setDemoOtpBanner(null);
+                        setResetOtp('');
+                        setForgotEmail(identifier.trim());
+                        setForgotAccountKey('');
                         setForgotStep('EMAIL');
                       }}
                     >
@@ -480,15 +509,15 @@ export default function Login() {
           ) : forgotStep === 'EMAIL' ? (
             <form onSubmit={handleForgotSendOtp}>
               <div className="mb-3">
-                <label className="split-input-label">Email tài khoản</label>
+                <label className="split-input-label">Email hoặc Tên đăng nhập</label>
                 <div className="split-input-wrap">
                   <span className="split-input-icon">
                     <FaEnvelope size={13} />
                   </span>
                   <input
-                    type="email"
+                    type="text"
                     className="split-input"
-                    placeholder="you@email.com"
+                    placeholder="VD: you@email.com hoặc ungvien"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
                     disabled={loading}
@@ -507,6 +536,7 @@ export default function Login() {
                 className="btn btn-link w-100 text-decoration-none small text-muted"
                 onClick={() => {
                   setErrorMsg('');
+                  setDemoOtpBanner(null);
                   setForgotStep('NONE');
                 }}
               >
@@ -515,6 +545,38 @@ export default function Login() {
             </form>
           ) : (
             <form onSubmit={handleResetPasswordSubmit}>
+              {demoOtpBanner?.emailSent ? (
+                <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
+                  Mã OTP đã được gửi tới <strong>{demoOtpBanner.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
+                </div>
+              ) : demoOtpBanner?.otp ? (
+                <div
+                  className="py-2 px-3 rounded-3 small mb-3 d-flex align-items-center justify-content-between gap-2"
+                  style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412' }}
+                >
+                  <div>
+                    <div className="fw-semibold" style={{ fontSize: '12px' }}>
+                      Chế độ Demo (máy chủ chưa bật SMTP gửi mail):
+                    </div>
+                    <div style={{ fontSize: '12.5px' }}>
+                      Mã OTP của bạn là{' '}
+                      <strong className="font-monospace" style={{ fontSize: '14px', letterSpacing: '1.5px', color: '#c2410c' }}>
+                        {demoOtpBanner.otp}
+                      </strong>{' '}
+                      (hiệu lực 5 phút)
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm fw-semibold flex-shrink-0"
+                    style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
+                    onClick={() => setResetOtp(demoOtpBanner.otp)}
+                  >
+                    Điền mã
+                  </button>
+                </div>
+              ) : null}
+
               <div className="mb-2">
                 <label className="split-input-label">Mã OTP (6 chữ số)</label>
                 <div className="split-input-wrap">
@@ -526,7 +588,7 @@ export default function Login() {
                     inputMode="numeric"
                     maxLength={6}
                     className="split-input"
-                    placeholder="Nhập mã 6 số gửi về email"
+                    placeholder="Nhập mã 6 số"
                     value={resetOtp}
                     onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     disabled={loading}
@@ -543,14 +605,22 @@ export default function Login() {
                     <FaLock size={13} />
                   </span>
                   <input
-                    type="password"
-                    className="split-input"
+                    type={showNewPassword ? 'text' : 'password'}
+                    className="split-input pe-5"
                     placeholder="Tối thiểu 6 ký tự"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     disabled={loading}
                     required
                   />
+                  <button
+                    type="button"
+                    className="split-eye-btn"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    tabIndex={-1}
+                  >
+                    {showNewPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
+                  </button>
                 </div>
               </div>
 
@@ -561,14 +631,22 @@ export default function Login() {
                     <FaLock size={13} />
                   </span>
                   <input
-                    type="password"
-                    className="split-input"
+                    type={showConfirmNewPassword ? 'text' : 'password'}
+                    className="split-input pe-5"
                     placeholder="Nhập lại mật khẩu mới"
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
                     disabled={loading}
                     required
                   />
+                  <button
+                    type="button"
+                    className="split-eye-btn"
+                    onClick={() => setShowConfirmNewPassword((v) => !v)}
+                    tabIndex={-1}
+                  >
+                    {showConfirmNewPassword ? <FaEyeSlash size={13} /> : <FaEye size={13} />}
+                  </button>
                 </div>
               </div>
 
@@ -582,6 +660,7 @@ export default function Login() {
                   className="btn btn-link p-0 text-decoration-none small text-muted"
                   onClick={() => {
                     setErrorMsg('');
+                    setDemoOtpBanner(null);
                     setForgotStep('NONE');
                   }}
                 >

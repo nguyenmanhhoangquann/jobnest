@@ -1,5 +1,6 @@
 package com.jobnest.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -9,98 +10,197 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class EmailService {
 
+    private static final long OTP_TTL_MS = 5 * 60 * 1000L;
+    private static final int MAX_OTP_ATTEMPTS = 5;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private final JavaMailSender mailSender;
 
     @Value("${spring.mail.username:jobnest.notify@gmail.com}")
-    private String fromEmail;
+    private String fromEmail = "jobnest.notify@gmail.com";
 
-    // Bộ nhớ đệm lưu mã OTP tạm thời (Email -> {otp, timestamp})
+    @Value("${spring.mail.password:}")
+    private String mailPassword = "";
+
+    @Value("${app.mail.resend-api-key:}")
+    private String resendApiKey = "";
+
+    @Value("${app.mail.resend-from:JobNest <onboarding@resend.dev>}")
+    private String resendFrom = "JobNest <onboarding@resend.dev>";
+
+    @Value("${app.mail.allow-demo-otp-fallback:true}")
+    private boolean allowDemoOtpFallback = true;
+
+    // Bộ nhớ đệm lưu mã OTP tạm thời (Key -> {otp, expiryTime, attempts})
     private final Map<String, OtpRecord> otpStore = new ConcurrentHashMap<>();
 
-    private record OtpRecord(String otp, long expiryTime) {}
+    private record OtpRecord(String otp, long expiryTime, AtomicInteger attempts) {}
 
-    /**
-     * Tạo mã OTP 6 số ngẫu nhiên
-     */
-    public String generateAndSendOtp(String toEmail) {
-        String otp = String.format("%06d", new Random().nextInt(1000000));
-        // Hiệu lực trong 5 phút
-        otpStore.put(toEmail.toLowerCase().trim(), new OtpRecord(otp, System.currentTimeMillis() + 5 * 60 * 1000));
+    public record OtpDeliveryResult(String otp, boolean emailSent, String channel, String note) {}
 
-        try {
-            sendOtpEmail(toEmail, otp);
-            log.info("Đã gửi mã OTP thành công đến {}", toEmail);
-        } catch (Exception e) {
-            log.warn("Không thể gửi email qua SMTP (có thể chưa điền App Password). Mã OTP trong log là: {} cho email {}", otp, toEmail);
-        }
-
-        return otp;
+    public boolean isDemoOtpFallbackAllowed() {
+        return allowDemoOtpFallback;
     }
 
     /**
-     * Kiểm tra tính hợp lệ của mã OTP
+     * Tạo mã OTP 6 số an toàn và gửi qua Resend HTTPS API / SMTP (hoặc trả trạng thái fallback nếu chưa cấu hình).
      */
-    public boolean verifyOtp(String email, String inputOtp) {
-        if (email == null || inputOtp == null) return false;
-        String key = email.toLowerCase().trim();
-        OtpRecord record = otpStore.get(key);
+    public OtpDeliveryResult generateAndDeliverOtp(String otpKey, String toEmail, String purpose) {
+        if (otpKey == null || otpKey.isBlank()) {
+            throw new IllegalArgumentException("OTP key must not be blank");
+        }
+        String normalizedKey = otpKey.toLowerCase().trim();
+        String otp = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+        otpStore.put(normalizedKey, new OtpRecord(otp, System.currentTimeMillis() + OTP_TTL_MS, new AtomicInteger(0)));
 
-        if (record == null) return false;
+        boolean hasRecipientEmail = toEmail != null && !toEmail.isBlank() && toEmail.contains("@");
+        boolean isResetPassword = "RESET_PASSWORD".equalsIgnoreCase(purpose);
+        String subject = isResetPassword
+                ? "[JobNest] Mã xác thực đặt lại mật khẩu: " + otp
+                : "[JobNest] Mã xác thực OTP của bạn: " + otp;
+        String htmlContent = buildOtpHtml(otp, isResetPassword);
+
+        if (hasRecipientEmail && resendApiKey != null && !resendApiKey.isBlank()) {
+            try {
+                sendViaResendApi(toEmail.trim(), subject, htmlContent);
+                log.info("Đã gửi OTP qua Resend API tới {}", toEmail);
+                return new OtpDeliveryResult(otp, true, "RESEND_API", "Đã gửi email qua Resend API");
+            } catch (Exception e) {
+                log.warn("Gửi OTP qua Resend API thất bại cho {}: {}", toEmail, e.getMessage());
+            }
+        }
+
+        if (hasRecipientEmail && mailPassword != null && !mailPassword.isBlank()) {
+            try {
+                sendOtpEmail(toEmail.trim(), subject, htmlContent);
+                log.info("Đã gửi OTP qua SMTP tới {}", toEmail);
+                return new OtpDeliveryResult(otp, true, "SMTP", "Đã gửi email qua SMTP");
+            } catch (Exception e) {
+                log.warn("Gửi OTP qua SMTP thất bại cho {}: {}", toEmail, e.getMessage());
+            }
+        }
+
+        log.warn("Chưa gửi được email thật tới {} (chế độ DEMO_FALLBACK). Mã OTP cho key {}: {}",
+                hasRecipientEmail ? toEmail : "N/A", normalizedKey, otp);
+        return new OtpDeliveryResult(otp, false, "DEMO_FALLBACK",
+                "Chưa cấu hình SMTP/Email API hoặc kết nối SMTP bị chặn");
+    }
+
+    /**
+     * Tương thích ngược cho các caller cũ chỉ cần tạo & gửi OTP theo email.
+     */
+    public String generateAndSendOtp(String toEmail) {
+        return generateAndDeliverOtp(toEmail, toEmail, "VERIFY").otp();
+    }
+
+    /**
+     * Kiểm tra mã OTP một lần, hết hạn sau 5 phút và tự vô hiệu hóa sau 5 lần nhập sai.
+     */
+    public boolean verifyOtp(String key, String inputOtp) {
+        if (key == null || key.isBlank() || inputOtp == null || inputOtp.isBlank()) {
+            return false;
+        }
+        String normalizedKey = key.toLowerCase().trim();
+        OtpRecord record = otpStore.get(normalizedKey);
+        if (record == null) {
+            return false;
+        }
         if (System.currentTimeMillis() > record.expiryTime()) {
-            otpStore.remove(key);
+            otpStore.remove(normalizedKey);
             return false;
         }
 
-        boolean isValid = record.otp().equals(inputOtp.trim());
-        if (isValid) {
-            otpStore.remove(key); // Xóa sau khi dùng thành công
+        if (record.otp().equals(inputOtp.trim())) {
+            otpStore.remove(normalizedKey);
+            return true;
         }
-        return isValid;
+
+        int failed = record.attempts().incrementAndGet();
+        if (failed >= MAX_OTP_ATTEMPTS) {
+            otpStore.remove(normalizedKey);
+        }
+        return false;
     }
 
-    private void sendOtpEmail(String toEmail, String otp) throws MessagingException {
+    private void sendViaResendApi(String toEmail, String subject, String htmlContent) throws Exception {
+        String fromValue = (resendFrom != null && !resendFrom.isBlank())
+                ? resendFrom.trim()
+                : "JobNest <onboarding@resend.dev>";
+        String payload = OBJECT_MAPPER.writeValueAsString(Map.of(
+                "from", fromValue,
+                "to", new String[]{toEmail},
+                "subject", subject,
+                "html", htmlContent
+        ));
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(8))
+                .build();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.resend.com/emails"))
+                .timeout(Duration.ofSeconds(8))
+                .header("Authorization", "Bearer " + resendApiKey.trim())
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+        if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+            throw new IllegalStateException("Resend API status " + resp.statusCode());
+        }
+    }
+
+    private void sendOtpEmail(String toEmail, String subject, String htmlContent) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
         helper.setFrom(fromEmail);
         helper.setTo(toEmail);
-        helper.setSubject("🐴 [JobNest] Mã xác thực OTP đăng nhập của bạn: " + otp);
+        helper.setSubject(subject);
+        helper.setText(htmlContent, true);
+        mailSender.send(message);
+    }
 
-        String htmlContent = """
-            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-              <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 32px 28px; text-align: center;">
-                <h1 style="color: #ea580c; font-size: 28px; margin: 0; font-weight: 800; letter-spacing: -0.5px;">Job<span style="color: #ffffff;">Nest</span></h1>
-                <p style="color: #94a3b8; font-size: 13px; margin-top: 6px; margin-bottom: 0;">Nền Tảng Tuyển Dụng & Việc Làm Công Nghệ</p>
+    private String buildOtpHtml(String otp, boolean isResetPassword) {
+        String title = isResetPassword ? "Khôi phục mật khẩu tài khoản" : "Xác thực tài khoản Email";
+        String intro = isResetPassword
+                ? "Bạn vừa yêu cầu đặt lại mật khẩu tài khoản trên hệ thống JobNest. Vui lòng nhập mã OTP 6 chữ số dưới đây để hoàn tất:"
+                : "Bạn đang thực hiện thao tác xác thực email trên hệ thống JobNest. Vui lòng sử dụng mã OTP 6 chữ số dưới đây:";
+        return """
+            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+              <div style="background: #0f172a; padding: 28px; text-align: center;">
+                <h1 style="color: #ea580c; font-size: 26px; margin: 0; font-weight: 800;">Job<span style="color: #ffffff;">Nest</span></h1>
+                <p style="color: #94a3b8; font-size: 13px; margin: 6px 0 0;">Nền Tảng Tuyển Dụng &amp; Việc Làm Công Nghệ</p>
               </div>
-              <div style="padding: 32px 28px; text-align: center;">
-                <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-top: 0;">Xác thực tài khoản Email</h2>
-                <p style="color: #475569; font-size: 14.5px; line-height: 1.6; margin-bottom: 24px;">
-                  Bạn đang thực hiện thao tác đăng nhập / đăng ký trên hệ thống JobNest. Vui lòng sử dụng mã OTP gồm 6 chữ số dưới đây:
-                </p>
-                <div style="display: inline-block; background: #fff7ed; border: 2px dashed #ea580c; border-radius: 12px; padding: 14px 32px; margin-bottom: 24px;">
+              <div style="padding: 28px; text-align: center;">
+                <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin-top: 0;">%s</h2>
+                <p style="color: #475569; font-size: 14.5px; line-height: 1.6; margin-bottom: 22px;">%s</p>
+                <div style="display: inline-block; background: #fff7ed; border: 2px dashed #ea580c; border-radius: 12px; padding: 14px 32px; margin-bottom: 22px;">
                   <span style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #ea580c; font-family: monospace;">%s</span>
                 </div>
-                <p style="color: #64748b; font-size: 13px; line-height: 1.5; margin-bottom: 0;">
-                  ⏰ Mã xác thực có hiệu lực trong vòng <strong>5 phút</strong>.<br/>
+                <p style="color: #64748b; font-size: 13px; line-height: 1.5; margin: 0;">
+                  Mã xác thực có hiệu lực trong vòng <strong>5 phút</strong> (tối đa 5 lần nhập).<br/>
                   Nếu bạn không yêu cầu mã này, vui lòng bỏ qua email để đảm bảo an toàn.
                 </p>
               </div>
-              <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px 28px; text-align: center; color: #94a3b8; font-size: 12px;">
+              <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 28px; text-align: center; color: #94a3b8; font-size: 12px;">
                 © 2026 JobNest. All rights reserved.
               </div>
             </div>
-            """.formatted(otp);
-
-        helper.setText(htmlContent, true);
-        mailSender.send(message);
+            """.formatted(title, intro, otp);
     }
 }

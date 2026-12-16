@@ -80,17 +80,22 @@ export const authApi = {
     }
   },
 
-  forgotPassword: async (email) => {
+  forgotPassword: async (identifier) => {
     try {
-      return await axiosClient.post('/auth/forgot-password', { email });
+      return await axiosClient.post('/auth/forgot-password', { identifier, email: identifier });
     } catch (err) {
       throw toFriendlyAuthError(err, 'Không thể gửi yêu cầu khôi phục mật khẩu.');
     }
   },
 
-  resetPassword: async ({ email, otp, newPassword }) => {
+  resetPassword: async ({ identifier, email, otp, newPassword }) => {
     try {
-      return await axiosClient.post('/auth/reset-password', { email, otp, newPassword });
+      return await axiosClient.post('/auth/reset-password', {
+        identifier: identifier || email,
+        email: email || identifier,
+        otp,
+        newPassword,
+      });
     } catch (err) {
       throw toFriendlyAuthError(err, 'Không thể đặt lại mật khẩu.');
     }
