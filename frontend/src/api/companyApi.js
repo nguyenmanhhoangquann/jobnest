@@ -110,7 +110,7 @@ const writeLiveSnapshot = (items) => {
 let companiesMemoryCache = null;
 let companiesMemoryCacheAt = 0;
 let companiesInFlight = null;
-const MEMORY_CACHE_TTL_MS = 60000;
+const MEMORY_CACHE_TTL_MS = 180000;
 
 const companyApi = {
   invalidateCache: () => {
@@ -298,6 +298,14 @@ const companyApi = {
     } catch {
       return false;
     }
+  },
+
+  getInitialFollowedCompanies: () => {
+    const ids = companyApi.getFollowedIds();
+    if (!ids.length) return [];
+    const initial = companyApi.getInitialCompanies();
+    if (!Array.isArray(initial) || initial.length === 0) return [];
+    return initial.filter((c) => ids.some((id) => String(id) === String(c.id)));
   },
 
   getFollowedCompanies: async () => {

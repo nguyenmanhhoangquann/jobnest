@@ -22,9 +22,14 @@ export default function SavedJobs() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') === 'companies' ? 'companies' : 'jobs';
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [jobs, setJobs] = useState([]);
-  const [companies, setCompanies] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [jobs, setJobs] = useState(() => (user?.id ? jobApi.getSavedJobsList() : []));
+  const [companies, setCompanies] = useState(() => (user?.id ? companyApi.getInitialFollowedCompanies() : []));
+  const [loading, setLoading] = useState(() => {
+    if (!user?.id) return false;
+    const hasCachedJobs = jobApi.getSavedJobsList().length > 0;
+    const hasCachedComps = companyApi.getFollowedIds().length === 0 || companyApi.getInitialFollowedCompanies().length > 0;
+    return initialTab === 'companies' ? !hasCachedComps : !hasCachedJobs;
+  });
 
   const loadData = useCallback(() => {
     if (!user?.id) {
@@ -33,28 +38,59 @@ export default function SavedJobs() {
       setLoading(false);
       return;
     }
-    setLoading(true);
-    Promise.all([
-      jobApi.getSavedJobs().catch(() => ({ content: [] })),
-      companyApi.getFollowedCompanies().catch(() => []),
-    ]).then(([jobsRes, compsRes]) => {
-      const list = jobsRes?.content || (Array.isArray(jobsRes) ? jobsRes : []);
-      setJobs(list);
-      setCompanies(compsRes || []);
-      setLoading(false);
-    });
-  }, [user?.id]);
+
+    const cachedJobs = jobApi.getSavedJobsList();
+    if (cachedJobs.length > 0) {
+      setJobs(cachedJobs);
+      if (initialTab !== 'companies') setLoading(false);
+    }
+
+    const followedIds = companyApi.getFollowedIds();
+    const cachedComps = companyApi.getInitialFollowedCompanies();
+    if (cachedComps.length > 0 || followedIds.length === 0) {
+      setCompanies(cachedComps);
+      if (initialTab === 'companies') setLoading(false);
+    }
+
+    // Gọi song song độc lập — việc làm đã lưu không bao giờ bị chặn bởi /api/companies
+    jobApi
+      .getSavedJobs()
+      .then((jobsRes) => {
+        const list = jobsRes?.content || (Array.isArray(jobsRes) ? jobsRes : []);
+        setJobs(list);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+
+    if (followedIds.length > 0) {
+      companyApi
+        .getFollowedCompanies()
+        .then((compsRes) => {
+          setCompanies(compsRes || []);
+        })
+        .catch(() => {});
+    }
+  }, [user?.id, initialTab]);
 
   useEffect(() => {
     loadData();
     const handleSyncJobs = () => {
-      jobApi.getSavedJobs().then((data) => {
-        const list = data?.content || (Array.isArray(data) ? data : []);
-        setJobs(list);
-      });
+      if (!user?.id) {
+        setJobs([]);
+        return;
+      }
+      setJobs(jobApi.getSavedJobsList());
     };
     const handleSyncComps = () => {
-      companyApi.getFollowedCompanies().then((comps) => setCompanies(comps || []));
+      if (!user?.id) {
+        setCompanies([]);
+        return;
+      }
+      const instant = companyApi.getInitialFollowedCompanies();
+      setCompanies(instant);
+      if (companyApi.getFollowedIds().length > instant.length) {
+        companyApi.getFollowedCompanies().then((comps) => setCompanies(comps || []));
+      }
     };
 
     window.addEventListener('saved-jobs-updated', handleSyncJobs);
@@ -63,7 +99,7 @@ export default function SavedJobs() {
       window.removeEventListener('saved-jobs-updated', handleSyncJobs);
       window.removeEventListener('followed-companies-updated', handleSyncComps);
     };
-  }, [loadData]);
+  }, [loadData, user?.id]);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);

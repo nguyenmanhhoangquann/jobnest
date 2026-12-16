@@ -325,16 +325,11 @@ export default function Navbar() {
       return;
     }
     const targetTab = typeof tab === 'string' ? tab : 'jobs';
+    const localList = jobApi.getSavedJobsList();
+    setSavedJobs(localList);
+    setSavedCount(localList.length);
     setSavedDrawerTab(targetTab);
     setSavedJobsOpen(true);
-    jobApi
-      .getSavedJobs()
-      .then((data) => {
-        const list = data?.content || (Array.isArray(data) ? data : []);
-        setSavedJobs(list);
-        setSavedCount(list.length);
-      })
-      .catch(() => {});
   };
 
   useEffect(() => {
@@ -363,16 +358,11 @@ export default function Navbar() {
         return;
       }
       const tab = e?.detail?.tab || 'jobs';
+      const localList = jobApi.getSavedJobsList();
+      setSavedJobs(localList);
+      setSavedCount(localList.length);
       setSavedDrawerTab(tab);
       setSavedJobsOpen(true);
-      jobApi
-        .getSavedJobs()
-        .then((data) => {
-          const list = data?.content || (Array.isArray(data) ? data : []);
-          setSavedJobs(list);
-          setSavedCount(list.length);
-        })
-        .catch(() => {});
     };
     window.addEventListener('open-saved-jobs', handleOpenEvent);
     window.addEventListener('saved-jobs-updated', updateCounts);
@@ -384,6 +374,11 @@ export default function Navbar() {
       window.removeEventListener('followed-companies-updated', updateCounts);
     };
   }, [isAuth, user?.id, updateCounts, navigate]);
+
+  const handleDrawerJobsUpdated = useCallback((updated) => {
+    setSavedJobs(updated);
+    setSavedCount(Array.isArray(updated) ? updated.length : 0);
+  }, []);
 
   const menuLinks = [
     { label: 'Trang chủ', to: '/' },
@@ -581,10 +576,7 @@ export default function Navbar() {
         isOpen={savedJobsOpen}
         onClose={() => setSavedJobsOpen(false)}
         savedJobs={savedJobs}
-        onUpdateJobs={(updated) => {
-          setSavedJobs(updated);
-          updateCounts();
-        }}
+        onUpdateJobs={handleDrawerJobsUpdated}
         initialTab={savedDrawerTab}
       />
     </header>

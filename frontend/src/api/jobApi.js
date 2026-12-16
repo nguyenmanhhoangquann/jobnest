@@ -196,6 +196,9 @@ const getCurrentUserId = () => {
 const savedFullKey = (uid) => `jn_saved_jobs_full_u_${uid}`;
 const savedIdsKey = (uid) => `jn_local_saved_jobs_u_${uid}`;
 
+let savedJobsMemCache = { uid: null, list: null, at: 0, inFlight: null };
+const SAVED_JOBS_CACHE_TTL_MS = 30000;
+
 const cleanupLegacySeed = () => {
   try {
     if (typeof localStorage === 'undefined') return;
@@ -413,6 +416,7 @@ export const jobApi = {
       const updatedList = [{ ...fullJob, saved: true }, ...savedList];
       localStorage.setItem(savedFullKey(uid), JSON.stringify(updatedList));
       localStorage.setItem(savedIdsKey(uid), JSON.stringify(updatedList.map((j) => String(j.id))));
+      savedJobsMemCache = { uid, list: updatedList, at: 0, inFlight: null };
     }
 
     jobsState = jobsState.map((j) =>
@@ -439,6 +443,7 @@ export const jobApi = {
     const updatedList = savedList.filter((j) => String(j.id) !== strId);
     localStorage.setItem(savedFullKey(uid), JSON.stringify(updatedList));
     localStorage.setItem(savedIdsKey(uid), JSON.stringify(updatedList.map((j) => String(j.id))));
+    savedJobsMemCache = { uid, list: updatedList, at: 0, inFlight: null };
 
     jobsState = jobsState.map((j) =>
       String(j.id) === strId ? { ...j, saved: false } : j
@@ -453,26 +458,60 @@ export const jobApi = {
     return { success: true };
   },
 
-  // Danh sách việc làm đã lưu của ứng viên (đồng bộ DB thực tế theo từng tài khoản)
+  // Danh sách việc làm đã lưu của ứng viên (in-flight dedup + 30s memory cache theo từng tài khoản)
   getSavedJobs: async (params = {}) => {
     const uid = getCurrentUserId();
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('jn_token') : null;
     if (!uid || !token) {
+      savedJobsMemCache = { uid: null, list: null, at: 0, inFlight: null };
       return { content: [], totalElements: 0 };
     }
+    if (savedJobsMemCache.uid !== uid) {
+      savedJobsMemCache = { uid, list: null, at: 0, inFlight: null };
+    }
+    const { force, ...apiParams } = params || {};
+    const hasCustomParams = Object.keys(apiParams).length > 0;
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/saved-jobs', { params: { size: 100, ...params } });
-        const list = Array.isArray(res) ? res : res?.content || [];
-        try {
-          localStorage.setItem(savedFullKey(uid), JSON.stringify(list));
-          localStorage.setItem(savedIdsKey(uid), JSON.stringify(list.map((j) => String(j.id))));
-        } catch {}
-        return {
-          content: list,
-          totalElements: res?.totalElements ?? list.length,
-        };
-      } catch {}
+      if (
+        !force &&
+        !hasCustomParams &&
+        Array.isArray(savedJobsMemCache.list) &&
+        Date.now() - savedJobsMemCache.at < SAVED_JOBS_CACHE_TTL_MS
+      ) {
+        return { content: savedJobsMemCache.list, totalElements: savedJobsMemCache.list.length };
+      }
+      if (!force && !hasCustomParams && savedJobsMemCache.inFlight) {
+        return savedJobsMemCache.inFlight;
+      }
+      const req = axiosClient
+        .get('/saved-jobs', { params: { size: 100, ...apiParams } })
+        .then((res) => {
+          const list = Array.isArray(res) ? res : res?.content || [];
+          try {
+            localStorage.setItem(savedFullKey(uid), JSON.stringify(list));
+            localStorage.setItem(savedIdsKey(uid), JSON.stringify(list.map((j) => String(j.id))));
+          } catch {}
+          if (!hasCustomParams) {
+            savedJobsMemCache = { uid, list, at: Date.now(), inFlight: null };
+          }
+          return {
+            content: list,
+            totalElements: res?.totalElements ?? list.length,
+          };
+        })
+        .catch(() => {
+          const savedList = getSavedJobsList();
+          return { content: savedList, totalElements: savedList.length };
+        })
+        .finally(() => {
+          if (savedJobsMemCache.uid === uid) {
+            savedJobsMemCache.inFlight = null;
+          }
+        });
+      if (!hasCustomParams) {
+        savedJobsMemCache.inFlight = req;
+      }
+      return req;
     }
     const savedList = getSavedJobsList();
     return {

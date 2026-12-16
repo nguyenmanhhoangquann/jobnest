@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -27,6 +27,8 @@ export default function SavedJobsDrawer({
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const onUpdateJobsRef = useRef(onUpdateJobs);
+  onUpdateJobsRef.current = onUpdateJobs;
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -44,20 +46,29 @@ export default function SavedJobsDrawer({
       .then((data) => {
         const list = data?.content || (Array.isArray(data) ? data : []);
         setInternalJobs(list);
-        if (onUpdateJobs) onUpdateJobs(list);
+        if (onUpdateJobsRef.current) onUpdateJobsRef.current(list);
       })
-      .catch(() => setInternalJobs([]));
-  }, [user?.id, onUpdateJobs]);
+      .catch(() => {});
+  }, [user?.id]);
 
   const loadFollowedCompanies = useCallback(() => {
     if (!user?.id) {
       setFollowedCompanies([]);
       return;
     }
+    const ids = companyApi.getFollowedIds();
+    if (!ids.length) {
+      setFollowedCompanies([]);
+      return;
+    }
+    const instant = companyApi.getInitialFollowedCompanies();
+    if (instant.length > 0) {
+      setFollowedCompanies(instant);
+    }
     companyApi
       .getFollowedCompanies()
       .then((comps) => setFollowedCompanies(comps || []))
-      .catch(() => setFollowedCompanies([]));
+      .catch(() => {});
   }, [user?.id]);
 
   useEffect(() => {
@@ -70,21 +81,42 @@ export default function SavedJobsDrawer({
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
+      if (user?.id) {
+        const localJobs = jobApi.getSavedJobsList();
+        if (localJobs.length > 0) setInternalJobs(localJobs);
+        const instantComps = companyApi.getInitialFollowedCompanies();
+        if (instantComps.length > 0) setFollowedCompanies(instantComps);
+      }
       loadSavedJobs();
       loadFollowedCompanies();
     }
   }, [isOpen, initialTab, user?.id, loadSavedJobs, loadFollowedCompanies]);
 
   useEffect(() => {
-    const handleUpdate = () => loadFollowedCompanies();
-    const handleJobsUpdate = () => loadSavedJobs();
+    const handleUpdate = () => {
+      if (!user?.id) {
+        setFollowedCompanies([]);
+        return;
+      }
+      const instant = companyApi.getInitialFollowedCompanies();
+      setFollowedCompanies(instant);
+      if (isOpen) loadFollowedCompanies();
+    };
+    const handleJobsUpdate = () => {
+      if (!user?.id) {
+        setInternalJobs([]);
+        return;
+      }
+      setInternalJobs(jobApi.getSavedJobsList());
+      if (isOpen) loadSavedJobs();
+    };
     window.addEventListener('followed-companies-updated', handleUpdate);
     window.addEventListener('saved-jobs-updated', handleJobsUpdate);
     return () => {
       window.removeEventListener('followed-companies-updated', handleUpdate);
       window.removeEventListener('saved-jobs-updated', handleJobsUpdate);
     };
-  }, [loadFollowedCompanies, loadSavedJobs]);
+  }, [isOpen, user?.id, loadFollowedCompanies, loadSavedJobs]);
 
   useEffect(() => {
     let timer;
