@@ -175,8 +175,8 @@ function UserMenu({ user, isAuth, onLogout }) {
             <Dropdown.Item as={Link} to="/admin/dashboard?tab=users" className="d-flex align-items-center gap-2 py-2">
               <FaUsers size={14} className="text-muted" /> Quản lý User & NTD
             </Dropdown.Item>
-            <Dropdown.Item as={Link} to="/admin/dashboard?tab=jobs" className="d-flex align-items-center gap-2 py-2">
-              <FaCheckDouble size={14} className="text-muted" /> Duyệt tin & Doanh nghiệp
+            <Dropdown.Item as={Link} to="/admin/dashboard?tab=moderation" className="d-flex align-items-center gap-2 py-2">
+              <FaCheckDouble size={14} className="text-muted" /> Kiểm duyệt (Tin, DN &amp; Báo cáo)
             </Dropdown.Item>
             <Dropdown.Item as={Link} to="/admin/dashboard?tab=reports" className="d-flex align-items-center gap-2 py-2">
               <FaShieldAlt size={14} className="text-muted" /> Giám sát vi phạm / CV

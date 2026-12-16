@@ -15,6 +15,8 @@ import {
   LuGlobe,
   LuUser,
   LuLogOut,
+  LuShieldCheck,
+  LuChartBar,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
@@ -64,6 +66,7 @@ export default function DashboardLayout() {
     navigate('/login');
   };
 
+  const isAdmin = user?.role === 'ADMIN';
   const displayName = user?.companyName || user?.fullName || user?.username || 'Nhà tuyển dụng';
   const accountLabel = user?.email || user?.username || displayName;
 
@@ -72,6 +75,7 @@ export default function DashboardLayout() {
     { to: '/employer/jobs', label: 'Tin tuyển dụng', icon: LuBriefcase },
     { to: '/employer/applications', label: 'Ứng viên', icon: LuUsers },
     { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },
+    ...(isAdmin ? [{ to: '/admin?tab=moderation', label: 'Kiểm duyệt (Admin)', icon: LuShieldCheck }] : []),
   ];
 
   const isExpandedView = railExpanded || mobileOpen;
@@ -174,6 +178,12 @@ export default function DashboardLayout() {
           </div>
 
           <div className="ind-topbar-right">
+            {isAdmin && (
+              <Link to="/admin?tab=moderation" className="ind-util-btn" style={{ color: '#ea580c', fontWeight: 600 }}>
+                <LuShieldCheck size={15} />
+                <span>Trang Quản trị / Kiểm duyệt</span>
+              </Link>
+            )}
             <Link to="/support" className="ind-util-btn d-none d-md-inline-flex">
               <LuCircleHelp size={15} />
               <span>Trợ giúp</span>
@@ -208,9 +218,30 @@ export default function DashboardLayout() {
                   <div className="ind-dropdown-header">
                     <div className="fw-bold small text-dark text-truncate">{displayName}</div>
                     <div className="text-muted" style={{ fontSize: '11.5px' }}>
-                      Tài khoản Nhà tuyển dụng
+                      {isAdmin ? 'Tài khoản Quản trị viên' : 'Tài khoản Nhà tuyển dụng'}
                     </div>
                   </div>
+                  {isAdmin && (
+                    <>
+                      <Link
+                        to="/admin"
+                        className="ind-dropdown-item"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <LuChartBar size={14} />
+                        <span>Tổng quan Quản trị (Admin)</span>
+                      </Link>
+                      <Link
+                        to="/admin?tab=moderation"
+                        className="ind-dropdown-item"
+                        style={{ color: '#ea580c', fontWeight: 600 }}
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <LuShieldCheck size={14} />
+                        <span>Kiểm duyệt nội dung</span>
+                      </Link>
+                    </>
+                  )}
                   <Link
                     to="/profile"
                     className="ind-dropdown-item"
