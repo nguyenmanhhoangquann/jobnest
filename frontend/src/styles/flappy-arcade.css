@@ -1,0 +1,508 @@
+/* ============================================================================
+ * JOBNEST ARCADE — FLAPPY BIRD STUDIO EDITION
+ * Clean #f3f2f1 canvas, pure white hairline cards, #ea580c brand accent
+ * ============================================================================ */
+
+.jn-arcade-page {
+  min-height: calc(100vh - 64px);
+  background-color: #f3f2f1;
+  color: #2d2d2d;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  padding: 20px 16px 36px;
+}
+
+.jn-arcade-container {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.jn-arcade-page button:hover,
+.jn-arcade-page button:active {
+  transform: none !important;
+}
+
+/* Top bar */
+.jn-arcade-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.jn-arcade-topbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.jn-arcade-back {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d4d2d0;
+  background-color: #ffffff;
+  color: #2d2d2d;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jn-arcade-back:hover {
+  border-color: #8c8a88;
+  background-color: #faf9f8;
+  color: #2d2d2d;
+}
+
+.jn-arcade-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.jn-arcade-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #2d2d2d;
+}
+
+.jn-arcade-prize-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jn-arcade-controls-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.jn-arcade-tool-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #d4d2d0;
+  background-color: #ffffff;
+  color: #2d2d2d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jn-arcade-tool-btn:hover:not(:disabled) {
+  border-color: #8c8a88;
+  background-color: #faf9f8;
+}
+
+.jn-arcade-tool-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Main 2-column grid */
+.jn-arcade-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 446px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Left stage card */
+.jn-arcade-stage-card {
+  background-color: #ffffff;
+  border: 1px solid #d4d2d0;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.jn-arcade-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 420 / 520;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #0f172a;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  border: 1px solid #e4e2e0;
+}
+
+.jn-arcade-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Frosted overlays */
+.jn-arcade-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.jn-arcade-overlay-card {
+  width: 100%;
+  max-width: 332px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1px solid #e4e2e0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+}
+
+.jn-arcade-badge-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.jn-arcade-overlay-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #2d2d2d;
+  margin: 0 0 6px;
+}
+
+.jn-arcade-overlay-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #595959;
+  margin: 0 0 16px;
+}
+
+.jn-arcade-scorecard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background-color: #f8f7f6;
+  border: 1px solid #e4e2e0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.jn-arcade-scorecard-cell span {
+  display: block;
+  font-size: 11.5px;
+  color: #767676;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.jn-arcade-scorecard-cell strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: #2d2d2d;
+  font-variant-numeric: tabular-nums;
+}
+
+.jn-arcade-new-best {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.jn-arcade-claim-box {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+/* Primary & Secondary Buttons */
+.jn-arcade-btn-primary {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ea580c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.jn-arcade-btn-primary:hover:not(:disabled) {
+  background-color: #c2410c;
+}
+
+.jn-arcade-btn-outline {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #d4d2d0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #2d2d2d;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.jn-arcade-btn-outline:hover {
+  border-color: #8c8a88;
+  background-color: #faf9f8;
+}
+
+/* Bottom control strip under canvas */
+.jn-arcade-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.jn-arcade-keycap-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #595959;
+  font-weight: 500;
+}
+
+.jn-arcade-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background-color: #f3f2f1;
+  border: 1px solid #d4d2d0;
+  color: #2d2d2d;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Right Telemetry & Rules Panel */
+.jn-arcade-panel {
+  background-color: #ffffff;
+  border: 1px solid #d4d2d0;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.jn-arcade-section {
+  padding-bottom: 18px;
+}
+
+.jn-arcade-section + .jn-arcade-section {
+  padding-top: 18px;
+  border-top: 1px solid #eceae8;
+}
+
+.jn-arcade-section:last-child {
+  padding-bottom: 0;
+}
+
+.jn-arcade-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.jn-arcade-sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2d2d2d;
+  margin: 0;
+}
+
+.jn-arcade-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #eceae8;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.jn-arcade-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f97316 0%, #ea580c 100%);
+  transition: width 0.25s ease;
+}
+
+/* Borderless 3-column metrics */
+.jn-arcade-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.jn-arcade-metric-label {
+  font-size: 12px;
+  color: #767676;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.jn-arcade-metric-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #2d2d2d;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.jn-arcade-metric-sub {
+  font-size: 11.5px;
+  color: #767676;
+}
+
+/* 5-tier rank ladder */
+.jn-arcade-ranks {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.jn-arcade-rank-pill {
+  border: 1px solid #e4e2e0;
+  background-color: #faf9f8;
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+  opacity: 0.6;
+  transition: all 0.15s ease;
+}
+
+.jn-arcade-rank-pill.is-unlocked {
+  opacity: 1;
+  border-color: #fdba74;
+  background-color: #fff7ed;
+}
+
+.jn-arcade-rank-score {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #2d2d2d;
+}
+
+.jn-arcade-rank-pill.is-unlocked .jn-arcade-rank-score {
+  color: #c2410c;
+}
+
+.jn-arcade-rank-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #595959;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Recent runs */
+.jn-arcade-run-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.jn-arcade-run-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #f3f2f1;
+}
+
+.jn-arcade-run-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Rules list */
+.jn-arcade-rules {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.jn-arcade-rules strong {
+  color: #2d2d2d;
+}
+
+@media (max-width: 900px) {
+  .jn-arcade-grid {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .jn-arcade-ranks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
