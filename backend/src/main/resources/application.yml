@@ -52,6 +52,8 @@ app:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-2.5-flash}
   mail:
+    webhook-url: ${MAIL_WEBHOOK_URL:}
+    webhook-secret: ${MAIL_WEBHOOK_SECRET:}
     brevo-api-key: ${BREVO_API_KEY:}
     brevo-sender-email: ${BREVO_SENDER_EMAIL:${SPRING_MAIL_USERNAME:}}
     brevo-sender-name: ${BREVO_SENDER_NAME:JobNest}

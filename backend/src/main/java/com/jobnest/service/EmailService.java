@@ -38,6 +38,12 @@ public class EmailService {
     @Value("${spring.mail.password:}")
     private String mailPassword = "";
 
+    @Value("${app.mail.webhook-url:}")
+    private String webhookUrl = "";
+
+    @Value("${app.mail.webhook-secret:}")
+    private String webhookSecret = "";
+
     @Value("${app.mail.brevo-api-key:}")
     private String brevoApiKey = "";
 
@@ -84,6 +90,16 @@ public class EmailService {
                 ? "[JobNest] Mã xác thực đặt lại mật khẩu: " + otp
                 : "[JobNest] Mã xác thực OTP của bạn: " + otp;
         String htmlContent = buildOtpHtml(otp, isResetPassword);
+
+        if (hasRecipientEmail && webhookUrl != null && !webhookUrl.isBlank()) {
+            try {
+                sendViaWebhook(toEmail.trim(), subject, htmlContent);
+                log.info("Đã gửi OTP qua Gmail Webhook tới {}", toEmail);
+                return new OtpDeliveryResult(otp, true, "GMAIL_WEBHOOK", "Đã gửi email từ Gmail qua Apps Script");
+            } catch (Exception e) {
+                log.warn("Gửi OTP qua Gmail Webhook thất bại cho {}: {}", toEmail, e.getMessage());
+            }
+        }
 
         if (hasRecipientEmail && brevoApiKey != null && !brevoApiKey.isBlank()) {
             String senderEmail = (brevoSenderEmail != null && !brevoSenderEmail.isBlank())
@@ -160,6 +176,30 @@ public class EmailService {
             otpStore.remove(normalizedKey);
         }
         return false;
+    }
+
+    private void sendViaWebhook(String toEmail, String subject, String htmlContent) throws Exception {
+        String payload = OBJECT_MAPPER.writeValueAsString(Map.of(
+                "secret", webhookSecret != null ? webhookSecret.trim() : "",
+                "to", toEmail,
+                "subject", subject,
+                "html", htmlContent
+        ));
+        HttpClient client = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .connectTimeout(Duration.ofSeconds(12))
+                .build();
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(webhookUrl.trim()))
+                .timeout(Duration.ofSeconds(15))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+        HttpResponse<String> resp = client.send(req, HttpResponse.BodyHandlers.ofString());
+        String body = resp.body() != null ? resp.body() : "";
+        if (resp.statusCode() < 200 || resp.statusCode() >= 300 || body.replace(" ", "").contains("\"ok\":false")) {
+            throw new IllegalStateException("Webhook status " + resp.statusCode() + ": " + body);
+        }
     }
 
     private void sendViaBrevoApi(String senderEmail, String toEmail, String subject, String htmlContent) throws Exception {
