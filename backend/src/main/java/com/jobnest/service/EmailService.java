@@ -85,11 +85,13 @@ public class EmailService {
         otpStore.put(normalizedKey, new OtpRecord(otp, System.currentTimeMillis() + OTP_TTL_MS, new AtomicInteger(0)));
 
         boolean hasRecipientEmail = toEmail != null && !toEmail.isBlank() && toEmail.contains("@");
-        boolean isResetPassword = "RESET_PASSWORD".equalsIgnoreCase(purpose);
-        String subject = isResetPassword
-                ? "[JobNest] Mã xác thực đặt lại mật khẩu: " + otp
-                : "[JobNest] Mã xác thực OTP của bạn: " + otp;
-        String htmlContent = buildOtpHtml(otp, isResetPassword);
+        String normalizedPurpose = purpose != null ? purpose.trim().toUpperCase() : "VERIFY";
+        String subject = switch (normalizedPurpose) {
+            case "RESET_PASSWORD" -> "[JobNest] Mã xác thực đặt lại mật khẩu: " + otp;
+            case "REGISTER" -> "[JobNest] Mã xác thực đăng ký tài khoản: " + otp;
+            default -> "[JobNest] Mã xác thực OTP của bạn: " + otp;
+        };
+        String htmlContent = buildOtpHtml(otp, normalizedPurpose);
 
         if (hasRecipientEmail && webhookUrl != null && !webhookUrl.isBlank()) {
             try {
@@ -266,11 +268,17 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    private String buildOtpHtml(String otp, boolean isResetPassword) {
-        String title = isResetPassword ? "Khôi phục mật khẩu tài khoản" : "Xác thực tài khoản Email";
-        String intro = isResetPassword
-                ? "Bạn vừa yêu cầu đặt lại mật khẩu tài khoản trên hệ thống JobNest. Vui lòng nhập mã OTP 6 chữ số dưới đây để hoàn tất:"
-                : "Bạn đang thực hiện thao tác xác thực email trên hệ thống JobNest. Vui lòng sử dụng mã OTP 6 chữ số dưới đây:";
+    private String buildOtpHtml(String otp, String purpose) {
+        String title = switch (purpose) {
+            case "RESET_PASSWORD" -> "Khôi phục mật khẩu tài khoản";
+            case "REGISTER" -> "Xác thực email đăng ký tài khoản";
+            default -> "Xác thực tài khoản Email";
+        };
+        String intro = switch (purpose) {
+            case "RESET_PASSWORD" -> "Bạn vừa yêu cầu đặt lại mật khẩu tài khoản trên hệ thống JobNest. Vui lòng nhập mã OTP 6 chữ số dưới đây để hoàn tất:";
+            case "REGISTER" -> "Cảm ơn bạn đã đăng ký tài khoản JobNest. Vui lòng nhập mã OTP 6 chữ số dưới đây để xác minh email và kích hoạt tài khoản:";
+            default -> "Bạn đang thực hiện thao tác xác thực email trên hệ thống JobNest. Vui lòng sử dụng mã OTP 6 chữ số dưới đây:";
+        };
         return """
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
               <div style="background: #0f172a; padding: 28px; text-align: center;">

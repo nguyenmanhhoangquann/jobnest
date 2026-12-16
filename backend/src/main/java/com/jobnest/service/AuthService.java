@@ -45,7 +45,50 @@ public class AuthService {
                 .build();
     }
 
-    public AuthResponse register(RegisterRequest request) {
+    private static final java.util.regex.Pattern EMAIL_PATTERN =
+            java.util.regex.Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
+    public boolean isValidEmail(String email) {
+        return email != null && EMAIL_PATTERN.matcher(email.trim()).matches();
+    }
+
+    public void validatePreRegisterOtp(String email, String username, String roleStr, String companyName) {
+        String cleanEmail = email != null ? email.trim().toLowerCase() : "";
+        if (!isValidEmail(cleanEmail)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập địa chỉ email hợp lệ (VD: ten@gmail.com)");
+        }
+        if (userRepository.existsByEmail(cleanEmail)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Email này đã được đăng ký tài khoản. Vui lòng đăng nhập hoặc dùng Quên mật khẩu."
+            );
+        }
+        String cleanUsername = username != null ? username.trim() : "";
+        if (!cleanUsername.isEmpty() && userRepository.existsByUsername(cleanUsername)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Tên đăng nhập đã tồn tại trong hệ thống");
+        }
+        if (roleStr != null && !roleStr.isBlank()) {
+            String requestedRole = roleStr.trim().toUpperCase();
+            if ("ADMIN".equals(requestedRole)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không được phép tự đăng ký tài khoản Quản trị viên");
+            }
+            if ("EMPLOYER".equals(requestedRole)) {
+                String cleanCompany = companyName != null ? companyName.trim() : "";
+                if (cleanCompany.isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập tên doanh nghiệp khi đăng ký tài khoản Nhà tuyển dụng");
+                }
+                if (companyRepository != null && (companyRepository.findByNameIgnoreCase(cleanCompany).isPresent()
+                        || companyRepository.findByName(cleanCompany).isPresent())) {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Doanh nghiệp \"" + cleanCompany + "\" đã tồn tại trên hệ thống. Vui lòng liên hệ Quản trị viên để được cấp tài khoản nhân sự."
+                    );
+                }
+            }
+        }
+    }
+
+    public void validateRegistrationInput(RegisterRequest request) {
         String uname = request.getUsername() != null ? request.getUsername().trim() : "";
         if (uname.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên đăng nhập không được để trống");
@@ -53,8 +96,16 @@ public class AuthService {
         if (userRepository.existsByUsername(uname)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Tên đăng nhập đã tồn tại trong hệ thống");
         }
-        if (request.getEmail() != null && !request.getEmail().trim().isEmpty() && userRepository.existsByEmail(request.getEmail().trim())) {
+
+        String cleanEmail = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
+        if (!isValidEmail(cleanEmail)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập địa chỉ email hợp lệ để xác thực tài khoản");
+        }
+        if (userRepository.existsByEmail(cleanEmail)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email đã được đăng ký trong hệ thống");
+        }
+        if (request.getPassword() == null || request.getPassword().length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu phải có ít nhất 6 ký tự");
         }
 
         Role role = Role.CANDIDATE;
@@ -72,9 +123,8 @@ public class AuthService {
             }
         }
 
-        String cleanCompanyName = null;
         if (role == Role.EMPLOYER) {
-            cleanCompanyName = request.getCompanyName() != null ? request.getCompanyName().trim() : "";
+            String cleanCompanyName = request.getCompanyName() != null ? request.getCompanyName().trim() : "";
             if (cleanCompanyName.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập tên doanh nghiệp khi đăng ký tài khoản Nhà tuyển dụng");
             }
@@ -86,12 +136,25 @@ public class AuthService {
                 );
             }
         }
+    }
+
+    public AuthResponse register(RegisterRequest request) {
+        validateRegistrationInput(request);
+
+        String uname = request.getUsername().trim();
+        String cleanEmail = request.getEmail().trim().toLowerCase();
+        Role role = (request.getRole() != null && "EMPLOYER".equalsIgnoreCase(request.getRole().trim()))
+                ? Role.EMPLOYER
+                : Role.CANDIDATE;
+        String cleanCompanyName = role == Role.EMPLOYER && request.getCompanyName() != null
+                ? request.getCompanyName().trim()
+                : null;
 
         User user = User.builder()
-                .username(request.getUsername().trim())
+                .username(uname)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(role)
-                .email(request.getEmail())
+                .email(cleanEmail)
                 .phone(request.getPhone())
                 .fullName(request.getFullName())
                 .companyName(role == Role.EMPLOYER ? cleanCompanyName : null)

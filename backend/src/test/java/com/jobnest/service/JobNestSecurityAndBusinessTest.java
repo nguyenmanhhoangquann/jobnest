@@ -531,4 +531,77 @@ class JobNestSecurityAndBusinessTest {
         assertEquals("DEMO_FALLBACK", res3.channel());
         assertTrue(service.verifyOtp("nouser_email", res3.otp()));
     }
+
+    @Test
+    @DisplayName("AUTH-REG-OTP-01: Đăng ký từ chối email trống hoặc sai định dạng (400 Bad Request)")
+    void registerInvalidOrBlankEmail_throws400() {
+        RegisterRequest blankEmail = new RegisterRequest();
+        blankEmail.setUsername("user_valid_1");
+        blankEmail.setEmail("   ");
+        blankEmail.setPassword("123456");
+
+        when(userRepository.existsByUsername("user_valid_1")).thenReturn(false);
+        ResponseStatusException ex1 = assertThrows(ResponseStatusException.class, () -> authService.register(blankEmail));
+        assertEquals(HttpStatus.BAD_REQUEST, ex1.getStatusCode());
+
+        RegisterRequest badFormat = new RegisterRequest();
+        badFormat.setUsername("user_valid_2");
+        badFormat.setEmail("not-an-email");
+        badFormat.setPassword("123456");
+
+        when(userRepository.existsByUsername("user_valid_2")).thenReturn(false);
+        ResponseStatusException ex2 = assertThrows(ResponseStatusException.class, () -> authService.register(badFormat));
+        assertEquals(HttpStatus.BAD_REQUEST, ex2.getStatusCode());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("AUTH-REG-OTP-02: AuthController /register bắt buộc OTP hợp lệ (thiếu hoặc sai trả 400, đúng OTP mới tạo 201)")
+    void registerController_requiresValidOtpAndSucceedsWhenOtpMatches() {
+        EmailService realEmailService = new EmailService(mock(org.springframework.mail.javamail.JavaMailSender.class));
+        com.jobnest.controller.AuthController controller =
+                new com.jobnest.controller.AuthController(authService, realEmailService);
+
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("cand_otp_test");
+        req.setEmail("cand_otp@gmail.com");
+        req.setPassword("123456");
+        req.setFullName("Candidate OTP");
+        req.setRole("CANDIDATE");
+
+        when(userRepository.existsByUsername("cand_otp_test")).thenReturn(false);
+        when(userRepository.existsByEmail("cand_otp@gmail.com")).thenReturn(false);
+
+        // 1. Chưa có OTP -> 400
+        var missingOtpResp = controller.registerJson(req);
+        assertEquals(HttpStatus.BAD_REQUEST, missingOtpResp.getStatusCode());
+
+        // 2. Gửi OTP đăng ký và thử nhập sai OTP -> 400
+        var otpResp = controller.sendRegisterOtp(java.util.Map.of(
+                "email", "cand_otp@gmail.com",
+                "username", "cand_otp_test",
+                "role", "CANDIDATE"
+        ));
+        assertEquals(HttpStatus.OK, otpResp.getStatusCode());
+        String issuedOtp = (String) otpResp.getBody().get("demoOtp");
+        assertNotNull(issuedOtp);
+
+        req.setOtp("000000");
+        var wrongOtpResp = controller.registerJson(req);
+        assertEquals(HttpStatus.BAD_REQUEST, wrongOtpResp.getStatusCode());
+
+        // 3. Nhập đúng OTP -> 201 CREATED và trả về JWT token
+        when(passwordEncoder.encode("123456")).thenReturn("hashed");
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> {
+            User u = inv.getArgument(0);
+            u.setId(99L);
+            return u;
+        });
+        when(jwtService.generateToken(any(User.class))).thenReturn("jwt-after-otp");
+
+        req.setOtp(issuedOtp);
+        var okResp = controller.registerJson(req);
+        assertEquals(HttpStatus.CREATED, okResp.getStatusCode());
+        assertEquals("jwt-after-otp", okResp.getBody().get("token"));
+    }
 }

@@ -171,23 +171,83 @@ public class AuthController {
         return ResponseEntity.ok(authService.loginGoogle(body));
     }
 
+    @PostMapping("/send-register-otp")
+    public ResponseEntity<Map<String, Object>> sendRegisterOtp(@RequestBody Map<String, String> body) {
+        String email = body.get("email") != null ? body.get("email").trim().toLowerCase() : "";
+        String username = body.get("username");
+        String role = body.get("role");
+        String companyName = body.get("companyName");
+
+        authService.validatePreRegisterOtp(email, username, role, companyName);
+
+        EmailService.OtpDeliveryResult delivery = emailService.generateAndDeliverOtp(
+                "REGISTER:" + email, email, "REGISTER"
+        );
+        String masked = maskEmail(email);
+
+        if (delivery.emailSent()) {
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "emailSent", true,
+                    "channel", delivery.channel(),
+                    "maskedTarget", masked,
+                    "message", "Mã OTP xác thực đăng ký (6 số) đã được gửi tới " + masked
+                            + ". Vui lòng kiểm tra Hộp thư đến hoặc mục Spam."
+            ));
+        }
+
+        if (emailService.isDemoOtpFallbackAllowed()) {
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("success", true);
+            resp.put("emailSent", false);
+            resp.put("channel", delivery.channel());
+            resp.put("maskedTarget", masked);
+            resp.put("demoOtp", delivery.otp());
+            resp.put("message", "Đã tạo mã OTP đăng ký cho " + masked + " (chế độ Demo chưa cấu hình gửi mail).");
+            return ResponseEntity.ok(resp);
+        }
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "success", false,
+                "message", "Không thể gửi mã OTP tới email lúc này. Vui lòng kiểm tra lại địa chỉ email hoặc thử lại sau."
+        ));
+    }
+
     @PostMapping(value = "/register", consumes = "application/json")
     public ResponseEntity<Map<String, Object>> registerJson(@RequestBody RegisterRequest request) {
-        AuthResponse response = authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
-                "success", true,
-                "message", "Đăng ký tài khoản thành công",
-                "token", response.getToken(),
-                "user", response.getUser()
-        ));
+        return completeRegistration(request);
     }
 
     @PostMapping(value = "/register", consumes = {"multipart/form-data", "application/x-www-form-urlencoded"})
     public ResponseEntity<Map<String, Object>> registerForm(@ModelAttribute RegisterRequest request) {
+        return completeRegistration(request);
+    }
+
+    private ResponseEntity<Map<String, Object>> completeRegistration(RegisterRequest request) {
+        authService.validateRegistrationInput(request);
+
+        String cleanEmail = request.getEmail().trim().toLowerCase();
+        String otp = request.getOtp() != null ? request.getOtp().trim() : "";
+        if (otp.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Vui lòng nhập mã OTP 6 số đã gửi về email để hoàn tất đăng ký."
+            ));
+        }
+
+        boolean valid = emailService.verifyOtp("REGISTER:" + cleanEmail, otp)
+                || emailService.verifyOtp(cleanEmail, otp);
+        if (!valid) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Mã OTP xác thực email không chính xác hoặc đã hết hạn (tối đa 5 lần nhập sai)."
+            ));
+        }
+
         AuthResponse response = authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "success", true,
-                "message", "Đăng ký tài khoản thành công",
+                "message", "Xác thực email và đăng ký tài khoản thành công!",
                 "token", response.getToken(),
                 "user", response.getUser()
         ));

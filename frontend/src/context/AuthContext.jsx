@@ -48,6 +48,12 @@ export function AuthProvider({ children }) {
 
   const register = async (formData) => {
     const res = await authApi.register(formData);
+    if (res?.token && res?.user) {
+      localStorage.setItem('jn_token', res.token);
+      localStorage.setItem('jn_user', JSON.stringify(res.user));
+      setToken(res.token);
+      setUser(res.user);
+    }
     return res;
   };
 

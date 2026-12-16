@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import {
@@ -12,9 +12,11 @@ import {
   FaArrowRight,
   FaArrowLeft,
   FaGraduationCap,
+  FaKey,
 } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../context/AuthContext.jsx';
+import authApi from '../api/authApi.js';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
 import { GOOGLE_CLIENT_ID } from '../constants.js';
@@ -33,39 +35,104 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Quy trình 2 bước: FORM -> Xác thực OTP Email -> Tự động đăng nhập vào hệ thống
+  const [step, setStep] = useState('FORM'); // FORM | OTP
+  const [pendingPayload, setPendingPayload] = useState(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpDeliveryInfo, setOtpDeliveryInfo] = useState(null);
+  const [countdown, setCountdown] = useState(0);
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const t = setInterval(() => setCountdown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [countdown]);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
 
-  const onRegisterSubmit = async (data) => {
+  const requestRegisterOtp = async (payload) => {
     setLoading(true);
     setErrorMsg('');
-
     try {
-      await registerApi({
-        role: roleTab,
-        username: data.username.trim(),
-        email: data.email.trim(),
-        password: data.password,
-        fullName: data.fullName.trim(),
-        companyName: roleTab === 'EMPLOYER' ? data.companyName?.trim() : undefined,
-        phone: data.phone?.trim() || undefined,
+      const res = await authApi.sendRegisterOtp({
+        email: payload.email,
+        username: payload.username,
+        role: payload.role,
+        companyName: payload.companyName,
       });
-
-      showToast(
-        'success',
-        roleTab === 'EMPLOYER'
-          ? 'Tạo tài khoản Nhà tuyển dụng thành công! Hãy đăng nhập để hoàn thiện hồ sơ doanh nghiệp.'
-          : 'Đăng ký tài khoản thành công! Vui lòng đăng nhập để bắt đầu ứng tuyển.'
-      );
-      navigate('/login', { replace: true });
+      setOtpDeliveryInfo({
+        emailSent: Boolean(res?.emailSent),
+        maskedTarget: res?.maskedTarget || payload.email,
+        demoOtp: res?.demoOtp || '',
+      });
+      setStep('OTP');
+      setCountdown(60);
+      showToast('success', res?.message || 'Đã gửi mã OTP xác thực về email của bạn.');
     } catch (err) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        'Đăng ký thất bại, tên đăng nhập hoặc email có thể đã tồn tại.';
+        'Không thể gửi mã OTP. Vui lòng kiểm tra lại email hoặc thông tin đăng ký.';
+      setErrorMsg(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onFormSubmit = async (data) => {
+    const payload = {
+      role: roleTab,
+      username: data.username.trim(),
+      email: data.email.trim().toLowerCase(),
+      password: data.password,
+      fullName: data.fullName.trim(),
+      companyName: roleTab === 'EMPLOYER' ? data.companyName?.trim() : undefined,
+      phone: data.phone?.trim() || undefined,
+    };
+    setPendingPayload(payload);
+    setOtpCode('');
+    await requestRegisterOtp(payload);
+  };
+
+  const onVerifyOtpSubmit = async (e) => {
+    e.preventDefault();
+    if (!pendingPayload) {
+      setStep('FORM');
+      return;
+    }
+    if (otpCode.trim().length < 6) {
+      setErrorMsg('Vui lòng nhập đủ 6 chữ số mã OTP đã gửi về email.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await registerApi({
+        ...pendingPayload,
+        otp: otpCode.trim(),
+      });
+      const loggedUser = res?.user;
+      showToast(
+        'success',
+        pendingPayload.role === 'EMPLOYER'
+          ? `Xác thực thành công! Chào mừng ${loggedUser?.displayName || pendingPayload.companyName} gia nhập JobNest.`
+          : `Xác thực thành công! Chào mừng ${loggedUser?.fullName || pendingPayload.fullName} đến với JobNest.`
+      );
+      if (loggedUser?.role === 'EMPLOYER' || pendingPayload.role === 'EMPLOYER') {
+        navigate('/employer/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Mã OTP không chính xác hoặc đã hết hạn.';
       setErrorMsg(msg);
     } finally {
       setLoading(false);
@@ -187,7 +254,9 @@ export default function Register() {
 
       <main className="split-auth-form-panel">
         <div className="split-auth-top-bar">
-          <span className="split-auth-step-pill">ĐĂNG KÝ</span>
+          <span className="split-auth-step-pill">
+            {step === 'OTP' ? 'XÁC THỰC EMAIL (BƯỚC 2/2)' : 'ĐĂNG KÝ'}
+          </span>
           <Link to="/" className="split-auth-home-link">
             <FaArrowLeft size={12} />
             <span>Trang chủ</span>
@@ -195,34 +264,44 @@ export default function Register() {
         </div>
 
         <div className="split-auth-form-card">
-          <div className="split-form-kicker">ĐĂNG KÝ TÀI KHOẢN</div>
+          <div className="split-form-kicker">
+            {step === 'OTP' ? 'BẢO MẬT EMAIL' : 'ĐĂNG KÝ TÀI KHOẢN'}
+          </div>
 
           <h1 className="split-form-title">
-            {roleTab === 'EMPLOYER' ? 'Tạo tài khoản Nhà tuyển dụng' : 'Tạo tài khoản Ứng viên'}
+            {step === 'OTP'
+              ? 'Xác nhận mã OTP'
+              : roleTab === 'EMPLOYER'
+              ? 'Tạo tài khoản Nhà tuyển dụng'
+              : 'Tạo tài khoản Ứng viên'}
           </h1>
 
           <p className="split-form-desc">
-            Điền thông tin bên dưới để bắt đầu trải nghiệm JobNest.
+            {step === 'OTP'
+              ? `Nhập mã 6 số đã gửi tới ${otpDeliveryInfo?.maskedTarget || pendingPayload?.email} để kích hoạt và vào JobNest ngay.`
+              : 'Điền thông tin chính xác và xác thực email qua mã OTP để kích hoạt tài khoản.'}
           </p>
 
-          <div className="split-role-tabs">
-            <button
-              type="button"
-              className={`split-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
-              onClick={() => setRoleTab('CANDIDATE')}
-            >
-              <FaGraduationCap size={15} />
-              <span>Ứng viên</span>
-            </button>
-            <button
-              type="button"
-              className={`split-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
-              onClick={() => setRoleTab('EMPLOYER')}
-            >
-              <FaBuilding size={14} />
-              <span>Nhà tuyển dụng</span>
-            </button>
-          </div>
+          {step === 'FORM' && (
+            <div className="split-role-tabs">
+              <button
+                type="button"
+                className={`split-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
+                onClick={() => setRoleTab('CANDIDATE')}
+              >
+                <FaGraduationCap size={15} />
+                <span>Ứng viên</span>
+              </button>
+              <button
+                type="button"
+                className={`split-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
+                onClick={() => setRoleTab('EMPLOYER')}
+              >
+                <FaBuilding size={14} />
+                <span>Nhà tuyển dụng</span>
+              </button>
+            </div>
+          )}
 
           {errorMsg && (
             <div className="alert alert-danger py-2 px-3 rounded-3 small mb-3">
@@ -230,23 +309,25 @@ export default function Register() {
             </div>
           )}
 
-          <button
-            type="button"
-            className="btn-google-standard mb-3"
-            onClick={handleGoogleAuth}
-            disabled={loading}
-          >
-            <FcGoogle size={20} />
-            <span>Đăng ký bằng Google</span>
-          </button>
+          {step === 'FORM' ? (
+            <>
+              <button
+                type="button"
+                className="btn-google-standard mb-3"
+                onClick={handleGoogleAuth}
+                disabled={loading}
+              >
+                <FcGoogle size={20} />
+                <span>Đăng ký bằng Google</span>
+              </button>
 
-          <div className="split-divider">
-            <span className="split-divider-line" />
-            <span className="split-divider-text">hoặc điền thông tin</span>
-            <span className="split-divider-line" />
-          </div>
+              <div className="split-divider">
+                <span className="split-divider-line" />
+                <span className="split-divider-text">hoặc điền thông tin</span>
+                <span className="split-divider-line" />
+              </div>
 
-          <form onSubmit={handleSubmit(onRegisterSubmit)}>
+              <form onSubmit={handleSubmit(onFormSubmit)}>
             <div className="split-reg-grid">
               <div>
                 <label className="split-input-label">Họ và tên</label>
@@ -392,20 +473,113 @@ export default function Register() {
               </div>
             </div>
 
-            <button type="submit" className="split-submit-btn" disabled={loading}>
-              {loading ? (
-                <>
-                  <Spinner size="sm" />
-                  <span>Đang tạo tài khoản...</span>
-                </>
-              ) : (
-                <>
-                  <span>Hoàn tất đăng ký</span>
-                  <FaArrowRight size={12} />
-                </>
-              )}
-            </button>
-          </form>
+                <button type="submit" className="split-submit-btn" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <Spinner size="sm" />
+                      <span>Đang gửi mã OTP...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Nhận mã OTP xác thực email</span>
+                      <FaArrowRight size={12} />
+                    </>
+                  )}
+                </button>
+              </form>
+            </>
+          ) : (
+            <form onSubmit={onVerifyOtpSubmit}>
+              {otpDeliveryInfo?.emailSent ? (
+                <div className="alert alert-success py-2 px-3 rounded-3 small mb-3">
+                  Mã OTP 6 số đã được gửi tới <strong>{otpDeliveryInfo.maskedTarget}</strong>. Vui lòng kiểm tra Hộp thư đến hoặc mục Spam.
+                </div>
+              ) : otpDeliveryInfo?.demoOtp ? (
+                <div
+                  className="py-2 px-3 rounded-3 small mb-3 d-flex align-items-center justify-content-between gap-2"
+                  style={{ background: '#fff7ed', border: '1px solid #fdba74', color: '#9a3412' }}
+                >
+                  <div>
+                    <div className="fw-semibold" style={{ fontSize: '12px' }}>
+                      Chế độ Demo (máy chủ chưa bật gửi email):
+                    </div>
+                    <div style={{ fontSize: '12.5px' }}>
+                      Mã OTP xác thực là{' '}
+                      <strong className="font-monospace" style={{ fontSize: '14px', letterSpacing: '1.5px', color: '#c2410c' }}>
+                        {otpDeliveryInfo.demoOtp}
+                      </strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm fw-semibold flex-shrink-0"
+                    style={{ background: '#ea580c', color: '#ffffff', borderRadius: '6px', fontSize: '12px' }}
+                    onClick={() => setOtpCode(otpDeliveryInfo.demoOtp)}
+                  >
+                    Điền mã
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="mb-3">
+                <label className="split-input-label">Mã OTP xác thực Email (6 chữ số)</label>
+                <div className="split-input-wrap">
+                  <span className="split-input-icon">
+                    <FaKey size={13} />
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="split-input"
+                    placeholder="Nhập 6 số OTP nhận được trong email"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    disabled={loading}
+                    required
+                    autoFocus
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className="split-submit-btn mb-2" disabled={loading}>
+                {loading ? (
+                  <>
+                    <Spinner size="sm" />
+                    <span>Đang xác thực &amp; tạo tài khoản...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Xác thực OTP &amp; Vào JobNest</span>
+                    <FaArrowRight size={12} />
+                  </>
+                )}
+              </button>
+
+              <div className="d-flex justify-content-between align-items-center small mt-2">
+                <button
+                  type="button"
+                  className="btn btn-link p-0 text-decoration-none small text-muted"
+                  disabled={loading}
+                  onClick={() => {
+                    setErrorMsg('');
+                    setStep('FORM');
+                  }}
+                >
+                  ← Sửa lại thông tin / đổi email
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-link p-0 text-decoration-none small"
+                  style={{ color: '#ea580c' }}
+                  disabled={countdown > 0 || loading}
+                  onClick={() => pendingPayload && requestRegisterOtp(pendingPayload)}
+                >
+                  {countdown > 0 ? `Gửi lại OTP (${countdown}s)` : 'Gửi lại mã OTP'}
+                </button>
+              </div>
+            </form>
+          )}
 
           <div className="split-auth-switch-link">
             Đã có tài khoản JobNest?{' '}
