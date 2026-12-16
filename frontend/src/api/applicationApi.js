@@ -72,19 +72,17 @@ export const applicationApi = {
     }
   },
 
-  // Ứng viên xem danh sách việc đã ứng tuyển (Mục 13.1)
+  // Ứng viên xem danh sách việc đã ứng tuyển (100% dữ liệu thật khi USE_MOCK=false)
   getMyApplications: async (params = {}) => {
     if (!USE_MOCK) {
-      try {
-        const res = await axiosClient.get('/applications/mine', { params });
-        if (res && Array.isArray(res.content)) {
-          return { ...res, content: res.content.map(sanitizeApplication) };
-        }
-        if (Array.isArray(res)) {
-          return res.map(sanitizeApplication);
-        }
-        if (res) return res;
-      } catch {}
+      const res = await axiosClient.get('/applications/mine', { params });
+      if (res && Array.isArray(res.content)) {
+        return { ...res, content: res.content.map(sanitizeApplication) };
+      }
+      if (Array.isArray(res)) {
+        return res.map(sanitizeApplication);
+      }
+      return { content: [], number: 0, size: Number(params.size) || 10, totalElements: 0, totalPages: 1 };
     }
 
     let filtered = [...loadCustomApplications(), ...applicationsState];

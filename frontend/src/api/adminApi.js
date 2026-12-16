@@ -63,8 +63,12 @@ export const adminApi = {
     return await axiosClient.patch(`/admin/companies/${id}/status`, { status });
   },
 
-  updateJobStatus: async (id, status) => {
-    return await axiosClient.patch(`/admin/jobs/${id}/status`, { status });
+  updateJobStatus: async (id, status, reason = '') => {
+    const payload = { status };
+    if (reason && String(reason).trim()) {
+      payload.reason = String(reason).trim();
+    }
+    return await axiosClient.patch(`/admin/jobs/${id}/status`, payload);
   },
 
   deleteReport: async (id) => {

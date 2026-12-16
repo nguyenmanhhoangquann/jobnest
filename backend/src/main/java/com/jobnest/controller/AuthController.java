@@ -40,6 +40,39 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Xác thực email thành công"));
     }
 
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Map<String, Object>> forgotPassword(@RequestBody Map<String, String> body) {
+        String email = body.get("email") != null ? body.get("email").trim() : "";
+        if (email.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Vui lòng nhập email đã đăng ký"));
+        }
+        if (!authService.existsAccountByEmail(email)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("success", false, "message", "Không tìm thấy tài khoản gắn với email này"));
+        }
+        emailService.generateAndSendOtp(email);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Mã xác thực đặt lại mật khẩu (6 số) đã được gửi tới " + email
+        ));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, Object>> resetPassword(@RequestBody Map<String, String> body) {
+        String email = body.get("email") != null ? body.get("email").trim() : "";
+        String otp = body.get("otp") != null ? body.get("otp").trim() : "";
+        String newPassword = body.get("newPassword");
+
+        if (email.isEmpty() || otp.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Vui lòng nhập đầy đủ email và mã OTP"));
+        }
+        if (!emailService.verifyOtp(email, otp)) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Mã OTP không chính xác hoặc đã hết hạn"));
+        }
+        authService.resetPasswordByEmail(email, newPassword);
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay bây giờ."));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
         return ResponseEntity.ok(authService.login(request));

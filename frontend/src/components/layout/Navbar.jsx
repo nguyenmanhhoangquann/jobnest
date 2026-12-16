@@ -203,6 +203,9 @@ function UserMenu({ user, isAuth, onLogout }) {
             <Dropdown.Item as={Link} to="/employer/jobs" className="d-flex align-items-center gap-2 py-2">
               <FaBriefcase size={14} className="text-muted" /> Tin đã đăng
             </Dropdown.Item>
+            <Dropdown.Item as={Link} to="/profile" className="d-flex align-items-center gap-2 py-2">
+              <FaUser size={13} className="text-muted" /> Tài khoản &amp; Mật khẩu
+            </Dropdown.Item>
             <Dropdown.Divider />
             <Dropdown.Item as={Link} to="/jobs" className="d-flex align-items-center gap-2 py-2 small text-secondary">
               <FaBriefcase size={13} className="text-muted" /> Xem việc làm phía Ứng viên
@@ -210,6 +213,9 @@ function UserMenu({ user, isAuth, onLogout }) {
           </>
         ) : (
           <>
+            <Dropdown.Item as={Link} to="/profile" className="d-flex align-items-center gap-2 py-2">
+              <FaUser size={13} className="text-muted" /> Thông tin cá nhân &amp; Mật khẩu
+            </Dropdown.Item>
             <Dropdown.Item as={Link} to="/candidate/applied-jobs" className="d-flex align-items-center gap-2 py-2">
               <FaCheckCircle className="text-secondary" /> Việc làm đã ứng tuyển
             </Dropdown.Item>

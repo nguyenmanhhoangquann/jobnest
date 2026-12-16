@@ -65,17 +65,22 @@ export default function CompanyProfile() {
         const savedId = (() => {
           try { return sessionStorage.getItem('jn_active_company_id'); } catch { return null; }
         })();
+        const isAdminUser = user?.role === 'ADMIN';
         const matchedByUser = userCompName
-          ? companies.find((c) =>
-              (c.name && c.name.toLowerCase().includes(userCompName)) ||
-              (c.shortName && c.shortName.toLowerCase().includes(userCompName))
+          ? companies.find(
+              (c) =>
+                (c.name && c.name.trim().toLowerCase() === userCompName) ||
+                (c.name && c.name.toLowerCase().includes(userCompName)) ||
+                (c.shortName && c.shortName.toLowerCase().includes(userCompName))
             )
           : null;
-        const matched =
-          (queryCompanyId && companies.find((c) => String(c.id) === String(queryCompanyId))) ||
-          matchedByUser ||
-          (savedId && companies.find((c) => String(c.id) === String(savedId))) ||
-          companies[0];
+        // NTD chỉ được quản trị đúng doanh nghiệp của mình; Admin mới được chuyển đổi giữa 87 công ty
+        const matched = isAdminUser
+          ? (queryCompanyId && companies.find((c) => String(c.id) === String(queryCompanyId))) ||
+            (savedId && companies.find((c) => String(c.id) === String(savedId))) ||
+            matchedByUser ||
+            companies[0]
+          : matchedByUser || companies[0];
 
         if (matched) {
           setCompanyId(matched.id);
@@ -323,6 +328,7 @@ export default function CompanyProfile() {
         .company-profile-page .company-profile__tech-card.is-selected { background: #fff7ed !important; border-color: #ea580c !important; color: #c2410c !important; }
         .company-profile-page .company-profile__tech-card.is-selected .company-profile__tech-name { color: #c2410c; }
         .company-profile-page .company-profile__muted { color: #71717a !important; }
+        .company-profile-page select.form-select { -webkit-appearance: none; -moz-appearance: none; appearance: none; }
       `}</style>
       <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div className="jn-admin-page-header">
@@ -341,82 +347,97 @@ export default function CompanyProfile() {
         </Link>
       </div>
 
-      {/* Bộ chọn & Tìm kiếm Doanh nghiệp */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-3">
-          <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
-            <span className="fw-semibold small text-dark">Đang quản trị hồ sơ doanh nghiệp</span>
-            <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
-              {companySearch.trim()
-                ? `Tìm thấy ${filteredCompanies.length} / ${allCompanies.length} công ty`
-                : `${allCompanies.length} công ty`}{' '}
-              · ID #{companyId}
-            </span>
-          </div>
-          <div className="row g-2 align-items-center">
-            <div className="col-12 col-md-5">
-              <div className="input-group input-group-sm">
-                <span className="input-group-text">
-                  <FaSearch size={12} />
-                </span>
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  placeholder="Tìm công ty theo tên hoặc ID (VD: FPT, MB, 10)..."
-                  value={companySearch}
-                  onChange={(e) => setCompanySearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && filteredCompanies.length > 0) {
-                      e.preventDefault();
-                      selectCompany(filteredCompanies[0]);
-                    }
-                  }}
-                />
-                {companySearch && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary btn-sm"
-                    title="Xóa tìm kiếm"
-                    onClick={() => setCompanySearch('')}
-                  >
-                    <FaTimes size={11} />
-                  </button>
-                )}
-              </div>
+      {/* Bộ chọn Doanh nghiệp: chỉ dành cho Admin (NTD chỉ được quản trị đúng công ty của mình) */}
+      {user?.role === 'ADMIN' ? (
+        <div className="card border-0 shadow-sm mb-4">
+          <div className="card-body p-3">
+            <div className="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
+              <span className="fw-semibold small text-dark">Quản trị hồ sơ doanh nghiệp (Chế độ Admin)</span>
+              <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
+                {companySearch.trim()
+                  ? `Tìm thấy ${filteredCompanies.length} / ${allCompanies.length} công ty`
+                  : `${allCompanies.length} công ty`}{' '}
+                · ID #{companyId}
+              </span>
             </div>
-            <div className="col-12 col-md-7">
-              <select
-                className="form-select form-select-sm fw-bold"
-                style={{ color: '#ea580c' }}
-                value={filteredCompanies.some((c) => String(c.id) === String(companyId)) ? companyId : ''}
-                onChange={(e) => {
-                  const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
-                  if (target) selectCompany(target);
-                }}
-              >
-                {filteredCompanies.length === 0 ? (
-                  <option value="" disabled>
-                    Không tìm thấy công ty khớp "{companySearch}"
-                  </option>
-                ) : (
-                  <>
-                    {!filteredCompanies.some((c) => String(c.id) === String(companyId)) && (
-                      <option value="" disabled>
-                        -- Chọn công ty ({filteredCompanies.length} kết quả, hoặc nhấn Enter) --
-                      </option>
-                    )}
-                    {filteredCompanies.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        #{c.id} - {c.name || c.shortName}
-                      </option>
-                    ))}
-                  </>
-                )}
-              </select>
+            <div className="row g-2 align-items-center">
+              <div className="col-12 col-md-5">
+                <div className="input-group input-group-sm">
+                  <span className="input-group-text">
+                    <FaSearch size={12} />
+                  </span>
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    placeholder="Tìm công ty theo tên hoặc ID (VD: FPT, MB, 10)..."
+                    value={companySearch}
+                    onChange={(e) => setCompanySearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && filteredCompanies.length > 0) {
+                        e.preventDefault();
+                        selectCompany(filteredCompanies[0]);
+                      }
+                    }}
+                  />
+                  {companySearch && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary btn-sm"
+                      title="Xóa tìm kiếm"
+                      onClick={() => setCompanySearch('')}
+                    >
+                      <FaTimes size={11} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="col-12 col-md-7">
+                <select
+                  className="form-select form-select-sm fw-bold"
+                  style={{ color: '#ea580c' }}
+                  value={filteredCompanies.some((c) => String(c.id) === String(companyId)) ? companyId : ''}
+                  onChange={(e) => {
+                    const target = allCompanies.find((c) => String(c.id) === String(e.target.value));
+                    if (target) selectCompany(target);
+                  }}
+                >
+                  {filteredCompanies.length === 0 ? (
+                    <option value="" disabled>
+                      Không tìm thấy công ty khớp "{companySearch}"
+                    </option>
+                  ) : (
+                    <>
+                      {!filteredCompanies.some((c) => String(c.id) === String(companyId)) && (
+                        <option value="" disabled>
+                          -- Chọn công ty ({filteredCompanies.length} kết quả, hoặc nhấn Enter) --
+                        </option>
+                      )}
+                      {filteredCompanies.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          #{c.id} - {c.name || c.shortName}
+                        </option>
+                      ))}
+                    </>
+                  )}
+                </select>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="card border-0 shadow-sm mb-4">
+          <div className="card-body py-2.5 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div className="d-flex align-items-center gap-2">
+              <FaBuilding style={{ color: '#ea580c' }} />
+              <span className="small text-muted">Doanh nghiệp của bạn:</span>
+              <strong className="small text-dark">{formData.name || user?.companyName}</strong>
+            </div>
+            <span className="badge bg-light text-muted border" style={{ fontSize: '11.5px' }}>
+              ID #{companyId} · Bảo vệ quyền sở hữu
+            </span>
+          </div>
+        </div>
+      )}
 
       {savedSuccess && (
         <div className="alert alert-success d-flex align-items-center gap-2 py-2 mb-4" style={{ borderRadius: '6px' }}>

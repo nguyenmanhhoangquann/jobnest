@@ -2,22 +2,39 @@ import React, { createContext, useContext, useState } from 'react';
 import authApi from '../api/authApi.js';
 
 const AuthContext = createContext(null);
+const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
+
+function isPoisonedMockToken(tok) {
+  if (!tok || USE_MOCK) return false;
+  return tok === 'mock-jwt-token-jobnest-2026' || String(tok).startsWith('jwt_google_live_');
+}
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
+  const [token, setToken] = useState(() => {
     try {
-      const savedUser = localStorage.getItem('jn_user');
-      if (savedUser) return JSON.parse(savedUser);
-      return null;
+      const savedToken = localStorage.getItem('jn_token');
+      if (isPoisonedMockToken(savedToken)) {
+        localStorage.removeItem('jn_token');
+        localStorage.removeItem('jn_user');
+        return null;
+      }
+      return savedToken || null;
     } catch {
       return null;
     }
   });
 
-  const [token, setToken] = useState(() => {
-    const savedToken = localStorage.getItem('jn_token');
-    if (savedToken) return savedToken;
-    return null;
+  const [user, setUser] = useState(() => {
+    try {
+      const savedToken = localStorage.getItem('jn_token');
+      if (!savedToken || isPoisonedMockToken(savedToken)) {
+        return null;
+      }
+      const savedUser = localStorage.getItem('jn_user');
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
   });
 
   const login = async (username, password) => {
@@ -34,15 +51,13 @@ export function AuthProvider({ children }) {
     return res;
   };
 
-  const loginWithGoogle = async (googleProfile, role = 'CANDIDATE') => {
+  const loginWithGoogle = async (googleAuth, role = 'CANDIDATE') => {
     const roleUpper = role ? role.toUpperCase() : 'CANDIDATE';
-    const email = googleProfile.email || 'user@gmail.com';
     const payload = {
-      email,
-      fullName: googleProfile.name || googleProfile.fullName || email.split('@')[0],
-      avatarUrl: googleProfile.picture || googleProfile.avatarUrl || '',
+      accessToken: googleAuth?.accessToken || '',
+      idToken: googleAuth?.idToken || '',
       role: roleUpper,
-      companyName: googleProfile.companyName || (roleUpper === 'EMPLOYER' ? 'Doanh Nghiệp Tuyển Dụng' : ''),
+      companyName: googleAuth?.companyName || (roleUpper === 'EMPLOYER' ? 'Doanh Nghiệp Tuyển Dụng' : ''),
     };
 
     const res = await authApi.loginGoogle(payload);
@@ -51,6 +66,17 @@ export function AuthProvider({ children }) {
     setToken(res.token);
     setUser(res.user);
     return res.user;
+  };
+
+  const updateUser = (nextUser) => {
+    if (!nextUser) return;
+    setUser((prev) => {
+      const merged = { ...(prev || {}), ...nextUser };
+      try {
+        localStorage.setItem('jn_user', JSON.stringify(merged));
+      } catch {}
+      return merged;
+    });
   };
 
   const logout = () => {
@@ -73,6 +99,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         loginWithGoogle,
+        updateUser,
         logout,
       }}
     >
@@ -93,7 +120,8 @@ export function useAuth() {
       isAdmin: false,
       login: async () => {},
       register: async () => {},
-      loginWithGoogle: () => {},
+      loginWithGoogle: async () => {},
+      updateUser: () => {},
       logout: () => {},
     };
   }

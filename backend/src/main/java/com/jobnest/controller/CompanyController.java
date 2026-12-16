@@ -247,6 +247,10 @@ public class CompanyController {
 
         List<CompanyResponse> response = companies.stream()
                 .filter(c -> {
+                    // Ẩn doanh nghiệp bị Admin tạm khóa (SUSPENDED) khỏi trang công khai
+                    if ("SUSPENDED".equalsIgnoreCase(c.getStatus())) {
+                        return false;
+                    }
                     if (keyword != null && !keyword.isBlank()) {
                         String kw = keyword.trim().toLowerCase();
                         boolean matchName = c.getName() != null && c.getName().toLowerCase().contains(kw);
@@ -272,9 +276,16 @@ public class CompanyController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CompanyResponse> getCompanyDetail(@PathVariable Long id) {
+    public ResponseEntity<CompanyResponse> getCompanyDetail(
+            @PathVariable Long id,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal com.jobnest.entity.User user
+    ) {
         Company c = companyRepository.findById(id).orElse(null);
         if (c == null) return ResponseEntity.notFound().build();
+        boolean isAdmin = user != null && user.getRole() == com.jobnest.entity.Role.ADMIN;
+        if ("SUSPENDED".equalsIgnoreCase(c.getStatus()) && !isAdmin) {
+            return ResponseEntity.notFound().build();
+        }
 
         List<Job> cJobs = jobRepository.findByCompanyId(c.getId()).stream()
                 .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
@@ -283,19 +294,30 @@ public class CompanyController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CompanyResponse> updateCompanyProfile(
+    public ResponseEntity<?> updateCompanyProfile(
             @PathVariable Long id,
             @RequestBody Map<String, Object> payload,
             @org.springframework.security.core.annotation.AuthenticationPrincipal com.jobnest.entity.User user
     ) {
         if (user == null) {
-            return ResponseEntity.status(401).build();
+            return ResponseEntity.status(401).body(Map.of("message", "Vui lòng đăng nhập"));
         }
         if (user.getRole() != com.jobnest.entity.Role.EMPLOYER && user.getRole() != com.jobnest.entity.Role.ADMIN) {
-            return ResponseEntity.status(403).build();
+            return ResponseEntity.status(403).body(Map.of("message", "Chỉ Nhà tuyển dụng hoặc Quản trị viên mới có quyền sửa hồ sơ doanh nghiệp"));
         }
         Company c = companyRepository.findById(id).orElse(null);
         if (c == null) return ResponseEntity.notFound().build();
+
+        // Chặn IDOR: Nhà tuyển dụng chỉ được phép cập nhật hồ sơ công ty gắn với tài khoản của chính mình
+        if (user.getRole() != com.jobnest.entity.Role.ADMIN) {
+            String userComp = user.getCompanyName() != null ? user.getCompanyName().trim() : "";
+            String targetComp = c.getName() != null ? c.getName().trim() : "";
+            if (userComp.isEmpty() || !userComp.equalsIgnoreCase(targetComp)) {
+                return ResponseEntity.status(403).body(Map.of(
+                        "message", "Bạn chỉ được phép chỉnh sửa hồ sơ doanh nghiệp của chính mình"
+                ));
+            }
+        }
 
         if (payload.containsKey("name") && payload.get("name") != null) c.setName(String.valueOf(payload.get("name")));
         if (payload.containsKey("industry") && payload.get("industry") != null) c.setIndustry(String.valueOf(payload.get("industry")));

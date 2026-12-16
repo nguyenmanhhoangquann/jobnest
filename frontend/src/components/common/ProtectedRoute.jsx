@@ -1,7 +1,18 @@
 import React, { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from './ToastHost.jsx';
+
+function AccessDeniedRedirect({ message }) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    showToast('error', message || 'Bạn không có quyền truy cập trang này!');
+    navigate('/', { replace: true });
+  }, [navigate, message]);
+
+  return null;
+}
 
 export default function ProtectedRoute({ allowedRole, children }) {
   const { user, isAuthenticated } = useAuth();
@@ -17,8 +28,7 @@ export default function ProtectedRoute({ allowedRole, children }) {
       return children;
     }
     if (user && !roles.includes(user.role)) {
-      showToast('error', 'Bạn không có quyền truy cập trang này!');
-      return <Navigate to="/" replace />;
+      return <AccessDeniedRedirect message="Bạn không có quyền truy cập trang này!" />;
     }
   }
 

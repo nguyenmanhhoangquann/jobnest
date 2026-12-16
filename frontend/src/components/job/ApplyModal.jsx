@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../common/ToastHost.jsx';
 import { Spinner } from '../common/Loading.jsx';
 import applicationApi from '../../api/applicationApi.js';
+import userApi from '../../api/userApi.js';
 
 export default function ApplyModal({ job, show, onHide, onSuccess }) {
   const { user } = useAuth();
@@ -15,34 +16,31 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
   const [selectedResumeId, setSelectedResumeId] = useState('');
 
   const loadSavedResumeFile = async (cv) => {
-    try {
-      const targetUrl = cv.fileUrl && !cv.fileUrl.startsWith('blob:') ? cv.fileUrl : '/files/cv_sample.pdf';
-      const resp = await fetch(targetUrl);
-      if (resp.ok) {
-        const blob = await resp.blob();
-        return new File([blob], cv.fileName || 'cv_sample.pdf', { type: blob.type || 'application/pdf' });
-      }
-    } catch {}
-    const fallbackResp = await fetch('/files/cv_sample.pdf');
-    const fallbackBlob = await fallbackResp.blob();
-    return new File([fallbackBlob], cv.fileName || 'cv_sample.pdf', { type: 'application/pdf' });
+    const blob = await userApi.fetchResumeBlob(cv.fileUrl);
+    return new File([blob], cv.fileName || 'resume.pdf', { type: blob.type || cv.contentType || 'application/pdf' });
   };
 
   useEffect(() => {
+    if (!show) return;
     let cancelled = false;
-    try {
-      const saved = JSON.parse(localStorage.getItem('jn_candidate_resumes') || '[]');
-      setSavedResumes(saved);
-      const defaultCv = saved.find((c) => c.isDefault) || saved[0];
-      if (defaultCv) {
-        setSelectedResumeId(defaultCv.id);
-        loadSavedResumeFile(defaultCv).then((file) => {
-          if (!cancelled) setSelectedFile(file);
-        }).catch(() => {});
-      }
-    } catch {
-      setSavedResumes([]);
-    }
+    userApi
+      .getResumes()
+      .then((saved) => {
+        if (cancelled) return;
+        setSavedResumes(saved);
+        const defaultCv = saved.find((c) => c.isDefault) || saved[0];
+        if (defaultCv) {
+          setSelectedResumeId(String(defaultCv.id));
+          loadSavedResumeFile(defaultCv)
+            .then((file) => {
+              if (!cancelled) setSelectedFile(file);
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSavedResumes([]);
+      });
     return () => { cancelled = true; };
   }, [show]);
 
@@ -52,7 +50,7 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
       setSelectedFile(null);
       return;
     }
-    const cv = savedResumes.find((c) => c.id === id);
+    const cv = savedResumes.find((c) => String(c.id) === String(id));
     if (cv) {
       try {
         const file = await loadSavedResumeFile(cv);
@@ -60,7 +58,7 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
         setFileError('');
       } catch {
         setSelectedFile(null);
-        setFileError('Không thể nạp file CV mẫu, vui lòng tải lên trực tiếp từ máy.');
+        setFileError('Không thể nạp file CV từ kho, vui lòng tải lên trực tiếp từ máy.');
       }
     }
   };

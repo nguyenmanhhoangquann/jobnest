@@ -86,6 +86,9 @@ public class Job {
     @Column(length = 30)
     private String status;
 
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

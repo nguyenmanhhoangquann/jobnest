@@ -86,7 +86,9 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
         ? 'Toàn thời gian'
         : job.jobType === 'PART_TIME'
         ? 'Bán thời gian'
-        : 'Thực tập / Hợp đồng';
+        : job.jobType === 'INTERN'
+        ? 'Thực tập'
+        : 'Hợp đồng';
 
     const expLabel =
       job.experience === 'none'
@@ -308,7 +310,9 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
                 ? 'Toàn thời gian'
                 : job.jobType === 'PART_TIME'
                 ? 'Bán thời gian'
-                : 'Thực tập'}
+                : job.jobType === 'INTERN'
+                ? 'Thực tập'
+                : 'Hợp đồng'}
             </span>
           )}
         </div>

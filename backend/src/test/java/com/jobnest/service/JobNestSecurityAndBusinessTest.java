@@ -210,4 +210,115 @@ class JobNestSecurityAndBusinessTest {
         assertEquals(500L, dto.getId());
         assertEquals("Mời phỏng vấn 09:30", dto.getContent());
     }
+
+    @Test
+    @DisplayName("BUG-C02: Nộp CV vào tin chưa duyệt (PENDING) bị chặn với lỗi 400 Bad Request")
+    void bugC02_applyToPendingJob_throws400() {
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Job pendingJob = Job.builder().id(96L).title("Pending Job").status("PENDING").build();
+
+        when(jobRepository.findById(96L)).thenReturn(Optional.of(pendingJob));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> applicationService.applyJob(96L, "Nguyen A", "a@gmail.com", "0900000000", "Cover", null, candidate));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-C02: Nộp CV vào tin đã hết hạn deadline bị chặn với lỗi 400 Bad Request")
+    void bugC02_applyToExpiredJob_throws400() {
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Job expiredJob = Job.builder().id(97L).title("Expired Job").status("ACTIVE").deadline("2020-01-01").build();
+
+        when(jobRepository.findById(97L)).thenReturn(Optional.of(expiredJob));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> applicationService.applyJob(97L, "Nguyen A", "a@gmail.com", "0900000000", "Cover", null, candidate));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-C02: Nhà tuyển dụng không được nộp hồ sơ ứng tuyển (403 Forbidden)")
+    void bugC02_employerCannotApply_throws403() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).build();
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> applicationService.applyJob(95L, "HR", "hr@fpt.com", "0900000000", "", null, employer));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-C02: Khách không thể xem chi tiết tin PENDING (404 Not Found)")
+    void bugC02_guestCannotViewPendingJob_throws404() {
+        Job pendingJob = Job.builder().id(96L).title("Pending Job").status("PENDING").build();
+        when(jobRepository.findById(96L)).thenReturn(Optional.of(pendingJob));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> jobService.getJobDetail(96L, null));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-H02: NTD chỉnh sửa nội dung tin ACTIVE tự động chuyển về PENDING chờ duyệt lại")
+    void bugH02_employerEditActiveJob_resetsToPending() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job activeJob = Job.builder().id(10L).title("Old Title").status("ACTIVE").employer(employer).company(company).build();
+        JobCreateRequest req = new JobCreateRequest();
+        req.setTitle("New Edited Title");
+
+        when(jobRepository.findById(10L)).thenReturn(Optional.of(activeJob));
+        when(jobRepository.save(any(Job.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var updated = jobService.updateJob(10L, req, employer);
+        assertEquals("PENDING", updated.getStatus());
+        assertEquals("New Edited Title", updated.getTitle());
+    }
+
+    @Test
+    @DisplayName("BUG-H05: Chặn trạng thái hồ sơ không hợp lệ và chặn đổi ngược REJECTED về PENDING")
+    void bugH05_invalidStatusTransition_throws400() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+        Application rejectedApp = Application.builder().id(101L).job(job).candidate(candidate).status("REJECTED").build();
+
+        when(applicationRepository.findById(101L)).thenReturn(Optional.of(rejectedApp));
+
+        ResponseStatusException exInvalid = assertThrows(ResponseStatusException.class,
+                () -> applicationService.updateStatus(101L, "UNKNOWN_STATUS", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exInvalid.getStatusCode());
+
+        ResponseStatusException exRevert = assertThrows(ResponseStatusException.class,
+                () -> applicationService.updateStatus(101L, "PENDING", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exRevert.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-C04: Đăng nhập Google thiếu accessToken/idToken bị chặn 401 Unauthorized")
+    void bugC04_googleLoginWithoutToken_throws401() {
+        java.util.Map<String, String> forgedPayload = java.util.Map.of("email", "victim@gmail.com");
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> authService.loginGoogle(forgedPayload));
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+    }
+
+    @Test
+    @DisplayName("BUG-H05: Chuyển trạng thái hồ sơ sang INTERVIEW thành công và thông báo cho ứng viên")
+    void bugH05_employerMovesApplicationToInterview_succeeds() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+        Application app = Application.builder().id(102L).job(job).candidate(candidate).status("PENDING").build();
+
+        when(applicationRepository.findById(102L)).thenReturn(Optional.of(app));
+
+        applicationService.updateStatus(102L, "INTERVIEW", employer);
+
+        assertEquals("INTERVIEW", app.getStatus());
+        verify(notificationRepository).save(any(Notification.class));
+    }
 }

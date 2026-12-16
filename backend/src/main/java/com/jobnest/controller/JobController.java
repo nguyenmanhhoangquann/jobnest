@@ -62,6 +62,11 @@ public class JobController {
         return ResponseEntity.ok(jobService.getRandomJobs(type, area, limit, currentUser));
     }
 
+    @GetMapping("/jobs/salary-stats")
+    public ResponseEntity<List<Map<String, Object>>> getSalaryStats() {
+        return ResponseEntity.ok(jobService.getSalaryStats());
+    }
+
     @GetMapping("/jobs/{id}")
     public ResponseEntity<JobDto> getJobDetail(
             @PathVariable Long id,

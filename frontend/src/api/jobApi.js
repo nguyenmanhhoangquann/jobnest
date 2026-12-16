@@ -290,9 +290,9 @@ export const jobApi = {
     return axiosClient.get('/jobs/random', { params });
   },
 
-  // Tra cứu việc làm tức thì từ bộ dữ liệu đồng bộ (tránh trang trắng / delay khi mạng chậm hoặc cold-start)
+  // Tra cứu việc làm tức thì (chỉ dùng mock khi USE_MOCK=true)
   resolveJobImmediately: (id) => {
-    if (!id) return null;
+    if (!id || !USE_MOCK) return null;
     const sId = String(id).trim();
     const numId = Number(id);
 
@@ -309,7 +309,6 @@ export const jobApi = {
     found = companyJobsPool.find((j) => String(j.id) === sId);
     if (found) return found;
 
-    // Khớp chỉ mục 1-based của backend ID autoincrement (VD: id=1 -> mockJobs[1] FPT)
     if (Number.isInteger(numId) && numId >= 1 && numId < mockJobs.length) {
       const seedJob = mockJobs[numId];
       if (seedJob) {
@@ -333,19 +332,14 @@ export const jobApi = {
       return { ...sample, id: numId || id };
     }
 
-    try {
-      const res = await axiosClient.get(`/jobs/${id}`);
-      if (res && (res.id || res.title)) return res;
-    } catch (err) {
-      if (err?.response?.status === 404) {
-        throw err;
-      }
-    }
-
-    const localJob = jobApi.resolveJobImmediately(sId);
-    if (localJob) return localJob;
-
+    const res = await axiosClient.get(`/jobs/${id}`);
+    if (res && (res.id || res.title)) return res;
     return null;
+  },
+
+  getSalaryStats: async () => {
+    const res = await axiosClient.get('/jobs/salary-stats');
+    return Array.isArray(res) ? res : [];
   },
 
   getJobById: async (id) => {

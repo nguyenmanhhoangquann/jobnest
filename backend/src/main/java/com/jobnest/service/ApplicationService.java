@@ -49,11 +49,39 @@ public class ApplicationService {
     public ApplicationResponse applyJob(Long jobId, String fullName, String email, String phone,
                                         String coverLetter, MultipartFile cvFile, User candidate) {
 
+        if (candidate == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để nộp hồ sơ");
+        }
+        if (candidate.getRole() != com.jobnest.entity.Role.CANDIDATE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ tài khoản Ứng viên mới được phép nộp hồ sơ ứng tuyển");
+        }
+
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy việc làm"));
 
+        if (job.getStatus() != null && !"ACTIVE".equalsIgnoreCase(job.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tin tuyển dụng hiện không ở trạng thái đang tuyển dụng");
+        }
+        if (job.getCompany() != null && "SUSPENDED".equalsIgnoreCase(job.getCompany().getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doanh nghiệp này hiện đang bị tạm khóa tuyển dụng");
+        }
+        if (JobService.isDeadlineExpired(job.getDeadline())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tin tuyển dụng này đã hết hạn nộp hồ sơ");
+        }
+
         if (applicationRepository.existsByCandidateIdAndJobId(candidate.getId(), jobId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đã nộp hồ sơ ứng tuyển vào vị trí này rồi");
+        }
+
+        if (cvFile != null && !cvFile.isEmpty()) {
+            if (cvFile.getSize() > 10L * 1024 * 1024) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dung lượng file CV không được vượt quá 10MB");
+            }
+            String orig = cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename().toLowerCase() : "";
+            if (!orig.isEmpty() && !(orig.endsWith(".pdf") || orig.endsWith(".doc") || orig.endsWith(".docx")
+                    || orig.endsWith(".png") || orig.endsWith(".jpg") || orig.endsWith(".jpeg"))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ chấp nhận CV định dạng PDF, DOC, DOCX hoặc ảnh PNG/JPG");
+            }
         }
 
         String cvUrl = "/files/cv_sample.pdf";
@@ -207,6 +235,10 @@ public class ApplicationService {
         return isOwner || isCompanyMatch;
     }
 
+    private static final java.util.Set<String> VALID_APP_STATUSES = java.util.Set.of(
+            "PENDING", "VIEWED", "INTERVIEW", "ACCEPTED", "REJECTED"
+    );
+
     @Transactional
     public void updateStatus(Long id, String status, User employer) {
         Application app = applicationRepository.findById(id)
@@ -216,15 +248,34 @@ public class ApplicationService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền cập nhật trạng thái hồ sơ của doanh nghiệp khác");
         }
 
-        app.setStatus(status);
+        if (status == null || status.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái hồ sơ không được để trống");
+        }
+        String nextStatus = status.trim().toUpperCase();
+        if (!VALID_APP_STATUSES.contains(nextStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái hồ sơ không hợp lệ (chỉ hỗ trợ: PENDING, VIEWED, INTERVIEW, ACCEPTED, REJECTED)");
+        }
+
+        String currentStatus = app.getStatus() != null ? app.getStatus().trim().toUpperCase() : "PENDING";
+        if (!currentStatus.equals(nextStatus)) {
+            boolean invalidRevert = ("ACCEPTED".equals(currentStatus) || "REJECTED".equals(currentStatus) || "INTERVIEW".equals(currentStatus))
+                    && ("PENDING".equals(nextStatus) || "VIEWED".equals(nextStatus));
+            if (invalidRevert && employer.getRole() != com.jobnest.entity.Role.ADMIN) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Không thể chuyển ngược hồ sơ đã xử lý (" + currentStatus + ") về trạng thái " + nextStatus);
+            }
+        }
+
+        app.setStatus(nextStatus);
         applicationRepository.save(app);
 
         // Thông báo cho ứng viên
-        String statusText = switch (status) {
-            case "ACCEPTED" -> "được Chấp nhận";
+        String statusText = switch (nextStatus) {
+            case "ACCEPTED" -> "được Chấp nhận (Phù hợp)";
+            case "INTERVIEW" -> "được mời tham gia Phỏng vấn";
             case "VIEWED" -> "đã được Nhà tuyển dụng xem";
             case "REJECTED" -> "chưa phù hợp lần này";
-            default -> status;
+            default -> "đang chờ xem xét";
         };
 
         notificationRepository.save(Notification.builder()

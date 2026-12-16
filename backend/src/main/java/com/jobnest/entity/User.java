@@ -47,6 +47,9 @@ public class User {
 
     private Boolean enabled;
 
+    @Column(name = "job_preferences_json", columnDefinition = "TEXT")
+    private String jobPreferencesJson;
+
     private LocalDateTime createdAt;
 
     @PrePersist

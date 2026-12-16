@@ -14,6 +14,7 @@ import {
   FaSlidersH,
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext.jsx';
+import userApi from '../../api/userApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import '../../styles/job-preferences.css';
 
@@ -74,6 +75,25 @@ export default function JobPreferences() {
 
   const [skillInput, setSkillInput] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    userApi
+      .getPreferences()
+      .then((prefs) => {
+        if (!active || !prefs || Object.keys(prefs).length === 0) return;
+        const merged = { ...DEFAULT_PREFERENCES, ...prefs };
+        setFormData(merged);
+        try {
+          localStorage.setItem('jn_job_preferences', JSON.stringify(merged));
+        } catch {}
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Sync user display name if present
   const userName = user?.displayName || user?.username || 'Ứng viên';
@@ -153,12 +173,22 @@ export default function JobPreferences() {
     }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    localStorage.setItem('jn_job_preferences', JSON.stringify(formData));
-    showToast('success', 'Đã lưu nguyện vọng nghề nghiệp thành công!', 'THÀNH CÔNG');
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3000);
+    setSaving(true);
+    try {
+      await userApi.savePreferences(formData);
+      try {
+        localStorage.setItem('jn_job_preferences', JSON.stringify(formData));
+      } catch {}
+      showToast('success', 'Đã lưu nguyện vọng nghề nghiệp lên máy chủ thành công!', 'THÀNH CÔNG');
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || 'Không thể lưu nguyện vọng lúc này.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

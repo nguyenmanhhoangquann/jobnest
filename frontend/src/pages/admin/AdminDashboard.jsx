@@ -62,13 +62,14 @@ const buildEmptySeries = () => {
   };
 };
 
-const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý', 'Đã khóa', 'Tạm khóa', 'Tạm ẩn']);
+const pendingStatuses = new Set(['Chờ duyệt', 'Chờ xác minh', 'Mới', 'Đang xử lý', 'Đã khóa', 'Tạm khóa', 'Tạm ẩn', 'Từ chối']);
 
 const SECTION_STATUS_OPTIONS = {
   jobs: [
     { value: 'ACTIVE', label: 'Đang tuyển' },
     { value: 'PENDING', label: 'Chờ duyệt' },
     { value: 'PAUSED', label: 'Tạm ẩn' },
+    { value: 'REJECTED', label: 'Từ chối' },
   ],
   companies: [
     { value: 'VERIFIED', label: 'Đã xác minh' },
@@ -97,7 +98,7 @@ function getStatusSelectTone(label) {
   if (label === 'Đang tuyển' || label === 'Đã xác minh' || label === 'Đang hoạt động' || label === 'Đã xử lý') {
     return 'sg-status-select--ok';
   }
-  if (label === 'Đã khóa' || label === 'Tạm khóa' || label === 'Tạm ẩn' || label === 'Bác bỏ') {
+  if (label === 'Đã khóa' || label === 'Tạm khóa' || label === 'Tạm ẩn' || label === 'Bác bỏ' || label === 'Từ chối') {
     return 'sg-status-select--danger';
   }
   return 'sg-status-select--warn';
@@ -105,7 +106,7 @@ function getStatusSelectTone(label) {
 
 function getStatusBadgeClass(status) {
   if (pendingStatuses.has(status)) return 'jn-badge jn-badge-pending';
-  if (status === 'Đã khóa' || status === 'Tạm ẩn' || status === 'Tạm dừng' || status === 'Bác bỏ') return 'jn-badge jn-badge-locked';
+  if (status === 'Đã khóa' || status === 'Tạm ẩn' || status === 'Tạm dừng' || status === 'Bác bỏ' || status === 'Từ chối') return 'jn-badge jn-badge-locked';
   if (status === 'Mới') return 'jn-badge jn-badge-new';
   return 'jn-badge jn-badge-success';
 }
@@ -142,6 +143,7 @@ export default function AdminDashboard() {
   const [newEmpPassword, setNewEmpPassword] = useState('123456');
   const [notice, setNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
+  const [rejectModal, setRejectModal] = useState({ show: false, id: '', rawId: '', title: '', reason: '' });
 
   // Tải dữ liệu thật 100% từ Database Render Backend
   useEffect(() => {
@@ -166,9 +168,10 @@ export default function AdminDashboard() {
         if (jobsRes.status === 'fulfilled' && Array.isArray(jobsRes.value) && jobsRes.value.length > 0) {
           const sortedJobs = [...jobsRes.value].sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
           newCollections.jobs = sortedJobs.map((j) => {
+            const isRejected = j.status === 'REJECTED' || j.status === 'Từ chối';
             const isPaused = j.status === 'PAUSED' || j.status === 'Tạm dừng' || j.status === 'Tạm ẩn';
             const isPending = j.status === 'PENDING' || j.status === 'WAITING' || j.status === 'Chờ duyệt';
-            const realStatus = isPaused ? 'Tạm ẩn' : (isPending ? 'Chờ duyệt' : 'Đang tuyển');
+            const realStatus = isRejected ? 'Từ chối' : (isPaused ? 'Tạm ẩn' : (isPending ? 'Chờ duyệt' : 'Đang tuyển'));
 
             return {
               id: `job-${j.id}`,
@@ -409,6 +412,17 @@ export default function AdminDashboard() {
     try {
       let res = null;
       if (section === 'jobs') {
+        if (nextCode === 'REJECTED') {
+          const item = records.jobs.find((j) => j.id === id);
+          setRejectModal({
+            show: true,
+            id,
+            rawId,
+            title: item?.primary || `#${rawId}`,
+            reason: item?.raw?.rejectionReason || '',
+          });
+          return;
+        }
         res = await adminApi.updateJobStatus(rawId, nextCode);
       } else if (section === 'companies') {
         res = await adminApi.updateCompanyStatus(rawId, nextCode);
@@ -420,7 +434,11 @@ export default function AdminDashboard() {
 
       setRecords((prev) => ({
         ...prev,
-        [section]: prev[section].map((item) => (item.id === id ? { ...item, status: nextLabel } : item)),
+        [section]: prev[section].map((item) =>
+          item.id === id
+            ? { ...item, status: nextLabel, raw: nextCode === 'ACTIVE' ? { ...(item.raw || {}), rejectionReason: '' } : item.raw }
+            : item
+        ),
       }));
       const okMsg = res?.message || `Đã chuyển trạng thái ${copy.singular} sang "${nextLabel}".`;
       setNotice(okMsg);
@@ -428,6 +446,34 @@ export default function AdminDashboard() {
     } catch (e) {
       const msg = extractErrorMessage(e, `Không thể cập nhật trạng thái ${copy.singular}.`);
       setErrorNotice(`Lỗi cập nhật ${copy.singular}: ${msg}`);
+      showToast('error', msg);
+    }
+  };
+
+  const handleConfirmRejectJob = async (e) => {
+    e.preventDefault();
+    const cleanReason = rejectModal.reason.trim();
+    if (!cleanReason) {
+      showToast('error', 'Vui lòng nhập lý do từ chối tin tuyển dụng.');
+      return;
+    }
+    try {
+      const res = await adminApi.updateJobStatus(rejectModal.rawId, 'REJECTED', cleanReason);
+      setRecords((prev) => ({
+        ...prev,
+        jobs: prev.jobs.map((item) =>
+          item.id === rejectModal.id
+            ? { ...item, status: 'Từ chối', raw: { ...(item.raw || {}), status: 'REJECTED', rejectionReason: cleanReason } }
+            : item
+        ),
+      }));
+      const okMsg = res?.message || `Đã từ chối tin "${rejectModal.title}" và gửi thông báo lý do về Nhà tuyển dụng.`;
+      setNotice(okMsg);
+      showToast('success', okMsg);
+      setRejectModal({ show: false, id: '', rawId: '', title: '', reason: '' });
+    } catch (err) {
+      const msg = extractErrorMessage(err, 'Không thể từ chối tin tuyển dụng.');
+      setErrorNotice(`Lỗi từ chối tin tuyển dụng: ${msg}`);
       showToast('error', msg);
     }
   };
@@ -966,27 +1012,27 @@ export default function AdminDashboard() {
                   <button type="button" className="ent-kpi-card ent-kpi-card--accent" onClick={() => setTab('jobs')}>
                     <div className="ent-kpi-label">
                       <span>Việc làm đang tuyển</span>
-                      <span className="ent-kpi-tag ent-kpi-tag--orange">{records.jobs.length} tổng</span>
+                      <span className="ent-kpi-tag ent-kpi-tag--orange">{loading ? '...' : `${records.jobs.length} tổng`}</span>
                     </div>
-                    <div className="ent-kpi-value">{activeJobsCount}</div>
-                    <div className="ent-kpi-sub">{pausedJobsCount} tạm ẩn · {pendingJobsCount} chờ duyệt</div>
+                    <div className="ent-kpi-value">{loading ? '—' : activeJobsCount}</div>
+                    <div className="ent-kpi-sub">{loading ? 'Đang đồng bộ từ máy chủ...' : `${pausedJobsCount} tạm ẩn · ${pendingJobsCount} chờ duyệt`}</div>
                   </button>
 
                   <button type="button" className="ent-kpi-card" onClick={() => setTab('companies')}>
                     <div className="ent-kpi-label">
                       <span>Doanh nghiệp đối tác</span>
-                      <span className="ent-kpi-tag ent-kpi-tag--green">{verifiedCompaniesCount} xác thực</span>
+                      <span className="ent-kpi-tag ent-kpi-tag--green">{loading ? '...' : `${verifiedCompaniesCount} xác thực`}</span>
                     </div>
-                    <div className="ent-kpi-value">{records.companies.length}</div>
+                    <div className="ent-kpi-value">{loading ? '—' : records.companies.length}</div>
                     <div className="ent-kpi-sub">Đang hoạt động trên nền tảng</div>
                   </button>
 
                   <button type="button" className="ent-kpi-card" onClick={() => setTab('users')}>
                     <div className="ent-kpi-label">
                       <span>Hồ sơ ứng tuyển</span>
-                      <span className="ent-kpi-tag">{records.users.length} thành viên</span>
+                      <span className="ent-kpi-tag">{loading ? '...' : `${records.users.length} thành viên`}</span>
                     </div>
-                    <div className="ent-kpi-value">{totalApplicationsCount}</div>
+                    <div className="ent-kpi-value">{loading ? '—' : totalApplicationsCount}</div>
                     <div className="ent-kpi-sub">Đồng bộ trực tiếp từ ứng viên</div>
                   </button>
 
@@ -1001,14 +1047,14 @@ export default function AdminDashboard() {
                     <div className="ent-kpi-label">
                       <span>Cần kiểm duyệt</span>
                       <span className={`ent-kpi-tag ${totalModerationCount > 0 ? 'ent-kpi-tag--orange' : 'ent-kpi-tag--green'}`}>
-                        {totalModerationCount > 0 ? 'Ưu tiên' : 'Ổn định'}
+                        {loading ? '...' : (totalModerationCount > 0 ? 'Ưu tiên' : 'Ổn định')}
                       </span>
                     </div>
                     <div className={`ent-kpi-value ${totalModerationCount > 0 ? 'ent-kpi-value--orange' : ''}`}>
-                      {totalModerationCount}
+                      {loading ? '—' : totalModerationCount}
                     </div>
                     <div className="ent-kpi-sub">
-                      {totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng'}
+                      {loading ? 'Đang kiểm tra hàng đợi...' : (totalModerationCount > 0 ? 'Bấm để xử lý ngay' : 'Không còn mục tồn đọng')}
                     </div>
                   </button>
                 </div>
@@ -1420,6 +1466,11 @@ export default function AdminDashboard() {
                             <div className="text-muted small text-truncate" style={{ maxWidth: '300px' }}>
                               {record.secondary}
                             </div>
+                            {section === 'jobs' && record.status === 'Từ chối' && record.raw?.rejectionReason && (
+                              <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '300px' }}>
+                                <strong>Lý do:</strong> {record.raw.rejectionReason}
+                              </div>
+                            )}
                           </td>
                           <td className="text-secondary">{record.category}</td>
                           <td className="text-muted">{record.date}</td>
@@ -1513,6 +1564,57 @@ export default function AdminDashboard() {
           </footer>
         </main>
       </div>
+
+      {/* Modal nhập lý do từ chối tin tuyển dụng */}
+      {rejectModal.show && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{ background: 'rgba(15, 23, 42, 0.55)', zIndex: 2000 }}
+        >
+          <div className="bg-white rounded-4 shadow-lg p-4 w-100" style={{ maxWidth: '480px' }}>
+            <div className="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 className="fw-bold text-dark mb-1">Từ chối tin tuyển dụng</h5>
+                <div className="small text-muted">{rejectModal.title}</div>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                aria-label="Đóng"
+                onClick={() => setRejectModal({ show: false, id: '', rawId: '', title: '', reason: '' })}
+              />
+            </div>
+            <form onSubmit={handleConfirmRejectJob}>
+              <div className="mb-3 mt-3">
+                <label className="form-label small fw-semibold text-dark">
+                  Lý do từ chối (sẽ gửi thông báo trực tiếp tới Nhà tuyển dụng) *
+                </label>
+                <textarea
+                  className="form-control"
+                  rows={3}
+                  required
+                  autoFocus
+                  placeholder="VD: Thiếu mô tả công việc chi tiết, mức lương chưa rõ ràng hoặc nội dung vi phạm chính sách..."
+                  value={rejectModal.reason}
+                  onChange={(e) => setRejectModal((prev) => ({ ...prev, reason: e.target.value }))}
+                />
+              </div>
+              <div className="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  className="jn-btn jn-btn-outline"
+                  onClick={() => setRejectModal({ show: false, id: '', rawId: '', title: '', reason: '' })}
+                >
+                  Hủy bỏ
+                </button>
+                <button type="submit" className="btn btn-danger fw-semibold px-3" style={{ borderRadius: '9px' }}>
+                  Xác nhận từ chối
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

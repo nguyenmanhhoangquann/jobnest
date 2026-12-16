@@ -37,6 +37,7 @@ public class AdminController {
     private final ApplicationRepository applicationRepository;
     private final NotificationRepository notificationRepository;
     private final com.jobnest.repository.SavedJobRepository savedJobRepository;
+    private final com.jobnest.repository.CandidateResumeRepository candidateResumeRepository;
     private final ReportRepository reportRepository;
     private final AuthService authService;
     private final JobService jobService;
@@ -159,6 +160,7 @@ public class AdminController {
 
         notificationRepository.deleteByUserId(id);
         savedJobRepository.deleteByUserId(id);
+        candidateResumeRepository.deleteByUserId(id);
         applicationRepository.deleteByCandidateId(id);
         List<com.jobnest.entity.Job> employerJobs = jobRepository.findAll().stream()
                 .filter(j -> j.getEmployer() != null && id.equals(j.getEmployer().getId()))
@@ -389,13 +391,46 @@ public class AdminController {
         if (status == null || status.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái tin tuyển dụng không hợp lệ");
         }
-        job.setStatus(status.trim().toUpperCase());
+        String normalized = status.trim().toUpperCase();
+        if (!java.util.Set.of("ACTIVE", "PENDING", "PAUSED", "REJECTED").contains(normalized)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái tin chỉ chấp nhận: ACTIVE, PENDING, PAUSED hoặc REJECTED");
+        }
+
+        String reason = body.get("reason") != null ? body.get("reason").trim()
+                : (body.get("rejectionReason") != null ? body.get("rejectionReason").trim() : "");
+        if ("REJECTED".equals(normalized)) {
+            if (reason.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập lý do từ chối tin tuyển dụng");
+            }
+            job.setRejectionReason(reason);
+        } else if ("ACTIVE".equals(normalized)) {
+            job.setRejectionReason(null);
+        }
+
+        job.setStatus(normalized);
         jobRepository.save(job);
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "status", job.getStatus(),
-                "message", "Đã cập nhật trạng thái tin tuyển dụng thành " + job.getStatus()
-        ));
+
+        // Gửi thông báo ngược về cho Nhà tuyển dụng khi Admin duyệt / từ chối / tạm ẩn tin
+        if (job.getEmployer() != null) {
+            String notifContent = switch (normalized) {
+                case "ACTIVE" -> "Tin tuyển dụng \"" + job.getTitle() + "\" của bạn đã được Quản trị viên phê duyệt và hiển thị công khai.";
+                case "REJECTED" -> "Tin tuyển dụng \"" + job.getTitle() + "\" bị Quản trị viên từ chối. Lý do: " + reason + ". Bạn có thể chỉnh sửa và gửi duyệt lại.";
+                case "PAUSED" -> "Tin tuyển dụng \"" + job.getTitle() + "\" đã được Quản trị viên chuyển sang trạng thái Tạm ẩn.";
+                default -> "Tin tuyển dụng \"" + job.getTitle() + "\" đã được chuyển sang trạng thái Chờ duyệt.";
+            };
+            notificationRepository.save(com.jobnest.entity.Notification.builder()
+                    .user(job.getEmployer())
+                    .content(notifContent)
+                    .isRead(false)
+                    .build());
+        }
+
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("success", true);
+        result.put("status", job.getStatus());
+        result.put("rejectionReason", job.getRejectionReason() != null ? job.getRejectionReason() : "");
+        result.put("message", "Đã cập nhật trạng thái tin tuyển dụng thành " + job.getStatus());
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/reports/{id}")

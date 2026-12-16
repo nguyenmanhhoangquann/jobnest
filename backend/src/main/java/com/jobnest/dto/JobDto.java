@@ -42,6 +42,7 @@ public class JobDto {
     private Integer quantity;
     private String deadline;
     private String status;
+    private String rejectionReason;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

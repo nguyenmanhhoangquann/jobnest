@@ -106,13 +106,22 @@ public class AuthService {
     }
 
     public AuthResponse loginGoogle(java.util.Map<String, String> body) {
-        String email = body.get("email");
-        if (email == null || email.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+        String accessToken = body.get("accessToken");
+        String idToken = body.get("idToken");
+        if ((accessToken == null || accessToken.isBlank()) && (idToken == null || idToken.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Thiếu token xác thực từ Google");
         }
-        email = email.trim();
-        String fullName = body.getOrDefault("fullName", body.getOrDefault("name", "Người dùng Google"));
-        String avatarUrl = body.get("avatarUrl");
+
+        java.util.Map<String, Object> verifiedProfile = verifyGoogleToken(accessToken, idToken);
+        String email = verifiedProfile.get("email") != null ? String.valueOf(verifiedProfile.get("email")).trim() : "";
+        if (email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không thể xác minh email từ tài khoản Google");
+        }
+
+        String fullName = verifiedProfile.get("name") != null && !String.valueOf(verifiedProfile.get("name")).isBlank()
+                ? String.valueOf(verifiedProfile.get("name")).trim()
+                : email.substring(0, Math.max(1, email.indexOf('@')));
+        String avatarUrl = verifiedProfile.get("picture") != null ? String.valueOf(verifiedProfile.get("picture")).trim() : null;
         String roleStr = body.getOrDefault("role", "CANDIDATE").toUpperCase();
         Role role = "EMPLOYER".equals(roleStr) ? Role.EMPLOYER : Role.CANDIDATE;
         String companyName = body.get("companyName");
@@ -150,6 +159,66 @@ public class AuthService {
                 .token(token)
                 .user(mapToDto(user))
                 .build();
+    }
+
+    @SuppressWarnings("unchecked")
+    protected java.util.Map<String, Object> verifyGoogleToken(String accessToken, String idToken) {
+        try {
+            java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .connectTimeout(java.time.Duration.ofSeconds(10))
+                    .build();
+            java.net.http.HttpRequest request;
+            if (accessToken != null && !accessToken.isBlank()) {
+                request = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create("https://www.googleapis.com/oauth2/v3/userinfo"))
+                        .timeout(java.time.Duration.ofSeconds(10))
+                        .header("Authorization", "Bearer " + accessToken.trim())
+                        .GET()
+                        .build();
+            } else {
+                String encoded = java.net.URLEncoder.encode(idToken.trim(), java.nio.charset.StandardCharsets.UTF_8);
+                request = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create("https://oauth2.googleapis.com/tokeninfo?id_token=" + encoded))
+                        .timeout(java.time.Duration.ofSeconds(10))
+                        .GET()
+                        .build();
+            }
+            java.net.http.HttpResponse<String> resp = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200 || resp.body() == null || resp.body().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token xác thực Google không hợp lệ hoặc đã hết hạn");
+            }
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            java.util.Map<String, Object> parsed = mapper.readValue(resp.body(), java.util.Map.class);
+            Object emailVerified = parsed.get("email_verified");
+            if (emailVerified != null && "false".equalsIgnoreCase(String.valueOf(emailVerified))) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email Google chưa được xác minh");
+            }
+            return parsed;
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không thể xác thực tài khoản với máy chủ Google");
+        }
+    }
+
+    public void resetPasswordByEmail(String email, String newPassword) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email không được để trống");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu mới phải có ít nhất 6 ký tự");
+        }
+        User user = userRepository.findByEmail(email.trim())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tài khoản với email này"));
+        if (user.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không thể đặt lại mật khẩu Quản trị viên qua biểu mẫu này");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    public boolean existsAccountByEmail(String email) {
+        return email != null && !email.isBlank() && userRepository.findByEmail(email.trim()).isPresent();
     }
 
     public UserDto mapToDto(User user) {

@@ -37,6 +37,7 @@ function resolveCvUrl(url) {
 export default function AppliedJobs() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const handleOpenCv = async (rawUrl) => {
     const resolved = resolveCvUrl(rawUrl);
@@ -50,7 +51,7 @@ export default function AppliedJobs() {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!resp.ok) {
-        window.open('/files/cv_sample.pdf', '_blank', 'noopener,noreferrer');
+        showToast('error', 'Không thể mở file CV từ máy chủ (có thể phiên đăng nhập đã hết hạn hoặc file không tồn tại).');
         return;
       }
       const blob = await resp.blob();
@@ -58,12 +59,13 @@ export default function AppliedJobs() {
       window.open(blobUrl, '_blank', 'noopener,noreferrer');
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     } catch {
-      window.open('/files/cv_sample.pdf', '_blank', 'noopener,noreferrer');
+      showToast('error', 'Lỗi kết nối khi tải file CV. Vui lòng thử lại.');
     }
   };
 
-  useEffect(() => {
+  const fetchMyApplications = () => {
     setLoading(true);
+    setLoadError('');
     applicationApi
       .getMyApplications({ size: 100 })
       .then((data) => {
@@ -71,10 +73,18 @@ export default function AppliedJobs() {
         setApplications(list);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err) => {
         setApplications([]);
+        setLoadError(
+          err?.response?.data?.message ||
+            'Không thể tải danh sách hồ sơ đã nộp lúc này. Vui lòng thử lại.'
+        );
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchMyApplications();
   }, []);
 
   const handleWithdraw = async (app) => {
@@ -105,6 +115,13 @@ export default function AppliedJobs() {
           <div className="text-center py-5">
             <Spinner size="lg" className="my-4" />
             <p className="text-muted">Đang tải danh sách hồ sơ đã ứng tuyển...</p>
+          </div>
+        ) : loadError ? (
+          <div className="alert alert-danger d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <span>{loadError}</span>
+            <button type="button" className="btn btn-sm btn-danger" onClick={fetchMyApplications}>
+              Thử lại
+            </button>
           </div>
         ) : applications.length === 0 ? (
           <EmptyState
@@ -138,7 +155,7 @@ export default function AppliedJobs() {
                       <td className="text-muted">{app.companyName || 'Doanh nghiệp đối tác JobNest'}</td>
                       <td className="text-muted small">
                         <FaCalendarAlt className="me-1 text-muted" size={12} />
-                        {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : '25/10/2026'}
+                        {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString('vi-VN') : 'Gần đây'}
                       </td>
                       <td>
                         <button

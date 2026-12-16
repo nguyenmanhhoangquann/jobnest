@@ -84,27 +84,94 @@ public class AiService {
         }
 
         String jobTitle = application.getJob() != null ? application.getJob().getTitle() : "Vị trí tuyển dụng";
-        String candidateName = application.getCandidate() != null ? application.getCandidate().getFullName() : "Ứng viên";
+        String candidateName = application.getApplicantName() != null && !application.getApplicantName().isBlank()
+                ? application.getApplicantName()
+                : (application.getCandidate() != null ? application.getCandidate().getFullName() : "Ứng viên");
         String companyName = (application.getJob() != null && application.getJob().getCompany() != null)
                 ? application.getJob().getCompany().getName() : "Doanh nghiệp tuyển dụng";
 
-        int score = 84 + (int) (applicationId % 11); // 84 - 94
-        String verdict = score >= 80 ? "SUITABLE" : "CONSIDER";
+        // 1. Trích xuất văn bản thực tế từ file CV (nếu đọc được) + thư giới thiệu + thông tin hồ sơ
+        String extractedCvText = extractPrintableText(application.getCvData());
+        String coverLetter = application.getCoverLetter() != null ? application.getCoverLetter() : "";
+        String candidateCorpus = (extractedCvText + " " + coverLetter + " " + candidateName).toLowerCase();
+        boolean hasCvFile = application.getCvData() != null && application.getCvData().length > 100;
 
-        List<String> strengths = Arrays.asList(
-                "Kỹ năng chuyên môn và nền tảng công nghệ phù hợp cao với yêu cầu " + jobTitle + " tại " + companyName,
-                "Có trải nghiệm thực tế với các dự án tương tự và kỹ năng giải quyết bài toán thực tế tốt",
-                "Hồ sơ trình bày khoa học, bố cục rõ ràng, nhấn mạnh đúng năng lực cốt lõi"
-        );
+        // 2. Lấy danh sách kỹ năng & từ khóa cốt lõi từ JD thật
+        List<String> targetSkills = extractTargetSkills(application.getJob());
+        List<String> matchedSkills = new java.util.ArrayList<>();
+        List<String> missingSkills = new java.util.ArrayList<>();
 
-        List<String> weaknesses = Arrays.asList(
-                "Nên bổ sung thêm các số liệu định lượng (KPI, % tăng trưởng hiệu suất) để minh chứng kết quả công việc"
-        );
+        for (String skill : targetSkills) {
+            String norm = skill.toLowerCase().trim();
+            if (norm.length() >= 2 && candidateCorpus.contains(norm)) {
+                matchedSkills.add(skill);
+            } else {
+                missingSkills.add(skill);
+            }
+        }
 
-        String summary = String.format(
-                "Ứng viên %s thể hiện năng lực chuyên môn vững vàng, độ tương thích hồ sơ đạt %d%% so với tiêu chí của vị trí %s tại %s. Đề xuất mời tham gia phỏng vấn chuyên môn vòng 1.",
-                candidateName, score, jobTitle, companyName
-        );
+        // 3. Nếu đã cấu hình Gemini API Key, gọi Gemini thật; nếu không, dùng bộ phân tích từ khóa & hoàn thiện hồ sơ thực tế
+        AiReviewResponse geminiResult = tryGeminiReview(jobTitle, companyName, application.getJob(), coverLetter, extractedCvText);
+        int score;
+        String verdict;
+        List<String> strengths;
+        List<String> weaknesses;
+        String summary;
+
+        if (geminiResult != null) {
+            score = geminiResult.getScore();
+            verdict = geminiResult.getVerdict();
+            strengths = geminiResult.getStrengths();
+            weaknesses = geminiResult.getWeaknesses();
+            summary = geminiResult.getSummary();
+        } else {
+            double skillRatio = targetSkills.isEmpty() ? 0.5 : ((double) matchedSkills.size() / targetSkills.size());
+            int baseScore = (int) Math.round(skillRatio * 65.0);
+            int profileBonus = (hasCvFile ? 15 : 0)
+                    + (coverLetter.trim().length() >= 40 ? 10 : (coverLetter.trim().length() >= 10 ? 5 : 0))
+                    + (application.getApplicantPhone() != null && !application.getApplicantPhone().isBlank() ? 5 : 0);
+            score = Math.max(25, Math.min(96, baseScore + profileBonus));
+            verdict = score >= 75 ? "SUITABLE" : (score >= 50 ? "CONSIDER" : "NOT_SUITABLE");
+
+            strengths = new java.util.ArrayList<>();
+            if (!matchedSkills.isEmpty()) {
+                strengths.add("Khớp trực tiếp " + matchedSkills.size() + "/" + targetSkills.size()
+                        + " kỹ năng yêu cầu của JD: " + String.join(", ", matchedSkills.subList(0, Math.min(6, matchedSkills.size()))));
+            }
+            if (hasCvFile) {
+                strengths.add("Đã đính kèm hồ sơ CV thực tế (" + Math.max(1, application.getCvData().length / 1024) + " KB) để thẩm định chuyên môn");
+            }
+            if (coverLetter.trim().length() >= 30) {
+                strengths.add("Có thư giới thiệu trình bày mục tiêu và sự quan tâm cụ thể đến vị trí " + jobTitle);
+            }
+            if (strengths.isEmpty()) {
+                strengths.add("Hồ sơ đã hoàn tất nộp trực tuyến đúng quy trình cho vị trí " + jobTitle);
+            }
+
+            weaknesses = new java.util.ArrayList<>();
+            if (!missingSkills.isEmpty()) {
+                weaknesses.add("Chưa thể hiện rõ trên CV/thư giới thiệu các kỹ năng mục tiêu: "
+                        + String.join(", ", missingSkills.subList(0, Math.min(5, missingSkills.size()))));
+            }
+            if (!hasCvFile) {
+                weaknesses.add("Chưa đính kèm tệp CV gốc (đang dùng tệp mẫu), cần yêu cầu ứng viên bổ sung CV chi tiết");
+            }
+            if (coverLetter.trim().length() < 20) {
+                weaknesses.add("Thư giới thiệu còn ngắn hoặc bỏ trống, nên hỏi thêm động lực ứng tuyển khi phỏng vấn");
+            }
+            if (weaknesses.isEmpty()) {
+                weaknesses.add("Cần kiểm chứng thực tế chiều sâu dự án và mức độ đóng góp cá nhân trong buổi phỏng vấn kỹ thuật");
+            }
+
+            String recommendation = score >= 75
+                    ? "Đề xuất mời phỏng vấn chuyên môn."
+                    : (score >= 50 ? "Cân nhắc sàng lọc thêm qua điện thoại hoặc xem kỹ file CV gốc." : "Mức độ khớp từ khóa JD hiện thấp, nên kiểm tra kỹ tệp CV gốc trước khi tiến hành phỏng vấn.");
+
+            summary = String.format(
+                    "Phân tích đối chiếu tự động hồ sơ ứng viên %s với yêu cầu vị trí %s tại %s: khớp %d/%d kỹ năng mục tiêu, đạt %d%% độ tương thích. %s",
+                    candidateName, jobTitle, companyName, matchedSkills.size(), targetSkills.size(), score, recommendation
+            );
+        }
 
         try {
             application.setAiScore(score);
@@ -122,6 +189,92 @@ public class AiService {
                 .weaknesses(weaknesses)
                 .summary(summary)
                 .build();
+    }
+
+    private String extractPrintableText(byte[] data) {
+        if (data == null || data.length == 0) return "";
+        int limit = Math.min(data.length, 400_000);
+        String raw = new String(data, 0, limit, java.nio.charset.StandardCharsets.UTF_8);
+        String cleaned = raw.replaceAll("[^\\p{L}\\p{N}+#./\\-\\s]", " ").replaceAll("\\s+", " ").trim();
+        return cleaned.length() > 8000 ? cleaned.substring(0, 8000) : cleaned;
+    }
+
+    private List<String> extractTargetSkills(com.jobnest.entity.Job job) {
+        java.util.LinkedHashSet<String> skills = new java.util.LinkedHashSet<>();
+        if (job != null && job.getSkills() != null && !job.getSkills().isBlank()) {
+            for (String s : job.getSkills().split(",")) {
+                if (!s.trim().isEmpty()) skills.add(s.trim());
+            }
+        }
+        String jdBlob = job != null
+                ? ((job.getTitle() != null ? job.getTitle() : "") + " " + (job.getRequirements() != null ? job.getRequirements() : "")).toLowerCase()
+                : "";
+        List<String> commonTech = Arrays.asList(
+                "Java", "Spring Boot", "React", "TypeScript", "JavaScript", "Node.js", "Python",
+                "SQL", "MySQL", "PostgreSQL", "Docker", "Kubernetes", "AWS", "Git", "REST", "HTML", "CSS",
+                "Figma", "Excel", "Marketing", "SEO", "Sales", "CRM", "Testing", "QA", "Agile"
+        );
+        for (String kw : commonTech) {
+            if (jdBlob.contains(kw.toLowerCase())) {
+                skills.add(kw);
+            }
+        }
+        return new java.util.ArrayList<>(skills);
+    }
+
+    @SuppressWarnings("unchecked")
+    private AiReviewResponse tryGeminiReview(String jobTitle, String companyName, com.jobnest.entity.Job job,
+                                             String coverLetter, String extractedCvText) {
+        if (geminiApiKey == null || geminiApiKey.isBlank()) return null;
+        try {
+            String prompt = "Bạn là chuyên gia tuyển dụng HR. Hãy đánh giá mức độ phù hợp (score 0-100) của ứng viên với JD sau và trả về DUY NHẤT JSON hợp lệ gồm các khóa: score (int), verdict (SUITABLE|CONSIDER|NOT_SUITABLE), strengths (array of 2-3 Vietnamese strings), weaknesses (array of 1-2 Vietnamese strings), summary (1 Vietnamese paragraph).\n"
+                    + "Vị trí: " + jobTitle + " tại " + companyName + "\n"
+                    + "Yêu cầu JD: " + (job != null && job.getRequirements() != null ? job.getRequirements() : "") + "\n"
+                    + "Kỹ năng JD: " + (job != null && job.getSkills() != null ? job.getSkills() : "") + "\n"
+                    + "Thư giới thiệu: " + coverLetter + "\n"
+                    + "Nội dung trích xuất từ CV: " + (extractedCvText.length() > 2500 ? extractedCvText.substring(0, 2500) : extractedCvText);
+
+            java.util.Map<String, Object> payload = java.util.Map.of(
+                    "contents", List.of(java.util.Map.of("parts", List.of(java.util.Map.of("text", prompt))))
+            );
+            String jsonBody = objectMapper.writeValueAsString(payload);
+            java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .connectTimeout(java.time.Duration.ofSeconds(8))
+                    .build();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + geminiApiKey.trim()))
+                    .timeout(java.time.Duration.ofSeconds(15))
+                    .header("Content-Type", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+            java.net.http.HttpResponse<String> resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200) return null;
+
+            java.util.Map<String, Object> root = objectMapper.readValue(resp.body(), java.util.Map.class);
+            List<java.util.Map<String, Object>> candidates = (List<java.util.Map<String, Object>>) root.get("candidates");
+            if (candidates == null || candidates.isEmpty()) return null;
+            java.util.Map<String, Object> content = (java.util.Map<String, Object>) candidates.get(0).get("content");
+            List<java.util.Map<String, Object>> parts = (List<java.util.Map<String, Object>>) content.get("parts");
+            String text = String.valueOf(parts.get(0).get("text")).trim();
+            int start = text.indexOf('{');
+            int end = text.lastIndexOf('}');
+            if (start < 0 || end <= start) return null;
+            java.util.Map<String, Object> parsed = objectMapper.readValue(text.substring(start, end + 1), java.util.Map.class);
+            int score = Math.max(0, Math.min(100, ((Number) parsed.getOrDefault("score", 65)).intValue()));
+            String verdict = String.valueOf(parsed.getOrDefault("verdict", score >= 75 ? "SUITABLE" : "CONSIDER"));
+            List<String> strengths = (List<String>) parsed.getOrDefault("strengths", List.of());
+            List<String> weaknesses = (List<String>) parsed.getOrDefault("weaknesses", List.of());
+            String summary = String.valueOf(parsed.getOrDefault("summary", ""));
+            return AiReviewResponse.builder()
+                    .score(score)
+                    .verdict(verdict)
+                    .strengths(strengths)
+                    .weaknesses(weaknesses)
+                    .summary(summary)
+                    .build();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public ChatDtos.ChatResponse chat(String message, List<Object> history) {

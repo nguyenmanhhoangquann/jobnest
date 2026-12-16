@@ -13,6 +13,11 @@ export default function StatusBadge({ status = 'PENDING' }) {
       bg: '#DBEAFE',
       color: '#1E40AF',
     },
+    INTERVIEW: {
+      label: 'Mời phỏng vấn',
+      bg: '#E0E7FF',
+      color: '#3730A3',
+    },
     ACCEPTED: {
       label: APP_STATUS.ACCEPTED || 'Phù hợp',
       bg: '#DCFCE7',

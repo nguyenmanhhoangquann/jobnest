@@ -104,7 +104,7 @@ export default function EmployerDashboard() {
   const totalApps = applications.length;
   const pendingAppsCount = applications.filter((a) => !a.status || a.status === 'PENDING').length;
   const viewedAppsCount = applications.filter((a) => a.status === 'VIEWED' || a.status === 'REVIEWED').length;
-  const interviewCount = applications.filter((a) => a.status === 'ACCEPTED').length;
+  const interviewCount = applications.filter((a) => a.status === 'INTERVIEW' || a.status === 'ACCEPTED').length;
   const rejectedCount = applications.filter((a) => a.status === 'REJECTED').length;
   const reviewedTotal = totalApps - pendingAppsCount;
 
@@ -121,7 +121,7 @@ export default function EmployerDashboard() {
   }, [applications]);
 
   const acceptedApps = useMemo(
-    () => applications.filter((a) => a.status === 'ACCEPTED').slice(0, 3),
+    () => applications.filter((a) => a.status === 'INTERVIEW' || a.status === 'ACCEPTED').slice(0, 3),
     [applications]
   );
 
@@ -332,8 +332,12 @@ export default function EmployerDashboard() {
                         <span className="figma-status-chip" style={{ background: '#fef3c7', color: '#92400e' }}>
                           Chờ duyệt
                         </span>
+                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'REJECTED' ? (
+                        <span className="figma-status-chip" style={{ background: '#fee2e2', color: '#b91c1c' }}>
+                          Từ chối
+                        </span>
                       ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
-                        <span className="figma-status-chip" style={{ background: '#fee2e2', color: '#991b1b' }}>
+                        <span className="figma-status-chip" style={{ background: '#f1f5f9', color: '#475569' }}>
                           Tạm ẩn
                         </span>
                       ) : (

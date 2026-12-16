@@ -11,6 +11,7 @@ import Register from './pages/Register.jsx';
 import AppliedJobs from './pages/candidate/AppliedJobs.jsx';
 import SavedJobs from './pages/candidate/SavedJobs.jsx';
 import JobPreferences from './pages/candidate/JobPreferences.jsx';
+import AccountProfile from './pages/candidate/AccountProfile.jsx';
 import EmployerDashboard from './pages/employer/EmployerDashboard.jsx';
 import PostJob from './pages/employer/PostJob.jsx';
 import ReceivedApplications from './pages/employer/ReceivedApplications.jsx';
@@ -113,7 +114,14 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/profile" element={<Navigate to="/profile/job-preferences" replace />} />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <AccountProfile />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/candidate/applied-jobs"
               element={
@@ -122,8 +130,22 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/candidate/saved-jobs" element={<SavedJobs />} />
-            <Route path="/saved-jobs" element={<SavedJobs />} />
+            <Route
+              path="/candidate/saved-jobs"
+              element={
+                <ProtectedRoute allowedRole="CANDIDATE">
+                  <SavedJobs />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/saved-jobs"
+              element={
+                <ProtectedRoute allowedRole="CANDIDATE">
+                  <SavedJobs />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/candidate/resumes"
               element={

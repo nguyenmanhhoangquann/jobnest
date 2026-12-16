@@ -18,6 +18,7 @@ export default function PostJob() {
   const [generatingAi, setGeneratingAi] = useState(false);
   const [loadingJob, setLoadingJob] = useState(isEdit);
   const [techPillar, setTechPillar] = useState('ENGINEERING');
+  const [editingJobMeta, setEditingJobMeta] = useState({ status: '', rejectionReason: '' });
 
   const {
     register,
@@ -57,6 +58,10 @@ export default function PostJob() {
           if (expVal === 'gt5') expVal = '5-plus';
           if (expVal === 'lt1' || expVal === 'none') expVal = 'none';
 
+          setEditingJobMeta({
+            status: String(job.status || 'ACTIVE').toUpperCase(),
+            rejectionReason: job.rejectionReason || '',
+          });
           reset({
             title: job.title || '',
             category: job.category?.slug || (typeof job.category === 'string' ? job.category : 'cntt'),
@@ -135,8 +140,14 @@ export default function PostJob() {
     };
     try {
       if (isEdit) {
-        await jobApi.updateJob(id, formattedData);
-        showToast('success', 'Cập nhật tin tuyển dụng thành công!');
+        const updated = await jobApi.updateJob(id, formattedData);
+        const movedToPending = String(updated?.status || '').toUpperCase() === 'PENDING' && user?.role !== 'ADMIN';
+        showToast(
+          'success',
+          movedToPending
+            ? 'Đã cập nhật nội dung tin và gửi lại Ban quản trị kiểm duyệt!'
+            : 'Cập nhật tin tuyển dụng thành công!'
+        );
         navigate('/employer/jobs');
       } else {
         await jobApi.createJob(formattedData);
@@ -181,6 +192,19 @@ export default function PostJob() {
           </button>
         </div>
       </div>
+
+      {isEdit && !loadingJob && editingJobMeta.status === 'REJECTED' && (
+        <div className="alert alert-danger py-2.5 px-3 mb-0 small" style={{ borderRadius: '10px' }}>
+          <strong>Tin này đã bị Quản trị viên từ chối:</strong>{' '}
+          {editingJobMeta.rejectionReason || 'Nội dung chưa đáp ứng tiêu chuẩn kiểm duyệt.'} — Hãy chỉnh sửa thông tin và bấm <strong>Lưu &amp; gửi duyệt lại</strong>.
+        </div>
+      )}
+
+      {isEdit && !loadingJob && editingJobMeta.status === 'ACTIVE' && user?.role !== 'ADMIN' && (
+        <div className="alert alert-warning py-2.5 px-3 mb-0 small" style={{ borderRadius: '10px' }}>
+          <strong>Lưu ý kiểm duyệt:</strong> Khi bạn thay đổi nội dung chính (tiêu đề, mô tả, yêu cầu, lương, địa điểm) của tin đang tuyển, tin sẽ tự động chuyển về trạng thái <strong>Chờ Admin duyệt lại</strong>.
+        </div>
+      )}
 
       {loadingJob ? (
         <div className="text-center py-5 border rounded bg-white">
@@ -492,7 +516,11 @@ export default function PostJob() {
               ) : (
                 <>
                   <FaCheckCircle className="me-1" />
-                  {isEdit ? 'Lưu thay đổi' : 'Xuất bản tin tuyển dụng'}
+                  {isEdit
+                    ? editingJobMeta.status === 'REJECTED'
+                      ? 'Cập nhật & gửi duyệt lại'
+                      : 'Lưu thay đổi'
+                    : 'Xuất bản tin tuyển dụng'}
                 </>
               )}
             </button>

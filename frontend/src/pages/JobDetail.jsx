@@ -169,14 +169,42 @@ export default function JobDetail() {
     return () => window.removeEventListener('saved-jobs-updated', handleSync);
   }, [id]);
 
+  const isJobDeadlineExpired = (dl) => {
+    if (!dl) return false;
+    const clean = String(dl).trim().split('T')[0];
+    let parsed = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+      const [y, m, d] = clean.split('-').map(Number);
+      parsed = new Date(y, m - 1, d, 23, 59, 59);
+    } else if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(clean)) {
+      const [d, m, y] = clean.split('/').map(Number);
+      parsed = new Date(y, m - 1, d, 23, 59, 59);
+    }
+    return parsed ? parsed < new Date() : false;
+  };
+
+  const jobStatusUpper = String(job?.status || 'ACTIVE').toUpperCase();
+  const isJobNotActive = job && jobStatusUpper !== 'ACTIVE';
+  const isExpired = job ? isJobDeadlineExpired(job.deadline) : false;
+  const isNonCandidateUser = !!user && user.role !== 'CANDIDATE';
+  const applyDisabled = hasApplied || isJobNotActive || isExpired || isNonCandidateUser;
+
   const handleApplyClick = () => {
     if (!user) {
       showToast('info', 'Vui lòng đăng nhập để ứng tuyển công việc này!');
       navigate('/login', { state: { from: `/jobs/${id}` } });
       return;
     }
-    if (user.role === 'EMPLOYER') {
-      showToast('error', 'Tài khoản Nhà tuyển dụng không thể ứng tuyển!');
+    if (user.role !== 'CANDIDATE') {
+      showToast('error', 'Chỉ tài khoản Ứng viên mới có thể nộp hồ sơ ứng tuyển!');
+      return;
+    }
+    if (isJobNotActive) {
+      showToast('error', 'Tin tuyển dụng này hiện không ở trạng thái đang tuyển dụng.');
+      return;
+    }
+    if (isExpired) {
+      showToast('error', 'Tin tuyển dụng này đã hết hạn nộp hồ sơ.');
       return;
     }
     setShowApplyModal(true);
@@ -573,13 +601,30 @@ export default function JobDetail() {
                   type="button"
                   className="btn-job-apply-cta"
                   onClick={handleApplyClick}
-                  disabled={hasApplied}
-                  style={hasApplied ? { opacity: 0.7, cursor: 'default' } : undefined}
+                  disabled={applyDisabled}
+                  style={applyDisabled ? { opacity: 0.65, cursor: 'not-allowed' } : undefined}
                 >
-                  <span>{hasApplied ? 'Đã nộp đơn' : 'Ứng tuyển ngay'}</span>
+                  <span>
+                    {hasApplied
+                      ? 'Đã nộp đơn'
+                      : isExpired
+                      ? 'Đã hết hạn nộp'
+                      : isJobNotActive
+                      ? 'Chưa mở tuyển'
+                      : isNonCandidateUser
+                      ? 'Chỉ dành cho Ứng viên'
+                      : 'Ứng tuyển ngay'}
+                  </span>
                   <FaPaperPlane size={13} />
                 </button>
               </div>
+              {(isJobNotActive || isExpired) && (
+                <div className="mt-2 small text-danger fw-semibold">
+                  {isExpired
+                    ? 'Hạn nộp hồ sơ của tin này đã qua.'
+                    : `Trạng thái tin hiện tại: ${jobStatusUpper} (không nhận hồ sơ mới).`}
+                </div>
+              )}
             </div>
           </div>
         </div>

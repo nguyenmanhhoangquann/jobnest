@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowUpRight,
   ArrowRight,
@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   FileText
 } from 'lucide-react';
+import jobApi from '../api/jobApi.js';
 import { showToast } from '../components/common/ToastHost.jsx';
 import '../styles/salary-report.css';
 
@@ -232,6 +233,20 @@ export default function SalaryReport() {
   const [expandedRole, setExpandedRole] = useState(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [liveStats, setLiveStats] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    jobApi
+      .getSalaryStats()
+      .then((rows) => {
+        if (active && Array.isArray(rows)) setLiveStats(rows);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filterGroups = [
     'Tất cả vị trí',
@@ -375,6 +390,41 @@ export default function SalaryReport() {
           <small>Từ kỹ năng kỹ thuật đến chiến lược nhân tài</small>
         </div>
       </section>
+
+      {/* 2.5 LIVE PLATFORM SALARY STATS (REAL DB DATA) */}
+      {liveStats.length > 0 && (
+        <section className="section-wrap py-4" style={{ borderBottom: '1px solid #e5e7eb' }}>
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+              <span className="eyebrow">DỮ LIỆU TRỰC TIẾP TỪ SÀN JOBNEST</span>
+              <h2 className="fs-4 fw-bold text-dark mb-0">Mức lương trung bình theo ngành đang tuyển</h2>
+            </div>
+            <span className="small text-muted">
+              Tổng hợp trực tiếp từ các tin tuyển dụng đang hoạt động trên cơ sở dữ liệu
+            </span>
+          </div>
+          <div className="row g-3">
+            {liveStats.slice(0, 6).map((item) => (
+              <div key={item.category} className="col-12 col-sm-6 col-lg-4">
+                <div className="p-3 bg-white border rounded-3 h-100 shadow-sm">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <strong className="text-dark small">{item.category}</strong>
+                    <span className="badge bg-light text-secondary border">{item.jobCount} tin</span>
+                  </div>
+                  <div className="fs-5 fw-bold" style={{ color: '#ea580c' }}>
+                    {item.avgSalary > 0 ? `${item.avgSalary} triệu / tháng` : 'Thỏa thuận'}
+                  </div>
+                  <div className="small text-muted mt-1">
+                    {item.minSalary > 0 && item.maxSalary > 0
+                      ? `Khoảng lương: ${item.minSalary} – ${item.maxSalary} triệu (${item.withSalaryCount} tin công khai lương)`
+                      : 'Đa số vị trí đang để mức lương thỏa thuận'}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3. SALARY EXPLORER SECTION */}
       <section className="salary-section section-wrap" id="salaries">

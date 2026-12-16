@@ -322,21 +322,21 @@ export default function ReceivedApplications() {
     if (!app) return;
 
     try {
-      await applicationApi.updateStatus(app.id, 'ACCEPTED');
+      await applicationApi.updateStatus(app.id, 'INTERVIEW');
       setApplications((prev) =>
-        prev.map((a) => (a.id === app.id ? { ...a, status: 'ACCEPTED' } : a))
+        prev.map((a) => (a.id === app.id ? { ...a, status: 'INTERVIEW' } : a))
       );
 
       // Tự động tạo bản ghi thông báo gửi trực tiếp cho ứng viên
-      const notifContent = `Chúc mừng! Hồ sơ ứng tuyển vị trí "${app.jobTitle}" của bạn đã được duyệt. Lịch phỏng vấn: ${interviewModal.interviewTime} ngày ${interviewModal.interviewDate} (${interviewModal.type === 'ONLINE' ? `Online qua: ${interviewModal.meetingLink}` : 'Trực tiếp tại trụ sở'}). Lời nhắn: "${interviewModal.message}"`;
+      const notifContent = `Chúc mừng! Hồ sơ ứng tuyển vị trí "${app.jobTitle}" của bạn đã được chuyển sang vòng Phỏng vấn. Lịch phỏng vấn: ${interviewModal.interviewTime} ngày ${interviewModal.interviewDate} (${interviewModal.type === 'ONLINE' ? `Online qua: ${interviewModal.meetingLink}` : 'Trực tiếp tại trụ sở'}). Lời nhắn: "${interviewModal.message}"`;
       
       await notificationApi.createNotification({
         candidateId: app.candidate?.id,
         content: notifContent,
-        type: 'APPLICATION_ACCEPTED',
+        type: 'APPLICATION_INTERVIEW',
       });
 
-      showToast('success', `Đã duyệt hồ sơ & gửi thư mời phỏng vấn tới ứng viên ${app.candidate?.fullName || ''}`);
+      showToast('success', `Đã chuyển sang Phỏng vấn & gửi thư mời tới ứng viên ${app.candidate?.fullName || ''}`);
       setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', message: '' });
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'Có lỗi khi gửi lời mời phỏng vấn.';
@@ -397,6 +397,7 @@ export default function ReceivedApplications() {
     return {
       ALL: applications.length,
       PENDING: applications.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length,
+      INTERVIEW: applications.filter((a) => a.status === 'INTERVIEW').length,
       ACCEPTED: applications.filter((a) => a.status === 'ACCEPTED').length,
       REJECTED: applications.filter((a) => a.status === 'REJECTED').length,
     };
@@ -522,6 +523,7 @@ export default function ReceivedApplications() {
             {[
               { key: 'ALL', label: 'Tất cả', count: counts.ALL },
               { key: 'PENDING', label: 'Chưa xem', count: counts.PENDING },
+              { key: 'INTERVIEW', label: 'Phỏng vấn', count: counts.INTERVIEW },
               { key: 'ACCEPTED', label: 'Phù hợp', count: counts.ACCEPTED },
               { key: 'REJECTED', label: 'Không phù hợp', count: counts.REJECTED },
             ].map((tab) => {
@@ -617,13 +619,17 @@ export default function ReceivedApplications() {
 
               let statusText = 'Chưa xem';
               let pillClass = 'figma-pill-pending';
-              if (app.status === 'ACCEPTED') {
+              if (app.status === 'INTERVIEW') {
+                statusText = 'Phỏng vấn';
+                pillClass = 'figma-pill-interview';
+              } else if (app.status === 'ACCEPTED') {
                 statusText = 'Phù hợp';
                 pillClass = 'figma-pill-accepted';
               } else if (app.status === 'REJECTED') {
                 statusText = 'Không phù hợp';
                 pillClass = 'figma-pill-rejected';
               }
+              const isProcessedStatus = ['INTERVIEW', 'ACCEPTED', 'REJECTED'].includes(app.status);
 
               const appNote = candidateNotes[app.id] || '';
 
@@ -659,6 +665,7 @@ export default function ReceivedApplications() {
                           href={`mailto:${candidate.email || ''}`}
                           className="figma-contact-value text-truncate"
                           style={{ maxWidth: '220px' }}
+                          title={candidate.email || 'Chưa có email'}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <strong className="text-dark fw-semibold">{candidate.email || 'Chưa có email'}</strong>
@@ -786,6 +793,9 @@ export default function ReceivedApplications() {
                                     ? 'is-active-pending'
                                     : ''
                                 }`}
+                                disabled={isProcessedStatus || updatingStatusId === app.id}
+                                title={isProcessedStatus ? 'Không thể chuyển ngược hồ sơ đã xử lý về Chưa xem' : 'Đánh dấu Chưa xem'}
+                                style={isProcessedStatus ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
                                 onClick={() => handleUpdateStatus(app.id, 'PENDING', 'Chưa xem')}
                               >
                                 Chưa xem
@@ -793,8 +803,19 @@ export default function ReceivedApplications() {
                               <button
                                 type="button"
                                 className={`figma-segmented-btn ${
+                                  app.status === 'INTERVIEW' ? 'is-active-interview' : ''
+                                }`}
+                                disabled={updatingStatusId === app.id}
+                                onClick={() => handleUpdateStatus(app.id, 'INTERVIEW', 'Phỏng vấn')}
+                              >
+                                Phỏng vấn
+                              </button>
+                              <button
+                                type="button"
+                                className={`figma-segmented-btn ${
                                   app.status === 'ACCEPTED' ? 'is-active-accepted' : ''
                                 }`}
+                                disabled={updatingStatusId === app.id}
                                 onClick={() => handleUpdateStatus(app.id, 'ACCEPTED', 'Phù hợp')}
                               >
                                 Phù hợp
@@ -804,6 +825,7 @@ export default function ReceivedApplications() {
                                 className={`figma-segmented-btn ${
                                   app.status === 'REJECTED' ? 'is-active-rejected' : ''
                                 }`}
+                                disabled={updatingStatusId === app.id}
                                 onClick={() => handleUpdateStatus(app.id, 'REJECTED', 'Không phù hợp')}
                               >
                                 Không phù hợp
@@ -1050,7 +1072,7 @@ export default function ReceivedApplications() {
             <small className="text-muted">{cvModal.jobTitle}</small>
           </div>
         </Modal.Header>
-        <Modal.Body className="p-0 bg-light" style={{ height: '600px' }}>
+        <Modal.Body className="p-0 bg-light" style={{ height: 'min(66vh, 560px)', overflow: 'hidden' }}>
           {cvModal.loading ? (
             <div className="d-flex flex-column align-items-center justify-content-center h-100 text-muted gap-2">
               <Spinner size="md" />

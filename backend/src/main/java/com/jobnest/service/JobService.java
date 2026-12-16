@@ -47,12 +47,27 @@ public class JobService {
             // Chỉ hiển thị tin đang tuyển (ACTIVE hoặc null) ra sàn công khai
             predicates.add(cb.or(cb.isNull(root.get("status")), cb.equal(cb.upper(root.get("status")), "ACTIVE")));
 
+            // Ẩn tin của doanh nghiệp đang bị Admin tạm khóa (SUSPENDED)
+            var companyJoin = root.join("company", JoinType.LEFT);
+            predicates.add(cb.or(
+                    cb.isNull(companyJoin.get("status")),
+                    cb.notEqual(cb.upper(companyJoin.get("status")), "SUSPENDED")
+            ));
+
+            // Ẩn tin đã quá hạn nộp hồ sơ (định dạng ISO yyyy-MM-dd)
+            String todayIso = java.time.LocalDate.now().toString();
+            predicates.add(cb.or(
+                    cb.isNull(root.get("deadline")),
+                    cb.notLike(root.get("deadline"), "____-__-__%"),
+                    cb.greaterThanOrEqualTo(cb.substring(root.get("deadline"), 1, 10), todayIso)
+            ));
+
             if (keyword != null && !keyword.trim().isEmpty()) {
                 String kw = "%" + keyword.trim().toLowerCase() + "%";
                 Predicate pTitle = cb.like(cb.lower(root.get("title")), kw);
                 Predicate pDesc = cb.like(cb.lower(root.get("description")), kw);
                 Predicate pReq = cb.like(cb.lower(root.get("requirements")), kw);
-                Predicate pComp = cb.like(cb.lower(root.join("company", JoinType.LEFT).get("name")), kw);
+                Predicate pComp = cb.like(cb.lower(companyJoin.get("name")), kw);
                 predicates.add(cb.or(pTitle, pDesc, pReq, pComp));
             }
 
@@ -155,10 +170,92 @@ public class JobService {
         return jobs.stream().map(j -> mapToDto(j, currentUser)).collect(Collectors.toList());
     }
 
+    public static boolean isDeadlineExpired(String deadline) {
+        if (deadline == null || deadline.isBlank()) return false;
+        String clean = deadline.trim();
+        if (clean.contains("T")) clean = clean.substring(0, clean.indexOf('T'));
+        java.time.LocalDate parsed = null;
+        try {
+            if (clean.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                parsed = java.time.LocalDate.parse(clean);
+            } else if (clean.matches("\\d{1,2}/\\d{1,2}/\\d{4}")) {
+                parsed = java.time.LocalDate.parse(clean, java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy"));
+            }
+        } catch (Exception ignored) {
+            return false;
+        }
+        return parsed != null && parsed.isBefore(java.time.LocalDate.now());
+    }
+
     public JobDto getJobDetail(Long id, User currentUser) {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy công việc"));
+
+        boolean isActiveStatus = job.getStatus() == null || "ACTIVE".equalsIgnoreCase(job.getStatus());
+        boolean isCompanySuspended = job.getCompany() != null && "SUSPENDED".equalsIgnoreCase(job.getCompany().getStatus());
+        if (!isActiveStatus || isCompanySuspended) {
+            boolean canPreview = false;
+            if (currentUser != null) {
+                if (currentUser.getRole() == com.jobnest.entity.Role.ADMIN) {
+                    canPreview = true;
+                } else {
+                    boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(currentUser.getId());
+                    boolean isCompanyMatch = currentUser.getCompanyName() != null && !currentUser.getCompanyName().isBlank()
+                            && job.getCompany() != null && currentUser.getCompanyName().equalsIgnoreCase(job.getCompany().getName());
+                    canPreview = isOwner || isCompanyMatch;
+                }
+            }
+            if (!canPreview) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tin tuyển dụng không khả dụng hoặc đang chờ kiểm duyệt");
+            }
+        }
         return mapToDto(job, currentUser);
+    }
+
+    public List<java.util.Map<String, Object>> getSalaryStats() {
+        List<Job> activeJobs = jobRepository.findAll().stream()
+                .filter(j -> (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                        && (j.getCompany() == null || !"SUSPENDED".equalsIgnoreCase(j.getCompany().getStatus())))
+                .collect(Collectors.toList());
+
+        java.util.Map<String, List<Job>> byCategory = activeJobs.stream()
+                .collect(Collectors.groupingBy(j -> j.getCategory() != null ? j.getCategory().getName() : "Khác"));
+
+        List<java.util.Map<String, Object>> stats = new ArrayList<>();
+        for (java.util.Map.Entry<String, List<Job>> entry : byCategory.entrySet()) {
+            List<Job> catJobs = entry.getValue();
+            List<Double> midpoints = new ArrayList<>();
+            Integer minSal = null;
+            Integer maxSal = null;
+            for (Job j : catJobs) {
+                Integer lo = j.getSalaryMin();
+                Integer hi = j.getSalaryMax();
+                if (lo != null && lo > 0 && hi != null && hi > 0) {
+                    midpoints.add((lo + hi) / 2.0);
+                    minSal = minSal == null ? lo : Math.min(minSal, lo);
+                    maxSal = maxSal == null ? hi : Math.max(maxSal, hi);
+                } else if (hi != null && hi > 0) {
+                    midpoints.add((double) hi);
+                    minSal = minSal == null ? hi : Math.min(minSal, hi);
+                    maxSal = maxSal == null ? hi : Math.max(maxSal, hi);
+                } else if (lo != null && lo > 0) {
+                    midpoints.add((double) lo);
+                    minSal = minSal == null ? lo : Math.min(minSal, lo);
+                    maxSal = maxSal == null ? lo : Math.max(maxSal, lo);
+                }
+            }
+            double avg = midpoints.isEmpty() ? 0 : Math.round(midpoints.stream().mapToDouble(Double::doubleValue).average().orElse(0) * 10.0) / 10.0;
+            java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("category", entry.getKey());
+            row.put("jobCount", catJobs.size());
+            row.put("withSalaryCount", midpoints.size());
+            row.put("avgSalary", avg);
+            row.put("minSalary", minSal != null ? minSal : 0);
+            row.put("maxSalary", maxSal != null ? maxSal : 0);
+            stats.add(row);
+        }
+        stats.sort((a, b) -> Integer.compare((Integer) b.get("jobCount"), (Integer) a.get("jobCount")));
+        return stats;
     }
 
     public List<JobDto> getMyJobs(User employer) {
@@ -309,6 +406,16 @@ public class JobService {
             }
         }
 
+        String prevStatus = job.getStatus() != null ? job.getStatus().toUpperCase() : "ACTIVE";
+        boolean contentChanged =
+                (request.getTitle() != null && !request.getTitle().equals(job.getTitle()))
+                || (request.getDescription() != null && !request.getDescription().equals(job.getDescription()))
+                || (request.getRequirements() != null && !request.getRequirements().equals(job.getRequirements()))
+                || (request.getBenefits() != null && !request.getBenefits().equals(job.getBenefits()))
+                || (request.getSalaryText() != null && !request.getSalaryText().equals(job.getSalaryText()))
+                || (request.getLocation() != null && !request.getLocation().equals(job.getLocation()))
+                || (request.getAddress() != null && !request.getAddress().equals(job.getAddress()));
+
         if (request.getTitle() != null) job.setTitle(request.getTitle());
         if (request.getCategoryId() != null) {
             categoryRepository.findById(request.getCategoryId()).ifPresent(job::setCategory);
@@ -352,12 +459,17 @@ public class JobService {
         }
         if (request.getStatus() != null && !request.getStatus().isBlank()) {
             String nextStatus = request.getStatus().trim().toUpperCase();
-            String currentStatus = job.getStatus() != null ? job.getStatus().toUpperCase() : "ACTIVE";
             if (employer.getRole() == com.jobnest.entity.Role.ADMIN) {
                 job.setStatus(nextStatus);
-            } else if ("PAUSED".equals(nextStatus) || ("ACTIVE".equals(nextStatus) && "PAUSED".equals(currentStatus))) {
-                // NTD chỉ được tạm ẩn hoặc mở lại tin đã được duyệt, không thể tự duyệt tin PENDING
+            } else if ("PAUSED".equals(nextStatus) || ("ACTIVE".equals(nextStatus) && "PAUSED".equals(prevStatus))) {
+                // NTD chỉ được tạm ẩn hoặc mở lại tin đã được duyệt, không thể tự duyệt tin PENDING/REJECTED
                 job.setStatus(nextStatus);
+            }
+        } else if (employer.getRole() != com.jobnest.entity.Role.ADMIN && contentChanged) {
+            // Khi NTD chỉnh sửa nội dung tin đã duyệt (ACTIVE) hoặc tin bị từ chối (REJECTED), chuyển về PENDING chờ Admin duyệt lại
+            if ("ACTIVE".equals(prevStatus) || "REJECTED".equals(prevStatus)) {
+                job.setStatus("PENDING");
+                job.setRejectionReason(null);
             }
         }
 
@@ -462,6 +574,7 @@ public class JobService {
                 .isUrgent(job.getIsUrgent() != null && job.getIsUrgent())
                 .isTop(job.getIsTop() != null && job.getIsTop())
                 .status(job.getStatus() != null && !job.getStatus().isBlank() ? job.getStatus() : "ACTIVE")
+                .rejectionReason(job.getRejectionReason())
                 .saved(isSaved)
                 .description(job.getDescription())
                 .requirements(job.getRequirements())

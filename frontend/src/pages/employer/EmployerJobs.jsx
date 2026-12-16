@@ -126,6 +126,7 @@ export default function EmployerJobs() {
             <option value="ALL">Tất cả trạng thái</option>
             <option value="ACTIVE">Đang tuyển</option>
             <option value="PENDING">Chờ Admin duyệt</option>
+            <option value="REJECTED">Bị từ chối</option>
             <option value="PAUSED">Tạm ẩn</option>
           </select>
 
@@ -183,18 +184,18 @@ export default function EmployerJobs() {
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light text-muted small">
                 <tr>
-                  <th scope="col" className="ps-4 py-3">Bài đăng tuyển dụng</th>
-                  <th scope="col" className="py-3">Mức lương & Khu vực</th>
-                  <th scope="col" className="py-3 text-center">Hồ sơ ứng tuyển</th>
-                  <th scope="col" className="py-3">Hạn nộp hồ sơ</th>
+                  <th scope="col" className="ps-3 py-3">Bài đăng tuyển dụng</th>
+                  <th scope="col" className="py-3">Mức lương &amp; Khu vực</th>
+                  <th scope="col" className="py-3 text-center">Hồ sơ</th>
+                  <th scope="col" className="py-3">Hạn nộp</th>
                   <th scope="col" className="py-3">Trạng thái</th>
-                  <th scope="col" className="text-end pe-4 py-3">Thao tác</th>
+                  <th scope="col" className="text-end pe-3 py-3">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredJobs.map((job) => (
                   <tr key={job.id}>
-                    <td className="ps-4 py-3">
+                    <td className="ps-3 py-3">
                       <div className="d-flex align-items-center gap-1.5 mb-1 flex-wrap">
                         <span className="badge bg-light text-muted border" style={{ fontSize: '11px' }}>
                           #{job.id}
@@ -213,10 +214,15 @@ export default function EmployerJobs() {
                         to={`/jobs/${job.id}`}
                         state={{ from: '/employer/jobs' }}
                         className="fw-bold text-dark text-decoration-none d-block small"
-                        style={{ maxWidth: '320px' }}
+                        style={{ maxWidth: '250px' }}
                       >
                         {job.title}
                       </Link>
+                      {String(job.status || '').toUpperCase() === 'REJECTED' && job.rejectionReason && (
+                        <div className="text-danger mt-1" style={{ fontSize: '11.5px', maxWidth: '250px' }}>
+                          <strong>Lý do từ chối:</strong> {job.rejectionReason}
+                        </div>
+                      )}
                     </td>
 
                     <td>
@@ -235,72 +241,76 @@ export default function EmployerJobs() {
                     <td className="text-center">
                       <Link
                         to={`/employer/applications?job=${encodeURIComponent(job.title)}`}
-                        className="badge bg-light text-dark border text-decoration-none px-2.5 py-1.5"
+                        className="badge bg-light text-dark border text-decoration-none px-2 py-1"
                         style={{ fontSize: '12px' }}
                       >
-                        <strong>{appCountByJobId[String(job.id)] || 0}</strong> hồ sơ ứng tuyển
+                        <strong>{appCountByJobId[String(job.id)] || 0}</strong> CV
                       </Link>
                     </td>
 
-                    <td className="text-muted small">
+                    <td className="text-muted small text-nowrap">
                       <span className="d-inline-flex align-items-center gap-1">
                         <FaCalendarAlt size={11} className="text-muted" />
-                        {job.deadline ? (job.deadline.includes('T') ? job.deadline.split('T')[0] : job.deadline) : '30/11/2026'}
+                        {job.deadline ? (job.deadline.includes('T') ? job.deadline.split('T')[0] : job.deadline) : 'Không giới hạn'}
                       </span>
                     </td>
 
-                    <td>
+                    <td className="text-nowrap">
                       {String(job.status || 'ACTIVE').toUpperCase() === 'PENDING' ? (
-                        <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
-                          ● Chờ Admin duyệt
+                        <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                          ● Chờ duyệt
+                        </span>
+                      ) : String(job.status || 'ACTIVE').toUpperCase() === 'REJECTED' ? (
+                        <span className="badge bg-danger text-white px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                          ● Bị từ chối
                         </span>
                       ) : String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? (
-                        <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                        <span className="badge bg-secondary-subtle text-secondary border px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
                           ● Tạm ẩn
                         </span>
                       ) : (
-                        <span className="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
+                        <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fw-medium" style={{ fontSize: '11.5px' }}>
                           ● Đang tuyển
                         </span>
                       )}
                     </td>
 
-                    <td className="text-end pe-4 text-nowrap">
-                      <div className="emp-action-group">
+                    <td className="text-end pe-3 text-nowrap">
+                      <div className="emp-action-group d-inline-flex gap-1">
                         <Link
                           to={`/jobs/${job.id}`}
                           state={{ from: '/employer/jobs' }}
-                          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                          className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 px-2"
                           title="Xem trên cộng đồng"
                         >
-                          <FaEye size={11} /> <span>Xem</span>
+                          <FaEye size={11} />
                         </Link>
                         <Link
                           to={`/employer/edit-job/${job.id}`}
                           state={{ from: '/employer/jobs' }}
-                          className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1"
-                          title="Chỉnh sửa nội dung tin"
+                          className="btn btn-sm btn-brand-soft d-inline-flex align-items-center gap-1 px-2"
+                          title={String(job.status || '').toUpperCase() === 'REJECTED' ? 'Sửa & gửi duyệt lại' : 'Chỉnh sửa nội dung tin'}
                         >
-                          <FaEdit size={11} /> <span>Sửa</span>
+                          <FaEdit size={11} /> <span>{String(job.status || '').toUpperCase() === 'REJECTED' ? 'Sửa lại' : 'Sửa'}</span>
                         </Link>
-                        {String(job.status || 'ACTIVE').toUpperCase() !== 'PENDING' && (
+                        {!['PENDING', 'REJECTED'].includes(String(job.status || 'ACTIVE').toUpperCase()) && (
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-warning text-dark d-inline-flex align-items-center gap-1"
+                            className="btn btn-sm btn-outline-warning text-dark d-inline-flex align-items-center gap-1 px-2"
                             disabled={togglingId === job.id}
                             onClick={() => handleTogglePause(job)}
                             title={String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở tuyển lại' : 'Tạm ẩn tin này'}
                           >
-                            <span>{String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở lại' : 'Tạm ẩn'}</span>
+                            <span>{String(job.status || 'ACTIVE').toUpperCase() === 'PAUSED' ? 'Mở' : 'Ẩn'}</span>
                           </button>
                         )}
                         <button
                           type="button"
-                          className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                          className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2"
                           onClick={() => handleRemoveJob(job.id, job.title)}
                           title="Gỡ tin này khỏi cộng đồng"
                         >
-                          <FaTrash size={11} /> <span>Gỡ</span>
+                          <FaTrash size={11} />
                         </button>
                       </div>
                     </td>

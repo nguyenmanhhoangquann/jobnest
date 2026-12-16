@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaChevronLeft,
@@ -6,6 +6,7 @@ import {
   FaBriefcase,
   FaCheckCircle,
 } from 'react-icons/fa';
+import companyApi from '../../api/companyApi.js';
 import posterFeaturedImg from '../../assets/poster-featured.jpg';
 import proCompanyBannerImg from '../../assets/pro-company-banner.jpg';
 
@@ -20,125 +21,57 @@ const COMPANY_TABS = [
   'Sản xuất',
 ];
 
-const MOCK_PRO_COMPANIES = [
-  {
-    id: 1,
-    name: 'TẬP ĐOÀN CÔNG NGHỆ FPT',
-    industry: 'IT - Phần mềm',
-    size: '10,000+ nhân sự',
-    tagline: 'Tiên phong chuyển đổi số và phát triển giải pháp trí tuệ nhân tạo (AI)',
-    statusTag: 'Tăng trưởng nhanh',
-    logo: '/images/companies/fpt.svg',
-    cover: '/images/companies/covers/fpt-cover.jpg',
-    openJobs: 5,
-    verified: true,
-  },
-  {
-    id: 2,
-    name: 'NGÂN HÀNG THƯƠNG MẠI CỔ PHẦN QUÂN ĐỘI (MB)',
-    industry: 'Ngân hàng',
-    size: '15,000+ nhân sự',
-    tagline: 'Ngân hàng số thông minh với hệ sinh thái tài chính toàn diện',
-    statusTag: 'Top tuyển dụng',
-    logo: '/images/companies/mb-bank.svg',
-    cover: '/images/companies/covers/mb-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 3,
-    name: 'TẬP ĐOÀN CÔNG NGHIỆP - VIỄN THÔNG QUÂN ĐỘI (VIETTEL)',
-    industry: 'IT - Phần mềm',
-    size: '50,000+ nhân sự',
-    tagline: 'Hạ tầng viễn thông số 5G và hệ sinh thái giải pháp số quốc tế',
-    statusTag: 'Tập đoàn hàng đầu',
-    logo: '/images/companies/viettel.svg',
-    cover: '/images/companies/covers/viettel-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 4,
-    name: 'CÔNG TY CỔ PHẦN SỮA VIỆT NAM (VINAMILK)',
-    industry: 'Bán lẻ - Hàng tiêu dùng - FMCG',
-    size: '10,000+ nhân sự',
-    tagline: 'Thương hiệu sữa quốc gia với chuỗi cung ứng bền vững chuẩn Net Zero',
-    statusTag: 'Thương hiệu quốc gia',
-    logo: '/images/companies/vinamilk.svg',
-    cover: '/images/companies/covers/vinamilk-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 5,
-    name: 'NGÂN HÀNG QUỐC TẾ VIB',
-    industry: 'Ngân hàng',
-    size: '10,000+ nhân sự',
-    tagline: 'Dẫn đầu xu hướng công nghệ số hóa và thẻ tín dụng phong cách sống',
-    statusTag: 'Tuyển dụng sôi nổi',
-    logo: '/images/companies/vib.svg',
-    cover: '/images/companies/covers/vib-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 6,
-    name: 'CÔNG TY CỔ PHẦN MISA',
-    industry: 'IT - Phần mềm',
-    size: '3,000+ nhân sự',
-    tagline: 'Giải pháp phần mềm kế toán và nền tảng quản trị SaaS cho doanh nghiệp',
-    statusTag: 'Tăng trưởng nhanh',
-    logo: '/images/companies/misa.svg',
-    cover: '/images/companies/covers/misa-cover.jpg',
-    openJobs: 2,
-    verified: true,
-  },
-  {
-    id: 7,
-    name: 'TẬP ĐOÀN VINGROUP - VINHOMES',
-    industry: 'Bất động sản',
-    size: '20,000+ nhân sự',
-    tagline: 'Nhà phát triển đại đô thị thông minh và hạ tầng dịch vụ tiêu chuẩn quốc tế',
-    statusTag: 'Quy mô hàng đầu',
-    logo: '/images/companies/vinhomes.svg',
-    cover: '/images/companies/covers/vinhomes-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 8,
-    name: 'TẬP ĐOÀN HÒA PHÁT',
-    industry: 'Xây dựng, Sản xuất',
-    size: '30,000+ nhân sự',
-    tagline: 'Tập đoàn sản xuất công nghiệp và chế tạo thép hàng đầu khu vực',
-    statusTag: 'Top ngành sản xuất',
-    logo: '/images/companies/hoa-phat.svg',
-    cover: '/images/companies/covers/hoaphat-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-  {
-    id: 9,
-    name: 'CÔNG TY CHỨNG KHOÁN SSI',
-    industry: 'Tài chính',
-    size: '2,000+ nhân sự',
-    tagline: 'Định chế tài chính và dịch vụ đầu tư chứng khoán uy tín hàng đầu',
-    statusTag: 'Uy tín hàng đầu',
-    logo: '/images/companies/ssi-real.jpg',
-    cover: '/images/companies/covers/ssi-cover.jpg',
-    openJobs: 1,
-    verified: true,
-  },
-];
-
 export default function TopCompanies() {
   const [activeTab, setActiveTab] = useState('Tất cả');
+  const [companies, setCompanies] = useState([]);
   const scrollRef = useRef(null);
 
-  const filtered = MOCK_PRO_COMPANIES.filter((c) => {
-    if (activeTab === 'Tất cả') return true;
-    return c.industry.includes(activeTab) || activeTab.includes(c.industry);
-  }).slice(0, 6);
+  useEffect(() => {
+    let active = true;
+    companyApi
+      .getCompanies()
+      .then((list) => {
+        if (!active || !Array.isArray(list)) return;
+        const mapped = list
+          .filter((c) => String(c.status || '').toUpperCase() !== 'SUSPENDED')
+          .map((c) => ({
+            id: c.id,
+            name: c.name || 'Doanh nghiệp JobNest',
+            industry: c.industry || 'Đa ngành',
+            size: c.size || '200 - 500 nhân sự',
+            tagline: c.headline || c.description || 'Đối tác tuyển dụng đã xác thực trên nền tảng JobNest',
+            statusTag: c.verified ? 'Đã xác thực' : 'Đối tác',
+            logo: c.logo || '',
+            cover: c.cover || '',
+            openJobs: Array.isArray(c.jobs) ? c.jobs.length : 0,
+            verified: c.verified !== false,
+          }))
+          .sort((a, b) => b.openJobs - a.openJobs);
+        setCompanies(mapped);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const tabLower = activeTab.toLowerCase();
+    return companies
+      .filter((c) => {
+        if (activeTab === 'Tất cả') return true;
+        const ind = (c.industry || '').toLowerCase();
+        if (tabLower.includes('it')) return ind.includes('it') || ind.includes('phần mềm') || ind.includes('công nghệ') || ind.includes('viễn thông');
+        if (tabLower.includes('ngân hàng')) return ind.includes('ngân hàng') || ind.includes('tài chính');
+        if (tabLower.includes('bất động sản')) return ind.includes('bất động sản');
+        if (tabLower.includes('xây dựng')) return ind.includes('xây dựng');
+        if (tabLower.includes('tài chính')) return ind.includes('tài chính') || ind.includes('chứng khoán') || ind.includes('bảo hiểm');
+        if (tabLower.includes('fmcg') || tabLower.includes('bán lẻ')) return ind.includes('fmcg') || ind.includes('tiêu dùng') || ind.includes('bán lẻ');
+        if (tabLower.includes('sản xuất')) return ind.includes('sản xuất') || ind.includes('công nghiệp');
+        return ind.includes(tabLower);
+      })
+      .slice(0, 6);
+  }, [companies, activeTab]);
 
   const scrollTabs = (direction) => {
     if (scrollRef.current) {
