@@ -37,12 +37,21 @@ export function AuthProvider({ children }) {
     }
   });
 
+  const notifyAuthChange = () => {
+    try {
+      window.dispatchEvent(new Event('auth-user-changed'));
+      window.dispatchEvent(new Event('saved-jobs-updated'));
+      window.dispatchEvent(new Event('followed-companies-updated'));
+    } catch {}
+  };
+
   const login = async (username, password) => {
     const res = await authApi.login({ username, password });
     localStorage.setItem('jn_token', res.token);
     localStorage.setItem('jn_user', JSON.stringify(res.user));
     setToken(res.token);
     setUser(res.user);
+    notifyAuthChange();
     return res.user;
   };
 
@@ -53,6 +62,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('jn_user', JSON.stringify(res.user));
       setToken(res.token);
       setUser(res.user);
+      notifyAuthChange();
     }
     return res;
   };
@@ -71,6 +81,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('jn_user', JSON.stringify(res.user));
     setToken(res.token);
     setUser(res.user);
+    notifyAuthChange();
     return res.user;
   };
 
@@ -90,6 +101,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('jn_user');
     setToken(null);
     setUser(null);
+    notifyAuthChange();
   };
 
   return (

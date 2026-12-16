@@ -126,7 +126,7 @@ export default function JobDetail() {
           return;
         }
         setJob(data);
-        const localSaved = (JSON.parse(localStorage.getItem('jn_local_saved_jobs') || '[]')).includes(String(id));
+        const localSaved = jobApi.getLocalSavedIds().includes(String(id));
         setIsSaved(!!data.saved || localSaved);
         setLoading(false);
         const catSlug = data.category?.slug || (typeof data.category === 'string' ? data.category : 'all');
@@ -211,6 +211,12 @@ export default function JobDetail() {
   };
 
   const handleToggleSave = async () => {
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để lưu công việc vào Mục quan tâm.');
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
+
     if (user?.role === 'EMPLOYER') {
       showToast('error', 'Chỉ người tìm việc mới lưu được việc làm!');
       return;
@@ -220,7 +226,12 @@ export default function JobDetail() {
     setIsSaved(next);
     try {
       if (next) {
-        await jobApi.saveJob(job.id, job);
+        const res = await jobApi.saveJob(job.id, job);
+        if (res?.requiresAuth) {
+          setIsSaved(false);
+          navigate('/login', { state: { from: location.pathname } });
+          return;
+        }
         showToast('success', 'Đã lưu công việc vào danh sách quan tâm!');
         window.dispatchEvent(new CustomEvent('open-saved-jobs', { detail: { tab: 'jobs' } }));
       } else {
@@ -364,6 +375,11 @@ export default function JobDetail() {
   const companyLink = targetCompanyId !== null ? `/companies?id=${targetCompanyId}` : '/companies';
 
   const handleToggleFollowCompany = () => {
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để theo dõi công ty.');
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
     if (targetCompanyId === null) return;
     const nextState = companyApi.toggleFollow(targetCompanyId);
     setIsCompanyFollowed(nextState);

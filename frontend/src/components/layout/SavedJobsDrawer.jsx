@@ -14,6 +14,7 @@ import {
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../common/ToastHost.jsx';
 import '../../styles/saved-jobs-drawer.css';
 
@@ -24,6 +25,7 @@ export default function SavedJobsDrawer({
   onUpdateJobs,
   initialTab = 'jobs',
 }) {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
@@ -33,6 +35,10 @@ export default function SavedJobsDrawer({
   const [internalJobs, setInternalJobs] = useState(savedJobs);
 
   const loadSavedJobs = useCallback(() => {
+    if (!user?.id) {
+      setInternalJobs([]);
+      return;
+    }
     jobApi
       .getSavedJobs()
       .then((data) => {
@@ -41,14 +47,25 @@ export default function SavedJobsDrawer({
         if (onUpdateJobs) onUpdateJobs(list);
       })
       .catch(() => setInternalJobs([]));
-  }, [onUpdateJobs]);
+  }, [user?.id, onUpdateJobs]);
 
   const loadFollowedCompanies = useCallback(() => {
+    if (!user?.id) {
+      setFollowedCompanies([]);
+      return;
+    }
     companyApi
       .getFollowedCompanies()
       .then((comps) => setFollowedCompanies(comps || []))
       .catch(() => setFollowedCompanies([]));
-  }, []);
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setInternalJobs([]);
+      setFollowedCompanies([]);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
     if (isOpen) {
@@ -56,7 +73,7 @@ export default function SavedJobsDrawer({
       loadSavedJobs();
       loadFollowedCompanies();
     }
-  }, [isOpen, initialTab, loadSavedJobs, loadFollowedCompanies]);
+  }, [isOpen, initialTab, user?.id, loadSavedJobs, loadFollowedCompanies]);
 
   useEffect(() => {
     const handleUpdate = () => loadFollowedCompanies();

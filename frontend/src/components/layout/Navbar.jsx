@@ -31,36 +31,43 @@ import NotificationDrawer from './NotificationDrawer.jsx';
 import SavedJobsDrawer from './SavedJobsDrawer.jsx';
 import '../../styles/navbar-two-tier.css';
 
-function NotificationBell({ isAuth }) {
+function NotificationBell({ isAuth, userId }) {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
-    if (!isAuth) return;
+    setNotifications([]);
+    setUnreadCount(0);
+    setIsDrawerOpen(false);
+    if (!isAuth || !userId) return;
+
+    let cancelled = false;
     notificationApi
       .getNotifications()
       .then((data) => {
-        if (Array.isArray(data)) {
-          setNotifications(data);
-          const unread = data.filter((n) => !n.isRead);
-          setUnreadCount(unread.length);
+        if (cancelled || !Array.isArray(data)) return;
+        setNotifications(data);
+        const unread = data.filter((n) => !n.isRead);
+        setUnreadCount(unread.length);
 
-          // Tự động hiển thị thông báo mới nhất trượt từ phải sang trái
-          const sessionKey = 'jn_notif_alert_shown';
-          if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
-            sessionStorage.setItem(sessionKey, 'true');
-            const latest = unread[0];
-            const tag = latest.content.toLowerCase().includes('ứng tuyển')
-              ? 'HỒ SƠ ỨNG TUYỂN'
-              : 'THÔNG BÁO MỚI';
-            showToast('info', latest.content, tag, 5000);
-          }
+        const sessionKey = `jn_notif_alert_shown_${userId}`;
+        if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
+          sessionStorage.setItem(sessionKey, 'true');
+          const latest = unread[0];
+          const tag = latest.content.toLowerCase().includes('ứng tuyển')
+            ? 'HỒ SƠ ỨNG TUYỂN'
+            : 'THÔNG BÁO MỚI';
+          showToast('info', latest.content, tag, 5000);
         }
       })
       .catch(() => {});
-  }, [isAuth]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuth, userId]);
 
   if (!isAuth) {
     return (
@@ -96,19 +103,25 @@ function NotificationBell({ isAuth }) {
             )}
           </div>
           <div className="notif-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-            {notifications.slice(0, 5).map((item) => (
-              <Dropdown.Item
-                key={item.id}
-                onClick={() => setIsDrawerOpen(true)}
-                className={`px-3 py-2 text-wrap ${!item.isRead ? 'notif-unread' : ''}`}
-                style={{ fontSize: '13.5px', borderBottom: '1px solid #f3f4f6' }}
-              >
-                <div className="text-dark mb-1">{item.content}</div>
-                <small className="text-muted" style={{ fontSize: '11px' }}>
-                  {item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : (item.time || 'Gần đây')}
-                </small>
-              </Dropdown.Item>
-            ))}
+            {notifications.length === 0 ? (
+              <div className="px-3 py-4 text-center text-muted small">
+                Chưa có thông báo nào cho tài khoản này.
+              </div>
+            ) : (
+              notifications.slice(0, 5).map((item) => (
+                <Dropdown.Item
+                  key={item.id}
+                  onClick={() => setIsDrawerOpen(true)}
+                  className={`px-3 py-2 text-wrap ${!item.isRead ? 'notif-unread' : ''}`}
+                  style={{ fontSize: '13.5px', borderBottom: '1px solid #f3f4f6' }}
+                >
+                  <div className="text-dark mb-1">{item.content}</div>
+                  <small className="text-muted" style={{ fontSize: '11px' }}>
+                    {item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : (item.time || 'Gần đây')}
+                  </small>
+                </Dropdown.Item>
+              ))
+            )}
           </div>
           <div className="px-3 pt-2 text-center">
             <button
@@ -295,13 +308,22 @@ export default function Navbar() {
 
   const updateCounts = useCallback(() => {
     try {
+      if (!isAuth || !user?.id) {
+        setSavedCount(0);
+        return;
+      }
       setSavedCount(jobApi.getSavedJobsList().length);
     } catch {
       setSavedCount(0);
     }
-  }, []);
+  }, [isAuth, user?.id]);
 
   const handleOpenSavedJobs = (tab = 'jobs') => {
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để xem Mục quan tâm của riêng bạn.');
+      navigate('/login');
+      return;
+    }
     const targetTab = typeof tab === 'string' ? tab : 'jobs';
     setSavedDrawerTab(targetTab);
     setSavedJobsOpen(true);
@@ -310,13 +332,36 @@ export default function Navbar() {
       .then((data) => {
         const list = data?.content || (Array.isArray(data) ? data : []);
         setSavedJobs(list);
+        setSavedCount(list.length);
       })
       .catch(() => {});
   };
 
   useEffect(() => {
     updateCounts();
+    let cancelled = false;
+    if (isAuth && user?.id) {
+      jobApi
+        .getSavedJobs()
+        .then((data) => {
+          if (cancelled) return;
+          const list = data?.content || (Array.isArray(data) ? data : []);
+          setSavedJobs(list);
+          setSavedCount(list.length);
+        })
+        .catch(() => {});
+    } else {
+      setSavedJobs([]);
+      setSavedCount(0);
+      setSavedJobsOpen(false);
+    }
+
     const handleOpenEvent = (e) => {
+      if (!isAuth || !user?.id) {
+        showToast('info', 'Vui lòng đăng nhập để xem Mục quan tâm của riêng bạn.');
+        navigate('/login');
+        return;
+      }
       const tab = e?.detail?.tab || 'jobs';
       setSavedDrawerTab(tab);
       setSavedJobsOpen(true);
@@ -325,6 +370,7 @@ export default function Navbar() {
         .then((data) => {
           const list = data?.content || (Array.isArray(data) ? data : []);
           setSavedJobs(list);
+          setSavedCount(list.length);
         })
         .catch(() => {});
     };
@@ -332,11 +378,12 @@ export default function Navbar() {
     window.addEventListener('saved-jobs-updated', updateCounts);
     window.addEventListener('followed-companies-updated', updateCounts);
     return () => {
+      cancelled = true;
       window.removeEventListener('open-saved-jobs', handleOpenEvent);
       window.removeEventListener('saved-jobs-updated', updateCounts);
       window.removeEventListener('followed-companies-updated', updateCounts);
     };
-  }, [updateCounts]);
+  }, [isAuth, user?.id, updateCounts, navigate]);
 
   const menuLinks = [
     { label: 'Trang chủ', to: '/' },
@@ -394,7 +441,7 @@ export default function Navbar() {
             </button>
 
             {/* Nút thông báo */}
-            <NotificationBell isAuth={isAuth} />
+            <NotificationBell isAuth={isAuth} userId={user?.id} />
 
             {/* Nút Đăng nhập / Đăng ký nếu chưa đăng nhập */}
             {!isAuth ? (
@@ -434,7 +481,7 @@ export default function Navbar() {
               <FaBookmark size={14} />
               {savedCount > 0 && <span className="jobnest-saved-counter">{savedCount}</span>}
             </button>
-            <NotificationBell isAuth={isAuth} />
+            <NotificationBell isAuth={isAuth} userId={user?.id} />
             {isAuth && <UserMenu user={user} isAuth={isAuth} onLogout={logout} />}
             <button
               type="button"

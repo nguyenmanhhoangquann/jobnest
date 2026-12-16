@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 import jobApi from '../../api/jobApi.js';
 import companyApi from '../../api/companyApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import JobCard from '../../components/job/JobCard.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import LoadingGrid from '../../components/common/Loading.jsx';
@@ -17,6 +18,7 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import '../../styles/saved-jobs.css';
 
 export default function SavedJobs() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') === 'companies' ? 'companies' : 'jobs';
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -25,6 +27,12 @@ export default function SavedJobs() {
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(() => {
+    if (!user?.id) {
+      setJobs([]);
+      setCompanies([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     Promise.all([
       jobApi.getSavedJobs().catch(() => ({ content: [] })),
@@ -35,7 +43,7 @@ export default function SavedJobs() {
       setCompanies(compsRes || []);
       setLoading(false);
     });
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     loadData();

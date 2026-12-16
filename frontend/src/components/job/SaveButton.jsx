@@ -6,18 +6,24 @@ import { showToast } from '../common/ToastHost.jsx';
 import jobApi from '../../api/jobApi.js';
 
 export default function SaveButton({ jobId, jobData, initialSaved = false, onToggle, variant = 'heart' }) {
-  const [saved, setSaved] = useState(
-    () => initialSaved || (JSON.parse(localStorage.getItem('jn_local_saved_jobs') || '[]')).includes(String(jobId))
-  );
-  const [loading, setLoading] = useState(false);
   const { user, isAuth } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [saved, setSaved] = useState(
+    () => initialSaved || jobApi.getLocalSavedIds().includes(String(jobId))
+  );
+  const [loading, setLoading] = useState(false);
+
+  React.useEffect(() => {
+    setSaved(initialSaved || jobApi.getLocalSavedIds().includes(String(jobId)));
+  }, [jobId, initialSaved, user?.id]);
 
   React.useEffect(() => {
     const handleSync = (e) => {
       if (e?.detail?.id === String(jobId)) {
         setSaved(!!e.detail.saved);
+      } else if (!e?.detail?.id) {
+        setSaved(jobApi.getLocalSavedIds().includes(String(jobId)));
       }
     };
     window.addEventListener('saved-jobs-updated', handleSync);
@@ -27,6 +33,12 @@ export default function SaveButton({ jobId, jobData, initialSaved = false, onTog
   const handleToggle = async (e) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để lưu việc làm vào Mục quan tâm của bạn.');
+      navigate('/login', { state: { from: location.pathname } });
+      return;
+    }
 
     if (user?.role === 'EMPLOYER') {
       showToast('error', 'Chỉ người tìm việc mới lưu được việc làm');
@@ -42,7 +54,12 @@ export default function SaveButton({ jobId, jobData, initialSaved = false, onTog
     setLoading(true);
     try {
       if (nextState) {
-        await jobApi.saveJob(jobId, jobData);
+        const res = await jobApi.saveJob(jobId, jobData);
+        if (res?.requiresAuth) {
+          setSaved(false);
+          navigate('/login', { state: { from: location.pathname } });
+          return;
+        }
         showToast('success', 'Đã lưu việc làm vào danh sách quan tâm!');
         window.dispatchEvent(new CustomEvent('open-saved-jobs', { detail: { tab: 'jobs' } }));
       } else {

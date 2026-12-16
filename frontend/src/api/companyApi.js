@@ -254,7 +254,14 @@ const companyApi = {
 
   getFollowedIds: () => {
     try {
-      return JSON.parse(localStorage.getItem('jn_followed_companies') || '[]');
+      if (typeof localStorage === 'undefined') return [];
+      localStorage.removeItem('jn_followed_companies');
+      const token = localStorage.getItem('jn_token');
+      const rawUser = localStorage.getItem('jn_user');
+      if (!token || !rawUser) return [];
+      const uid = JSON.parse(rawUser)?.id;
+      if (!uid) return [];
+      return JSON.parse(localStorage.getItem(`jn_followed_companies_u_${uid}`) || '[]');
     } catch {
       return [];
     }
@@ -266,22 +273,31 @@ const companyApi = {
   },
 
   toggleFollow: (companyId) => {
-    const ids = companyApi.getFollowedIds();
-    const cId = Number(companyId);
-    let updated;
-    let nextState = false;
-    if (ids.some((id) => Number(id) === cId)) {
-      updated = ids.filter((id) => Number(id) !== cId);
-      nextState = false;
-    } else {
-      updated = [...ids, cId];
-      nextState = true;
+    try {
+      const token = localStorage.getItem('jn_token');
+      const rawUser = localStorage.getItem('jn_user');
+      const uid = token && rawUser ? JSON.parse(rawUser)?.id : null;
+      if (!uid) return false;
+      const key = `jn_followed_companies_u_${uid}`;
+      const ids = companyApi.getFollowedIds();
+      const cId = Number(companyId);
+      let updated;
+      let nextState = false;
+      if (ids.some((id) => Number(id) === cId)) {
+        updated = ids.filter((id) => Number(id) !== cId);
+        nextState = false;
+      } else {
+        updated = [...ids, cId];
+        nextState = true;
+      }
+      localStorage.setItem(key, JSON.stringify(updated));
+      window.dispatchEvent(
+        new CustomEvent('followed-companies-updated', { detail: { id: cId, followed: nextState } })
+      );
+      return nextState;
+    } catch {
+      return false;
     }
-    localStorage.setItem('jn_followed_companies', JSON.stringify(updated));
-    window.dispatchEvent(
-      new CustomEvent('followed-companies-updated', { detail: { id: cId, followed: nextState } })
-    );
-    return nextState;
   },
 
   getFollowedCompanies: async () => {

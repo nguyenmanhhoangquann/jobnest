@@ -179,27 +179,37 @@ const filterMockJobs = (params = {}) => {
   };
 };
 
-const OLD_MOCK_SEEDED = ['1021', '101', '104', '113'];
+const getCurrentUserId = () => {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const token = localStorage.getItem('jn_token');
+    if (!token) return null;
+    const rawUser = localStorage.getItem('jn_user');
+    if (!rawUser) return null;
+    const parsed = JSON.parse(rawUser);
+    return parsed?.id ? String(parsed.id) : null;
+  } catch {
+    return null;
+  }
+};
+
+const savedFullKey = (uid) => `jn_saved_jobs_full_u_${uid}`;
+const savedIdsKey = (uid) => `jn_local_saved_jobs_u_${uid}`;
+
 const cleanupLegacySeed = () => {
   try {
     if (typeof localStorage === 'undefined') return;
-    if (localStorage.getItem('jn_seed_cleaned_v3')) return;
-    const raw = localStorage.getItem('jn_local_saved_jobs');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length === 4 && parsed.every((id) => OLD_MOCK_SEEDED.includes(String(id)))) {
-        localStorage.removeItem('jn_local_saved_jobs');
-        localStorage.removeItem('jn_saved_jobs_full');
-      }
-    }
-    localStorage.setItem('jn_seed_cleaned_v3', 'true');
+    localStorage.removeItem('jn_local_saved_jobs');
+    localStorage.removeItem('jn_saved_jobs_full');
   } catch {}
 };
 cleanupLegacySeed();
 
 const getSavedJobsList = () => {
   try {
-    const raw = localStorage.getItem('jn_saved_jobs_full');
+    const uid = getCurrentUserId();
+    if (!uid) return [];
+    const raw = localStorage.getItem(savedFullKey(uid));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -381,8 +391,12 @@ export const jobApi = {
     return { success: true };
   },
 
-  // Lưu tin tuyển dụng (Mục 8.2)
+  // Lưu tin tuyển dụng (gắn theo từng tài khoản đang đăng nhập)
   saveJob: async (jobId, jobData) => {
+    const uid = getCurrentUserId();
+    if (!uid) {
+      return { success: false, requiresAuth: true };
+    }
     const strId = String(jobId);
     const savedList = getSavedJobsList();
     if (!savedList.some((j) => String(j.id) === strId)) {
@@ -397,8 +411,8 @@ export const jobApi = {
           location: 'Toàn quốc',
         };
       const updatedList = [{ ...fullJob, saved: true }, ...savedList];
-      localStorage.setItem('jn_saved_jobs_full', JSON.stringify(updatedList));
-      localStorage.setItem('jn_local_saved_jobs', JSON.stringify(updatedList.map((j) => String(j.id))));
+      localStorage.setItem(savedFullKey(uid), JSON.stringify(updatedList));
+      localStorage.setItem(savedIdsKey(uid), JSON.stringify(updatedList.map((j) => String(j.id))));
     }
 
     jobsState = jobsState.map((j) =>
@@ -414,13 +428,17 @@ export const jobApi = {
     return { success: true };
   },
 
-  // Bỏ lưu tin tuyển dụng (Mục 8.2)
+  // Bỏ lưu tin tuyển dụng (gắn theo từng tài khoản đang đăng nhập)
   unsaveJob: async (jobId) => {
+    const uid = getCurrentUserId();
+    if (!uid) {
+      return { success: false, requiresAuth: true };
+    }
     const strId = String(jobId);
     const savedList = getSavedJobsList();
     const updatedList = savedList.filter((j) => String(j.id) !== strId);
-    localStorage.setItem('jn_saved_jobs_full', JSON.stringify(updatedList));
-    localStorage.setItem('jn_local_saved_jobs', JSON.stringify(updatedList.map((j) => String(j.id))));
+    localStorage.setItem(savedFullKey(uid), JSON.stringify(updatedList));
+    localStorage.setItem(savedIdsKey(uid), JSON.stringify(updatedList.map((j) => String(j.id))));
 
     jobsState = jobsState.map((j) =>
       String(j.id) === strId ? { ...j, saved: false } : j
@@ -435,16 +453,20 @@ export const jobApi = {
     return { success: true };
   },
 
-  // Danh sách việc làm đã lưu của ứng viên (đồng bộ DB thực tế khi đã đăng nhập)
+  // Danh sách việc làm đã lưu của ứng viên (đồng bộ DB thực tế theo từng tài khoản)
   getSavedJobs: async (params = {}) => {
+    const uid = getCurrentUserId();
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('jn_token') : null;
-    if (!USE_MOCK && token) {
+    if (!uid || !token) {
+      return { content: [], totalElements: 0 };
+    }
+    if (!USE_MOCK) {
       try {
         const res = await axiosClient.get('/saved-jobs', { params: { size: 100, ...params } });
         const list = Array.isArray(res) ? res : res?.content || [];
         try {
-          localStorage.setItem('jn_saved_jobs_full', JSON.stringify(list));
-          localStorage.setItem('jn_local_saved_jobs', JSON.stringify(list.map((j) => String(j.id))));
+          localStorage.setItem(savedFullKey(uid), JSON.stringify(list));
+          localStorage.setItem(savedIdsKey(uid), JSON.stringify(list.map((j) => String(j.id))));
         } catch {}
         return {
           content: list,

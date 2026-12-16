@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { mockCompanies } from '../mock/companies.js';
 import {
   FaSearch,
@@ -39,6 +39,7 @@ import {
 } from 'react-icons/fa';
 import { COMPANY_BRAND_PALETTES } from '../mock/companyThemes.js';
 import companyApi from '../api/companyApi.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import JobCard from '../components/job/JobCard.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import Pagination from '../components/common/Pagination.jsx';
@@ -586,6 +587,8 @@ export const getCompanyBranding = (comp) => {
 };
 
 export default function Companies() {
+  const { user, isAuth } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCompanyId = searchParams.get('id');
 
@@ -960,18 +963,21 @@ export default function Companies() {
       }
     };
     window.addEventListener('followed-companies-updated', handleUpdate);
-    return () => window.removeEventListener('followed-companies-updated', handleUpdate);
+    window.addEventListener('auth-user-changed', handleUpdate);
+    return () => {
+      window.removeEventListener('followed-companies-updated', handleUpdate);
+      window.removeEventListener('auth-user-changed', handleUpdate);
+    };
   }, [selectedCompanyId]);
 
   useEffect(() => {
-    if (!selectedCompanyId) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem('jn_followed_companies') || '[]');
-      setIsFollowed(saved.includes(Number(selectedCompanyId)));
-    } catch {
+    setFollowedIds(companyApi.getFollowedIds());
+    if (!selectedCompanyId) {
       setIsFollowed(false);
+      return;
     }
-  }, [selectedCompanyId]);
+    setIsFollowed(companyApi.isFollowed(selectedCompanyId));
+  }, [selectedCompanyId, user?.id]);
 
   const filteredCompanies = useMemo(() => {
     return companiesList.filter((c) => {
@@ -1025,6 +1031,11 @@ export default function Companies() {
   };
 
   const handleToggleFollow = () => {
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để lưu doanh nghiệp vào Mục quan tâm.');
+      navigate('/login');
+      return;
+    }
     if (!selectedCompany) return;
     const compId = Number(selectedCompany.id);
     const nextState = companyApi.toggleFollow(compId);
@@ -1039,6 +1050,11 @@ export default function Companies() {
   };
 
   const handleToggleFollowCard = (compId, compName) => {
+    if (!isAuth || !user?.id) {
+      showToast('info', 'Vui lòng đăng nhập để lưu doanh nghiệp vào Mục quan tâm.');
+      navigate('/login');
+      return;
+    }
     const nextState = companyApi.toggleFollow(compId);
     setFollowedIds(companyApi.getFollowedIds());
     if (nextState) {
