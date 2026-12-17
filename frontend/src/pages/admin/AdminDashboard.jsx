@@ -1715,6 +1715,7 @@ export default function AdminDashboard() {
               .slice(0, 4);
 
             const totalJobsNum = records.jobs.length;
+            const otherJobsCount = Math.max(totalJobsNum - activeJobsCount - pendingJobsCount, 0);
             const jobDonutBg = (() => {
               if (totalJobsNum <= 0) return '#e4e2e0';
               const p1 = Math.round((activeJobsCount / totalJobsNum) * 100);
@@ -1743,10 +1744,29 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="ind-snapshot-layout">
-                    <div className="ind-donut-wrap" style={{ background: jobDonutBg }}>
-                      <div className="ind-donut-hole">
-                        <strong>{loading ? '—' : totalJobsNum}</strong>
-                        <span>Tin tuyển dụng</span>
+                    <div className="d-flex flex-column align-items-center gap-2">
+                      <div className="ind-donut-wrap" style={{ background: jobDonutBg }}>
+                        <div className="ind-donut-hole">
+                          <strong>{loading ? '—' : totalJobsNum}</strong>
+                          <span>Tin tuyển dụng</span>
+                        </div>
+                      </div>
+                      <div
+                        className="d-flex flex-wrap justify-content-center"
+                        style={{ gap: '4px 10px', maxWidth: '196px', fontSize: '11.5px', color: '#475569' }}
+                      >
+                        <span className="d-inline-flex align-items-center gap-1">
+                          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#15803d', display: 'inline-block' }} />
+                          <span>Đang tuyển ({loading ? '—' : activeJobsCount})</span>
+                        </span>
+                        <span className="d-inline-flex align-items-center gap-1">
+                          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ea580c', display: 'inline-block' }} />
+                          <span>Chờ duyệt ({loading ? '—' : pendingJobsCount})</span>
+                        </span>
+                        <span className="d-inline-flex align-items-center gap-1">
+                          <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#94a3b8', display: 'inline-block' }} />
+                          <span>Tạm ẩn / Từ chối ({loading ? '—' : otherJobsCount})</span>
+                        </span>
                       </div>
                     </div>
 
