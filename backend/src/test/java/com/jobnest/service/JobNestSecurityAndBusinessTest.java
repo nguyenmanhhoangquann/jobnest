@@ -57,6 +57,7 @@ class JobNestSecurityAndBusinessTest {
         req.setEmail("new@gmail.com");
         req.setPassword("123456");
         req.setFullName("Nguyen Van A");
+        req.setPhone("0912 345 678");
         req.setRole("CANDIDATE");
 
         when(userRepository.existsByUsername("new_candidate")).thenReturn(false);
@@ -74,6 +75,7 @@ class JobNestSecurityAndBusinessTest {
         assertNotNull(res);
         assertEquals("mock-jwt-token", res.getToken());
         assertEquals("CANDIDATE", res.getUser().getRole());
+        assertEquals("0912345678", res.getUser().getPhone());
     }
 
     @Test
@@ -394,6 +396,7 @@ class JobNestSecurityAndBusinessTest {
         req.setUsername("emp_hijack");
         req.setEmail("hijack@test.vn");
         req.setPassword("123456");
+        req.setPhone("0912345678");
         req.setRole("EMPLOYER");
         req.setCompanyName("TẬP ĐOÀN CÔNG NGHỆ FPT");
 
@@ -414,6 +417,7 @@ class JobNestSecurityAndBusinessTest {
         req.setUsername("emp_nocomp");
         req.setEmail("nocomp@test.vn");
         req.setPassword("123456");
+        req.setPhone("0912345678");
         req.setRole("EMPLOYER");
         req.setCompanyName("   ");
 
@@ -568,6 +572,7 @@ class JobNestSecurityAndBusinessTest {
         req.setEmail("cand_otp@gmail.com");
         req.setPassword("123456");
         req.setFullName("Candidate OTP");
+        req.setPhone("0987654321");
         req.setRole("CANDIDATE");
 
         when(userRepository.existsByUsername("cand_otp_test")).thenReturn(false);
@@ -581,7 +586,8 @@ class JobNestSecurityAndBusinessTest {
         var otpResp = controller.sendRegisterOtp(java.util.Map.of(
                 "email", "cand_otp@gmail.com",
                 "username", "cand_otp_test",
-                "role", "CANDIDATE"
+                "role", "CANDIDATE",
+                "phone", "0987654321"
         ));
         assertEquals(HttpStatus.OK, otpResp.getStatusCode());
         String issuedOtp = (String) otpResp.getBody().get("demoOtp");
@@ -774,5 +780,44 @@ class JobNestSecurityAndBusinessTest {
         var savedSkills = (java.util.List<String>) res.getBody().get("skills");
         assertEquals(java.util.List.of("Tài chính", "Thẻ tín dụng", "Bán lẻ", "CSKH"), savedSkills);
         assertEquals("Tài chính, Thẻ tín dụng, Bán lẻ, CSKH", res.getBody().get("techStack"));
+    }
+
+    @Test
+    @DisplayName("TC36: Đăng ký tài khoản Ứng viên bắt buộc số điện thoại hợp lệ 9–11 chữ số (thiếu hoặc sai trả 400)")
+    void tc36_registerCandidateRequiresValidPhone_throws400WhenMissingOrInvalid() {
+        RegisterRequest missingPhone = new RegisterRequest();
+        missingPhone.setUsername("cand_nophone");
+        missingPhone.setEmail("nophone@gmail.com");
+        missingPhone.setPassword("123456");
+        missingPhone.setFullName("Nguyen No Phone");
+        missingPhone.setRole("CANDIDATE");
+
+        when(userRepository.existsByUsername("cand_nophone")).thenReturn(false);
+        when(userRepository.existsByEmail("nophone@gmail.com")).thenReturn(false);
+
+        ResponseStatusException exMissing = assertThrows(ResponseStatusException.class,
+                () -> authService.register(missingPhone));
+        assertEquals(HttpStatus.BAD_REQUEST, exMissing.getStatusCode());
+
+        RegisterRequest shortPhone = new RegisterRequest();
+        shortPhone.setUsername("cand_shortphone");
+        shortPhone.setEmail("shortphone@gmail.com");
+        shortPhone.setPassword("123456");
+        shortPhone.setFullName("Nguyen Short");
+        shortPhone.setPhone("09123456");
+        shortPhone.setRole("CANDIDATE");
+
+        when(userRepository.existsByUsername("cand_shortphone")).thenReturn(false);
+        when(userRepository.existsByEmail("shortphone@gmail.com")).thenReturn(false);
+
+        ResponseStatusException exShort = assertThrows(ResponseStatusException.class,
+                () -> authService.register(shortPhone));
+        assertEquals(HttpStatus.BAD_REQUEST, exShort.getStatusCode());
+
+        ResponseStatusException exPreOtp = assertThrows(ResponseStatusException.class,
+                () -> authService.validatePreRegisterOtp("shortphone@gmail.com", "cand_shortphone", "CANDIDATE", null, "0912abc789"));
+        assertEquals(HttpStatus.BAD_REQUEST, exPreOtp.getStatusCode());
+
+        verify(userRepository, never()).save(any());
     }
 }

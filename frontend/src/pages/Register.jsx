@@ -48,6 +48,7 @@ export default function Register() {
   const {
     register,
     handleSubmit,
+    clearErrors,
     formState: { errors },
   } = useForm();
 
@@ -60,6 +61,7 @@ export default function Register() {
         username: payload.username,
         role: payload.role,
         companyName: payload.companyName,
+        phone: payload.phone,
       });
       setOtpDeliveryInfo({
         emailSent: Boolean(res?.emailSent),
@@ -81,6 +83,7 @@ export default function Register() {
   };
 
   const onFormSubmit = async (data) => {
+    const normalizedPhone = String(data.phone || '').replace(/[\s.-]+/g, '').trim();
     const payload = {
       role: roleTab,
       username: data.username.trim(),
@@ -88,7 +91,7 @@ export default function Register() {
       password: data.password,
       fullName: data.fullName.trim(),
       companyName: roleTab === 'EMPLOYER' ? data.companyName?.trim() : undefined,
-      phone: data.phone?.trim() || undefined,
+      phone: normalizedPhone,
     };
     setPendingPayload(payload);
     setOtpCode('');
@@ -205,7 +208,11 @@ export default function Register() {
               role="tab"
               aria-selected={roleTab === 'CANDIDATE'}
               className={`ind-auth-role-tab ${roleTab === 'CANDIDATE' ? 'is-active' : ''}`}
-              onClick={() => setRoleTab('CANDIDATE')}
+              onClick={() => {
+                setRoleTab('CANDIDATE');
+                clearErrors('companyName');
+                setErrorMsg('');
+              }}
             >
               <FaGraduationCap size={14} />
               <span>Ứng viên</span>
@@ -215,7 +222,10 @@ export default function Register() {
               role="tab"
               aria-selected={roleTab === 'EMPLOYER'}
               className={`ind-auth-role-tab ${roleTab === 'EMPLOYER' ? 'is-active' : ''}`}
-              onClick={() => setRoleTab('EMPLOYER')}
+              onClick={() => {
+                setRoleTab('EMPLOYER');
+                setErrorMsg('');
+              }}
             >
               <FaBuilding size={13} />
               <span>Nhà tuyển dụng</span>
@@ -309,6 +319,32 @@ export default function Register() {
 
                 <div className="ind-auth-field">
                   <label className="ind-auth-label">
+                    Số điện thoại <span className="ind-auth-req">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={15}
+                    className="ind-auth-input"
+                    placeholder="VD: 0912345678"
+                    disabled={loading}
+                    {...register('phone', {
+                      required: 'Vui lòng nhập số điện thoại',
+                      validate: (value) => {
+                        const digits = String(value || '').replace(/[\s.-]+/g, '');
+                        return /^[0-9]{9,11}$/.test(digits) || 'Số điện thoại phải gồm 9–11 chữ số';
+                      },
+                    })}
+                  />
+                  {errors.phone && (
+                    <span className="ind-auth-field-error">{errors.phone.message}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className={roleTab === 'EMPLOYER' ? 'ind-auth-grid-2' : undefined}>
+                <div className="ind-auth-field">
+                  <label className="ind-auth-label">
                     Mật khẩu <span className="ind-auth-req">*</span>
                   </label>
                   <div className="ind-auth-input-wrap">
@@ -335,10 +371,8 @@ export default function Register() {
                     <span className="ind-auth-field-error">{errors.password.message}</span>
                   )}
                 </div>
-              </div>
 
-              {roleTab === 'EMPLOYER' && (
-                <div className="ind-auth-grid-2">
+                {roleTab === 'EMPLOYER' && (
                   <div className="ind-auth-field">
                     <label className="ind-auth-label">
                       Tên công ty <span className="ind-auth-req">*</span>
@@ -356,26 +390,8 @@ export default function Register() {
                       <span className="ind-auth-field-error">{errors.companyName.message}</span>
                     )}
                   </div>
-
-                  <div className="ind-auth-field">
-                    <label className="ind-auth-label">
-                      Số điện thoại <span className="ind-auth-req">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      className="ind-auth-input"
-                      placeholder="0912 345 678"
-                      disabled={loading}
-                      {...register('phone', {
-                        required: roleTab === 'EMPLOYER' ? 'Vui lòng nhập số điện thoại' : false,
-                      })}
-                    />
-                    {errors.phone && (
-                      <span className="ind-auth-field-error">{errors.phone.message}</span>
-                    )}
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
 
               <button type="submit" className="ind-auth-submit" disabled={loading}>
                 {loading ? (

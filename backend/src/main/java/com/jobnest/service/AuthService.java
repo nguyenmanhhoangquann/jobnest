@@ -48,11 +48,29 @@ public class AuthService {
     private static final java.util.regex.Pattern EMAIL_PATTERN =
             java.util.regex.Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
+    private static final java.util.regex.Pattern PHONE_PATTERN =
+            java.util.regex.Pattern.compile("^[0-9]{9,11}$");
+
     public boolean isValidEmail(String email) {
         return email != null && EMAIL_PATTERN.matcher(email.trim()).matches();
     }
 
+    public String normalizeAndValidatePhone(String rawPhone) {
+        String normalized = rawPhone != null ? rawPhone.replaceAll("[\\s.-]+", "").trim() : "";
+        if (normalized.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số điện thoại");
+        }
+        if (!PHONE_PATTERN.matcher(normalized).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại phải gồm 9–11 chữ số (VD: 0912345678)");
+        }
+        return normalized;
+    }
+
     public void validatePreRegisterOtp(String email, String username, String roleStr, String companyName) {
+        validatePreRegisterOtp(email, username, roleStr, companyName, null);
+    }
+
+    public void validatePreRegisterOtp(String email, String username, String roleStr, String companyName, String phone) {
         String cleanEmail = email != null ? email.trim().toLowerCase() : "";
         if (!isValidEmail(cleanEmail)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập địa chỉ email hợp lệ (VD: ten@gmail.com)");
@@ -86,6 +104,7 @@ public class AuthService {
                 }
             }
         }
+        normalizeAndValidatePhone(phone);
     }
 
     public void validateRegistrationInput(RegisterRequest request) {
@@ -123,6 +142,8 @@ public class AuthService {
             }
         }
 
+        normalizeAndValidatePhone(request.getPhone());
+
         if (role == Role.EMPLOYER) {
             String cleanCompanyName = request.getCompanyName() != null ? request.getCompanyName().trim() : "";
             if (cleanCompanyName.isEmpty()) {
@@ -143,6 +164,7 @@ public class AuthService {
 
         String uname = request.getUsername().trim();
         String cleanEmail = request.getEmail().trim().toLowerCase();
+        String cleanPhone = normalizeAndValidatePhone(request.getPhone());
         Role role = (request.getRole() != null && "EMPLOYER".equalsIgnoreCase(request.getRole().trim()))
                 ? Role.EMPLOYER
                 : Role.CANDIDATE;
@@ -155,7 +177,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(role)
                 .email(cleanEmail)
-                .phone(request.getPhone())
+                .phone(cleanPhone)
                 .fullName(request.getFullName())
                 .companyName(role == Role.EMPLOYER ? cleanCompanyName : null)
                 .displayName(role == Role.EMPLOYER ? cleanCompanyName : request.getFullName())

@@ -177,8 +177,9 @@ public class AuthController {
         String username = body.get("username");
         String role = body.get("role");
         String companyName = body.get("companyName");
+        String phone = body.get("phone");
 
-        authService.validatePreRegisterOtp(email, username, role, companyName);
+        authService.validatePreRegisterOtp(email, username, role, companyName, phone);
 
         EmailService.OtpDeliveryResult delivery = emailService.generateAndDeliverOtp(
                 "REGISTER:" + email, email, "REGISTER"

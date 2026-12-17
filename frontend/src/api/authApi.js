@@ -72,9 +72,9 @@ export const authApi = {
     }
   },
 
-  sendRegisterOtp: async ({ email, username, role, companyName }) => {
+  sendRegisterOtp: async ({ email, username, role, companyName, phone }) => {
     try {
-      return await axiosClient.post('/auth/send-register-otp', { email, username, role, companyName });
+      return await axiosClient.post('/auth/send-register-otp', { email, username, role, companyName, phone });
     } catch (err) {
       throw toFriendlyAuthError(err, 'Không thể gửi mã OTP xác thực email đăng ký.');
     }
