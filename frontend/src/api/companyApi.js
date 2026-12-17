@@ -39,7 +39,7 @@ const normalizeCompany = (company) => {
   return updatedCompany;
 };
 
-const LIVE_SNAPSHOT_KEY = 'jn_companies_live_snapshot_v2';
+const LIVE_SNAPSHOT_KEY = 'jn_companies_live_snapshot_v3';
 const LIVE_SNAPSHOT_TTL_MS = 10 * 60 * 1000; // 10 phút
 
 const compactForSnapshot = (c) => {
