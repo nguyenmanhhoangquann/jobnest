@@ -20,6 +20,7 @@ import {
   LuGlobe,
   LuUser,
   LuShieldCheck,
+  LuExternalLink,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
@@ -191,6 +192,7 @@ export default function AdminDashboard() {
   const [notice, setNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
   const [rejectModal, setRejectModal] = useState({ show: false, id: '', rawId: '', title: '', reason: '' });
+  const [reportModal, setReportModal] = useState({ show: false, item: null, adminNote: '', submitting: false });
 
   // Tải dữ liệu thật 100% từ Database Render Backend
   useEffect(() => {
@@ -283,7 +285,14 @@ export default function AdminDashboard() {
             secondary: `Báo cáo bởi: ${rep.reporterName || rep.reporterUsername || 'Ẩn danh'}`,
             category: `${rep.targetType === 'JOB' ? 'Tin tuyển dụng' : 'Doanh nghiệp'} · #${rep.targetId || rep.id}`,
             date: rep.createdAt || 'Gần đây',
-            status: rep.status === 'RESOLVED' || rep.status === 'Đã xử lý' ? 'Đã xử lý' : (rep.status === 'REVIEWING' ? 'Đang xử lý' : 'Mới'),
+            status:
+              rep.status === 'RESOLVED' || rep.status === 'Đã xử lý'
+                ? 'Đã xử lý'
+                : rep.status === 'DISMISSED' || rep.status === 'Bác bỏ'
+                ? 'Bác bỏ'
+                : rep.status === 'REVIEWING' || rep.status === 'Đang xử lý'
+                ? 'Đang xử lý'
+                : 'Mới',
             raw: rep,
           }));
         }
@@ -945,6 +954,103 @@ export default function AdminDashboard() {
     }
   };
 
+  const getLinkedJobForReport = (item) => {
+    const raw = item?.raw;
+    if (!raw || raw.targetType !== 'JOB' || !raw.targetId) return null;
+    return records.jobs.find((j) => String(j.raw?.id || j.id.replace(/^job-/, '')) === String(raw.targetId)) || null;
+  };
+
+  const openReportModal = (item) => {
+    const raw = item?.raw || {};
+    const defaultNote =
+      raw.adminNote ||
+      (raw.reasonLabel ? `Vi phạm chính sách JobNest (${raw.reasonLabel})` : '');
+    setReportModal({
+      show: true,
+      item,
+      adminNote: defaultNote,
+      submitting: false,
+    });
+  };
+
+  const handleResolveReportAction = async (mode) => {
+    const targetItem = reportModal.item;
+    if (!targetItem) return;
+    const cleanNote = reportModal.adminNote.trim();
+    const raw = targetItem.raw || {};
+    const linkedJob = getLinkedJobForReport(targetItem);
+
+    setReportModal((prev) => ({ ...prev, submitting: true }));
+    setErrorNotice('');
+    setNotice('');
+
+    try {
+      if (mode === 'REJECT_JOB_AND_RESOLVE') {
+        const finalNote = cleanNote || `Vi phạm chính sách JobNest (${raw.reasonLabel || 'Nội dung không phù hợp'})`;
+        if (raw.targetType === 'JOB' && raw.targetId && (!linkedJob || linkedJob.status !== 'Từ chối')) {
+          await adminApi.updateJobStatus(raw.targetId, 'REJECTED', finalNote);
+          setRecords((prev) => ({
+            ...prev,
+            jobs: prev.jobs.map((j) =>
+              String(j.raw?.id || j.id.replace(/^job-/, '')) === String(raw.targetId)
+                ? { ...j, status: 'Từ chối', raw: { ...(j.raw || {}), status: 'REJECTED', rejectionReason: finalNote } }
+                : j
+            ),
+          }));
+        }
+        await reportApi.updateStatus(targetItem.rawId, 'RESOLVED', finalNote);
+        setRecords((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) =>
+            r.id === targetItem.id
+              ? { ...r, status: 'Đã xử lý', raw: { ...(r.raw || {}), status: 'RESOLVED', adminNote: finalNote } }
+              : r
+          ),
+        }));
+        const okMsg = linkedJob && linkedJob.status === 'Từ chối'
+          ? `Đã đóng báo cáo "${raw.targetTitle || targetItem.title}" (tin đã được từ chối trước đó).`
+          : `Đã từ chối/gỡ tin vi phạm "${raw.targetTitle || targetItem.title}" và đánh dấu Đã xử lý báo cáo.`;
+        setNotice(okMsg);
+        showToast('success', okMsg);
+      } else if (mode === 'MARK_REVIEWING') {
+        const finalNote = cleanNote || 'Admin đang kiểm tra xác minh nội dung báo cáo.';
+        await reportApi.updateStatus(targetItem.rawId, 'REVIEWING', finalNote);
+        setRecords((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) =>
+            r.id === targetItem.id
+              ? { ...r, status: 'Đang xử lý', raw: { ...(r.raw || {}), status: 'REVIEWING', adminNote: finalNote } }
+              : r
+          ),
+        }));
+        const okMsg = `Đã chuyển báo cáo #${targetItem.rawId} sang trạng thái Đang xử lý.`;
+        setNotice(okMsg);
+        showToast('info', okMsg);
+      } else if (mode === 'DISMISS_REPORT') {
+        const finalNote = cleanNote || 'Nội dung tin tuyển dụng hợp lệ, bác bỏ báo cáo.';
+        await reportApi.updateStatus(targetItem.rawId, 'DISMISSED', finalNote);
+        setRecords((prev) => ({
+          ...prev,
+          reports: prev.reports.map((r) =>
+            r.id === targetItem.id
+              ? { ...r, status: 'Bác bỏ', raw: { ...(r.raw || {}), status: 'DISMISSED', adminNote: finalNote } }
+              : r
+          ),
+        }));
+        const okMsg = `Đã bác bỏ báo cáo #${targetItem.rawId}.`;
+        setNotice(okMsg);
+        showToast('info', okMsg);
+      }
+
+      setReportModal({ show: false, item: null, adminNote: '', submitting: false });
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể xử lý báo cáo vi phạm lúc này.');
+      setErrorNotice(`Lỗi xử lý báo cáo: ${msg}`);
+      showToast('error', msg);
+      setReportModal((prev) => ({ ...prev, submitting: false }));
+    }
+  };
+
   const todayFormatted = useMemo(() => {
     const d = new Date();
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -1414,10 +1520,12 @@ export default function AdminDashboard() {
                   id: r.id,
                   rawId: r.raw?.id || r.id.replace(/^report-/, ''),
                   kind: 'report',
-                  title: r.primary,
-                  subtitle: `${r.secondary} · Báo cáo vi phạm`,
-                  viewUrl: null,
+                  title: r.raw?.targetTitle || r.primary,
+                  subtitle: `${r.primary} · ${r.secondary}`,
+                  viewUrl: r.raw?.targetType === 'JOB' && r.raw?.targetId ? `/jobs/${r.raw.targetId}` : null,
                   tab: 'moderation',
+                  status: r.status,
+                  raw: r.raw,
                 })),
             ].slice(0, 5);
 
@@ -1627,13 +1735,15 @@ export default function AdminDashboard() {
                                   height: '28px',
                                   padding: '0 10px',
                                   fontSize: '12px',
-                                  background: '#15803d',
-                                  border: '1px solid #15803d',
+                                  background: item.kind === 'report' ? '#ea580c' : '#15803d',
+                                  border: `1px solid ${item.kind === 'report' ? '#ea580c' : '#15803d'}`,
                                   color: '#ffffff',
                                 }}
-                                onClick={() => handleQuickApproveOverview(item)}
+                                onClick={() =>
+                                  item.kind === 'report' ? openReportModal(item) : handleQuickApproveOverview(item)
+                                }
                               >
-                                Duyệt
+                                {item.kind === 'report' ? 'Xử lý' : 'Duyệt'}
                               </button>
                               {item.viewUrl ? (
                                 <Link
@@ -1933,27 +2043,62 @@ export default function AdminDashboard() {
                       {filteredModerationQueue.map((item) => {
                         const isReport = item.kind === 'report';
                         const isReportOpen = item.status !== 'Đã xử lý' && item.status !== 'Bác bỏ';
+                        const linkedJob = isReport ? getLinkedJobForReport(item) : null;
                         const approveLabel =
                           item.kind === 'job'
                             ? 'Duyệt'
-                            : item.kind === 'company'
-                            ? 'Xác minh'
-                            : 'Đã xử lý';
+                            : 'Xác minh';
                         const rejectLabel =
                           item.kind === 'job'
                             ? 'Từ chối'
-                            : item.kind === 'company'
-                            ? 'Tạm khóa'
-                            : 'Bác bỏ';
+                            : 'Tạm khóa';
                         return (
                           <tr key={item.id}>
                             <td>
-                              <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '360px' }}>
-                                {item.title}
-                              </div>
-                              <div className="text-muted small text-truncate" style={{ maxWidth: '360px' }}>
-                                {item.subtitle}
-                              </div>
+                              {isReport ? (
+                                <div>
+                                  <div className="d-flex align-items-center gap-2 flex-wrap">
+                                    <span className="fw-semibold text-dark text-truncate" style={{ maxWidth: '340px' }}>
+                                      {item.raw?.targetTitle || item.title}
+                                    </span>
+                                    {linkedJob && (
+                                      <span
+                                        className="ind-status-pill"
+                                        style={{ padding: '2px 8px', fontSize: '11px' }}
+                                        title={`Trạng thái bài đăng bị báo cáo: ${linkedJob.status}`}
+                                      >
+                                        <span
+                                          className={`ind-dot ${
+                                            linkedJob.status === 'Đang tuyển'
+                                              ? 'is-amber'
+                                              : linkedJob.status === 'Từ chối'
+                                              ? 'is-red'
+                                              : 'is-gray'
+                                          }`}
+                                        />
+                                        <span>Tin: {linkedJob.status}</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-muted small text-truncate" style={{ maxWidth: '380px' }}>
+                                    <strong style={{ color: '#b91c1c' }}>{item.raw?.reasonLabel || item.title}</strong> · {item.subtitle}
+                                  </div>
+                                  {item.raw?.description && (
+                                    <div className="text-muted text-truncate" style={{ fontSize: '11.5px', maxWidth: '380px' }}>
+                                      “{item.raw.description}”
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="fw-semibold text-dark text-truncate" style={{ maxWidth: '360px' }}>
+                                    {item.title}
+                                  </div>
+                                  <div className="text-muted small text-truncate" style={{ maxWidth: '360px' }}>
+                                    {item.subtitle}
+                                  </div>
+                                </>
+                              )}
                             </td>
                             <td>
                               <div className="fw-medium text-dark" style={{ fontSize: '13px' }}>
@@ -1984,39 +2129,81 @@ export default function AdminDashboard() {
                             </td>
                             <td className="text-end">
                               <div className="d-inline-flex align-items-center gap-1">
-                                {(!isReport || isReportOpen) && (
-                                  <button
-                                    type="button"
-                                    className="ind-btn"
-                                    style={{
-                                      height: '28px',
-                                      padding: '0 10px',
-                                      fontSize: '12px',
-                                      background: '#15803d',
-                                      border: '1px solid #15803d',
-                                      color: '#ffffff',
-                                    }}
-                                    onClick={() => handleQuickApproveOverview(item)}
-                                  >
-                                    {approveLabel}
-                                  </button>
+                                {isReport ? (
+                                  isReportOpen ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="ind-btn"
+                                        style={{
+                                          height: '28px',
+                                          padding: '0 11px',
+                                          fontSize: '12px',
+                                          background: '#ea580c',
+                                          border: '1px solid #ea580c',
+                                          color: '#ffffff',
+                                        }}
+                                        onClick={() => openReportModal(item)}
+                                      >
+                                        Xử lý vi phạm
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="ind-btn ind-btn-outline"
+                                        style={{
+                                          height: '28px',
+                                          padding: '0 10px',
+                                          fontSize: '12px',
+                                          color: '#595959',
+                                        }}
+                                        onClick={() => handleModerationReject(item)}
+                                      >
+                                        Bác bỏ
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="ind-btn ind-btn-outline"
+                                      style={{ height: '28px', padding: '0 10px', fontSize: '12px' }}
+                                      onClick={() => openReportModal(item)}
+                                    >
+                                      Xem chi tiết
+                                    </button>
+                                  )
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="ind-btn"
+                                      style={{
+                                        height: '28px',
+                                        padding: '0 10px',
+                                        fontSize: '12px',
+                                        background: '#15803d',
+                                        border: '1px solid #15803d',
+                                        color: '#ffffff',
+                                      }}
+                                      onClick={() => handleQuickApproveOverview(item)}
+                                    >
+                                      {approveLabel}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="ind-btn ind-btn-outline"
+                                      style={{
+                                        height: '28px',
+                                        padding: '0 10px',
+                                        fontSize: '12px',
+                                        color: '#b91c1c',
+                                      }}
+                                      onClick={() => handleModerationReject(item)}
+                                    >
+                                      {rejectLabel}
+                                    </button>
+                                  </>
                                 )}
-                                {!isReport && (
-                                  <button
-                                    type="button"
-                                    className="ind-btn ind-btn-outline"
-                                    style={{
-                                      height: '28px',
-                                      padding: '0 10px',
-                                      fontSize: '12px',
-                                      color: '#b91c1c',
-                                    }}
-                                    onClick={() => handleModerationReject(item)}
-                                  >
-                                    {rejectLabel}
-                                  </button>
-                                )}
-                                {item.viewUrl && (
+                                {!isReport && item.viewUrl && (
                                   <Link
                                     to={item.viewUrl}
                                     target="_blank"
@@ -2428,6 +2615,188 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+      {/* Modal Chi tiết & Xử lý báo cáo vi phạm */}
+      {reportModal.show && reportModal.item && (() => {
+        const repItem = reportModal.item;
+        const raw = repItem.raw || {};
+        const linkedJob = getLinkedJobForReport(repItem);
+        const isReportOpen = repItem.status !== 'Đã xử lý' && repItem.status !== 'Bác bỏ';
+        const isJobAlreadyRejected = linkedJob?.status === 'Từ chối';
+
+        return (
+          <div
+            className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+            style={{ background: 'rgba(15, 23, 42, 0.55)', zIndex: 2000 }}
+          >
+            <div
+              className="bg-white rounded-3 shadow-lg p-4 w-100"
+              style={{ maxWidth: '580px', border: '1px solid #d4d2d0', maxHeight: '90vh', overflowY: 'auto' }}
+            >
+              <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                  <div className="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <span className="ind-role-tag">Báo cáo #{repItem.rawId}</span>
+                    <span className="ind-status-pill" style={{ padding: '2px 9px', fontSize: '11.5px' }}>
+                      <span
+                        className={`ind-dot ${
+                          repItem.status === 'Đã xử lý'
+                            ? 'is-green'
+                            : repItem.status === 'Bác bỏ'
+                            ? 'is-gray'
+                            : repItem.status === 'Đang xử lý'
+                            ? 'is-orange'
+                            : 'is-amber'
+                        }`}
+                      />
+                      <span>Trạng thái: {repItem.status}</span>
+                    </span>
+                    <span className="small text-muted">{repItem.date}</span>
+                  </div>
+                  <h5 className="fw-bold text-dark mb-0" style={{ fontSize: '17px' }}>
+                    {raw.targetTitle || repItem.title}
+                  </h5>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  aria-label="Đóng"
+                  disabled={reportModal.submitting}
+                  onClick={() => setReportModal({ show: false, item: null, adminNote: '', submitting: false })}
+                />
+              </div>
+
+              {/* Thông tin bài đăng bị báo cáo */}
+              <div
+                className="p-3 mb-3"
+                style={{ background: '#faf9f8', border: '1px solid #e4e2e0', borderRadius: '8px' }}
+              >
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div>
+                    <div className="small text-muted">Doanh nghiệp / Đối tượng</div>
+                    <div className="fw-semibold text-dark" style={{ fontSize: '13.5px' }}>
+                      {raw.companyName || repItem.category}
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center gap-2">
+                    {linkedJob && (
+                      <span className="ind-status-pill" style={{ padding: '3px 9px', fontSize: '11.5px' }}>
+                        <span
+                          className={`ind-dot ${
+                            linkedJob.status === 'Đang tuyển'
+                              ? 'is-amber'
+                              : linkedJob.status === 'Từ chối'
+                              ? 'is-red'
+                              : 'is-gray'
+                          }`}
+                        />
+                        <span>Tin hiện tại: {linkedJob.status}</span>
+                      </span>
+                    )}
+                    {raw.targetType === 'JOB' && raw.targetId && (
+                      <Link
+                        to={`/jobs/${raw.targetId}`}
+                        target="_blank"
+                        className="ind-btn ind-btn-outline ind-btn-sm"
+                      >
+                        <span>Mở bài đăng</span>
+                        <LuExternalLink size={12} />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Nội dung tố cáo chi tiết */}
+              <div
+                className="p-3 mb-3"
+                style={{ background: '#ffffff', border: '1px solid #e4e2e0', borderRadius: '8px' }}
+              >
+                <div className="small text-muted mb-1">
+                  Nhóm vi phạm: <strong style={{ color: '#b91c1c' }}>{raw.reasonLabel || repItem.title}</strong>
+                  {raw.reasonId ? ` (${raw.reasonId})` : ''}
+                </div>
+                <div className="small text-muted mb-2">
+                  Người báo cáo: <strong className="text-dark">{raw.reporterName || raw.reporterUsername || 'Ẩn danh'}</strong>
+                  {raw.reporterUsername ? ` (@${raw.reporterUsername})` : ''}
+                </div>
+                <div className="small fw-semibold text-dark mb-1">Mô tả chi tiết từ người báo cáo:</div>
+                <div
+                  className="small text-dark p-2"
+                  style={{ background: '#f8f7f6', borderRadius: '6px', whiteSpace: 'pre-wrap' }}
+                >
+                  {raw.description || 'Không có mô tả bổ sung.'}
+                </div>
+              </div>
+
+              {/* Ghi chú xử lý của Admin */}
+              <div className="mb-3">
+                <label className="ind-label">
+                  Ghi chú xử lý của Quản trị viên / Lý do gửi về Nhà tuyển dụng
+                </label>
+                <textarea
+                  className="ind-textarea"
+                  rows={3}
+                  disabled={!isReportOpen || reportModal.submitting}
+                  placeholder="Nhập lý do xử lý hoặc kết quả kiểm tra bài đăng..."
+                  value={reportModal.adminNote}
+                  onChange={(e) => setReportModal((prev) => ({ ...prev, adminNote: e.target.value }))}
+                />
+              </div>
+
+              <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2" style={{ borderTop: '1px solid #efeeec' }}>
+                <button
+                  type="button"
+                  className="ind-btn ind-btn-outline"
+                  disabled={reportModal.submitting}
+                  onClick={() => setReportModal({ show: false, item: null, adminNote: '', submitting: false })}
+                >
+                  Đóng
+                </button>
+
+                {isReportOpen && (
+                  <div className="d-flex flex-wrap gap-2">
+                    {repItem.status === 'Mới' && (
+                      <button
+                        type="button"
+                        className="ind-btn ind-btn-outline"
+                        disabled={reportModal.submitting}
+                        onClick={() => handleResolveReportAction('MARK_REVIEWING')}
+                      >
+                        Chuyển Đang xử lý
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="ind-btn ind-btn-outline"
+                      disabled={reportModal.submitting}
+                      onClick={() => handleResolveReportAction('DISMISS_REPORT')}
+                    >
+                      Bác bỏ báo cáo
+                    </button>
+                    <button
+                      type="button"
+                      className="ind-btn"
+                      style={{
+                        background: isJobAlreadyRejected ? '#ea580c' : '#b91c1c',
+                        border: `1px solid ${isJobAlreadyRejected ? '#ea580c' : '#b91c1c'}`,
+                        color: '#ffffff',
+                      }}
+                      disabled={reportModal.submitting}
+                      onClick={() => handleResolveReportAction('REJECT_JOB_AND_RESOLVE')}
+                    >
+                      {reportModal.submitting
+                        ? 'Đang xử lý...'
+                        : isJobAlreadyRejected
+                        ? 'Xác nhận hoàn tất xử lý'
+                        : 'Từ chối tin & Đóng báo cáo'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
