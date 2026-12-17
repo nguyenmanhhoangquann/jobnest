@@ -435,6 +435,9 @@ public class AdminController {
                 case "PAUSED" -> "Tin tuyển dụng \"" + job.getTitle() + "\" đã được Quản trị viên chuyển sang trạng thái Tạm ẩn.";
                 default -> "Tin tuyển dụng \"" + job.getTitle() + "\" đã được chuyển sang trạng thái Chờ duyệt.";
             };
+            if (notifContent.length() > 480) {
+                notifContent = notifContent.substring(0, 477) + "...";
+            }
             notificationRepository.save(com.jobnest.entity.Notification.builder()
                     .user(job.getEmployer())
                     .content(notifContent)

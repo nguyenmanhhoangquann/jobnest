@@ -29,6 +29,15 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        Throwable root = ex.getMostSpecificCause();
+        String rawMsg = (root != null && root.getMessage() != null ? root.getMessage() : String.valueOf(ex.getMessage())).toLowerCase();
+        if (rawMsg.contains("data too long") || rawMsg.contains("truncat")) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("success", false);
+            body.put("status", HttpStatus.BAD_REQUEST.value());
+            body.put("message", "Nội dung quá dài so với giới hạn lưu trữ. Vui lòng rút gọn nội dung và thử lại.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("success", false);
         body.put("status", HttpStatus.CONFLICT.value());

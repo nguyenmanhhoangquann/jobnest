@@ -578,6 +578,12 @@ export default function AdminDashboard() {
     return raw || fallback;
   };
 
+  const buildPrefillRejectReason = (raw) => {
+    const text = String(raw?.rejectionReason || raw?.aiSummary || raw?.aiFlags || '').trim();
+    if (!text) return '';
+    return text.length > 260 ? `${text.slice(0, 257).trim()}...` : text;
+  };
+
   const handleStatusChange = async (id, nextCode, forceApprove = false) => {
     if (section === 'overview' || section === 'moderation') return;
     setErrorNotice('');
@@ -598,7 +604,7 @@ export default function AdminDashboard() {
             id,
             rawId,
             title: jobItem?.primary || `#${rawId}`,
-            reason: jobItem?.raw?.rejectionReason || jobItem?.raw?.aiSummary || jobItem?.raw?.aiFlags || '',
+            reason: buildPrefillRejectReason(jobItem?.raw),
           });
           return;
         }
@@ -915,7 +921,7 @@ export default function AdminDashboard() {
           id: item.id,
           rawId: item.rawId,
           title: item.title,
-          reason: item.raw?.rejectionReason || item.raw?.aiSummary || item.raw?.aiFlags || '',
+          reason: buildPrefillRejectReason(item.raw),
         });
         return;
       }
@@ -3097,7 +3103,7 @@ export default function AdminDashboard() {
                       id: warnItem.id,
                       rawId: warnItem.rawId,
                       title: warnItem.title,
-                      reason: raw.aiSummary || raw.aiFlags || 'Tin có dấu hiệu vi phạm chính sách JobNest.',
+                      reason: buildPrefillRejectReason(raw) || 'Tin có dấu hiệu vi phạm chính sách JobNest.',
                     });
                   }}
                 >
