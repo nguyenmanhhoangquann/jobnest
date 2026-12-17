@@ -72,10 +72,10 @@ export default function DashboardLayout() {
 
   const navItems = [
     { to: '/employer/dashboard', label: 'Tổng quan', icon: LuChartNoAxesColumn },
+    ...(isAdmin ? [{ to: '/admin?tab=moderation', label: 'Kiểm duyệt (Admin)', icon: LuShieldCheck }] : []),
     { to: '/employer/jobs', label: 'Tin tuyển dụng', icon: LuBriefcase },
     { to: '/employer/applications', label: 'Ứng viên', icon: LuUsers },
     { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },
-    ...(isAdmin ? [{ to: '/admin?tab=moderation', label: 'Kiểm duyệt (Admin)', icon: LuShieldCheck }] : []),
   ];
 
   const isExpandedView = railExpanded || mobileOpen;
