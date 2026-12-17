@@ -37,6 +37,7 @@ public class JobService {
     private final CompanyRepository companyRepository;
     private final SavedJobRepository savedJobRepository;
     private final com.jobnest.repository.ApplicationRepository applicationRepository;
+    private final AiService aiService;
 
     public Page<JobDto> getJobs(String keyword, String category, String area, String jobType,
                                String experience, String position, Integer salaryMin, Integer salaryMax,
@@ -390,6 +391,10 @@ public class JobService {
                 .status("PENDING")
                 .build();
 
+        if (aiService != null) {
+            aiService.applyJobModeration(job);
+        }
+
         Job saved = jobRepository.save(job);
         return mapToDto(saved, employer);
     }
@@ -486,6 +491,10 @@ public class JobService {
                 job.setStatus("PENDING");
                 job.setRejectionReason(null);
             }
+        }
+
+        if ((contentChanged || job.getAiRiskLevel() == null) && aiService != null) {
+            aiService.applyJobModeration(job);
         }
 
         Job updated = jobRepository.save(job);
@@ -594,6 +603,10 @@ public class JobService {
                 .isTop(job.getIsTop() != null && job.getIsTop())
                 .status(job.getStatus() != null && !job.getStatus().isBlank() ? job.getStatus() : "ACTIVE")
                 .rejectionReason(job.getRejectionReason())
+                .aiRiskScore(job.getAiRiskScore())
+                .aiRiskLevel(job.getAiRiskLevel())
+                .aiFlags(job.getAiFlags())
+                .aiSummary(job.getAiSummary())
                 .saved(isSaved)
                 .description(job.getDescription())
                 .requirements(job.getRequirements())

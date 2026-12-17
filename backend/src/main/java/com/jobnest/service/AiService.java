@@ -2,10 +2,13 @@ package com.jobnest.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobnest.dto.AiJdResponse;
+import com.jobnest.dto.AiJobModerationResponse;
 import com.jobnest.dto.AiReviewResponse;
 import com.jobnest.dto.ChatDtos;
 import com.jobnest.entity.Application;
+import com.jobnest.entity.Job;
 import com.jobnest.repository.ApplicationRepository;
+import com.jobnest.repository.JobRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -13,18 +16,27 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class AiService {
 
     private final ApplicationRepository applicationRepository;
+    private final JobRepository jobRepository;
     private final ObjectMapper objectMapper;
 
     @Value("${app.gemini.api-key:}")
     private String geminiApiKey;
+
+    @Value("${app.gemini.model:gemini-2.5-flash}")
+    private String geminiModel;
 
     public AiJdResponse generateJd(String title, String keywords, String companyName) {
         String safeTitle = (title != null && !title.isBlank()) ? title.trim() : "Chuyên viên phát triển";
@@ -360,5 +372,287 @@ public class AiService {
             if (text.contains(kw)) return true;
         }
         return false;
+    }
+
+    private String normalizeVi(String text) {
+        if (text == null) return "";
+        String decomposed = Normalizer.normalize(text, Normalizer.Form.NFD);
+        return decomposed
+                .replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase()
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    private List<String> findMatchedKeywords(String normCorpus, List<String> keywords) {
+        List<String> hits = new ArrayList<>();
+        for (String kw : keywords) {
+            String normKw = normalizeVi(kw);
+            if (!normKw.isEmpty() && normCorpus.contains(normKw)) {
+                hits.add(kw);
+            }
+        }
+        return hits;
+    }
+
+    public AiJobModerationResponse analyzeJobContent(
+            String title,
+            String description,
+            String requirements,
+            String benefits,
+            String salaryText,
+            Integer salaryMax,
+            String experience,
+            String jobType,
+            String skills
+    ) {
+        String rawBlob = String.join(" ",
+                title != null ? title : "",
+                description != null ? description : "",
+                requirements != null ? requirements : "",
+                benefits != null ? benefits : "",
+                salaryText != null ? salaryText : "",
+                experience != null ? experience : "",
+                jobType != null ? jobType : "",
+                skills != null ? skills : ""
+        ).trim();
+        String normCorpus = normalizeVi(rawBlob);
+
+        int ruleScore = 0;
+        Set<String> flags = new LinkedHashSet<>();
+        Set<String> matchedKeywords = new LinkedHashSet<>();
+
+        // 1. Thu phí / Đặt cọc bất thường (+45)
+        List<String> feeHits = findMatchedKeywords(normCorpus, List.of(
+                "đặt cọc", "đóng cọc", "nộp phí", "thu phí", "phí hồ sơ", "phí đồng phục",
+                "chuyển khoản trước", "chuyển tiền trước", "đóng tiền", "nạp tiền",
+                "ký quỹ", "mua gói", "chuyển cọc", "phí giữ chỗ"
+        ));
+        if (!feeHits.isEmpty()) {
+            ruleScore += 45;
+            matchedKeywords.addAll(feeHits);
+            flags.add("Yêu cầu nộp phí / đặt cọc trước (" + String.join(", ", feeHits.subList(0, Math.min(3, feeHits.size()))) + ")");
+        }
+
+        // 2. Lương ảo / Dấu hiệu lừa đảo (+35)
+        List<String> scamHits = findMatchedKeywords(normCorpus, List.of(
+                "việc nhẹ lương cao", "1 tiếng/ngày", "1 giờ/ngày", "ngồi nhà kiếm",
+                "nhận tiền ngay trong ngày", "chốt đơn online", "cộng tác viên thả tim",
+                "tăng tương tác", "tuyển gấp không phỏng vấn", "kiếm tiền nhanh",
+                "hoa hồng 100%", "thu nhập khủng"
+        ));
+        if (!scamHits.isEmpty()) {
+            ruleScore += 35;
+            matchedKeywords.addAll(scamHits);
+            flags.add("Dấu hiệu hứa hẹn thu nhập ảo (" + String.join(", ", scamHits.subList(0, Math.min(3, scamHits.size()))) + ")");
+        }
+
+        // 3. Lương bất thường so với cấp bậc / kinh nghiệm (+25)
+        String normExp = normalizeVi(experience);
+        boolean isEntryLevel = normExp.contains("none") || normExp.contains("intern") || normExp.contains("lt1")
+                || normCorpus.contains("khong yeu cau kinh nghiem") || normCorpus.contains("cong tac vien");
+        if (salaryMax != null && salaryMax >= 80 && isEntryLevel) {
+            ruleScore += 25;
+            flags.add("Mức lương công bố cao bất thường (" + salaryMax + " triệu) với yêu cầu đầu vào thấp");
+        }
+
+        // 4. Dẫn dụ kênh ngoài thiếu minh bạch (+20)
+        List<String> offPlatformHits = findMatchedKeywords(normCorpus, List.of(
+                "telegram", "t.me/", "ib zalo", "nhắn zalo", "link nhận thưởng", "bit.ly"
+        ));
+        if (!offPlatformHits.isEmpty()) {
+            ruleScore += 20;
+            matchedKeywords.addAll(offPlatformHits);
+            flags.add("Dẫn dụ ứng viên sang kênh ngoài (" + String.join(", ", offPlatformHits) + ")");
+        }
+
+        // 5. Phân biệt đối xử (+20)
+        List<String> discHits = findMatchedKeywords(normCorpus, List.of(
+                "chỉ tuyển nam", "chỉ tuyển nữ", "không nhận người vùng", "ngoại hình bắt buộc", "phân biệt vùng miền"
+        ));
+        if (!discHits.isEmpty()) {
+            ruleScore += 20;
+            matchedKeywords.addAll(discHits);
+            flags.add("Nội dung có yếu tố phân biệt đối xử (" + String.join(", ", discHits) + ")");
+        }
+
+        // 6. Nội dung cấm / Spam / Mô tả quá sơ sài (+20 / +15)
+        List<String> banHits = findMatchedKeywords(normCorpus, List.of(
+                "đa cấp", "cá cược", "tài xỉu", "nổ hũ", "tiền ảo", "forex"
+        ));
+        if (!banHits.isEmpty()) {
+            ruleScore += 20;
+            matchedKeywords.addAll(banHits);
+            flags.add("Chứa từ khóa thuộc nhóm ngành rủi ro / cấm (" + String.join(", ", banHits) + ")");
+        }
+        String cleanDesc = description != null ? description.trim() : "";
+        if (cleanDesc.length() < 20) {
+            ruleScore += 15;
+            flags.add("Mô tả công việc quá ngắn hoặc thiếu thông tin chuyên môn (< 20 ký tự)");
+        }
+
+        ruleScore = Math.min(100, ruleScore);
+
+        // 7. Phân tích ngữ nghĩa bổ sung qua Google Gemini (nếu đã cấu hình GEMINI_API_KEY)
+        GeminiModerationResult geminiRes = tryGeminiJobModeration(title, description, requirements, benefits, salaryText, experience);
+        int finalScore = ruleScore;
+        String engine = "AI_RULE_ENGINE";
+        String geminiSummary = null;
+
+        if (geminiRes != null) {
+            engine = "GEMINI_AI_HYBRID";
+            finalScore = Math.min(100, Math.max(ruleScore, geminiRes.riskScore()));
+            if (geminiRes.flags() != null) {
+                for (String f : geminiRes.flags()) {
+                    if (f != null && !f.isBlank()) {
+                        flags.add(f.trim());
+                    }
+                }
+            }
+            if (geminiRes.summary() != null && !geminiRes.summary().isBlank()) {
+                geminiSummary = geminiRes.summary().trim();
+            }
+        }
+
+        String riskLevel = finalScore >= 70 ? "HIGH" : (finalScore >= 35 ? "MEDIUM" : "LOW");
+        String recommendation = "HIGH".equals(riskLevel) ? "REJECT" : ("MEDIUM".equals(riskLevel) ? "REVIEW" : "APPROVE");
+
+        List<String> flagList = new ArrayList<>(flags);
+        String summary;
+        if (geminiSummary != null) {
+            summary = geminiSummary;
+        } else if ("HIGH".equals(riskLevel)) {
+            summary = "AI cảnh báo RỦI RO CAO (" + finalScore + "/100): Phát hiện dấu hiệu vi phạm nghiêm trọng ("
+                    + String.join("; ", flagList) + "). Khuyến nghị TỪ CHỐI tin này.";
+        } else if ("MEDIUM".equals(riskLevel)) {
+            summary = "AI khuyến nghị XEM XÉT KỸ (" + finalScore + "/100): "
+                    + (flagList.isEmpty() ? "Nội dung cần xác minh thêm trước khi hiển thị." : String.join("; ", flagList)) + ".";
+        } else {
+            summary = "AI đánh giá AN TOÀN (" + finalScore + "/100): Không phát hiện từ khóa lừa đảo hay dấu hiệu vi phạm chính sách.";
+        }
+
+        return AiJobModerationResponse.builder()
+                .riskScore(finalScore)
+                .riskLevel(riskLevel)
+                .recommendation(recommendation)
+                .flags(flagList)
+                .matchedKeywords(new ArrayList<>(matchedKeywords))
+                .summary(summary)
+                .engine(engine)
+                .build();
+    }
+
+    public void applyJobModeration(Job job) {
+        if (job == null) return;
+        try {
+            AiJobModerationResponse res = analyzeJobContent(
+                    job.getTitle(),
+                    job.getDescription(),
+                    job.getRequirements(),
+                    job.getBenefits(),
+                    job.getSalaryText(),
+                    job.getSalaryMax(),
+                    job.getExperience(),
+                    job.getJobType(),
+                    job.getSkills()
+            );
+            job.setAiRiskScore(res.getRiskScore());
+            job.setAiRiskLevel(res.getRiskLevel());
+            job.setAiFlags(res.getFlags() != null && !res.getFlags().isEmpty()
+                    ? String.join(" | ", res.getFlags())
+                    : null);
+            job.setAiSummary(res.getSummary());
+        } catch (Exception ignored) {}
+    }
+
+    @Transactional
+    public AiJobModerationResponse moderateJobById(Long jobId, com.jobnest.entity.User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập");
+        }
+        if (user.getRole() != com.jobnest.entity.Role.ADMIN && user.getRole() != com.jobnest.entity.Role.EMPLOYER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ Quản trị viên hoặc Nhà tuyển dụng mới có quyền quét kiểm duyệt AI");
+        }
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng #" + jobId));
+        AiJobModerationResponse res = analyzeJobContent(
+                job.getTitle(),
+                job.getDescription(),
+                job.getRequirements(),
+                job.getBenefits(),
+                job.getSalaryText(),
+                job.getSalaryMax(),
+                job.getExperience(),
+                job.getJobType(),
+                job.getSkills()
+        );
+        job.setAiRiskScore(res.getRiskScore());
+        job.setAiRiskLevel(res.getRiskLevel());
+        job.setAiFlags(res.getFlags() != null && !res.getFlags().isEmpty()
+                ? String.join(" | ", res.getFlags())
+                : null);
+        job.setAiSummary(res.getSummary());
+        jobRepository.save(job);
+        res.setJobId(job.getId());
+        return res;
+    }
+
+    private record GeminiModerationResult(int riskScore, List<String> flags, String summary) {}
+
+    @SuppressWarnings("unchecked")
+    private GeminiModerationResult tryGeminiJobModeration(
+            String title,
+            String description,
+            String requirements,
+            String benefits,
+            String salaryText,
+            String experience
+    ) {
+        if (geminiApiKey == null || geminiApiKey.isBlank()) return null;
+        try {
+            String model = (geminiModel != null && !geminiModel.isBlank()) ? geminiModel.trim() : "gemini-2.5-flash";
+            String prompt = "Bạn là hệ thống AI kiểm duyệt tin tuyển dụng của JobNest. Hãy phân tích tin tuyển dụng sau để phát hiện dấu hiệu lừa đảo (thu phí, đóng cọc, việc nhẹ lương cao, đa cấp, cá cược), dẫn dụ ra kênh ngoài (Telegram/Zalo bất minh), phân biệt đối xử hoặc spam.\n"
+                    + "Trả về DUY NHẤT JSON hợp lệ (không markdown) với các khóa: riskScore (int 0-100), flags (array các cảnh báo tiếng Việt ngắn gọn, rỗng nếu an toàn), summary (1 câu tiếng Việt nhận xét và khuyến nghị duyệt hay từ chối).\n"
+                    + "Tiêu đề: " + (title != null ? title : "") + "\n"
+                    + "Lương: " + (salaryText != null ? salaryText : "") + " | Kinh nghiệm: " + (experience != null ? experience : "") + "\n"
+                    + "Mô tả: " + (description != null ? description.substring(0, Math.min(1200, description.length())) : "") + "\n"
+                    + "Yêu cầu: " + (requirements != null ? requirements.substring(0, Math.min(800, requirements.length())) : "") + "\n"
+                    + "Quyền lợi: " + (benefits != null ? benefits.substring(0, Math.min(600, benefits.length())) : "");
+
+            Map<String, Object> payload = Map.of(
+                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))
+            );
+            String jsonBody = objectMapper.writeValueAsString(payload);
+            java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
+                    .connectTimeout(java.time.Duration.ofSeconds(6))
+                    .build();
+            java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + geminiApiKey.trim()))
+                    .timeout(java.time.Duration.ofSeconds(12))
+                    .header("Content-Type", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonBody))
+                    .build();
+            java.net.http.HttpResponse<String> resp = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() != 200) return null;
+
+            Map<String, Object> root = objectMapper.readValue(resp.body(), Map.class);
+            List<Map<String, Object>> candidates = (List<Map<String, Object>>) root.get("candidates");
+            if (candidates == null || candidates.isEmpty()) return null;
+            Map<String, Object> content = (Map<String, Object>) candidates.get(0).get("content");
+            List<Map<String, Object>> parts = (List<Map<String, Object>>) content.get("parts");
+            String text = String.valueOf(parts.get(0).get("text")).trim();
+            int start = text.indexOf('{');
+            int end = text.lastIndexOf('}');
+            if (start < 0 || end <= start) return null;
+            Map<String, Object> parsed = objectMapper.readValue(text.substring(start, end + 1), Map.class);
+            int riskScore = Math.max(0, Math.min(100, ((Number) parsed.getOrDefault("riskScore", 10)).intValue()));
+            List<String> flags = (List<String>) parsed.getOrDefault("flags", List.of());
+            String summary = String.valueOf(parsed.getOrDefault("summary", ""));
+            return new GeminiModerationResult(riskScore, flags, summary);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

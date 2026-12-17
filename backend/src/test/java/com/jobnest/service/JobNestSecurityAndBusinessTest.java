@@ -604,4 +604,75 @@ class JobNestSecurityAndBusinessTest {
         assertEquals(HttpStatus.CREATED, okResp.getStatusCode());
         assertEquals("jwt-after-otp", okResp.getBody().get("token"));
     }
+
+    @Test
+    @DisplayName("TC30: AI Moderation gắn cờ HIGH (REJECT) đối với tin lừa đảo đòi đặt cọc / việc nhẹ lương cao")
+    void tc30_aiModeration_flagsScamDepositJobAsHighRisk() {
+        AiService aiService = new AiService(applicationRepository, jobRepository, new ObjectMapper());
+
+        var res = aiService.analyzeJobContent(
+                "Việc nhẹ lương cao 50 triệu/tháng - Đóng cọc 500k nhận việc ngay",
+                "Tuyển cộng tác viên làm việc online tại nhà 1 tiếng/ngày. Yêu cầu chuyển khoản trước 500k phí đồng phục và phí hồ sơ.",
+                "Không yêu cầu kinh nghiệm",
+                "Nhận tiền ngay trong ngày",
+                "50 - 80 triệu",
+                80,
+                "none",
+                "FULL_TIME",
+                "Cộng tác viên"
+        );
+
+        assertNotNull(res);
+        assertTrue(res.getRiskScore() >= 70, "Expected HIGH risk score >= 70, got " + res.getRiskScore());
+        assertEquals("HIGH", res.getRiskLevel());
+        assertEquals("REJECT", res.getRecommendation());
+        assertFalse(res.getFlags().isEmpty());
+        assertFalse(res.getMatchedKeywords().isEmpty());
+    }
+
+    @Test
+    @DisplayName("TC31: AI Moderation đánh giá LOW (APPROVE) đối với tin tuyển dụng IT chuẩn mực")
+    void tc31_aiModeration_marksLegitimateItJobAsLowRisk() {
+        AiService aiService = new AiService(applicationRepository, jobRepository, new ObjectMapper());
+
+        var res = aiService.analyzeJobContent(
+                "Senior Java Spring Boot Developer",
+                "Phát triển hệ thống microservices xử lý đơn hàng và API thanh toán cho doanh nghiệp công nghệ.",
+                "Có từ 2 năm kinh nghiệm Java, Spring Boot, MySQL, RESTful API, Docker.",
+                "Lương tháng 13, bảo hiểm sức khỏe cao cấp, nghỉ phép 15 ngày/năm.",
+                "25 - 35 triệu",
+                35,
+                "2-5",
+                "FULL_TIME",
+                "Java, Spring Boot, MySQL"
+        );
+
+        assertNotNull(res);
+        assertTrue(res.getRiskScore() < 35, "Expected LOW risk score < 35, got " + res.getRiskScore());
+        assertEquals("LOW", res.getRiskLevel());
+        assertEquals("APPROVE", res.getRecommendation());
+    }
+
+    @Test
+    @DisplayName("TC32: AI Moderation phát hiện dẫn dụ Telegram/Zalo và phân biệt giới tính (>= 35 điểm)")
+    void tc32_aiModeration_flagsOffPlatformAndDiscrimination() {
+        AiService aiService = new AiService(applicationRepository, jobRepository, new ObjectMapper());
+
+        var res = aiService.analyzeJobContent(
+                "Nhân viên tư vấn trực page - Chỉ tuyển nữ",
+                "Công việc trao đổi chi tiết qua ib zalo hoặc telegram, tuyển gấp không phỏng vấn.",
+                "Ngoại hình bắt buộc ưa nhìn",
+                "Thu nhập thỏa thuận",
+                "10 - 15 triệu",
+                15,
+                "lt1",
+                "FULL_TIME",
+                "Tư vấn"
+        );
+
+        assertNotNull(res);
+        assertTrue(res.getRiskScore() >= 35, "Expected MEDIUM/HIGH risk score >= 35, got " + res.getRiskScore());
+        assertTrue("MEDIUM".equals(res.getRiskLevel()) || "HIGH".equals(res.getRiskLevel()));
+        assertTrue(res.getFlags().size() >= 2);
+    }
 }

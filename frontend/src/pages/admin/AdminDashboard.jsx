@@ -21,11 +21,13 @@ import {
   LuUser,
   LuShieldCheck,
   LuExternalLink,
+  LuSparkles,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
+import aiApi from '../../api/aiApi.js';
 import '../../styles/admin-control-room.css';
 import '../../styles/swiss-workspace.css';
 import '../../styles/indeed-workspace.css';
@@ -193,6 +195,7 @@ export default function AdminDashboard() {
   const [errorNotice, setErrorNotice] = useState('');
   const [rejectModal, setRejectModal] = useState({ show: false, id: '', rawId: '', title: '', reason: '' });
   const [reportModal, setReportModal] = useState({ show: false, item: null, adminNote: '', submitting: false });
+  const [scanningJobId, setScanningJobId] = useState(null);
 
   // Tải dữ liệu thật 100% từ Database Render Backend
   useEffect(() => {
@@ -474,7 +477,12 @@ export default function AdminDashboard() {
           raw: r.raw,
         });
       });
-    return items;
+    const riskRank = (lvl) => (lvl === 'HIGH' ? 3 : lvl === 'MEDIUM' ? 2 : lvl === 'LOW' ? 1 : 0);
+    return items.sort((a, b) => {
+      const ra = a.kind === 'job' ? riskRank(a.raw?.aiRiskLevel) : a.kind === 'report' ? 3 : 0;
+      const rb = b.kind === 'job' ? riskRank(b.raw?.aiRiskLevel) : b.kind === 'report' ? 3 : 0;
+      return rb - ra;
+    });
   }, [records.jobs, records.companies, records.reports]);
 
   // Toàn bộ báo cáo (kể cả đã xử lý / bác bỏ) cho tab con "Báo cáo vi phạm" trong Kiểm duyệt
@@ -589,7 +597,7 @@ export default function AdminDashboard() {
             id,
             rawId,
             title: item?.primary || `#${rawId}`,
-            reason: item?.raw?.rejectionReason || '',
+            reason: item?.raw?.rejectionReason || item?.raw?.aiSummary || item?.raw?.aiFlags || '',
           });
           return;
         }
@@ -877,7 +885,7 @@ export default function AdminDashboard() {
           id: item.id,
           rawId: item.rawId,
           title: item.title,
-          reason: item.raw?.rejectionReason || '',
+          reason: item.raw?.rejectionReason || item.raw?.aiSummary || item.raw?.aiFlags || '',
         });
         return;
       }
@@ -1049,6 +1057,95 @@ export default function AdminDashboard() {
       showToast('error', msg);
       setReportModal((prev) => ({ ...prev, submitting: false }));
     }
+  };
+
+  const handleAiScanJob = async (rawJobId, jobTitle) => {
+    const idKey = String(rawJobId);
+    setScanningJobId(idKey);
+    setErrorNotice('');
+    try {
+      const res = await aiApi.moderateJob({ jobId: rawJobId });
+      const flagsText = Array.isArray(res?.flags) && res.flags.length > 0 ? res.flags.join(' | ') : '';
+      setRecords((prev) => ({
+        ...prev,
+        jobs: prev.jobs.map((j) =>
+          String(j.raw?.id || j.id.replace(/^job-/, '')) === idKey
+            ? {
+                ...j,
+                raw: {
+                  ...(j.raw || {}),
+                  aiRiskScore: res?.riskScore,
+                  aiRiskLevel: res?.riskLevel,
+                  aiFlags: flagsText,
+                  aiSummary: res?.summary || '',
+                },
+              }
+            : j
+        ),
+      }));
+      const level = res?.riskLevel || 'LOW';
+      const toastMsg =
+        level === 'HIGH'
+          ? `AI cảnh báo RỦI RO CAO (${res.riskScore}/100) cho "${jobTitle}": ${flagsText || res.summary}`
+          : level === 'MEDIUM'
+          ? `AI khuyến nghị XEM XÉT (${res.riskScore}/100) cho "${jobTitle}": ${flagsText || res.summary}`
+          : `AI đánh giá AN TOÀN (${res?.riskScore ?? 0}/100) cho "${jobTitle}".`;
+      showToast(level === 'HIGH' ? 'error' : level === 'MEDIUM' ? 'info' : 'success', toastMsg);
+    } catch (e) {
+      const msg = extractErrorMessage(e, 'Không thể chạy AI phân tích bài đăng lúc này.');
+      setErrorNotice(`Lỗi AI kiểm duyệt: ${msg}`);
+      showToast('error', msg);
+    } finally {
+      setScanningJobId(null);
+    }
+  };
+
+  const renderAiRiskInline = (rawJob, compact = false) => {
+    const level = rawJob?.aiRiskLevel;
+    if (!level) return null;
+    const score = rawJob?.aiRiskScore ?? 0;
+    const isHigh = level === 'HIGH';
+    const isMed = level === 'MEDIUM';
+    const bg = isHigh ? '#fef2f2' : isMed ? '#fffbeb' : '#f0fdf4';
+    const border = isHigh ? '#fecaca' : isMed ? '#fde68a' : '#bbf7d0';
+    const color = isHigh ? '#b91c1c' : isMed ? '#b45309' : '#15803d';
+    const label = isHigh
+      ? `AI Cảnh báo cao (${score}/100)`
+      : isMed
+      ? `AI Cần xem kỹ (${score}/100)`
+      : `AI An toàn (${score}/100)`;
+
+    return (
+      <div className="mt-1 d-flex flex-column gap-1">
+        <div className="d-inline-flex align-items-center gap-1 flex-wrap">
+          <span
+            className="d-inline-flex align-items-center gap-1 fw-semibold"
+            style={{
+              fontSize: '11px',
+              padding: '2px 8px',
+              borderRadius: '6px',
+              background: bg,
+              border: `1px solid ${border}`,
+              color,
+            }}
+            title={rawJob?.aiSummary || label}
+          >
+            <LuSparkles size={11} />
+            <span>{label}</span>
+          </span>
+          {!compact && rawJob?.aiFlags && (
+            <span className="text-truncate" style={{ fontSize: '11.5px', color, maxWidth: '300px' }} title={rawJob.aiFlags}>
+              {rawJob.aiFlags}
+            </span>
+          )}
+        </div>
+        {!compact && (isHigh || isMed) && rawJob?.aiSummary && (
+          <div className="text-muted text-truncate" style={{ fontSize: '11.5px', maxWidth: '400px' }} title={rawJob.aiSummary}>
+            {rawJob.aiSummary}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const todayFormatted = useMemo(() => {
@@ -1502,6 +1599,7 @@ export default function AdminDashboard() {
                   subtitle: `${j.secondary} · Tin tuyển dụng`,
                   viewUrl: `/jobs/${j.raw?.id || j.id.replace(/^job-/, '')}`,
                   tab: 'jobs',
+                  raw: j.raw,
                 })),
               ...records.companies
                 .filter((c) => c.status === 'Chờ xác minh')
@@ -1527,7 +1625,10 @@ export default function AdminDashboard() {
                   status: r.status,
                   raw: r.raw,
                 })),
-            ].slice(0, 5);
+            ].sort((a, b) => {
+              const rank = (it) => (it.kind === 'job' && it.raw?.aiRiskLevel === 'HIGH' ? 3 : it.kind === 'report' ? 2 : 1);
+              return rank(b) - rank(a);
+            }).slice(0, 5);
 
             // Đếm số việc làm đang tuyển thực tế của từng công ty
             const jobCountByCompanyName = new Map();
@@ -1720,8 +1821,23 @@ export default function AdminDashboard() {
                         urgentQueue.map((item) => (
                           <div key={item.id} className="ind-queue-row px-0">
                             <div className="ind-queue-info">
-                              <div className="ind-queue-title" title={item.title}>
-                                {item.title}
+                              <div className="ind-queue-title d-flex align-items-center gap-2" title={item.title}>
+                                <span className="text-truncate">{item.title}</span>
+                                {item.kind === 'job' && item.raw?.aiRiskLevel === 'HIGH' && (
+                                  <span
+                                    className="flex-shrink-0 fw-bold"
+                                    style={{
+                                      fontSize: '10.5px',
+                                      padding: '1px 6px',
+                                      borderRadius: '4px',
+                                      background: '#fef2f2',
+                                      border: '1px solid #fecaca',
+                                      color: '#b91c1c',
+                                    }}
+                                  >
+                                    AI: Nguy cơ cao
+                                  </span>
+                                )}
                               </div>
                               <div className="ind-queue-meta" title={item.subtitle}>
                                 {item.subtitle}
@@ -2097,6 +2213,7 @@ export default function AdminDashboard() {
                                   <div className="text-muted small text-truncate" style={{ maxWidth: '360px' }}>
                                     {item.subtitle}
                                   </div>
+                                  {item.kind === 'job' && renderAiRiskInline(item.raw)}
                                 </>
                               )}
                             </td>
@@ -2202,6 +2319,19 @@ export default function AdminDashboard() {
                                       {rejectLabel}
                                     </button>
                                   </>
+                                )}
+                                {!isReport && item.kind === 'job' && (
+                                  <button
+                                    type="button"
+                                    className="ind-btn ind-btn-outline"
+                                    style={{ height: '28px', padding: '0 9px', fontSize: '12px' }}
+                                    disabled={scanningJobId === String(item.rawId)}
+                                    onClick={() => handleAiScanJob(item.rawId, item.title)}
+                                    title="Dùng AI quét lại từ khóa & nội dung bài đăng"
+                                  >
+                                    <LuSparkles size={12} />
+                                    <span>{scanningJobId === String(item.rawId) ? 'Đang quét...' : 'AI Quét'}</span>
+                                  </button>
                                 )}
                                 {!isReport && item.viewUrl && (
                                   <Link
@@ -2459,6 +2589,7 @@ export default function AdminDashboard() {
                                 <div className="text-muted small text-truncate" style={{ maxWidth: '340px' }}>
                                   {record.secondary}
                                 </div>
+                                {section === 'jobs' && renderAiRiskInline(record.raw)}
                               </td>
                               <td className="text-secondary">{record.category}</td>
                               <td className="text-muted">{record.date}</td>
@@ -2477,7 +2608,28 @@ export default function AdminDashboard() {
                                 </select>
                               </td>
                               <td className="text-end">
-                                <div className="d-inline-flex gap-1">
+                                <div className="d-inline-flex gap-1 align-items-center">
+                                  {section === 'jobs' && (
+                                    <button
+                                      type="button"
+                                      className="ind-btn ind-btn-outline ind-btn-sm"
+                                      disabled={scanningJobId === String(record.raw?.id || record.id.replace(/^job-/, ''))}
+                                      onClick={() =>
+                                        handleAiScanJob(
+                                          record.raw?.id || record.id.replace(/^job-/, ''),
+                                          record.primary
+                                        )
+                                      }
+                                      title="Chạy AI phân tích từ khóa & nội dung"
+                                    >
+                                      <LuSparkles size={12} />
+                                      <span>
+                                        {scanningJobId === String(record.raw?.id || record.id.replace(/^job-/, ''))
+                                          ? 'Đang quét...'
+                                          : 'AI Quét'}
+                                      </span>
+                                    </button>
+                                  )}
                                   {section === 'companies' && (
                                     <Link
                                       to={`/employer/company-profile?companyId=${record.raw?.id || record.id.replace(/^co-/, '')}`}
@@ -2693,17 +2845,29 @@ export default function AdminDashboard() {
                       </span>
                     )}
                     {raw.targetType === 'JOB' && raw.targetId && (
-                      <Link
-                        to={`/jobs/${raw.targetId}`}
-                        target="_blank"
-                        className="ind-btn ind-btn-outline ind-btn-sm"
-                      >
-                        <span>Mở bài đăng</span>
-                        <LuExternalLink size={12} />
-                      </Link>
+                      <>
+                        <button
+                          type="button"
+                          className="ind-btn ind-btn-outline ind-btn-sm"
+                          disabled={scanningJobId === String(raw.targetId)}
+                          onClick={() => handleAiScanJob(raw.targetId, raw.targetTitle || repItem.title)}
+                        >
+                          <LuSparkles size={12} />
+                          <span>{scanningJobId === String(raw.targetId) ? 'Đang quét...' : 'Chạy AI phân tích'}</span>
+                        </button>
+                        <Link
+                          to={`/jobs/${raw.targetId}`}
+                          target="_blank"
+                          className="ind-btn ind-btn-outline ind-btn-sm"
+                        >
+                          <span>Mở bài đăng</span>
+                          <LuExternalLink size={12} />
+                        </Link>
+                      </>
                     )}
                   </div>
                 </div>
+                {linkedJob?.raw && renderAiRiskInline(linkedJob.raw)}
               </div>
 
               {/* Nội dung tố cáo chi tiết */}

@@ -43,6 +43,10 @@ public class JobDto {
     private String deadline;
     private String status;
     private String rejectionReason;
+    private Integer aiRiskScore;
+    private String aiRiskLevel;
+    private String aiFlags;
+    private String aiSummary;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

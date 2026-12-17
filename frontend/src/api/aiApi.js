@@ -49,6 +49,10 @@ export const aiApi = {
       benefits: `- Mức thu nhập cạnh tranh, đánh giá tăng lương định kỳ hàng năm.\n- Được hưởng đầy đủ quyền lợi bảo hiểm và phúc lợi xã hội theo luật định.\n- Cơ hội tham gia các khóa đào tạo nâng cao kỹ năng nghề nghiệp.`,
     };
   },
+  // AI Phân tích từ khóa & nội dung tin tuyển dụng chống lừa đảo / spam
+  moderateJob: async (payload) => {
+    return await axiosClient.post('/ai/moderate-job', payload, { timeout: 60000 });
+  },
 };
 
 export default aiApi;

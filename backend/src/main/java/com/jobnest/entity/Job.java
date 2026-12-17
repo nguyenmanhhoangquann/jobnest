@@ -89,6 +89,18 @@ public class Job {
     @Column(name = "rejection_reason", columnDefinition = "TEXT")
     private String rejectionReason;
 
+    @Column(name = "ai_risk_score")
+    private Integer aiRiskScore;
+
+    @Column(name = "ai_risk_level", length = 20)
+    private String aiRiskLevel;
+
+    @Column(name = "ai_flags", columnDefinition = "TEXT")
+    private String aiFlags;
+
+    @Column(name = "ai_summary", columnDefinition = "TEXT")
+    private String aiSummary;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
