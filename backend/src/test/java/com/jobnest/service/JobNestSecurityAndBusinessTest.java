@@ -746,4 +746,33 @@ class JobNestSecurityAndBusinessTest {
         assertNotEquals(today.format(dayFmt), bucketDate);
         assertTrue(String.valueOf(latestBucket.get("rangeLabel")).startsWith("Từ "));
     }
+
+    @Test
+    @DisplayName("TC35: Admin thêm mới doanh nghiệp lưu và chuẩn hóa thẻ kỹ năng skills/techStack")
+    @SuppressWarnings("unchecked")
+    void tc35_adminCreateCompany_persistsSkillsAndTechStack() {
+        when(companyRepository.findByName("Nova Fintech")).thenReturn(Optional.empty());
+        when(companyRepository.save(any(Company.class))).thenAnswer(inv -> {
+            Company c = inv.getArgument(0);
+            c.setId(999L);
+            return c;
+        });
+
+        AdminController controller = new AdminController(
+                userRepository, null, companyRepository, null,
+                null, null, null, null, authService, null, passwordEncoder
+        );
+        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("name", "Nova Fintech");
+        payload.put("industry", "Tài chính - Ngân hàng");
+        payload.put("skills", "Tài chính, Thẻ tín dụng, Bán lẻ, CSKH, Tài chính");
+
+        var res = controller.createCompany(payload);
+        assertEquals(HttpStatus.CREATED, res.getStatusCode());
+        assertNotNull(res.getBody());
+
+        var savedSkills = (java.util.List<String>) res.getBody().get("skills");
+        assertEquals(java.util.List.of("Tài chính", "Thẻ tín dụng", "Bán lẻ", "CSKH"), savedSkills);
+        assertEquals("Tài chính, Thẻ tín dụng, Bán lẻ, CSKH", res.getBody().get("techStack"));
+    }
 }

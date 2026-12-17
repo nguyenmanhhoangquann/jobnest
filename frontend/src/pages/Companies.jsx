@@ -351,6 +351,13 @@ const getCompanySkills = (comp) => {
   if (comp.skills && Array.isArray(comp.skills) && comp.skills.length > 0) {
     return comp.skills;
   }
+  if (typeof comp.techStack === 'string' && comp.techStack.trim()) {
+    const parsed = comp.techStack
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parsed.length > 0) return parsed.slice(0, 6);
+  }
   const name = (comp.name || comp.shortName || '').toLowerCase();
   if (name.includes('toshiba')) return ['C++', 'QA QC', 'Java', 'C#', 'C language', 'Embedded'];
   if (name.includes('fpt')) return ['Java', 'Spring Boot', 'ReactJS', 'AWS', 'TypeScript', 'NodeJS'];
@@ -364,7 +371,36 @@ const getCompanySkills = (comp) => {
   if (name.includes('hòa phát')) return ['Cơ điện', 'Quản lý thiết bị', 'Bảo trì', 'Sản xuất thép', 'Công nghiệp'];
   if (name.includes('concentrix')) return ['Customer Support', 'Tiếng Anh', 'BPO', 'Tư vấn KH', 'Call Center'];
   if (name.includes('k&m')) return ['B2B Sales', 'Cơ điện', 'Thương mại', 'Quản lý DA', 'Chuỗi cung ứng'];
-  return ['Chuyên môn cao', 'Môi trường tốt', 'Đãi ngộ cao'];
+
+  const ind = (comp.industry || '').toLowerCase();
+  if (ind.includes('it') || ind.includes('phần mềm') || ind.includes('ai') || ind.includes('công nghệ')) {
+    return ['Java', 'ReactJS', 'Cloud', 'AI / Data', 'DevOps'];
+  }
+  if (ind.includes('ngân hàng') || ind.includes('tài chính') || ind.includes('chứng khoán') || ind.includes('bảo hiểm')) {
+    return ['Tài chính', 'Tín dụng', 'Tư vấn KH', 'Bán lẻ', 'Fintech'];
+  }
+  if (ind.includes('game')) {
+    return ['Game Dev', 'Unity / Unreal', 'C++', 'QA Testing', 'LiveOps'];
+  }
+  if (ind.includes('bất động sản') || ind.includes('xây dựng') || ind.includes('địa ốc')) {
+    return ['Bất động sản', 'Tư vấn DA', 'Kinh doanh', 'Đàm phán', 'CSKH'];
+  }
+  if (ind.includes('bán lẻ') || ind.includes('fmcg') || ind.includes('kinh doanh') || ind.includes('bán hàng')) {
+    return ['Bán lẻ', 'Kinh doanh', 'CSKH', 'Đàm phán', 'Phát triển thị trường'];
+  }
+  if (ind.includes('marketing') || ind.includes('truyền thông')) {
+    return ['Digital Marketing', 'Content', 'SEO / Ads', 'Branding', 'PR'];
+  }
+  if (ind.includes('sản xuất') || ind.includes('kỹ thuật') || ind.includes('công nghiệp')) {
+    return ['Kỹ thuật', 'Vận hành', 'QA / QC', 'Tự động hóa', 'An toàn LĐ'];
+  }
+  if (ind.includes('giáo dục') || ind.includes('đào tạo')) {
+    return ['Giảng dạy', 'Tư vấn tuyển sinh', 'EdTech', 'CSKH'];
+  }
+  if (ind.includes('dịch vụ') || ind.includes('bpo') || ind.includes('cskh')) {
+    return ['CSKH', 'BPO', 'Đàm phán', 'Tư vấn KH', 'Vận hành'];
+  }
+  return ['Tuyển dụng uy tín', 'Môi trường chuyên nghiệp', 'Đãi ngộ tốt'];
 };
 
 const getCompanyLocation = (comp) => {
@@ -3139,8 +3175,8 @@ export default function Companies() {
                               onClick={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
-                                setSearchKeyword(skill);
-                                setPage(1);
+                                setSearchInput(skill);
+                                updateFilters({ keyword: skill, page: 1 });
                                 const el = document.getElementById('companies-list-section');
                                 if (el) el.scrollIntoView({ behavior: 'smooth' });
                               }}

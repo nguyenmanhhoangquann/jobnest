@@ -202,6 +202,7 @@ export default function AdminDashboard() {
   const [showCreate, setShowCreate] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDetail, setNewDetail] = useState('');
+  const [newSkills, setNewSkills] = useState('');
   const [newEmpUsername, setNewEmpUsername] = useState('');
   const [newEmpPassword, setNewEmpPassword] = useState('123456');
   const [notice, setNotice] = useState('');
@@ -782,6 +783,7 @@ export default function AdminDashboard() {
       const created = await adminApi.createCompany({
         name: newTitle.trim(),
         industry: newDetail.trim() || 'Công nghệ & Dịch vụ',
+        skills: newSkills.trim(),
         employerUsername: newEmpUsername.trim(),
         employerPassword: newEmpPassword.trim() || '123456',
       });
@@ -820,6 +822,7 @@ export default function AdminDashboard() {
         : '';
       setNewTitle('');
       setNewDetail('');
+      setNewSkills('');
       setNewEmpUsername('');
       setNewEmpPassword('123456');
       setShowCreate(false);
@@ -2622,6 +2625,45 @@ export default function AdminDashboard() {
                       <button type="submit" className="ind-btn ind-btn-primary w-100 justify-content-center">
                         Tạo
                       </button>
+                    </div>
+                    <div className="col-12">
+                      <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                        <label className="form-label small fw-bold text-dark mb-0">
+                          Thẻ kỹ năng / Lĩnh vực nổi bật (hiển thị trên trang Công ty)
+                        </label>
+                        <div className="d-flex align-items-center flex-wrap gap-1">
+                          {[
+                            { label: 'IT & AI', val: 'ReactJS, Java, Spring Boot, AI, Cloud' },
+                            { label: 'Tài chính - NH', val: 'Tài chính, Thẻ tín dụng, Bán lẻ, CSKH, Đàm phán' },
+                            { label: 'Bán lẻ & CSKH', val: 'Bán lẻ, CSKH, Đàm phán, Quản lý bán hàng, FMCG' },
+                            { label: 'Bất động sản', val: 'Bất động sản, Tư vấn KH, Kinh doanh, Đàm phán, B2C' },
+                          ].map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              className="btn btn-sm py-0 px-2"
+                              style={{
+                                fontSize: '11px',
+                                borderRadius: '999px',
+                                border: '1px solid #fed7aa',
+                                background: '#fff7ed',
+                                color: '#c2410c',
+                                fontWeight: 600,
+                              }}
+                              onClick={() => setNewSkills(preset.val)}
+                            >
+                              + {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        placeholder="VD: Tài chính, Thẻ tín dụng, Bán lẻ, CSKH, Đàm phán (cách nhau bằng dấu phẩy)"
+                        value={newSkills}
+                        onChange={(e) => setNewSkills(e.target.value)}
+                      />
                     </div>
                     <div className="col-12 mt-1 d-flex align-items-center justify-content-between flex-wrap gap-2">
                       <span className="text-muted" style={{ fontSize: '12px' }}>

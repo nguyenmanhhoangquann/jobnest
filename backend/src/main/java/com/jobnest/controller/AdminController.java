@@ -341,10 +341,42 @@ public class AdminController {
         ));
     }
 
+    private String readBodyStr(Map<String, Object> body, String key) {
+        if (body == null) return "";
+        Object val = body.get(key);
+        return val != null ? String.valueOf(val).trim() : "";
+    }
+
+    private List<String> parseSkillTokens(Object raw) {
+        if (raw == null) return List.of();
+        java.util.Map<String, String> dedup = new java.util.LinkedHashMap<>();
+        java.util.function.Consumer<String> addToken = token -> {
+            if (token == null) return;
+            String t = token.trim();
+            if (!t.isEmpty()) {
+                dedup.putIfAbsent(t.toLowerCase(), t);
+            }
+        };
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item != null) {
+                    for (String part : String.valueOf(item).split(",")) {
+                        addToken.accept(part);
+                    }
+                }
+            }
+        } else {
+            for (String part : String.valueOf(raw).split(",")) {
+                addToken.accept(part);
+            }
+        }
+        return new java.util.ArrayList<>(dedup.values());
+    }
+
     @PostMapping("/companies")
     @Transactional
-    public ResponseEntity<Map<String, Object>> createCompany(@RequestBody Map<String, String> body) {
-        String name = body.get("name") != null ? body.get("name").trim() : "";
+    public ResponseEntity<Map<String, Object>> createCompany(@RequestBody Map<String, Object> body) {
+        String name = readBodyStr(body, "name");
         if (name.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên doanh nghiệp không được để trống");
         }
@@ -352,10 +384,10 @@ public class AdminController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Doanh nghiệp \"" + name + "\" đã tồn tại trong hệ thống");
         }
 
-        String empUsername = body.get("employerUsername") != null ? body.get("employerUsername").trim() : "";
-        String empPassword = body.get("employerPassword") != null && !body.get("employerPassword").isBlank()
-                ? body.get("employerPassword").trim() : "123456";
-        String empEmail = body.get("employerEmail") != null ? body.get("employerEmail").trim() : "";
+        String empUsername = readBodyStr(body, "employerUsername");
+        String empPasswordRaw = readBodyStr(body, "employerPassword");
+        String empPassword = !empPasswordRaw.isEmpty() ? empPasswordRaw : "123456";
+        String empEmail = readBodyStr(body, "employerEmail");
 
         if (!empUsername.isEmpty()) {
             if (empUsername.length() < 3) {
@@ -369,12 +401,23 @@ public class AdminController {
             }
         }
 
-        String industry = body.get("industry") != null && !body.get("industry").isBlank()
-                ? body.get("industry").trim() : "Công nghệ & Dịch vụ";
-        String location = body.get("location") != null && !body.get("location").isBlank()
-                ? body.get("location").trim() : "Hà Nội";
-        String logoUrl = body.get("logoUrl") != null && !body.get("logoUrl").isBlank()
-                ? body.get("logoUrl").trim() : null;
+        String industryRaw = readBodyStr(body, "industry");
+        String industry = !industryRaw.isEmpty() ? industryRaw : "Công nghệ & Dịch vụ";
+        String locationRaw = readBodyStr(body, "location");
+        String location = !locationRaw.isEmpty() ? locationRaw : "Hà Nội";
+        String logoRaw = readBodyStr(body, "logoUrl");
+        String logoUrl = !logoRaw.isEmpty() ? logoRaw : null;
+
+        List<String> skillTokens = parseSkillTokens(body != null ? body.get("skills") : null);
+        List<String> techTokens = parseSkillTokens(body != null ? body.get("techStack") : null);
+        if (skillTokens.isEmpty() && !techTokens.isEmpty()) {
+            skillTokens = techTokens;
+        } else if (techTokens.isEmpty() && !skillTokens.isEmpty()) {
+            techTokens = skillTokens;
+        }
+        String skillsStr = !skillTokens.isEmpty() ? String.join(", ", skillTokens) : null;
+        String techStackStr = !techTokens.isEmpty() ? String.join(", ", techTokens) : null;
+
         com.jobnest.entity.Company saved = companyRepository.save(com.jobnest.entity.Company.builder()
                 .name(name)
                 .industry(industry)
@@ -382,6 +425,8 @@ public class AdminController {
                 .verified(true)
                 .status("VERIFIED")
                 .logoUrl(logoUrl)
+                .skills(skillsStr)
+                .techStack(techStackStr)
                 .build());
 
         UserDto createdEmployer = null;
@@ -406,6 +451,8 @@ public class AdminController {
         result.put("industry", saved.getIndustry());
         result.put("location", saved.getLocation());
         result.put("verified", saved.getVerified());
+        result.put("skills", skillTokens);
+        result.put("techStack", saved.getTechStack());
         if (createdEmployer != null) {
             result.put("employerUser", createdEmployer);
             result.put("employerUsername", empUsername);
