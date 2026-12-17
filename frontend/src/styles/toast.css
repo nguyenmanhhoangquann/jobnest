@@ -7,15 +7,15 @@
 
 .jn-toast-container {
   position: fixed;
-  bottom: 24px;
-  right: 86px;
+  top: 72px;
+  right: 24px;
   z-index: 10000;
   display: flex;
   flex-direction: column;
   gap: 10px;
   pointer-events: none;
   max-width: 372px;
-  width: calc(100vw - 110px);
+  width: calc(100vw - 48px);
 }
 
 .jn-toast-card {
@@ -291,9 +291,10 @@
 
 @media (max-width: 768px) {
   .jn-toast-container {
-    bottom: 16px;
+    top: 68px;
     left: 16px;
     right: 16px;
+    bottom: auto;
     max-width: none;
     width: auto;
   }
