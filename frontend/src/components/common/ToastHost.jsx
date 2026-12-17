@@ -29,7 +29,13 @@ export default function ToastHost() {
 
   useEffect(() => {
     toastSubscriber = (toast) => {
-      setToasts((prev) => [...prev.slice(-2), toast]);
+      setToasts((prev) => {
+        const duplicate = prev.some(
+          (t) => !t.closing && t.type === toast.type && t.message === toast.message
+        );
+        if (duplicate) return prev;
+        return [...prev.slice(-1), toast];
+      });
     };
     return () => {
       toastSubscriber = null;

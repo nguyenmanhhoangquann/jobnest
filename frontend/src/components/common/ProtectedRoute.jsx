@@ -1,15 +1,19 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { showToast } from './ToastHost.jsx';
 
-function AccessDeniedRedirect({ message }) {
+function AccessDeniedRedirect({ message, fallbackPath }) {
   const navigate = useNavigate();
+  const notifiedRef = useRef(false);
 
   useEffect(() => {
-    showToast('error', message || 'Bạn không có quyền truy cập trang này!');
-    navigate('/', { replace: true });
-  }, [navigate, message]);
+    if (!notifiedRef.current) {
+      notifiedRef.current = true;
+      showToast('error', message || 'Bạn không có quyền truy cập trang này!');
+    }
+    navigate(fallbackPath || '/', { replace: true });
+  }, [navigate, message, fallbackPath]);
 
   return null;
 }
@@ -28,7 +32,13 @@ export default function ProtectedRoute({ allowedRole, children }) {
       return children;
     }
     if (user && !roles.includes(user.role)) {
-      return <AccessDeniedRedirect message="Bạn không có quyền truy cập trang này!" />;
+      const fallback = user.role === 'EMPLOYER' ? '/employer/dashboard' : '/';
+      return (
+        <AccessDeniedRedirect
+          message="Bạn không có quyền truy cập trang này!"
+          fallbackPath={fallback}
+        />
+      );
     }
   }
 

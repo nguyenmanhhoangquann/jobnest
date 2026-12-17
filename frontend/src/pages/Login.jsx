@@ -49,9 +49,21 @@ export default function Login() {
     return () => clearInterval(t);
   }, [countdown]);
 
+  const canRoleAccessPath = (role, path) => {
+    if (!path || typeof path !== 'string') return false;
+    if (path.startsWith('/login') || path.startsWith('/register')) return false;
+    if (path.startsWith('/admin')) return role === 'ADMIN';
+    if (path.startsWith('/employer')) return role === 'EMPLOYER' || role === 'ADMIN';
+    if (path.startsWith('/candidate') || path.startsWith('/saved-jobs')) {
+      return role === 'CANDIDATE' || role === 'ADMIN';
+    }
+    return true;
+  };
+
   const redirectUser = (u) => {
-    if (location.state?.from) {
-      navigate(location.state.from, { replace: true });
+    const fromPath = location.state?.from;
+    if (canRoleAccessPath(u?.role, fromPath)) {
+      navigate(fromPath, { replace: true });
     } else if (u?.role === 'ADMIN') {
       navigate('/admin/dashboard', { replace: true });
     } else if (u?.role === 'EMPLOYER') {

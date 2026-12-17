@@ -64,10 +64,12 @@ function NotificationBell({ isAuth, userId }) {
         if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
           sessionStorage.setItem(sessionKey, 'true');
           const latest = unread[0];
-          const tag = latest.content.toLowerCase().includes('ứng tuyển')
+          const rawText = String(latest.content || '').trim();
+          const compactText = rawText.length > 110 ? `${rawText.slice(0, 107).trim()}...` : rawText;
+          const tag = rawText.toLowerCase().includes('ứng tuyển')
             ? 'HỒ SƠ ỨNG TUYỂN'
             : 'THÔNG BÁO MỚI';
-          showToast('info', latest.content, tag, 5000);
+          showToast('info', compactText, tag, 4000);
         }
       })
       .catch(() => {});

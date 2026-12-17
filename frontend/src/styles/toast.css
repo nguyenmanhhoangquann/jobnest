@@ -7,34 +7,34 @@
 
 .swiss-toast-container {
   position: fixed;
-  top: 86px;
-  right: 24px;
+  bottom: 24px;
+  right: 86px;
   z-index: 10000;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   pointer-events: none;
-  max-width: 400px;
-  width: calc(100vw - 48px);
+  max-width: 360px;
+  width: calc(100vw - 110px);
 }
 
 .swiss-toast-card {
   pointer-events: auto;
   position: relative;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-left: 4px solid #ea580c;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   box-shadow: 
-    0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 12px 30px -4px rgba(0, 0, 0, 0.35),
+    0 4px 6px -1px rgba(0, 0, 0, 0.12),
+    0 12px 28px -4px rgba(0, 0, 0, 0.35),
     0 0 0 1px rgba(255, 255, 255, 0.05);
-  padding: 14px 16px;
+  padding: 11px 14px;
   font-family: var(--font-main, 'Be Vietnam Pro', system-ui, sans-serif);
-  animation: jobnestToastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: jobnestToastIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
   overflow: hidden;
 }
@@ -156,11 +156,15 @@
 }
 
 .swiss-toast-message {
-  font-size: 13.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   color: #f1f5f9;
   font-weight: 500;
   word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Thanh thời gian đếm ngược dưới đáy */
@@ -216,5 +220,15 @@
   }
   100% {
     width: 0%;
+  }
+}
+
+@media (max-width: 768px) {
+  .swiss-toast-container {
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+    width: auto;
   }
 }
