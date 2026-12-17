@@ -1,6 +1,7 @@
 package com.jobnest.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jobnest.controller.AdminController;
 import com.jobnest.controller.CompanyController;
 import com.jobnest.dto.AuthRequest;
 import com.jobnest.dto.AuthResponse;
@@ -697,5 +698,52 @@ class JobNestSecurityAndBusinessTest {
         assertTrue(res.getRiskScore() >= 70, "Expected HIGH risk >= 70 for clickbait title + mismatch, got " + res.getRiskScore());
         assertEquals("HIGH", res.getRiskLevel());
         assertEquals("REJECT", res.getRecommendation());
+    }
+
+    @Test
+    @DisplayName("TC34: Biểu đồ 7 ngày và 30 ngày đồng bộ dữ liệu múi giờ VN và hiển thị rõ khoảng ngày")
+    @SuppressWarnings("unchecked")
+    void tc34_adminApplicationTrends_usesDateRangeLabelsAndConsistentCounts() {
+        java.time.ZoneId vnZone = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+        java.time.LocalDate today = java.time.LocalDate.now(vnZone);
+        java.time.LocalDate threeDaysAgo = today.minusDays(3);
+        java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+
+        Application app = Application.builder()
+                .id(12L)
+                .appliedAt(threeDaysAgo.atTime(16, 16))
+                .build();
+        when(applicationRepository.findAll()).thenReturn(java.util.List.of(app));
+
+        AdminController controller = new AdminController(
+                null, null, null, applicationRepository,
+                null, null, null, null, null, null, null
+        );
+        var res = controller.getApplicationTrends();
+        assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertNotNull(res.getBody());
+
+        var series = (java.util.Map<String, java.util.List<java.util.Map<String, Object>>>) res.getBody().get("series");
+        var last7 = series.get("7 ngày");
+        var last30 = series.get("30 ngày");
+
+        assertEquals(7, last7.size());
+        long sum7 = last7.stream().mapToLong(p -> ((Number) p.get("applications")).longValue()).sum();
+        assertEquals(1L, sum7);
+        assertEquals(1L, ((Number) last7.get(3).get("applications")).longValue());
+        assertEquals(threeDaysAgo.format(dayFmt), last7.get(3).get("date"));
+        assertEquals(0L, ((Number) last7.get(6).get("applications")).longValue());
+        assertEquals(today.format(dayFmt), last7.get(6).get("date"));
+
+        assertEquals(6, last30.size());
+        long sum30 = last30.stream().mapToLong(p -> ((Number) p.get("applications")).longValue()).sum();
+        assertEquals(1L, sum30);
+
+        var latestBucket = last30.get(5);
+        assertEquals(1L, ((Number) latestBucket.get("applications")).longValue());
+        String bucketDate = String.valueOf(latestBucket.get("date"));
+        assertTrue(bucketDate.contains("–"), "30-day bucket label should show date range, got: " + bucketDate);
+        assertNotEquals(today.format(dayFmt), bucketDate);
+        assertTrue(String.valueOf(latestBucket.get("rangeLabel")).startsWith("Từ "));
     }
 }

@@ -73,13 +73,21 @@ public class AdminController {
         return ResponseEntity.ok(stats);
     }
 
+    private String formatDateRange(java.time.LocalDate start, java.time.LocalDate end, java.time.format.DateTimeFormatter dayFmt) {
+        if (start.getMonthValue() == end.getMonthValue()) {
+            return String.format("%02d–%02d/%02d", start.getDayOfMonth(), end.getDayOfMonth(), end.getMonthValue());
+        }
+        return start.format(dayFmt) + "–" + end.format(dayFmt);
+    }
+
     @GetMapping("/application-trends")
     public ResponseEntity<Map<String, Object>> getApplicationTrends() {
         List<com.jobnest.entity.Application> allApps = applicationRepository.findAll();
-        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.ZoneId vnZone = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+        java.time.LocalDate today = java.time.LocalDate.now(vnZone);
         java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
 
-        // 1. 7 ngày gần nhất (mỗi điểm = 1 ngày)
+        // 1. 7 ngày gần nhất (mỗi cột = 1 ngày)
         List<Map<String, Object>> last7 = new java.util.ArrayList<>();
         for (int i = 6; i >= 0; i--) {
             java.time.LocalDate d = today.minusDays(i);
@@ -88,11 +96,14 @@ public class AdminController {
                     .count();
             Map<String, Object> point = new java.util.LinkedHashMap<>();
             point.put("date", d.format(dayFmt));
+            point.put("rangeLabel", "Ngày " + d.format(dayFmt));
+            point.put("startDate", d.toString());
+            point.put("endDate", d.toString());
             point.put("applications", count);
             last7.add(point);
         }
 
-        // 2. 30 ngày gần nhất (6 mốc, mỗi mốc 5 ngày)
+        // 2. 30 ngày gần nhất (6 cụm, mỗi cụm 5 ngày)
         List<Map<String, Object>> last30 = new java.util.ArrayList<>();
         for (int b = 5; b >= 0; b--) {
             java.time.LocalDate end = today.minusDays((long) b * 5);
@@ -105,12 +116,15 @@ public class AdminController {
                     })
                     .count();
             Map<String, Object> point = new java.util.LinkedHashMap<>();
-            point.put("date", end.format(dayFmt));
+            point.put("date", formatDateRange(start, end, dayFmt));
+            point.put("rangeLabel", "Từ " + start.format(dayFmt) + " đến " + end.format(dayFmt));
+            point.put("startDate", start.toString());
+            point.put("endDate", end.toString());
             point.put("applications", count);
             last30.add(point);
         }
 
-        // 3. 90 ngày gần nhất (6 mốc, mỗi mốc 15 ngày)
+        // 3. 90 ngày gần nhất (6 cụm, mỗi cụm 15 ngày)
         List<Map<String, Object>> last90 = new java.util.ArrayList<>();
         for (int b = 5; b >= 0; b--) {
             java.time.LocalDate end = today.minusDays((long) b * 15);
@@ -123,7 +137,10 @@ public class AdminController {
                     })
                     .count();
             Map<String, Object> point = new java.util.LinkedHashMap<>();
-            point.put("date", end.format(dayFmt));
+            point.put("date", formatDateRange(start, end, dayFmt));
+            point.put("rangeLabel", "Từ " + start.format(dayFmt) + " đến " + end.format(dayFmt));
+            point.put("startDate", start.toString());
+            point.put("endDate", end.toString());
             point.put("applications", count);
             last90.add(point);
         }

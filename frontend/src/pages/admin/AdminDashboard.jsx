@@ -54,11 +54,24 @@ const sectionCopy = {
 const buildEmptySeries = () => {
   const today = new Date();
   const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const formatRange = (start, end) =>
+    start.getMonth() === end.getMonth()
+      ? `${String(start.getDate()).padStart(2, '0')}–${String(end.getDate()).padStart(2, '0')}/${String(end.getMonth() + 1).padStart(2, '0')}`
+      : `${fmt(start)}–${fmt(end)}`;
   const make = (steps, stepDays) =>
     Array.from({ length: steps }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - (steps - 1 - i) * stepDays);
-      return { date: fmt(d), applications: 0 };
+      const end = new Date(today);
+      end.setDate(end.getDate() - (steps - 1 - i) * stepDays);
+      if (stepDays <= 1) {
+        return { date: fmt(end), rangeLabel: `Ngày ${fmt(end)}`, applications: 0 };
+      }
+      const start = new Date(end);
+      start.setDate(start.getDate() - (stepDays - 1));
+      return {
+        date: formatRange(start, end),
+        rangeLabel: `Từ ${fmt(start)} đến ${fmt(end)}`,
+        applications: 0,
+      };
     });
   return {
     '7 ngày': make(7, 1),
@@ -1638,6 +1651,7 @@ export default function AdminDashboard() {
             const activeRangeKey = range === '30 ngày' ? '30 ngày' : '7 ngày';
             const barData = trendsSeries[activeRangeKey] || buildEmptySeries()[activeRangeKey];
             const barMax = Math.max(...barData.map((d) => Number(d.applications || 0)), 1);
+            const barTotal = barData.reduce((sum, d) => sum + Number(d.applications || 0), 0);
             const verifiedCompaniesCount = records.companies.filter((c) => c.status === 'Đã xác minh').length;
 
             // Gom hàng đợi "Cần duyệt gấp" thực tế từ Tin chờ duyệt, DN chờ xác minh, Báo cáo mới
@@ -1803,7 +1817,9 @@ export default function AdminDashboard() {
                       <div>
                         <h2 className="ind-panel-title">Biểu đồ ứng tuyển {activeRangeKey}</h2>
                         <p className="ind-panel-sub">
-                          Số lượng hồ sơ ứng viên nộp thực tế theo ngày
+                          {activeRangeKey === '30 ngày'
+                            ? `Gộp theo từng cụm 5 ngày trong 30 ngày gần nhất · Tổng ${barTotal} đơn trong 30 ngày`
+                            : `Số lượng hồ sơ nộp thực tế từng ngày · Tổng ${barTotal} đơn trong 7 ngày`}
                         </p>
                       </div>
                       <div className="d-flex align-items-center gap-1">
@@ -1831,7 +1847,11 @@ export default function AdminDashboard() {
                         const val = Number(d.applications || 0);
                         const heightPct = val > 0 ? Math.max(Math.round((val / barMax) * 100), 14) : 6;
                         return (
-                          <div key={idx} className="ind-bar-col">
+                          <div
+                            key={idx}
+                            className="ind-bar-col"
+                            title={`${d.rangeLabel || d.date}: ${val} hồ sơ ứng tuyển`}
+                          >
                             <span className={`ind-bar-val ${val === 0 ? 'is-zero' : ''}`}>
                               {val}
                             </span>
@@ -1996,7 +2016,14 @@ export default function AdminDashboard() {
                   <div className="ind-company-grid p-0">
                     {featuredCompanies.map((co) => {
                       const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
-                      const logoSrc = co.raw?.logo || co.raw?.logoUrl;
+                      const rawLogoSrc = co.raw?.logo || co.raw?.logoUrl;
+                      const logoSrc =
+                        typeof rawLogoSrc === 'string' &&
+                        rawLogoSrc.startsWith('/images/companies/') &&
+                        rawLogoSrc.endsWith('.svg') &&
+                        !rawLogoSrc.includes('?')
+                          ? `${rawLogoSrc}?v=2`
+                          : rawLogoSrc;
                       const openCount =
                         jobCountByCompanyName.get(String(co.primary || '').trim().toLowerCase()) || 0;
                       const isVerified = co.status === 'Đã xác minh';
@@ -2025,14 +2052,14 @@ export default function AdminDashboard() {
                             </div>
                           )}
                           <div style={{ minWidth: 0, flex: 1 }}>
-                            <div className="d-flex align-items-center gap-1">
+                            <div className="d-flex align-items-start justify-content-between gap-2">
                               <span className="ind-company-name" title={co.primary}>
                                 {co.primary}
                               </span>
                               {isVerified && (
                                 <span
                                   className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                                  style={{ width: '15px', height: '15px', background: '#ecfdf5', color: '#15803d' }}
+                                  style={{ width: '15px', height: '15px', marginTop: '2px', background: '#ecfdf5', color: '#15803d' }}
                                   title="Đã xác thực"
                                 >
                                   <LuCheck size={10} />
