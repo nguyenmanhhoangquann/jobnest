@@ -419,6 +419,7 @@ public class AiService {
                 skills != null ? skills : ""
         ).trim();
         String normCorpus = normalizeVi(rawBlob);
+        String normTitle = normalizeVi(title);
 
         int ruleScore = 0;
         Set<String> flags = new LinkedHashSet<>();
@@ -440,13 +441,45 @@ public class AiService {
         List<String> scamHits = findMatchedKeywords(normCorpus, List.of(
                 "việc nhẹ lương cao", "1 tiếng/ngày", "1 giờ/ngày", "ngồi nhà kiếm",
                 "nhận tiền ngay trong ngày", "chốt đơn online", "cộng tác viên thả tim",
-                "tăng tương tác", "tuyển gấp không phỏng vấn", "kiếm tiền nhanh",
-                "hoa hồng 100%", "thu nhập khủng"
+                "cộng tác viên online", "ctv online", "tăng tương tác",
+                "tuyển gấp không phỏng vấn", "kiếm tiền nhanh", "hoa hồng 100%",
+                "thu nhập khủng", "không cần bằng cấp"
         ));
         if (!scamHits.isEmpty()) {
             ruleScore += 35;
             matchedKeywords.addAll(scamHits);
             flags.add("Dấu hiệu hứa hẹn thu nhập ảo (" + String.join(", ", scamHits.subList(0, Math.min(3, scamHits.size()))) + ")");
+        }
+
+        // 2b. Phạt nặng nếu tiêu đề chứa trực tiếp cụm từ giật tít / lừa đảo (+20)
+        List<String> titleFeeHits = findMatchedKeywords(normTitle, List.of(
+                "đặt cọc", "đóng cọc", "nộp phí", "thu phí", "chuyển khoản trước", "nạp tiền"
+        ));
+        List<String> titleScamHits = findMatchedKeywords(normTitle, List.of(
+                "việc nhẹ lương cao", "cộng tác viên online", "ctv online",
+                "nhận tiền ngay", "kiếm tiền nhanh", "thu nhập khủng", "không cần bằng cấp"
+        ));
+        if (!titleFeeHits.isEmpty() || !titleScamHits.isEmpty()) {
+            ruleScore += 20;
+            flags.add("Tiêu đề chứa cụm từ giật tít / nghi lừa đảo");
+        }
+
+        // 2c. Phát hiện mâu thuẫn thu nhập giật tít trên tiêu đề vs mức lương khai báo (+20)
+        if (!normTitle.isEmpty() && salaryMax != null && salaryMax > 0) {
+            java.util.regex.Matcher tm = java.util.regex.Pattern
+                    .compile("(\\d{2,3})\\s*(trieu|tr\\b)")
+                    .matcher(normTitle);
+            Integer titleSalary = null;
+            while (tm.find()) {
+                try {
+                    int val = Integer.parseInt(tm.group(1));
+                    titleSalary = titleSalary == null ? val : Math.max(titleSalary, val);
+                } catch (Exception ignored) {}
+            }
+            if (titleSalary != null && titleSalary >= 40 && titleSalary >= salaryMax * 1.5) {
+                ruleScore += 20;
+                flags.add("Thu nhập quảng cáo trên tiêu đề (" + titleSalary + " triệu) chênh lệch lớn so với lương khai báo (" + salaryMax + " triệu)");
+            }
         }
 
         // 3. Lương bất thường so với cấp bậc / kinh nghiệm (+25)

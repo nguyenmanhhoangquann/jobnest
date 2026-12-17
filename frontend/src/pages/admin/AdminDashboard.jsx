@@ -195,6 +195,7 @@ export default function AdminDashboard() {
   const [errorNotice, setErrorNotice] = useState('');
   const [rejectModal, setRejectModal] = useState({ show: false, id: '', rawId: '', title: '', reason: '' });
   const [reportModal, setReportModal] = useState({ show: false, item: null, adminNote: '', submitting: false });
+  const [aiApproveWarnModal, setAiApproveWarnModal] = useState({ show: false, item: null, mode: 'moderation', submitting: false });
   const [scanningJobId, setScanningJobId] = useState(null);
 
   // Tải dữ liệu thật 100% từ Database Render Backend
@@ -577,7 +578,7 @@ export default function AdminDashboard() {
     return raw || fallback;
   };
 
-  const handleStatusChange = async (id, nextCode) => {
+  const handleStatusChange = async (id, nextCode, forceApprove = false) => {
     if (section === 'overview' || section === 'moderation') return;
     setErrorNotice('');
     setNotice('');
@@ -590,14 +591,34 @@ export default function AdminDashboard() {
     try {
       let res = null;
       if (section === 'jobs') {
+        const jobItem = records.jobs.find((j) => j.id === id);
         if (nextCode === 'REJECTED') {
-          const item = records.jobs.find((j) => j.id === id);
           setRejectModal({
             show: true,
             id,
             rawId,
-            title: item?.primary || `#${rawId}`,
-            reason: item?.raw?.rejectionReason || item?.raw?.aiSummary || item?.raw?.aiFlags || '',
+            title: jobItem?.primary || `#${rawId}`,
+            reason: jobItem?.raw?.rejectionReason || jobItem?.raw?.aiSummary || jobItem?.raw?.aiFlags || '',
+          });
+          return;
+        }
+        if (
+          nextCode === 'ACTIVE' &&
+          !forceApprove &&
+          ['HIGH', 'MEDIUM'].includes(jobItem?.raw?.aiRiskLevel)
+        ) {
+          setAiApproveWarnModal({
+            show: true,
+            item: {
+              id,
+              rawId,
+              kind: 'job',
+              title: jobItem?.primary || `#${rawId}`,
+              subtitle: jobItem?.secondary || '',
+              raw: jobItem?.raw,
+            },
+            mode: 'table',
+            submitting: false,
           });
           return;
         }
@@ -832,12 +853,21 @@ export default function AdminDashboard() {
     showToast('success', 'Đã xuất file CSV thành công!');
   };
 
-  // 1-click Duyệt nhanh ngay từ khối "Cần duyệt gấp" hoặc tab Kiểm duyệt
-  const handleQuickApproveOverview = async (item) => {
+  // 1-click Duyệt nhanh ngay từ khối "Cần duyệt gấp" hoặc tab Kiểm duyệt (có chặn xác nhận nếu AI cảnh báo)
+  const handleQuickApproveOverview = async (item, forceApprove = false) => {
     setErrorNotice('');
     setNotice('');
     try {
       if (item.kind === 'job') {
+        if (!forceApprove && ['HIGH', 'MEDIUM'].includes(item.raw?.aiRiskLevel)) {
+          setAiApproveWarnModal({
+            show: true,
+            item,
+            mode: 'moderation',
+            submitting: false,
+          });
+          return;
+        }
         await adminApi.updateJobStatus(item.rawId, 'ACTIVE');
         setRecords((prev) => ({
           ...prev,
@@ -1116,31 +1146,48 @@ export default function AdminDashboard() {
       : `AI An toàn (${score}/100)`;
 
     return (
-      <div className="mt-1 d-flex flex-column gap-1">
+      <div
+        className="mt-2"
+        style={
+          isHigh || isMed
+            ? {
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: bg,
+                border: `1px solid ${border}`,
+                maxWidth: '460px',
+              }
+            : undefined
+        }
+      >
         <div className="d-inline-flex align-items-center gap-1 flex-wrap">
           <span
-            className="d-inline-flex align-items-center gap-1 fw-semibold"
+            className="d-inline-flex align-items-center gap-1 fw-bold"
             style={{
-              fontSize: '11px',
-              padding: '2px 8px',
+              fontSize: '11.5px',
+              padding: isHigh || isMed ? '0' : '2px 8px',
               borderRadius: '6px',
-              background: bg,
-              border: `1px solid ${border}`,
+              background: isHigh || isMed ? 'transparent' : bg,
+              border: isHigh || isMed ? 'none' : `1px solid ${border}`,
               color,
             }}
             title={rawJob?.aiSummary || label}
           >
-            <LuSparkles size={11} />
+            <LuSparkles size={12} />
             <span>{label}</span>
           </span>
           {!compact && rawJob?.aiFlags && (
-            <span className="text-truncate" style={{ fontSize: '11.5px', color, maxWidth: '300px' }} title={rawJob.aiFlags}>
-              {rawJob.aiFlags}
+            <span
+              className="text-truncate"
+              style={{ fontSize: '11.5px', fontWeight: 600, color, maxWidth: '420px' }}
+              title={rawJob.aiFlags}
+            >
+              · {rawJob.aiFlags}
             </span>
           )}
         </div>
         {!compact && (isHigh || isMed) && rawJob?.aiSummary && (
-          <div className="text-muted text-truncate" style={{ fontSize: '11.5px', maxWidth: '400px' }} title={rawJob.aiSummary}>
+          <div className="text-truncate" style={{ fontSize: '11.5px', color: '#44403c', maxWidth: '440px', marginTop: '2px' }} title={rawJob.aiSummary}>
             {rawJob.aiSummary}
           </div>
         )}
@@ -2956,6 +3003,123 @@ export default function AdminDashboard() {
                     </button>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Modal Cảnh báo AI trước khi Admin bấm Duyệt tin có rủi ro */}
+      {aiApproveWarnModal.show && aiApproveWarnModal.item && (() => {
+        const warnItem = aiApproveWarnModal.item;
+        const raw = warnItem.raw || {};
+        const isHigh = raw.aiRiskLevel === 'HIGH';
+        const score = raw.aiRiskScore ?? 0;
+
+        return (
+          <div
+            className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+            style={{ background: 'rgba(15, 23, 42, 0.58)', zIndex: 2010 }}
+          >
+            <div
+              className="bg-white rounded-3 shadow-lg p-4 w-100"
+              style={{ maxWidth: '520px', border: `1.5px solid ${isHigh ? '#fca5a5' : '#fcd34d'}` }}
+            >
+              <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span
+                    className="d-inline-flex align-items-center gap-1 fw-bold mb-2"
+                    style={{
+                      fontSize: '11.5px',
+                      padding: '3px 9px',
+                      borderRadius: '6px',
+                      background: isHigh ? '#fef2f2' : '#fffbeb',
+                      border: `1px solid ${isHigh ? '#fecaca' : '#fde68a'}`,
+                      color: isHigh ? '#b91c1c' : '#b45309',
+                    }}
+                  >
+                    <LuSparkles size={12} />
+                    <span>
+                      {isHigh ? `AI CẢNH BÁO RỦI RO CAO (${score}/100)` : `AI CẦN XEM XÉT KỸ (${score}/100)`}
+                    </span>
+                  </span>
+                  <h5 className="fw-bold text-dark mb-1" style={{ fontSize: '17px' }}>
+                    Tin tuyển dụng có dấu hiệu vi phạm trước khi duyệt
+                  </h5>
+                  <div className="small text-muted">{warnItem.title}</div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  aria-label="Đóng"
+                  disabled={aiApproveWarnModal.submitting}
+                  onClick={() => setAiApproveWarnModal({ show: false, item: null, mode: 'moderation', submitting: false })}
+                />
+              </div>
+
+              <div
+                className="p-3 mb-3"
+                style={{
+                  background: isHigh ? '#fef2f2' : '#fffbeb',
+                  border: `1px solid ${isHigh ? '#fecaca' : '#fde68a'}`,
+                  borderRadius: '8px',
+                  fontSize: '13px',
+                }}
+              >
+                {raw.aiFlags && (
+                  <div className="fw-semibold mb-1" style={{ color: isHigh ? '#991b1b' : '#92400e' }}>
+                    Dấu hiệu phát hiện: {raw.aiFlags}
+                  </div>
+                )}
+                <div className="text-dark">
+                  {raw.aiSummary || 'AI phát hiện nội dung/từ khóa có rủi ro cao hoặc thiếu minh bạch. Bạn nên từ chối để bảo vệ ứng viên.'}
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-end align-items-center flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="ind-btn ind-btn-outline"
+                  disabled={aiApproveWarnModal.submitting}
+                  onClick={() => setAiApproveWarnModal({ show: false, item: null, mode: 'moderation', submitting: false })}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="ind-btn"
+                  style={{ background: '#b91c1c', border: '1px solid #b91c1c', color: '#ffffff' }}
+                  disabled={aiApproveWarnModal.submitting}
+                  onClick={() => {
+                    setAiApproveWarnModal({ show: false, item: null, mode: 'moderation', submitting: false });
+                    setRejectModal({
+                      show: true,
+                      id: warnItem.id,
+                      rawId: warnItem.rawId,
+                      title: warnItem.title,
+                      reason: raw.aiSummary || raw.aiFlags || 'Tin có dấu hiệu vi phạm chính sách JobNest.',
+                    });
+                  }}
+                >
+                  Từ chối tin theo gợi ý AI
+                </button>
+                <button
+                  type="button"
+                  className="ind-btn ind-btn-outline"
+                  disabled={aiApproveWarnModal.submitting}
+                  onClick={async () => {
+                    const target = warnItem;
+                    const mode = aiApproveWarnModal.mode;
+                    setAiApproveWarnModal({ show: false, item: null, mode: 'moderation', submitting: false });
+                    if (mode === 'table') {
+                      await handleStatusChange(target.id, 'ACTIVE', true);
+                    } else {
+                      await handleQuickApproveOverview(target, true);
+                    }
+                  }}
+                >
+                  Vẫn xác nhận duyệt
+                </button>
               </div>
             </div>
           </div>

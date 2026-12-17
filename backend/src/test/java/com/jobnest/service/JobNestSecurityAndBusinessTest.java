@@ -675,4 +675,27 @@ class JobNestSecurityAndBusinessTest {
         assertTrue("MEDIUM".equals(res.getRiskLevel()) || "HIGH".equals(res.getRiskLevel()));
         assertTrue(res.getFlags().size() >= 2);
     }
+
+    @Test
+    @DisplayName("TC33: AI Moderation gắn cờ HIGH khi tiêu đề giật tít 'việc nhẹ lương cao 50 triệu' dù mô tả sạch")
+    void tc33_aiModeration_flagsClickbaitTitleSalaryMismatchAsHighRisk() {
+        AiService aiService = new AiService(applicationRepository, jobRepository, new ObjectMapper());
+
+        var res = aiService.analyzeJobContent(
+                "Tuyển Cộng Tác Viên Online việc nhẹ lương cao - Thu Nhập 50 Triệu/Tháng",
+                "Tại TẬP ĐOÀN CÔNG NGHỆ FPT, chúng tôi đang tìm kiếm nhân sự tài năng tham gia dự án trọng điểm.",
+                "Có kinh nghiệm 1-3 năm Java, Spring Boot, ReactJS",
+                "Thu nhập cạnh tranh, thưởng tháng 13",
+                "15 - 25 triệu",
+                25,
+                "1-year",
+                "FULL_TIME",
+                "Java, Spring Boot"
+        );
+
+        assertNotNull(res);
+        assertTrue(res.getRiskScore() >= 70, "Expected HIGH risk >= 70 for clickbait title + mismatch, got " + res.getRiskScore());
+        assertEquals("HIGH", res.getRiskLevel());
+        assertEquals("REJECT", res.getRecommendation());
+    }
 }

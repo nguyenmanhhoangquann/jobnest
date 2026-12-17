@@ -152,8 +152,17 @@ export default function PostJob() {
         );
         navigate('/employer/jobs');
       } else {
-        await jobApi.createJob(formattedData);
-        showToast('success', 'Đăng tin thành công! Tin đang ở trạng thái Chờ Admin duyệt.');
+        const created = await jobApi.createJob(formattedData);
+        if (created?.aiRiskLevel === 'HIGH' || created?.aiRiskLevel === 'MEDIUM') {
+          showToast(
+            'error',
+            `Tin đã gửi chờ duyệt nhưng AI cảnh báo (${created.aiRiskScore}/100): ${created.aiFlags || created.aiSummary}`,
+            'CẢNH BÁO KIỂM DUYỆT AI',
+            6000
+          );
+        } else {
+          showToast('success', 'Đăng tin thành công! Tin đang ở trạng thái Chờ Admin duyệt.');
+        }
         navigate('/employer/jobs');
       }
     } catch (err) {
