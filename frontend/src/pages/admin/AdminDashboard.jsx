@@ -28,6 +28,7 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import aiApi from '../../api/aiApi.js';
+import { resolveCompanyLogo } from '../../utils/companyLogo.js';
 import '../../styles/admin-control-room.css';
 import '../../styles/swiss-workspace.css';
 import '../../styles/indeed-workspace.css';
@@ -2039,14 +2040,9 @@ export default function AdminDashboard() {
                   <div className="ind-company-grid p-0">
                     {featuredCompanies.map((co) => {
                       const rawCoId = co.raw?.id || co.id.replace(/^co-/, '');
-                      const rawLogoSrc = co.raw?.logo || co.raw?.logoUrl;
-                      const logoSrc =
-                        typeof rawLogoSrc === 'string' &&
-                        rawLogoSrc.startsWith('/images/companies/') &&
-                        rawLogoSrc.endsWith('.svg') &&
-                        !rawLogoSrc.includes('?')
-                          ? `${rawLogoSrc}?v=2`
-                          : rawLogoSrc;
+                      const logoSrc = resolveCompanyLogo(
+                        co.raw || { name: co.primary, logo: co.logo, logoUrl: co.logoUrl }
+                      );
                       const openCount =
                         jobCountByCompanyName.get(String(co.primary || '').trim().toLowerCase()) || 0;
                       const isVerified = co.status === 'Đã xác minh';

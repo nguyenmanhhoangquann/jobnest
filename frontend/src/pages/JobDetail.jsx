@@ -31,6 +31,7 @@ import ReportModal from '../components/job/ReportModal.jsx';
 import AiReviewModal from '../components/common/AiReviewModal.jsx';
 import { showToast } from '../components/common/ToastHost.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { resolveCompanyLogo } from '../utils/companyLogo.js';
 import '../styles/job-detail.css';
 
 const getTechSkills = (job, industry) => {
@@ -342,31 +343,11 @@ export default function JobDetail() {
       : 'http://localhost:8080/api')
   ).replace(/\/api\/?$/, '');
 
-  const resolveLogo = () => {
-    const raw = job.company?.logoUrl || job.logoUrl || companyInfo.logo;
-    const n = companyName.toLowerCase();
-
-    // Ưu tiên logo custom nếu có
-    if (raw && (raw.startsWith('/api/companies/') || raw.startsWith('/files/'))) {
-      return `${BACKEND_ORIGIN}${raw}`;
-    }
-    if (raw && (raw.startsWith('data:image/') || raw.startsWith('http://') || raw.startsWith('https://'))) {
-      return raw;
-    }
-
-    if (n.includes('toshiba')) return '/images/companies/toshiba.png';
-    if (n.includes('fpt')) return '/images/companies/fpt.png';
-    if (n.includes('mb') || n.includes('quân đội')) return '/images/companies/mb-bank.png';
-    if (n.includes('vinamilk')) return '/images/companies/vinamilk.png';
-    if (n.includes('viettel')) return '/images/companies/viettel.svg';
-    if (n.includes('vib')) return '/images/companies/vib.svg';
-    if (n.includes('misa')) return '/images/companies/misa.svg';
-    if (n.includes('vinhomes') || n.includes('vingroup')) return '/images/companies/vinhomes.svg';
-    if (n.includes('hòa phát') || n.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-    if (n.includes('ssi')) return '/images/companies/ssi-real.jpg';
-    return raw || '';
-  };
-  const companyLogo = resolveLogo();
+  const companyLogo = resolveCompanyLogo({
+    name: companyName,
+    shortName: companyInfo.shortName,
+    logoUrl: job.company?.logoUrl || job.logoUrl || companyInfo.logo,
+  });
   const initial = companyName.charAt(0).toUpperCase();
 
   const targetCompanyId = (companyInfo.id !== undefined && companyInfo.id !== null)
@@ -465,7 +446,7 @@ export default function JobDetail() {
 
   const compNameLower = (companyName || '').toLowerCase();
   const isViettel = compNameLower.includes('viettel');
-  const isMb = compNameLower.includes('mb') || compNameLower.includes('quân đội');
+  const isMb = !isViettel && (compNameLower.includes('mb') || compNameLower.includes('quân đội'));
   const isVinamilk = compNameLower.includes('vinamilk');
   const isToshiba = compNameLower.includes('toshiba');
   const isFpt = compNameLower.includes('fpt');

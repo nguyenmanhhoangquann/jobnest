@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { mockCompanies } from '../mock/companies.js';
+import { resolveCompanyLogo } from '../utils/companyLogo.js';
 import {
   FaSearch,
   FaBuilding,
@@ -270,7 +271,8 @@ const COMPANY_EXTRAS_MAP = {
 
 const getCompanyExtras = (company) => {
   if (!company) return {};
-  const name = (company.name || '').toLowerCase();
+  const name = (company.name || '').normalize('NFC').toLowerCase();
+  if (name.includes('viettel')) return COMPANY_EXTRAS_MAP.viettel;
   for (const [key, val] of Object.entries(COMPANY_EXTRAS_MAP)) {
     if (name.includes(key)) return val;
   }
@@ -501,29 +503,7 @@ const matchOfficeType = (comp, filterOffice) => {
   return true;
 };
 
-const resolveCompanyLogo = (comp) => {
-  const name = (comp?.name || comp?.shortName || '').toLowerCase();
-  const url = comp?.logo || comp?.logoUrl || '';
-
-  // Ưu tiên logo do người dùng tải lên hoặc đường dẫn ảnh custom hợp lệ
-  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/files/'))) {
-    return url;
-  }
-
-  if (name.includes('toshiba')) return '/images/companies/toshiba.png';
-  if (name.includes('fpt')) return '/images/companies/fpt.png';
-  if (name.includes('mb') || name.includes('quân đội')) return '/images/companies/mb-bank.png';
-  if (name.includes('vinamilk')) return '/images/companies/vinamilk.png';
-  if (name.includes('viettel')) return '/images/companies/viettel.svg';
-  if (name.includes('vib')) return '/images/companies/vib.svg';
-  if (name.includes('misa')) return '/images/companies/misa.svg';
-  if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
-  if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-  if (name.includes('ssi')) return '/images/companies/ssi-real.jpg';
-
-  // Trả về đúng logo của từng công ty trong dữ liệu
-  return url || '';
-};
+// Sử dụng resolveCompanyLogo dùng chung từ ../utils/companyLogo.js
 
 const getJobSkills = (job, industry) => {
   if (job.skills && job.skills.length > 0) return job.skills;
@@ -1146,7 +1126,7 @@ export default function Companies() {
     const companyTheme = getCompanyBranding(selectedCompany);
     const compNameLower = (selectedCompany.name || '').toLowerCase();
     const isViettel = compNameLower.includes('viettel');
-    const isMb = compNameLower.includes('mb') || compNameLower.includes('quân đội');
+    const isMb = !isViettel && (compNameLower.includes('mb') || compNameLower.includes('quân đội'));
     const isVinamilk = compNameLower.includes('vinamilk');
     const isToshiba = compNameLower.includes('toshiba');
     const isFpt = compNameLower.includes('fpt');

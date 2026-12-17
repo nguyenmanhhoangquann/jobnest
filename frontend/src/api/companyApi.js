@@ -1,5 +1,6 @@
 import axiosClient from './axiosClient.js';
 import mockCompanies from '../mock/companies.js';
+import { resolveCompanyLogo } from '../utils/companyLogo.js';
 
 const USE_MOCK = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_USE_MOCK) !== 'false';
 const API_BASE =
@@ -10,9 +11,9 @@ const API_BASE =
 
 const normalizeCompany = (company) => {
   if (!company || typeof company !== 'object') return company;
-  const companyName = String(company.name || '').trim().toLowerCase();
+  const companyName = String(company.name || '').normalize('NFC').trim().toLowerCase();
   const fixture = mockCompanies.find(
-    (item) => String(item.name || '').trim().toLowerCase() === companyName
+    (item) => String(item.name || '').normalize('NFC').trim().toLowerCase() === companyName
   );
   const updatedCompany = { ...company };
 
@@ -27,19 +28,24 @@ const normalizeCompany = (company) => {
     updatedCompany.cover = fixture.cover;
   }
 
-  const savedLogo = company.logo || company.logoUrl;
-  if (
-    typeof savedLogo === 'string' &&
-    (savedLogo.startsWith('/files/company-logos/') || savedLogo.startsWith('/api/companies/'))
+  const resolvedLogo = resolveCompanyLogo(updatedCompany);
+  if (resolvedLogo) {
+    updatedCompany.logo = resolvedLogo;
+    updatedCompany.logoUrl = resolvedLogo;
+  } else if (
+    updatedCompany.logo &&
+    !companyName.includes('fpt') &&
+    (updatedCompany.logo.startsWith('/images/companies/fpt.svg') ||
+      updatedCompany.logo.startsWith('/images/companies/fpt.png'))
   ) {
-    updatedCompany.logo = `${backendOrigin}${savedLogo}`;
-    updatedCompany.logoUrl = updatedCompany.logo;
+    updatedCompany.logo = '';
+    updatedCompany.logoUrl = '';
   }
 
   return updatedCompany;
 };
 
-const LIVE_SNAPSHOT_KEY = 'jn_companies_live_snapshot_v3';
+const LIVE_SNAPSHOT_KEY = 'jn_companies_live_snapshot_v4';
 const LIVE_SNAPSHOT_TTL_MS = 10 * 60 * 1000; // 10 phút
 
 const compactForSnapshot = (c) => {

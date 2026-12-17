@@ -2,47 +2,18 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaCheckCircle, FaUsers, FaMapMarkerAlt } from 'react-icons/fa';
 import SaveButton from './SaveButton.jsx';
+import { resolveCompanyLogo } from '../../utils/companyLogo.js';
+
+export { resolveCompanyLogo };
 
 const getCompanySize = (comp) => {
   if (comp?.size) return comp.size;
   const name = (comp?.name || '').toLowerCase();
   if (name.includes('viettel') || name.includes('fpt') || name.includes('hòa phát') || name.includes('vinhomes')) return '10.000+ nhân sự';
-  if (name.includes('mb') || name.includes('quân đội') || name.includes('vinamilk') || name.includes('vib')) return '5.000 - 10.000';
+  if (!name.includes('viettel') && (name.includes('mb') || name.includes('quân đội')) || name.includes('vinamilk') || name.includes('vib')) return '5.000 - 10.000';
   if (name.includes('misa') || name.includes('concentrix') || name.includes('novaland') || name.includes('sunhouse')) return '1.000 - 5.000';
   if (name.includes('toshiba') || name.includes('ssi') || name.includes('k&m')) return '501 - 1.000';
   return '51 - 200 nhân sự';
-};
-
-const BACKEND_ORIGIN = (
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
-  (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
-    ? 'https://jobnest-backend-8n3w.onrender.com/api'
-    : 'http://localhost:8080/api')
-).replace(/\/api\/?$/, '');
-
-export const resolveCompanyLogo = (company) => {
-  const name = (company?.name || '').toLowerCase();
-  const url = company?.logoUrl || company?.logo || '';
-
-  // Ưu tiên logo do người dùng tải lên hoặc đường dẫn ảnh custom hợp lệ
-  if (url && (url.startsWith('/api/companies/') || url.startsWith('/files/'))) {
-    return `${BACKEND_ORIGIN}${url}`;
-  }
-  if (url && (url.startsWith('data:image/') || url.startsWith('http://') || url.startsWith('https://'))) {
-    return url;
-  }
-
-  if (name.includes('fpt')) return '/images/companies/fpt.png';
-  if (name.includes('mb') || name.includes('quân đội')) return '/images/companies/mb-bank.png';
-  if (name.includes('vinamilk')) return '/images/companies/vinamilk.png';
-  if (name.includes('toshiba')) return '/images/companies/toshiba.png';
-  if (name.includes('viettel')) return '/images/companies/viettel.svg';
-  if (name.includes('vib')) return '/images/companies/vib.svg';
-  if (name.includes('misa')) return '/images/companies/misa.svg';
-  if (name.includes('vinhomes') || name.includes('vingroup')) return '/images/companies/vinhomes.svg';
-  if (name.includes('hòa phát') || name.includes('hoa phat')) return '/images/companies/hoa-phat.svg';
-  if (name.includes('ssi')) return '/images/companies/ssi-real.jpg';
-  return url || '';
 };
 
 const DEFAULT_CANDIDATE_SKILLS = ['ReactJS', 'JavaScript', 'TypeScript', 'Java', 'Spring Boot', 'MySQL', 'Git'];
