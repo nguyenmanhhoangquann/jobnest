@@ -285,6 +285,85 @@ public class ApplicationService {
                 .build());
     }
 
+    private static final java.time.ZoneId VN_ZONE = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final java.time.format.DateTimeFormatter INTERVIEW_FMT =
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm 'ngày' dd/MM/yyyy");
+
+    /**
+     * Gửi thư mời phỏng vấn: lưu lịch phỏng vấn vào hồ sơ, chuyển trạng thái sang INTERVIEW
+     * và tạo đúng 1 thông báo chi tiết cho ứng viên (trong cùng 1 transaction).
+     */
+    @Transactional
+    public ApplicationResponse scheduleInterview(Long id, String dateStr, String timeStr, String type,
+                                                 String location, String message, User employer) {
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
+        if (!canManageApplication(app, employer)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền mời phỏng vấn hồ sơ của doanh nghiệp khác");
+        }
+
+        String currentStatus = app.getStatus() != null ? app.getStatus().trim().toUpperCase() : "PENDING";
+        if (("ACCEPTED".equals(currentStatus) || "REJECTED".equals(currentStatus))
+                && employer.getRole() != com.jobnest.entity.Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Hồ sơ đã có kết quả (" + currentStatus + "), không thể mời phỏng vấn lại");
+        }
+
+        java.time.LocalDateTime interviewAt;
+        try {
+            interviewAt = java.time.LocalDate.parse(dateStr == null ? "" : dateStr.trim())
+                    .atTime(java.time.LocalTime.parse(timeStr == null ? "" : timeStr.trim()));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ngày/giờ phỏng vấn không hợp lệ");
+        }
+        if (!interviewAt.isAfter(java.time.LocalDateTime.now(VN_ZONE))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thời gian phỏng vấn phải ở tương lai");
+        }
+
+        String cleanType = "OFFLINE".equalsIgnoreCase(type == null ? "" : type.trim()) ? "OFFLINE" : "ONLINE";
+        String cleanLocation = location != null ? location.trim() : "";
+        if ("ONLINE".equals(cleanType) && !cleanLocation.matches("(?i)^https?://\\S+$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập link phòng họp hợp lệ (bắt đầu bằng https://)");
+        }
+        if ("OFFLINE".equals(cleanType) && cleanLocation.length() < 5) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập địa chỉ phỏng vấn trực tiếp");
+        }
+        if (cleanLocation.length() > 500) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Link/địa chỉ phỏng vấn quá dài (tối đa 500 ký tự)");
+        }
+        String cleanMessage = message != null ? message.trim() : "";
+        if (cleanMessage.length() > 2000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lời nhắn quá dài (tối đa 2000 ký tự)");
+        }
+
+        boolean isReschedule = "INTERVIEW".equals(currentStatus) && app.getInterviewAt() != null;
+        app.setStatus("INTERVIEW");
+        app.setInterviewAt(interviewAt);
+        app.setInterviewType(cleanType);
+        app.setInterviewLocation(cleanLocation);
+        app.setInterviewMessage(cleanMessage.isEmpty() ? null : cleanMessage);
+        Application saved = applicationRepository.save(app);
+
+        String jobTitle = app.getJob() != null ? app.getJob().getTitle() : "";
+        StringBuilder content = new StringBuilder();
+        content.append(isReschedule ? "Lịch phỏng vấn vị trí \"" : "Chúc mừng! Bạn được mời phỏng vấn vị trí \"")
+                .append(jobTitle)
+                .append(isReschedule ? "\" đã được cập nhật. " : "\". ")
+                .append("Thời gian: ").append(interviewAt.format(INTERVIEW_FMT)).append(". ")
+                .append("ONLINE".equals(cleanType) ? "Hình thức: Online qua " : "Hình thức: Trực tiếp tại ")
+                .append(cleanLocation).append(".");
+        if (!cleanMessage.isEmpty()) {
+            content.append(" Lời nhắn: \"").append(cleanMessage).append("\"");
+        }
+        notificationRepository.save(Notification.builder()
+                .user(app.getCandidate())
+                .content(content.toString())
+                .isRead(false)
+                .build());
+
+        return mapToResponse(saved);
+    }
+
     @Transactional
     public void updateNote(Long id, String note, User user) {
         Application app = applicationRepository.findById(id)
@@ -358,6 +437,10 @@ public class ApplicationService {
                 .internalNote(app.getInternalNote())
                 .aiScore(app.getAiScore())
                 .aiReview(reviewDto)
+                .interviewAt(app.getInterviewAt())
+                .interviewType(app.getInterviewType())
+                .interviewLocation(app.getInterviewLocation())
+                .interviewMessage(app.getInterviewMessage())
                 .build();
     }
 }

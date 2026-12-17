@@ -18,14 +18,13 @@ import {
   FaChevronUp,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
-import notificationApi from '../../api/notificationApi.js';
 import aiApi from '../../api/aiApi.js';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
-import { sanitizeApplication } from '../../utils/textUtils.js';
+import { sanitizeApplication, formatInterviewTime, toLocalDateInput } from '../../utils/textUtils.js';
 import '../../styles/figma-applications.css';
 
 export default function ReceivedApplications() {
@@ -86,8 +85,10 @@ export default function ReceivedApplications() {
     interviewTime: '',
     type: 'ONLINE',
     meetingLink: '',
+    address: '',
     message: '',
   });
+  const [sendingInterview, setSendingInterview] = useState(false);
 
   const BACKEND_ORIGIN = (
     (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
@@ -324,46 +325,88 @@ export default function ReceivedApplications() {
   }, [retryKey]);
 
   const handleOpenInterviewModal = (app) => {
-    const today = new Date();
-    today.setDate(today.getDate() + 2);
-    const dateStr = today.toISOString().split('T')[0];
+    if (app.status === 'ACCEPTED' || app.status === 'REJECTED') {
+      showToast('error', 'Hồ sơ đã có kết quả, không thể mời phỏng vấn lại.');
+      return;
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    const existing = app.interviewAt ? new Date(app.interviewAt) : null;
+    const hasExisting = existing && !Number.isNaN(existing.getTime());
+    const defaultDay = new Date();
+    defaultDay.setDate(defaultDay.getDate() + 2);
+    const isOffline = app.interviewType === 'OFFLINE';
 
     setInterviewModal({
       show: true,
       app,
-      interviewDate: dateStr,
-      interviewTime: '09:30',
-      type: 'ONLINE',
-      meetingLink: 'https://meet.google.com/jbn-' + Math.random().toString(36).substring(2, 7),
-      message: `Chào bạn, chúng tôi rất ấn tượng với hồ sơ của bạn cho vị trí "${app.jobTitle}". Trân trọng mời bạn tham gia buổi phỏng vấn trao đổi chi tiết hơn về công việc.`,
+      interviewDate: hasExisting ? toLocalDateInput(existing) : toLocalDateInput(defaultDay),
+      interviewTime: hasExisting ? `${pad(existing.getHours())}:${pad(existing.getMinutes())}` : '09:30',
+      type: isOffline ? 'OFFLINE' : 'ONLINE',
+      meetingLink:
+        !isOffline && app.interviewLocation
+          ? app.interviewLocation
+          : 'https://meet.google.com/jbn-' + Math.random().toString(36).substring(2, 7),
+      address: isOffline ? app.interviewLocation || '' : '',
+      message:
+        app.interviewMessage ||
+        `Chào bạn, chúng tôi rất ấn tượng với hồ sơ của bạn cho vị trí "${app.jobTitle}". Trân trọng mời bạn tham gia buổi phỏng vấn trao đổi chi tiết hơn về công việc.`,
     });
   };
 
   const handleSendInterview = async (e) => {
     e.preventDefault();
     const app = interviewModal.app;
-    if (!app) return;
+    if (!app || sendingInterview) return;
 
+    const when = new Date(`${interviewModal.interviewDate}T${interviewModal.interviewTime}`);
+    if (Number.isNaN(when.getTime()) || when <= new Date()) {
+      showToast('error', 'Thời gian phỏng vấn phải ở tương lai.');
+      return;
+    }
+    const location =
+      interviewModal.type === 'ONLINE' ? interviewModal.meetingLink.trim() : interviewModal.address.trim();
+    if (interviewModal.type === 'OFFLINE' && location.length < 5) {
+      showToast('error', 'Vui lòng nhập địa chỉ phỏng vấn trực tiếp.');
+      return;
+    }
+
+    const isReschedule = app.status === 'INTERVIEW' && !!app.interviewAt;
+    setSendingInterview(true);
     try {
-      await applicationApi.updateStatus(app.id, 'INTERVIEW');
+      const updated = await applicationApi.scheduleInterview(app.id, {
+        interviewDate: interviewModal.interviewDate,
+        interviewTime: interviewModal.interviewTime,
+        type: interviewModal.type,
+        location,
+        message: interviewModal.message,
+      });
       setApplications((prev) =>
-        prev.map((a) => (a.id === app.id ? { ...a, status: 'INTERVIEW' } : a))
+        prev.map((a) =>
+          a.id === app.id
+            ? {
+                ...a,
+                status: 'INTERVIEW',
+                interviewAt: updated?.interviewAt || `${interviewModal.interviewDate}T${interviewModal.interviewTime}:00`,
+                interviewType: updated?.interviewType || interviewModal.type,
+                interviewLocation: updated?.interviewLocation || location,
+                interviewMessage: updated?.interviewMessage ?? interviewModal.message,
+              }
+            : a
+        )
       );
 
-      // Tự động tạo bản ghi thông báo gửi trực tiếp cho ứng viên
-      const notifContent = `Chúc mừng! Hồ sơ ứng tuyển vị trí "${app.jobTitle}" của bạn đã được chuyển sang vòng Phỏng vấn. Lịch phỏng vấn: ${interviewModal.interviewTime} ngày ${interviewModal.interviewDate} (${interviewModal.type === 'ONLINE' ? `Online qua: ${interviewModal.meetingLink}` : 'Trực tiếp tại trụ sở'}). Lời nhắn: "${interviewModal.message}"`;
-      
-      await notificationApi.createNotification({
-        candidateId: app.candidate?.id,
-        content: notifContent,
-        type: 'APPLICATION_INTERVIEW',
-      });
-
-      showToast('success', `Đã chuyển sang Phỏng vấn & gửi thư mời tới ứng viên ${app.candidate?.fullName || ''}`);
-      setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', message: '' });
+      showToast(
+        'success',
+        isReschedule
+          ? `Đã cập nhật lịch phỏng vấn và báo cho ứng viên ${app.candidate?.fullName || ''}`
+          : `Đã chuyển sang Phỏng vấn & gửi thư mời tới ứng viên ${app.candidate?.fullName || ''}`
+      );
+      setInterviewModal({ show: false, app: null, interviewDate: '', interviewTime: '', type: 'ONLINE', meetingLink: '', address: '', message: '' });
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'Có lỗi khi gửi lời mời phỏng vấn.';
       showToast('error', msg);
+    } finally {
+      setSendingInterview(false);
     }
   };
 
@@ -858,8 +901,13 @@ export default function ReceivedApplications() {
                                 className={`figma-segmented-btn ${
                                   app.status === 'INTERVIEW' ? 'is-active-interview' : ''
                                 }`}
-                                disabled={updatingStatusId === app.id}
-                                onClick={() => handleUpdateStatus(app.id, 'INTERVIEW', 'Phỏng vấn')}
+                                disabled={updatingStatusId === app.id || app.status === 'ACCEPTED' || app.status === 'REJECTED'}
+                                title={
+                                  app.status === 'ACCEPTED' || app.status === 'REJECTED'
+                                    ? 'Hồ sơ đã có kết quả, không thể mời phỏng vấn lại'
+                                    : 'Lên lịch & gửi thư mời phỏng vấn'
+                                }
+                                onClick={() => handleOpenInterviewModal(app)}
                               >
                                 Phỏng vấn
                               </button>
@@ -889,10 +937,17 @@ export default function ReceivedApplications() {
                           <button
                             type="button"
                             className="figma-btn-primary py-2 px-3.5"
-                            style={{ fontSize: '13px' }}
+                            style={{
+                              fontSize: '13px',
+                              ...(app.status === 'ACCEPTED' || app.status === 'REJECTED'
+                                ? { opacity: 0.45, cursor: 'not-allowed' }
+                                : {}),
+                            }}
+                            disabled={app.status === 'ACCEPTED' || app.status === 'REJECTED'}
                             onClick={() => handleOpenInterviewModal(app)}
                           >
-                            <FaCalendarAlt size={13} className="me-2" /> Chuyển phỏng vấn
+                            <FaCalendarAlt size={13} className="me-2" />{' '}
+                            {app.status === 'INTERVIEW' && app.interviewAt ? 'Đổi lịch phỏng vấn' : 'Chuyển phỏng vấn'}
                           </button>
 
                           <button
@@ -911,6 +966,37 @@ export default function ReceivedApplications() {
                       <div className="row g-4">
                         {/* Cột trái: Tóm tắt & Kỹ năng & Lưu ý */}
                         <div className="col-12 col-xl-7">
+                          {/* Lịch phỏng vấn đã gửi cho ứng viên */}
+                          {app.interviewAt && (
+                            <div className="figma-section-card mb-3" style={{ borderLeft: '3px solid #ea580c' }}>
+                              <div className="d-flex align-items-center justify-content-between mb-2">
+                                <h2 className="figma-section-title mb-0">Lịch phỏng vấn đã gửi</h2>
+                                <span className="figma-section-badge">
+                                  {app.interviewType === 'OFFLINE' ? 'Trực tiếp' : 'Online'}
+                                </span>
+                              </div>
+                              <div className="small" style={{ lineHeight: 1.7 }}>
+                                <div>
+                                  <FaClock size={12} className="me-2 opacity-75" />
+                                  <strong className="text-dark">{formatInterviewTime(app.interviewAt)}</strong>
+                                </div>
+                                <div className="text-truncate">
+                                  <FaMapMarkerAlt size={12} className="me-2 opacity-75" />
+                                  {app.interviewType === 'OFFLINE' ? (
+                                    <span className="text-dark">{app.interviewLocation}</span>
+                                  ) : (
+                                    <a href={app.interviewLocation} target="_blank" rel="noopener noreferrer">
+                                      {app.interviewLocation}
+                                    </a>
+                                  )}
+                                </div>
+                                {app.interviewMessage && (
+                                  <div className="text-secondary fst-italic mt-1">“{app.interviewMessage}”</div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
                           {/* Tóm tắt hồ sơ */}
                           <div className="figma-section-card mb-3">
                             <div className="d-flex align-items-center justify-content-between mb-2">
@@ -1230,6 +1316,7 @@ export default function ReceivedApplications() {
                   className="form-control form-control-sm"
                   style={{ borderRadius: '6px' }}
                   required
+                  min={toLocalDateInput(new Date())}
                   value={interviewModal.interviewDate}
                   onChange={(e) =>
                     setInterviewModal({ ...interviewModal, interviewDate: e.target.value })
@@ -1291,6 +1378,25 @@ export default function ReceivedApplications() {
               </div>
             )}
 
+            {interviewModal.type === 'OFFLINE' && (
+              <div className="mb-3">
+                <label className="form-label fw-semibold mb-1">Địa chỉ phỏng vấn trực tiếp:</label>
+                <input
+                  type="text"
+                  className="form-control form-control-sm"
+                  style={{ borderRadius: '6px' }}
+                  required
+                  minLength={5}
+                  maxLength={500}
+                  placeholder="VD: Tầng 5, 17 Duy Tân, Cầu Giấy, Hà Nội"
+                  value={interviewModal.address}
+                  onChange={(e) =>
+                    setInterviewModal({ ...interviewModal, address: e.target.value })
+                  }
+                />
+              </div>
+            )}
+
             <div className="mb-2">
               <label className="form-label fw-semibold mb-1">Lời nhắn gửi kèm ứng viên:</label>
               <textarea
@@ -1315,8 +1421,16 @@ export default function ReceivedApplications() {
             <button
               type="submit"
               className="figma-btn-primary py-1 px-3"
+              disabled={sendingInterview}
             >
-              <FaCheck size={11} className="me-1" /> Xác nhận duyệt & Gửi thư mời
+              {sendingInterview ? (
+                <Spinner size="sm" />
+              ) : (
+                <FaCheck size={11} className="me-1" />
+              )}{' '}
+              {interviewModal.app?.status === 'INTERVIEW' && interviewModal.app?.interviewAt
+                ? 'Cập nhật lịch & Báo ứng viên'
+                : 'Xác nhận duyệt & Gửi thư mời'}
             </button>
           </Modal.Footer>
         </form>

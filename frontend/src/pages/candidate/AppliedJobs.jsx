@@ -9,6 +9,7 @@ import {
   LuBriefcase,
 } from 'react-icons/lu';
 import applicationApi from '../../api/applicationApi.js';
+import { formatInterviewTime } from '../../utils/textUtils.js';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 
@@ -39,12 +40,12 @@ function resolveCvUrl(url) {
   return normalized;
 }
 
+// Khớp đúng trạng thái backend: PENDING, VIEWED, INTERVIEW, ACCEPTED, REJECTED
 const APP_STATUS_META = {
   PENDING: { label: 'Chờ duyệt', dot: 'is-amber' },
-  REVIEWED: { label: 'Đã xem hồ sơ', dot: 'is-orange' },
+  VIEWED: { label: 'NTD đã xem hồ sơ', dot: 'is-orange' },
   INTERVIEW: { label: 'Mời phỏng vấn', dot: 'is-green' },
-  OFFERED: { label: 'Đã nhận Offer', dot: 'is-green' },
-  HIRED: { label: 'Đã trúng tuyển', dot: 'is-green' },
+  ACCEPTED: { label: 'Phù hợp / Trúng tuyển', dot: 'is-green' },
   REJECTED: { label: 'Chưa phù hợp', dot: 'is-red' },
 };
 
@@ -119,9 +120,9 @@ export default function AppliedJobs() {
     return {
       ALL: applications.length,
       PENDING: applications.filter((a) => upper(a) === 'PENDING').length,
-      REVIEWED: applications.filter((a) => upper(a) === 'REVIEWED').length,
+      VIEWED: applications.filter((a) => upper(a) === 'VIEWED').length,
       INTERVIEW: applications.filter((a) => upper(a) === 'INTERVIEW').length,
-      OFFERED: applications.filter((a) => ['OFFERED', 'HIRED'].includes(upper(a))).length,
+      ACCEPTED: applications.filter((a) => upper(a) === 'ACCEPTED').length,
       REJECTED: applications.filter((a) => upper(a) === 'REJECTED').length,
     };
   }, [applications]);
@@ -130,13 +131,7 @@ export default function AppliedJobs() {
     const kw = searchKeyword.trim().toLowerCase();
     return applications.filter((app) => {
       const st = String(app.status || 'PENDING').toUpperCase();
-      if (statusFilter !== 'ALL') {
-        if (statusFilter === 'OFFERED') {
-          if (!['OFFERED', 'HIRED'].includes(st)) return false;
-        } else if (st !== statusFilter) {
-          return false;
-        }
-      }
+      if (statusFilter !== 'ALL' && st !== statusFilter) return false;
       if (!kw) return true;
       return (
         (app.jobTitle || '').toLowerCase().includes(kw) ||
@@ -166,9 +161,9 @@ export default function AppliedJobs() {
         {[
           { key: 'ALL', label: 'Tất cả hồ sơ', count: statusCounts.ALL },
           { key: 'PENDING', label: 'Chờ duyệt', count: statusCounts.PENDING },
-          { key: 'REVIEWED', label: 'Đã xem', count: statusCounts.REVIEWED },
+          { key: 'VIEWED', label: 'Đã xem', count: statusCounts.VIEWED },
           { key: 'INTERVIEW', label: 'Phỏng vấn', count: statusCounts.INTERVIEW },
-          { key: 'OFFERED', label: 'Offer / Nhận việc', count: statusCounts.OFFERED },
+          { key: 'ACCEPTED', label: 'Phù hợp', count: statusCounts.ACCEPTED },
           { key: 'REJECTED', label: 'Chưa phù hợp', count: statusCounts.REJECTED },
         ].map((tab, idx) => (
           <React.Fragment key={tab.key}>
@@ -256,8 +251,10 @@ export default function AppliedJobs() {
               {filteredApps.map((app) => {
                 const st = String(app.status || 'PENDING').toUpperCase();
                 const meta = APP_STATUS_META[st] || APP_STATUS_META.PENDING;
+                const showInterview = st === 'INTERVIEW' && app.interviewAt;
                 return (
-                  <tr key={app.id}>
+                  <React.Fragment key={app.id}>
+                  <tr>
                     <td>
                       <Link to={`/jobs/${app.jobId}`} className="ind-table-link">
                         {app.jobTitle}
@@ -312,6 +309,38 @@ export default function AppliedJobs() {
                       </div>
                     </td>
                   </tr>
+                  {showInterview && (
+                    <tr>
+                      <td colSpan={6} style={{ background: '#fff7ed', borderTop: 'none' }}>
+                        <div className="d-flex flex-wrap align-items-center gap-3" style={{ fontSize: '13px' }}>
+                          <strong style={{ color: '#c2410c' }}>Lịch phỏng vấn:</strong>
+                          <span className="d-inline-flex align-items-center gap-1">
+                            <LuCalendar size={13} />
+                            <strong>{formatInterviewTime(app.interviewAt)}</strong>
+                          </span>
+                          {app.interviewType === 'OFFLINE' ? (
+                            <span>Trực tiếp tại: <strong>{app.interviewLocation}</strong></span>
+                          ) : (
+                            <a
+                              href={app.interviewLocation}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ind-btn ind-btn-primary ind-btn-sm"
+                            >
+                              <span>Vào phòng họp online</span>
+                              <LuExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                        {app.interviewMessage && (
+                          <div className="mt-1" style={{ fontSize: '12.5px', color: '#595959', fontStyle: 'italic' }}>
+                            “{app.interviewMessage}”
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                 );
               })}
             </tbody>

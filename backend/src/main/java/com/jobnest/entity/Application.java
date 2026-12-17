@@ -73,6 +73,18 @@ public class Application {
     @Column(columnDefinition = "TEXT")
     private String internalNote;
 
+    // Lịch phỏng vấn (được lưu khi Nhà tuyển dụng gửi thư mời phỏng vấn)
+    private LocalDateTime interviewAt;
+
+    @Column(length = 20)
+    private String interviewType; // ONLINE | OFFLINE
+
+    @Column(length = 500)
+    private String interviewLocation; // Link phòng họp (ONLINE) hoặc địa chỉ (OFFLINE)
+
+    @Column(columnDefinition = "TEXT")
+    private String interviewMessage;
+
     @PrePersist
     public void prePersist() {
         if (appliedAt == null) appliedAt = LocalDateTime.now();

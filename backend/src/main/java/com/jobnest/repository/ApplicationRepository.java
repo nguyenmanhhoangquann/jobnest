@@ -13,6 +13,8 @@ import java.util.Optional;
 public interface ApplicationRepository extends JpaRepository<Application, Long>, JpaSpecificationExecutor<Application> {
     Optional<Application> findByCandidateIdAndJobId(Long candidateId, Long jobId);
     boolean existsByCandidateIdAndJobId(Long candidateId, Long jobId);
+    boolean existsByCandidateIdAndJob_Employer_Id(Long candidateId, Long employerId);
+    boolean existsByCandidateIdAndJob_Company_NameIgnoreCase(Long candidateId, String companyName);
     Page<Application> findByCandidateIdOrderByAppliedAtDesc(Long candidateId, Pageable pageable);
     void deleteByJobId(Long jobId);
     void deleteByCandidateId(Long candidateId);

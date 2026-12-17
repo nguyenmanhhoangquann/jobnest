@@ -3,6 +3,7 @@ package com.jobnest.service;
 import com.jobnest.entity.Notification;
 import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
+import com.jobnest.repository.ApplicationRepository;
 import com.jobnest.repository.NotificationRepository;
 import com.jobnest.repository.UserRepository;
 import lombok.Builder;
@@ -23,6 +24,7 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final ApplicationRepository applicationRepository;
 
     @Data
     @Builder
@@ -55,6 +57,16 @@ public class NotificationService {
         }
         User recipient = userRepository.findById(recipientUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người nhận thông báo"));
+
+        // Nhà tuyển dụng chỉ được gửi thông báo cho ứng viên đã nộp hồ sơ vào tin của mình / công ty mình
+        if (sender.getRole() == Role.EMPLOYER) {
+            boolean appliedToSender = applicationRepository.existsByCandidateIdAndJob_Employer_Id(recipientUserId, sender.getId())
+                    || (sender.getCompanyName() != null && !sender.getCompanyName().isBlank()
+                        && applicationRepository.existsByCandidateIdAndJob_Company_NameIgnoreCase(recipientUserId, sender.getCompanyName().trim()));
+            if (!appliedToSender) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ được gửi thông báo cho ứng viên đã ứng tuyển vào tin của doanh nghiệp bạn");
+            }
+        }
 
         Notification saved = notificationRepository.save(Notification.builder()
                 .user(recipient)

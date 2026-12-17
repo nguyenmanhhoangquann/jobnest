@@ -206,6 +206,7 @@ class JobNestSecurityAndBusinessTest {
         User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
 
         when(userRepository.findById(5L)).thenReturn(Optional.of(candidate));
+        when(applicationRepository.existsByCandidateIdAndJob_Employer_Id(5L, 20L)).thenReturn(true);
         when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> {
             Notification n = inv.getArgument(0);
             n.setId(500L);
@@ -819,5 +820,92 @@ class JobNestSecurityAndBusinessTest {
         assertEquals(HttpStatus.BAD_REQUEST, exPreOtp.getStatusCode());
 
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TC37: Mời phỏng vấn lưu lịch vào hồ sơ, chuyển INTERVIEW và gửi đúng 1 thông báo chi tiết")
+    void tc37_scheduleInterview_persistsScheduleAndSendsSingleNotification() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+        Application app = Application.builder().id(110L).job(job).candidate(candidate).status("VIEWED").build();
+
+        when(applicationRepository.findById(110L)).thenReturn(Optional.of(app));
+        when(applicationRepository.save(any(Application.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        String futureDate = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(3).toString();
+        var res = applicationService.scheduleInterview(110L, futureDate, "09:30", "ONLINE",
+                "https://meet.google.com/abc-defg-hij", "Mang theo laptop", employer);
+
+        assertEquals("INTERVIEW", app.getStatus());
+        assertEquals(java.time.LocalDate.parse(futureDate).atTime(9, 30), app.getInterviewAt());
+        assertEquals("ONLINE", res.getInterviewType());
+        assertEquals("https://meet.google.com/abc-defg-hij", res.getInterviewLocation());
+        assertEquals("Mang theo laptop", res.getInterviewMessage());
+
+        org.mockito.ArgumentCaptor<Notification> captor = org.mockito.ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository, times(1)).save(captor.capture());
+        String content = captor.getValue().getContent();
+        assertTrue(content.contains("Java Dev"));
+        assertTrue(content.contains("09:30"));
+        assertTrue(content.contains("https://meet.google.com/abc-defg-hij"));
+        assertEquals(candidate, captor.getValue().getUser());
+    }
+
+    @Test
+    @DisplayName("TC38: Mời phỏng vấn bị chặn khi thời gian ở quá khứ, thiếu link/địa chỉ, hồ sơ đã có kết quả hoặc NTD khác công ty")
+    void tc38_scheduleInterview_rejectsInvalidInputAndForeignEmployer() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User other = User.builder().id(99L).username("hr_other").role(Role.EMPLOYER).companyName("Other Corp").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+        Application app = Application.builder().id(111L).job(job).candidate(candidate).status("PENDING").build();
+        Application rejected = Application.builder().id(112L).job(job).candidate(candidate).status("REJECTED").build();
+
+        when(applicationRepository.findById(111L)).thenReturn(Optional.of(app));
+        when(applicationRepository.findById(112L)).thenReturn(Optional.of(rejected));
+        String future = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(2).toString();
+
+        var exPast = assertThrows(ResponseStatusException.class, () -> applicationService.scheduleInterview(
+                111L, "2020-01-01", "09:00", "ONLINE", "https://meet.google.com/x", "", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exPast.getStatusCode());
+
+        var exNoLink = assertThrows(ResponseStatusException.class, () -> applicationService.scheduleInterview(
+                111L, future, "09:00", "ONLINE", "meet google", "", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exNoLink.getStatusCode());
+
+        var exNoAddress = assertThrows(ResponseStatusException.class, () -> applicationService.scheduleInterview(
+                111L, future, "09:00", "OFFLINE", "  ", "", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exNoAddress.getStatusCode());
+
+        var exRejected = assertThrows(ResponseStatusException.class, () -> applicationService.scheduleInterview(
+                112L, future, "09:00", "OFFLINE", "17 Duy Tân, Hà Nội", "", employer));
+        assertEquals(HttpStatus.BAD_REQUEST, exRejected.getStatusCode());
+
+        var exForeign = assertThrows(ResponseStatusException.class, () -> applicationService.scheduleInterview(
+                111L, future, "09:00", "OFFLINE", "17 Duy Tân, Hà Nội", "", other));
+        assertEquals(HttpStatus.FORBIDDEN, exForeign.getStatusCode());
+
+        assertEquals("PENDING", app.getStatus());
+        verify(applicationRepository, never()).save(any());
+        verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TC39: NTD không được gửi thông báo cho người chưa ứng tuyển vào tin của mình (403)")
+    void tc39_employerCannotNotifyNonApplicant_throws403() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User stranger = User.builder().id(77L).username("stranger").role(Role.CANDIDATE).build();
+
+        when(userRepository.findById(77L)).thenReturn(Optional.of(stranger));
+        when(applicationRepository.existsByCandidateIdAndJob_Employer_Id(77L, 20L)).thenReturn(false);
+        when(applicationRepository.existsByCandidateIdAndJob_Company_NameIgnoreCase(77L, "FPT")).thenReturn(false);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> notificationService.createNotification(77L, "Spam", employer));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(notificationRepository, never()).save(any());
     }
 }

@@ -57,3 +57,22 @@ export function sanitizeApplication(app) {
   }
   return copy;
 }
+
+const VI_WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+// Định dạng thời gian phỏng vấn: "09:30 · Thứ Sáu, 19/12/2026"
+export function formatInterviewTime(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${VI_WEEKDAYS[d.getDay()]}, ${pad(d.getDate())}/${pad(
+    d.getMonth() + 1
+  )}/${d.getFullYear()}`;
+}
+
+// Ngày theo giờ máy người dùng dạng yyyy-MM-dd (tránh lệch ngày do toISOString dùng UTC)
+export function toLocalDateInput(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}

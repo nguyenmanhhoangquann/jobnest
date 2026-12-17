@@ -150,6 +150,18 @@ export const applicationApi = {
     return filtered.map(sanitizeApplication);
   },
 
+  // Nhà tuyển dụng gửi thư mời phỏng vấn: lưu lịch vào hồ sơ + chuyển INTERVIEW + gửi 1 thông báo cho ứng viên
+  scheduleInterview: async (id, { interviewDate, interviewTime, type, location, message }) => {
+    const res = await axiosClient.patch(`/applications/${id}/interview`, {
+      interviewDate,
+      interviewTime,
+      type,
+      location,
+      message,
+    });
+    return res?.application ? sanitizeApplication(res.application) : null;
+  },
+
   // Nhà tuyển dụng cập nhật trạng thái CV (Mục 14.2 - Tích hợp backend thực tế)
   updateStatus: async (id, status) => {
     if (!USE_MOCK) {

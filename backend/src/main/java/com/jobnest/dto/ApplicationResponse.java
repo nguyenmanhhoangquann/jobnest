@@ -25,6 +25,10 @@ public class ApplicationResponse {
     private String internalNote;
     private Integer aiScore;
     private AiReviewDto aiReview;
+    private LocalDateTime interviewAt;
+    private String interviewType;
+    private String interviewLocation;
+    private String interviewMessage;
 
     @Data
     @Builder

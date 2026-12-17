@@ -92,6 +92,28 @@ public class ApplicationController {
         return ResponseEntity.ok(Map.of("success", true, "message", "Cập nhật trạng thái thành công"));
     }
 
+    @PatchMapping("/{id}/interview")
+    public ResponseEntity<Map<String, Object>> scheduleInterview(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> body,
+            @AuthenticationPrincipal User employer
+    ) {
+        var updated = applicationService.scheduleInterview(
+                id,
+                body.get("interviewDate"),
+                body.get("interviewTime"),
+                body.get("type"),
+                body.get("location"),
+                body.get("message"),
+                employer
+        );
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã lưu lịch phỏng vấn và gửi thư mời tới ứng viên",
+                "application", updated
+        ));
+    }
+
     @PatchMapping("/{id}/note")
     public ResponseEntity<Map<String, Object>> updateNote(
             @PathVariable Long id,
