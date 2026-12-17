@@ -32,7 +32,7 @@ const KEYWORD_LOGO_RULES = [
   [/valorant/i, '/images/companies/valorant-real.png'],
   [/viettel/i, '/images/companies/viettel.svg?v=2'],
   [/toshiba/i, '/images/companies/toshiba.png'],
-  [/vinamilk/i, '/images/companies/vinamilk.png'],
+  [/vinamilk|sữa việt nam|sua viet nam/i, '/images/companies/vinamilk-real.png'],
   [/\bmisa\b/i, '/images/companies/misa-real.png'],
   [/vinhomes|vingroup/i, '/images/companies/vinhomes-real.png'],
   [/hòa phát|hoa phat/i, '/images/companies/hoaphat-real.png'],
@@ -61,10 +61,18 @@ const KEYWORD_LOGO_RULES = [
  * đảm bảo ưu tiên logo upload tùy chỉnh, sửa lỗi nhầm Viettel/MB Bank và thay thế
  * các SVG placeholder cũ bằng logo thật chính thức.
  */
-export const resolveCompanyLogo = (company) => {
-  const name = normalizeText(company?.name || company?.companyName || company?.shortName);
-  const shortName = normalizeText(company?.shortName);
-  const rawUrl = String(company?.logoUrl || company?.logo || '').trim();
+export const resolveCompanyLogo = (companyOrJob) => {
+  const comp =
+    companyOrJob?.company && typeof companyOrJob.company === 'object'
+      ? companyOrJob.company
+      : companyOrJob;
+  const name = normalizeText(
+    comp?.name || companyOrJob?.companyName || comp?.companyName || comp?.shortName
+  );
+  const shortName = normalizeText(comp?.shortName);
+  const rawUrl = String(
+    comp?.logoUrl || comp?.logo || companyOrJob?.logoUrl || companyOrJob?.logo || ''
+  ).trim();
 
   if (rawUrl && (rawUrl.startsWith('/api/companies/') || rawUrl.startsWith('/files/'))) {
     return `${BACKEND_ORIGIN}${rawUrl}`;
@@ -78,7 +86,7 @@ export const resolveCompanyLogo = (company) => {
 
   // Luôn kiểm tra Viettel trước MB/quân đội vì tên đầy đủ của Viettel có chứa "QUÂN ĐỘI"
   if (name.includes('viettel')) {
-    return '/images/companies/viettel.svg?v=2';
+    return '/images/companies/viettel.svg?v=3';
   }
   if (
     name.includes('(mb)') ||
@@ -87,6 +95,9 @@ export const resolveCompanyLogo = (company) => {
     name.includes('quân đội')
   ) {
     return '/images/companies/mb-bank.png';
+  }
+  if (name.includes('vinamilk') || name.includes('sữa việt nam') || name.includes('sua viet nam')) {
+    return '/images/companies/vinamilk-real.png';
   }
   if (name.includes('fpt') && !name.includes('valorant') && !name.includes('hoàng quân')) {
     return '/images/companies/fpt.png';

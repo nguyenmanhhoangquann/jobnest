@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import companyApi from '../../api/companyApi.js';
 import { COMPANY_TECH_STACK } from '../Companies.jsx';
+import { resolveCompanyLogo } from '../../utils/companyLogo.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { FaBuilding, FaMapMarkerAlt, FaCamera, FaImage, FaSave, FaCheckCircle, FaExternalLinkAlt, FaCheck, FaSearch, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -102,7 +103,7 @@ export default function CompanyProfile() {
             headline: matched.headline || '',
             subHeadline: matched.subHeadline || '',
             description: matched.description || '',
-            logo: matched.logo || '',
+            logo: resolveCompanyLogo(matched) || '',
             cover: matched.cover || '',
             photos: Array.isArray(matched.photos) ? matched.photos : [],
             workModel: matched.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
@@ -166,7 +167,7 @@ export default function CompanyProfile() {
       headline: c.headline || '',
       subHeadline: c.subHeadline || '',
       description: c.description || '',
-      logo: c.logo || '',
+      logo: resolveCompanyLogo(c) || '',
       cover: c.cover || '',
       photos: Array.isArray(c.photos) ? c.photos : [],
       workModel: c.workModel || 'Hybrid (3 ngày tại văn phòng, 2 ngày từ xa)',
@@ -544,14 +545,20 @@ export default function CompanyProfile() {
               className="bg-white border rounded d-flex align-items-center justify-content-center p-2"
               style={{ width: '88px', height: '88px', borderRadius: '8px' }}
             >
-              <img
-                src={formData.logo || '/images/companies/fpt.png'}
-                alt="Logo"
-                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-                onError={(e) => {
-                  e.target.src = '/images/companies/fpt.png';
-                }}
-              />
+              {formData.logo ? (
+                <img
+                  src={formData.logo}
+                  alt="Logo"
+                  style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              ) : (
+                <span className="fw-bold text-muted" style={{ fontSize: '24px' }}>
+                  {(formData.shortName || formData.name || 'C').trim().charAt(0).toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="flex-grow-1">
               <label className="form-label fw-semibold small company-profile__muted">Logo doanh nghiệp:</label>

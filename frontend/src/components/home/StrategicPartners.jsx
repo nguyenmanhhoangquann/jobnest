@@ -5,7 +5,7 @@ const PARTNERS = [
   { id: 1, name: 'FPT', fullName: 'Tập đoàn FPT', logo: '/images/companies/fpt.png', search: 'FPT' },
   { id: 2, name: 'Viettel', fullName: 'Tập đoàn Công nghiệp - Viễn thông Quân đội Viettel', logo: '/images/companies/viettel.svg?v=2', search: 'Viettel' },
   { id: 3, name: 'MB Bank', fullName: 'Ngân hàng TMCP Quân đội', logo: '/images/companies/mb-bank.png', search: 'MB' },
-  { id: 4, name: 'Vinamilk', fullName: 'Công ty Cổ phần Sữa Việt Nam', logo: '/images/companies/vinamilk.png', search: 'Vinamilk' },
+  { id: 4, name: 'Vinamilk', fullName: 'Công ty Cổ phần Sữa Việt Nam', logo: '/images/companies/vinamilk-real.png', search: 'Vinamilk' },
   { id: 5, name: 'MISA', fullName: 'Công ty Cổ phần MISA', logo: '/images/companies/misa-real.png', search: 'MISA' },
   { id: 6, name: 'VIB', fullName: 'Ngân hàng Quốc tế VIB', logo: '/images/companies/vib.png', search: 'VIB' },
   { id: 7, name: 'Toshiba', fullName: 'Toshiba Software Development', logo: '/images/companies/toshiba.png', search: 'Toshiba' },

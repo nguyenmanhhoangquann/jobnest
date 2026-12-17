@@ -2,6 +2,7 @@ import axiosClient from './axiosClient.js';
 import jobApi from './jobApi.js';
 import companyApi from './companyApi.js';
 import reportApi from './reportApi.js';
+import { resolveCompanyLogo } from '../utils/companyLogo.js';
 
 export const adminApi = {
   // Lấy thống kê số liệu thật từ Backend (không dùng số liệu giả)
@@ -46,8 +47,7 @@ export const adminApi = {
     ).replace(/\/api\/?$/, '');
     const list = Array.isArray(res) ? res : [];
     return list.map((c) => {
-      const logo = c.logoUrl || c.logo || '';
-      const resolvedLogo = logo.startsWith('/api/') || logo.startsWith('/files/') ? `${origin}${logo}` : logo;
+      const resolvedLogo = resolveCompanyLogo(c);
       const cover = c.coverUrl || c.cover || '';
       const resolvedCover = cover.startsWith('/api/') || cover.startsWith('/files/') ? `${origin}${cover}` : cover;
       return { ...c, logo: resolvedLogo, logoUrl: resolvedLogo, cover: resolvedCover, coverUrl: resolvedCover };

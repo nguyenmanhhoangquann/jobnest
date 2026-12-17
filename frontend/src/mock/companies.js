@@ -383,7 +383,7 @@ export const mockCompanies = [
     "shortName": "Vinamilk",
     "slug": "vinamilk",
     "industry": "Bán lẻ - Hàng tiêu dùng - FMCG",
-    "logo": "/images/companies/vinamilk.png",
+    "logo": "/images/companies/vinamilk-real.png",
     "cover": "/images/companies/covers/vinamilk-cover.jpg",
     "location": "TP. Hồ Chí Minh & Toàn quốc",
     "size": "10.000+ nhân sự",

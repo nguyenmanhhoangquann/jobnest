@@ -152,7 +152,7 @@ export const mockJobs = [
     "company": {
       "id": 4,
       "name": "CÔNG TY CỔ PHẦN SỮA VIỆT NAM (VINAMILK)",
-      "logoUrl": "/images/companies/vinamilk.png",
+      "logoUrl": "/images/companies/vinamilk-real.png",
       "size": "10.000+ nhân sự"
     },
     "isHot": true,

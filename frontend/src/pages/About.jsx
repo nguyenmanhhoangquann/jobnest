@@ -65,11 +65,11 @@ export default function About() {
   ];
 
   const partners = [
-    { name: 'Tập đoàn FPT', logo: '/images/companies/fpt.svg' },
-    { name: 'Viettel Telecom', logo: '/images/companies/viettel.svg' },
+    { name: 'Tập đoàn FPT', logo: '/images/companies/fpt.png' },
+    { name: 'Viettel Telecom', logo: '/images/companies/viettel.svg?v=3' },
     { name: 'Ngân hàng MB', logo: '/images/companies/mb-bank.png' },
-    { name: 'Vinamilk', logo: '/images/companies/vinamilk.svg' },
-    { name: 'MISA SaaS', logo: '/images/companies/misa.svg' },
+    { name: 'Vinamilk', logo: '/images/companies/vinamilk-real.png' },
+    { name: 'MISA SaaS', logo: '/images/companies/misa-real.png' },
     { name: 'Ngân hàng VIB', logo: '/images/companies/vib.png' },
   ];
 

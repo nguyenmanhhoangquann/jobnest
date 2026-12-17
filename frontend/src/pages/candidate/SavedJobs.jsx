@@ -215,7 +215,11 @@ export default function SavedJobs() {
               <tbody>
                 {jobs.map((job) => {
                   const companyName = job.companyName || job.company?.name || 'Doanh nghiệp đối tác';
-                  const logoUrl = resolveCompanyLogo(job);
+                  const logoUrl = resolveCompanyLogo({
+                    name: companyName,
+                    logoUrl: job.company?.logoUrl || job.logoUrl,
+                    logo: job.company?.logo || job.logo,
+                  });
                   const showLogo = logoUrl && !failedLogos.has(logoUrl);
                   const initial = companyName.trim().charAt(0).toUpperCase() || 'C';
 
