@@ -1,21 +1,53 @@
-import React, { useState, useEffect } from 'react';
-import { FaCheck, FaExclamation, FaInfo, FaTimes } from 'react-icons/fa';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  FaBell,
+  FaCheckCircle,
+  FaExclamationCircle,
+  FaExclamationTriangle,
+  FaTimes,
+} from 'react-icons/fa';
 import '../../styles/toast.css';
 
 let toastSubscriber = null;
 
+const VALID_TYPES = new Set(['success', 'error', 'warning', 'info']);
+
+const normalizeType = (type) => {
+  const key = String(type || 'info').toLowerCase();
+  return VALID_TYPES.has(key) ? key : 'info';
+};
+
+const TYPE_META = {
+  success: {
+    defaultTitle: 'Thành công',
+    icon: <FaCheckCircle size={17} />,
+  },
+  error: {
+    defaultTitle: 'Cảnh báo',
+    icon: <FaExclamationCircle size={17} />,
+  },
+  warning: {
+    defaultTitle: 'Lưu ý',
+    icon: <FaExclamationTriangle size={16} />,
+  },
+  info: {
+    defaultTitle: 'Thông báo JobNest',
+    icon: <FaBell size={15} />,
+  },
+};
+
 /**
- * Hiển thị thông báo nhỏ phong cách Swiss Architectural (góc vuông, trượt từ phải sang trái).
- * @param {'success'|'error'|'info'} type - Loại thông báo
+ * Hiển thị thông báo nổi nhỏ gọn theo tông màu chủ đạo JobNest.
+ * @param {'success'|'error'|'warning'|'info'} type - Loại thông báo
  * @param {string} message - Nội dung thông báo
- * @param {string} [title] - Thẻ tiêu đề phụ (tùy chọn)
+ * @param {string} [title] - Tiêu đề phụ (tùy chọn)
  * @param {number} [duration=4000] - Thời gian hiển thị (ms)
  */
 export const showToast = (type, message, title = '', duration = 4000) => {
   if (toastSubscriber) {
     toastSubscriber({
       id: Date.now() + Math.random().toString(36).substring(2, 6),
-      type: type || 'info',
+      type: normalizeType(type),
       message,
       title,
       duration,
@@ -42,98 +74,101 @@ export default function ToastHost() {
     };
   }, []);
 
-  const handleClose = (id) => {
+  const handleClose = useCallback((id) => {
     setToasts((prev) =>
       prev.map((t) => (t.id === id ? { ...t, closing: true } : t))
     );
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 240);
-  };
-
-  const getDefaultTitle = (type) => {
-    switch (type) {
-      case 'success':
-        return 'THÀNH CÔNG';
-      case 'error':
-        return 'CẢNH BÁO';
-      default:
-        return 'THÔNG BÁO HỆ THỐNG';
-    }
-  };
-
-  const getIcon = (type) => {
-    switch (type) {
-      case 'success':
-        return <FaCheck size={11} />;
-      case 'error':
-        return <FaExclamation size={12} />;
-      default:
-        return <FaInfo size={11} />;
-    }
-  };
+  }, []);
 
   return (
-    <div className="swiss-toast-container" role="region" aria-label="Notifications">
+    <div className="jn-toast-container" role="region" aria-label="Thông báo hệ thống">
       {toasts.map((item) => (
         <ToastItem
           key={item.id}
           item={item}
           onClose={handleClose}
-          defaultTitle={getDefaultTitle(item.type)}
-          icon={getIcon(item.type)}
         />
       ))}
     </div>
   );
 }
 
-function ToastItem({ item, onClose, defaultTitle, icon }) {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      onClose(item.id);
-    }, item.duration || 4000);
-    return () => clearTimeout(timer);
-  }, [item.id, item.duration, onClose]);
+function ToastItem({ item, onClose }) {
+  const duration = Math.max(Number(item.duration) || 4000, 1200);
+  const [paused, setPaused] = useState(false);
+  const remainingRef = useRef(duration);
+  const startedAtRef = useRef(Date.now());
+  const timerRef = useRef(null);
 
-  const tagText = item.title || defaultTitle;
+  const scheduleAutoClose = useCallback(
+    (ms) => {
+      clearTimeout(timerRef.current);
+      startedAtRef.current = Date.now();
+      timerRef.current = setTimeout(() => {
+        onClose(item.id);
+      }, Math.max(ms, 0));
+    },
+    [item.id, onClose]
+  );
+
+  useEffect(() => {
+    scheduleAutoClose(remainingRef.current);
+    return () => clearTimeout(timerRef.current);
+  }, [scheduleAutoClose]);
+
+  const handleMouseEnter = () => {
+    if (paused) return;
+    clearTimeout(timerRef.current);
+    const elapsed = Date.now() - startedAtRef.current;
+    remainingRef.current = Math.max(remainingRef.current - elapsed, 300);
+    setPaused(true);
+  };
+
+  const handleMouseLeave = () => {
+    if (!paused) return;
+    setPaused(false);
+    scheduleAutoClose(remainingRef.current);
+  };
+
+  const meta = TYPE_META[item.type] || TYPE_META.info;
+  const titleText = String(item.title || meta.defaultTitle).replace(/^\[\s*|\s*\]$/g, '');
 
   return (
     <div
-      className={`swiss-toast-card swiss-toast-card--${item.type} ${item.closing ? 'swiss-toast-card--closing' : ''}`}
+      className={`jn-toast-card jn-toast-card--${item.type} ${item.closing ? 'jn-toast-card--closing' : ''} ${paused ? 'jn-toast-card--paused' : ''}`}
       role="alert"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
-      {/* Header Eyebrow Tag + Close button */}
-      <div className="swiss-toast-header">
-        <div className={`swiss-toast-tag swiss-toast-tag--${item.type}`}>
-          <span className="swiss-toast-tag-dot" />
-          <span>[ {tagText} ]</span>
-        </div>
+      <div className="jn-toast-accent" aria-hidden="true" />
 
-        <button
-          type="button"
-          className="swiss-toast-close"
-          onClick={() => onClose(item.id)}
-          aria-label="Đóng thông báo"
-        >
-          <FaTimes size={10} />
-        </button>
+      <div className={`jn-toast-icon jn-toast-icon--${item.type}`} aria-hidden="true">
+        {meta.icon}
       </div>
 
-      {/* Message Body */}
-      <div className="swiss-toast-body">
-        <div className={`swiss-toast-icon-square swiss-toast-icon-square--${item.type}`}>
-          {icon}
+      <div className="jn-toast-content">
+        <div className="jn-toast-title-row">
+          <span className={`jn-toast-dot jn-toast-dot--${item.type}`} aria-hidden="true" />
+          <span className={`jn-toast-title jn-toast-title--${item.type}`}>{titleText}</span>
         </div>
-        <div className="swiss-toast-message">
-          {item.message}
-        </div>
+        <div className="jn-toast-message">{item.message}</div>
       </div>
 
-      {/* Countdown progress bar */}
+      <button
+        type="button"
+        className="jn-toast-close"
+        onClick={() => onClose(item.id)}
+        aria-label="Đóng thông báo"
+      >
+        <FaTimes size={11} />
+      </button>
+
       <div
-        className={`swiss-toast-progress swiss-toast-progress--${item.type}`}
-        style={{ animationDuration: `${item.duration || 4000}ms` }}
+        className={`jn-toast-progress jn-toast-progress--${item.type}`}
+        style={{ animationDuration: `${duration}ms` }}
       />
     </div>
   );
