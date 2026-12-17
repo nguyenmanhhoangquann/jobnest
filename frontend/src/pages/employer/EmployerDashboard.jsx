@@ -7,7 +7,7 @@ import {
 import jobApi from '../../api/jobApi.js';
 import applicationApi from '../../api/applicationApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { sanitizeApplication } from '../../utils/textUtils.js';
+import { sanitizeApplication, formatInterviewTime } from '../../utils/textUtils.js';
 import '../../styles/figma-applications.css';
 
 function getDashCacheKey(userId) {
@@ -42,6 +42,7 @@ function formatVietnameseToday() {
 export default function EmployerDashboard() {
   const { user } = useAuth();
   const userId = user?.id;
+  const isAdmin = user?.role === 'ADMIN';
   const initialCache = useMemo(() => readDashboardCache(userId), [userId]);
   const [jobs, setJobs] = useState(() => initialCache?.jobs || []);
   const [applications, setApplications] = useState(() => initialCache?.applications || []);
@@ -105,7 +106,9 @@ export default function EmployerDashboard() {
   const totalApps = applications.length;
   const pendingAppsCount = applications.filter((a) => !a.status || a.status === 'PENDING').length;
   const viewedAppsCount = applications.filter((a) => a.status === 'VIEWED' || a.status === 'REVIEWED').length;
-  const interviewCount = applications.filter((a) => a.status === 'INTERVIEW' || a.status === 'ACCEPTED').length;
+  const interviewOnlyCount = applications.filter((a) => a.status === 'INTERVIEW').length;
+  const acceptedCount = applications.filter((a) => a.status === 'ACCEPTED').length;
+  const interviewCount = interviewOnlyCount + acceptedCount;
   const rejectedCount = applications.filter((a) => a.status === 'REJECTED').length;
   const reviewedTotal = totalApps - pendingAppsCount;
 
@@ -121,9 +124,30 @@ export default function EmployerDashboard() {
     return map;
   }, [applications]);
 
+  // Admin: tách số hồ sơ phỏng vấn theo từng công ty
+  const interviewByCompany = useMemo(() => {
+    const map = new Map();
+    applications
+      .filter((a) => a.status === 'INTERVIEW')
+      .forEach((a) => {
+        const k = a.companyName || 'Chưa rõ công ty';
+        map.set(k, (map.get(k) || 0) + 1);
+      });
+    return Array.from(map.entries()).sort((x, y) => y[1] - x[1]);
+  }, [applications]);
+
   const acceptedApps = useMemo(
-    () => applications.filter((a) => a.status === 'INTERVIEW' || a.status === 'ACCEPTED').slice(0, 3),
-    [applications]
+    () =>
+      applications
+        .filter((a) => a.status === 'INTERVIEW' || a.status === 'ACCEPTED')
+        .sort((a, b) => {
+          // Lịch phỏng vấn sắp tới lên đầu
+          const ta = a.interviewAt ? new Date(a.interviewAt).getTime() : Infinity;
+          const tb = b.interviewAt ? new Date(b.interviewAt).getTime() : Infinity;
+          return ta - tb;
+        })
+        .slice(0, isAdmin ? 8 : 3),
+    [applications, isAdmin]
   );
 
   const donutBackground = useMemo(() => {
@@ -190,7 +214,10 @@ export default function EmployerDashboard() {
                 <span>Phỏng vấn &amp; Phù hợp</span>
               </span>
               <span className="ind-stat-num">{loadingApps ? '—' : interviewCount}</span>
-              <span className="ind-stat-sub">Chiếm {pct(interviewCount)}% tổng hồ sơ</span>
+              <span className="ind-stat-sub">
+                {interviewOnlyCount} phỏng vấn · {acceptedCount} phù hợp
+                {isAdmin && interviewByCompany.length > 0 && ` · ${interviewByCompany.length} công ty`}
+              </span>
             </Link>
 
             <Link to="/employer/applications" className="ind-stat-item">
@@ -203,6 +230,30 @@ export default function EmployerDashboard() {
             </Link>
           </div>
         </div>
+
+        {/* Admin: phỏng vấn tách theo công ty */}
+        {isAdmin && interviewByCompany.length > 0 && (
+          <div className="pt-3 mt-3 border-top d-flex flex-wrap align-items-center gap-2" style={{ fontSize: '12.5px' }}>
+            <span className="fw-bold text-secondary me-1">Phỏng vấn theo công ty:</span>
+            {interviewByCompany.map(([name, n]) => (
+              <Link
+                key={name}
+                to={`/employer/applications?status=INTERVIEW&company=${encodeURIComponent(name)}`}
+                className="text-decoration-none"
+                style={{
+                  border: '1px solid #e4e2e0',
+                  borderRadius: '999px',
+                  padding: '3px 10px',
+                  color: '#2d2d2d',
+                  fontWeight: 600,
+                  background: '#fff',
+                }}
+              >
+                {name} · <span style={{ color: '#c2410c' }}>{n}</span>
+              </Link>
+            ))}
+          </div>
+        )}
 
         {/* Compact 5-Stage Pipeline Bar inside the same container */}
         <div className="pt-4 mt-4 border-top">
@@ -243,11 +294,11 @@ export default function EmployerDashboard() {
             <div className="figma-funnel-item">
               <div className="figma-funnel-top">
                 <span className="figma-funnel-label">Phỏng vấn</span>
-                <span className="figma-funnel-pct">{pct(interviewCount)}%</span>
+                <span className="figma-funnel-pct">{pct(interviewOnlyCount)}%</span>
               </div>
-              <strong className="figma-funnel-num">{loadingApps ? '—' : interviewCount}</strong>
+              <strong className="figma-funnel-num">{loadingApps ? '—' : interviewOnlyCount}</strong>
               <div className="figma-progress-track">
-                <div className="figma-progress-bar" style={{ width: `${pct(interviewCount)}%` }} />
+                <div className="figma-progress-bar" style={{ width: `${pct(interviewOnlyCount)}%` }} />
               </div>
             </div>
 
@@ -368,11 +419,19 @@ export default function EmployerDashboard() {
                 {acceptedApps.map((app) => (
                   <div key={app.id} className="figma-schedule-item">
                     <span className="figma-schedule-time" style={{ color: '#ea580c' }}>
-                      {app.aiScore ? `${app.aiScore}%` : 'PV'}
+                      {app.status === 'ACCEPTED' ? 'Phù hợp' : app.interviewAt ? formatInterviewTime(app.interviewAt).split(' · ')[0] : 'PV'}
                     </span>
                     <div className="min-w-0">
                       <p className="figma-schedule-name text-truncate">{app.candidate?.fullName || 'Ứng viên'}</p>
-                      <p className="figma-schedule-job text-truncate">{app.jobTitle}</p>
+                      <p className="figma-schedule-job text-truncate">
+                        {app.jobTitle}
+                        {isAdmin && app.companyName ? ` · ${app.companyName}` : ''}
+                        {app.status === 'INTERVIEW' && app.interviewAt
+                          ? ` · ${formatInterviewTime(app.interviewAt).split(' · ')[1]}`
+                          : app.status === 'INTERVIEW'
+                          ? ' · Chưa có lịch'
+                          : ''}
+                      </p>
                     </div>
                   </div>
                 ))}

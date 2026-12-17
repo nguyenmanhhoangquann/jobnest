@@ -25,6 +25,7 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
 import { sanitizeApplication, formatInterviewTime, toLocalDateInput } from '../../utils/textUtils.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import '../../styles/figma-applications.css';
 
 export default function ReceivedApplications() {
@@ -32,6 +33,10 @@ export default function ReceivedApplications() {
   const appIdParam = searchParams.get('appId');
   const statusParam = searchParams.get('status');
   const jobParam = searchParams.get('job');
+  const companyParam = searchParams.get('company');
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
+  const [selectedCompany, setSelectedCompany] = useState(() => companyParam || 'ALL');
   const [applications, setApplications] = useState([]);
   const [filterStatus, setFilterStatus] = useState(() => statusParam || 'ALL');
   const [selectedJob, setSelectedJob] = useState(() => jobParam || 'ALL');
@@ -451,26 +456,63 @@ export default function ReceivedApplications() {
     }
   };
 
+  // Admin xem hồ sơ của TẤT CẢ công ty -> lọc theo công ty trước, mọi số đếm/danh sách đều theo công ty đang chọn
+  const companyLabel = (a) => a.companyName || 'Chưa rõ công ty';
+  const companyScopedApps = useMemo(
+    () =>
+      selectedCompany === 'ALL'
+        ? applications
+        : applications.filter((a) => companyLabel(a) === selectedCompany),
+    [applications, selectedCompany]
+  );
+
+  const uniqueCompanies = useMemo(() => {
+    const map = new Map();
+    applications.forEach((a) => {
+      const k = companyLabel(a);
+      map.set(k, (map.get(k) || 0) + 1);
+    });
+    return Array.from(map.entries()).sort((x, y) => y[1] - x[1]);
+  }, [applications]);
+
   const uniqueJobs = useMemo(() => {
     const titles = new Set();
-    applications.forEach((a) => {
+    companyScopedApps.forEach((a) => {
       if (a.jobTitle) titles.add(a.jobTitle);
     });
     return Array.from(titles);
-  }, [applications]);
+  }, [companyScopedApps]);
 
   const counts = useMemo(() => {
+    const src = companyScopedApps;
     return {
-      ALL: applications.length,
-      PENDING: applications.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length,
-      INTERVIEW: applications.filter((a) => a.status === 'INTERVIEW').length,
-      ACCEPTED: applications.filter((a) => a.status === 'ACCEPTED').length,
-      REJECTED: applications.filter((a) => a.status === 'REJECTED').length,
+      ALL: src.length,
+      PENDING: src.filter((a) => a.status === 'PENDING' || a.status === 'VIEWED' || !a.status).length,
+      INTERVIEW: src.filter((a) => a.status === 'INTERVIEW').length,
+      ACCEPTED: src.filter((a) => a.status === 'ACCEPTED').length,
+      REJECTED: src.filter((a) => a.status === 'REJECTED').length,
     };
-  }, [applications]);
+  }, [companyScopedApps]);
+
+  // Phân bổ theo công ty cho tab trạng thái đang xem (chỉ Admin)
+  const companyBreakdown = useMemo(() => {
+    if (!isAdmin) return [];
+    const map = new Map();
+    applications.forEach((a) => {
+      const inTab =
+        filterStatus === 'ALL' ||
+        (filterStatus === 'PENDING'
+          ? a.status === 'PENDING' || a.status === 'VIEWED' || !a.status
+          : a.status === filterStatus);
+      if (!inTab) return;
+      const k = companyLabel(a);
+      map.set(k, (map.get(k) || 0) + 1);
+    });
+    return Array.from(map.entries()).sort((x, y) => y[1] - x[1]);
+  }, [isAdmin, applications, filterStatus]);
 
   const filtered = useMemo(() => {
-    const list = applications.filter((app) => {
+    const list = companyScopedApps.filter((app) => {
       // Giữ lại ứng viên đang mở rộng xem chi tiết để không bị nhảy mất đột ngột khi nhà tuyển dụng đang thao tác
       const isCurrentlyExpanded = expandedIds.includes(app.id);
       if (filterStatus === 'PENDING') {
@@ -485,7 +527,8 @@ export default function ReceivedApplications() {
         const email = (app.candidate?.email || '').toLowerCase();
         const phone = (app.candidate?.phone || '').toLowerCase();
         const job = (app.jobTitle || '').toLowerCase();
-        return name.includes(kw) || email.includes(kw) || phone.includes(kw) || job.includes(kw);
+        const company = (app.companyName || '').toLowerCase();
+        return name.includes(kw) || email.includes(kw) || phone.includes(kw) || job.includes(kw) || company.includes(kw);
       }
       return true;
     });
@@ -497,7 +540,7 @@ export default function ReceivedApplications() {
       return [...list].sort((a, b) => Number(b.aiScore || 0) - Number(a.aiScore || 0));
     }
     return [...list].sort((a, b) => new Date(b.appliedAt || 0) - new Date(a.appliedAt || 0));
-  }, [applications, filterStatus, selectedJob, searchKeyword, expandedIds, sortBy]);
+  }, [companyScopedApps, filterStatus, selectedJob, searchKeyword, expandedIds, sortBy]);
 
   useEffect(() => {
     if (appIdParam && applications.length > 0) {
@@ -589,6 +632,43 @@ export default function ReceivedApplications() {
         ))}
       </div>
 
+      {/* Admin: số hồ số của tab đang xem tách theo từng công ty (bấm để lọc) */}
+      {isAdmin && companyBreakdown.length > 0 && (
+        <div
+          className="d-flex flex-wrap align-items-center gap-2 px-1 py-2"
+          style={{ fontSize: '12.5px', borderBottom: '1px solid #f1f0ef' }}
+        >
+          <span className="fw-bold text-secondary me-1">
+            Theo công ty ({companyBreakdown.length}):
+          </span>
+          {companyBreakdown.map(([name, n]) => {
+            const active = selectedCompany === name;
+            return (
+              <button
+                key={name}
+                type="button"
+                onClick={() => {
+                  setSelectedCompany(active ? 'ALL' : name);
+                  setSelectedJob('ALL');
+                }}
+                title={active ? 'Bỏ lọc công ty này' : `Chỉ xem hồ sơ của ${name}`}
+                style={{
+                  border: `1px solid ${active ? '#ea580c' : '#e4e2e0'}`,
+                  background: active ? '#fff7ed' : '#ffffff',
+                  color: active ? '#c2410c' : '#2d2d2d',
+                  borderRadius: '999px',
+                  padding: '3px 10px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {name} · {n}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* 4. Rounded Pill Filter Bar (Sort by + Position + Search) */}
       <div className="ind-filter-bar">
         <div className="ind-filter-group">
@@ -602,6 +682,26 @@ export default function ReceivedApplications() {
             <option value="oldest">Sắp xếp: Ngày nộp (cũ nhất)</option>
             <option value="score_desc">Sắp xếp: Độ phù hợp AI cao nhất</option>
           </select>
+
+          {isAdmin && uniqueCompanies.length > 0 && (
+            <select
+              className="ind-pill-select"
+              style={{ maxWidth: '260px' }}
+              value={selectedCompany}
+              onChange={(e) => {
+                setSelectedCompany(e.target.value);
+                setSelectedJob('ALL');
+              }}
+              aria-label="Lọc theo công ty"
+            >
+              <option value="ALL">Công ty: Tất cả ({uniqueCompanies.length})</option>
+              {uniqueCompanies.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name} ({n})
+                </option>
+              ))}
+            </select>
+          )}
 
           {uniqueJobs.length > 0 && (
             <select
@@ -631,13 +731,14 @@ export default function ReceivedApplications() {
           </div>
         </div>
 
-        {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
+        {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || selectedCompany !== 'ALL' || searchKeyword) && (
           <button
             type="button"
             className="ind-btn ind-btn-outline"
             onClick={() => {
               setFilterStatus('ALL');
               setSelectedJob('ALL');
+              setSelectedCompany('ALL');
               setSearchKeyword('');
             }}
           >
@@ -680,17 +781,18 @@ export default function ReceivedApplications() {
             </svg>
             <div className="ind-empty-title">Ứng viên ứng tuyển sẽ hiển thị tại đây.</div>
             <p className="ind-empty-desc">
-              {filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword
+                {filterStatus !== 'ALL' || selectedJob !== 'ALL' || selectedCompany !== 'ALL' || searchKeyword
                 ? 'Không có hồ sơ nào khớp với bộ lọc hiện tại.'
                 : 'Khi ứng viên nộp CV vào các tin tuyển dụng của doanh nghiệp, hồ sơ sẽ tự động xuất hiện tại đây.'}
             </p>
-            {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || searchKeyword) && (
+            {(filterStatus !== 'ALL' || selectedJob !== 'ALL' || selectedCompany !== 'ALL' || searchKeyword) && (
               <button
                 type="button"
                 className="ind-btn ind-btn-outline"
                 onClick={() => {
                   setFilterStatus('ALL');
                   setSelectedJob('ALL');
+                  setSelectedCompany('ALL');
                   setSearchKeyword('');
                 }}
               >
@@ -749,6 +851,12 @@ export default function ReceivedApplications() {
                       </h2>
                       <div className="figma-candidate-name-sub">
                         Ứng viên: <strong className="text-dark fw-bold">{candidate.fullName || 'Chưa cung cấp'}</strong>
+                        {isAdmin && (
+                          <>
+                            {' · '}Công ty:{' '}
+                            <strong style={{ color: '#c2410c' }}>{app.companyName || 'Chưa rõ'}</strong>
+                          </>
+                        )}
                       </div>
                     </div>
 
