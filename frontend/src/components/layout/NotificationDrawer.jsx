@@ -9,13 +9,39 @@ import {
   FaBell,
   FaRobot,
   FaInbox,
+  FaCalendarCheck,
+  FaClock,
+  FaVideo,
+  FaMapMarkerAlt,
+  FaCheckCircle,
+  FaTimesCircle,
+  FaEye,
+  FaExternalLinkAlt,
 } from 'react-icons/fa';
 import notificationApi from '../../api/notificationApi.js';
 import { showToast } from '../common/ToastHost.jsx';
+import {
+  parseNotification,
+  formatRelativeTime,
+  dayGroupLabel,
+} from '../../utils/notificationUtils.js';
 import '../../styles/notification-drawer.css';
 
+const KIND_META = {
+  INTERVIEW: { icon: <FaCalendarCheck size={15} />, tone: 'interview', label: 'Phỏng vấn' },
+  ACCEPTED: { icon: <FaCheckCircle size={15} />, tone: 'success', label: 'Kết quả' },
+  REJECTED: { icon: <FaTimesCircle size={15} />, tone: 'danger', label: 'Kết quả' },
+  VIEWED: { icon: <FaEye size={15} />, tone: 'info', label: 'Hồ sơ' },
+  APPLIED: { icon: <FaFileAlt size={14} />, tone: 'info', label: 'Ứng tuyển' },
+  AI: { icon: <FaRobot size={15} />, tone: 'ai', label: 'Trợ lý AI' },
+  SYSTEM: { icon: <FaBell size={14} />, tone: 'neutral', label: 'Hệ thống' },
+};
+
+const APPLICATION_KINDS = ['APPLIED', 'VIEWED', 'ACCEPTED', 'REJECTED'];
+
 export default function NotificationDrawer({ isOpen, onClose, notifications = [], onUpdateList }) {
-  const [filter, setFilter] = useState('ALL'); // ALL | UNREAD | APPLICATION
+  const [filter, setFilter] = useState('ALL'); // ALL | UNREAD | INTERVIEW | APPLICATION
+  const [expanded, setExpanded] = useState({});
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -25,10 +51,7 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
     if (isOpen) {
       setMounted(true);
       setClosing(false);
-      // Next tick triggers hardware transform transition
-      const rAF = requestAnimationFrame(() => {
-        setActive(true);
-      });
+      const rAF = requestAnimationFrame(() => setActive(true));
       document.body.style.overflow = 'hidden';
       return () => cancelAnimationFrame(rAF);
     } else if (mounted) {
@@ -54,7 +77,6 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
     }, 220);
   }, [onClose]);
 
-  // Close on Escape key
   useEffect(() => {
     if (!mounted) return;
     const handleKeyDown = (e) => {
@@ -64,40 +86,57 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mounted, handleClose]);
 
-  const unreadCount = useMemo(() => {
-    return notifications.filter((n) => !n.isRead).length;
-  }, [notifications]);
+  const parsedList = useMemo(
+    () => notifications.map((n) => ({ ...n, parsed: parseNotification(n.content) })),
+    [notifications]
+  );
 
-  const filteredList = useMemo(() => {
-    return notifications.filter((n) => {
+  const unreadCount = useMemo(() => notifications.filter((n) => !n.isRead).length, [notifications]);
+  const interviewCount = useMemo(
+    () => parsedList.filter((n) => n.parsed.kind === 'INTERVIEW').length,
+    [parsedList]
+  );
+  const applicationCount = useMemo(
+    () => parsedList.filter((n) => APPLICATION_KINDS.includes(n.parsed.kind)).length,
+    [parsedList]
+  );
+
+  const groupedList = useMemo(() => {
+    const list = parsedList.filter((n) => {
       if (filter === 'UNREAD') return !n.isRead;
-      if (filter === 'APPLICATION') {
-        const c = (n.content || '').toLowerCase();
-        return c.includes('ứng tuyển') || c.includes('hồ sơ');
-      }
+      if (filter === 'INTERVIEW') return n.parsed.kind === 'INTERVIEW';
+      if (filter === 'APPLICATION') return APPLICATION_KINDS.includes(n.parsed.kind);
       return true;
     });
-  }, [notifications, filter]);
+    const groups = [];
+    list.forEach((n) => {
+      const label = dayGroupLabel(n.createdAt);
+      let g = groups.find((x) => x.label === label);
+      if (!g) {
+        g = { label, items: [] };
+        groups.push(g);
+      }
+      g.items.push(n);
+    });
+    return groups;
+  }, [parsedList, filter]);
 
   if (!mounted) return null;
 
   const handleMarkAsRead = async (id, e) => {
     if (e) e.stopPropagation();
-    // Optimistic UI update
     if (onUpdateList) {
       onUpdateList(notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
     }
     try {
       await notificationApi.markAsRead(id);
     } catch {
-      // Revert if API fails
       showToast('error', 'Không thể cập nhật trạng thái.');
     }
   };
 
   const handleMarkAll = async () => {
     if (unreadCount === 0) return;
-    // Optimistic UI update
     if (onUpdateList) {
       onUpdateList(notifications.map((n) => ({ ...n, isRead: true })));
     }
@@ -111,7 +150,6 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
 
   const handleDelete = async (id, e) => {
     if (e) e.stopPropagation();
-    // Optimistic UI update
     if (onUpdateList) {
       onUpdateList(notifications.filter((n) => n.id !== id));
     }
@@ -123,194 +161,209 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
     }
   };
 
-  const formatTime = (timeStr) => {
-    if (!timeStr) return 'Gần đây';
-    try {
-      const d = new Date(timeStr);
-      if (isNaN(d.getTime())) return timeStr;
-      const now = new Date();
-      const diffMins = Math.floor((now - d) / (1000 * 60));
-      if (diffMins < 1) return 'Vừa xong';
-      if (diffMins < 60) return `${diffMins}m trước`;
-      const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${diffHours}h trước`;
-      return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-    } catch {
-      return timeStr;
-    }
-  };
+  const tabs = [
+    { key: 'ALL', label: 'Tất cả', count: notifications.length },
+    { key: 'UNREAD', label: 'Chưa đọc', count: unreadCount },
+    { key: 'INTERVIEW', label: 'Phỏng vấn', count: interviewCount },
+    { key: 'APPLICATION', label: 'Ứng tuyển', count: applicationCount },
+  ];
 
-  const getIconInfo = (content = '') => {
-    const c = content.toLowerCase();
-    if (c.includes('ứng tuyển') || c.includes('hồ sơ')) {
-      return {
-        icon: <FaFileAlt size={13} />,
-        sqClass: 'notif-drawer-icon-sq--app',
-        tagClass: 'notif-drawer-tag-inline--app',
-        tag: 'ỨNG TUYỂN',
-      };
+  const renderBody = (item) => {
+    const p = item.parsed;
+    const isOpenMsg = !!expanded[item.id];
+
+    // Thông báo không nhận diện được -> hiển thị nguyên văn, gọn 3 dòng
+    if (p.kind === 'SYSTEM' || p.kind === 'AI') {
+      return <p className="nd-text nd-clamp-3">{p.text}</p>;
     }
-    if (c.includes('ai') || c.includes('chấm điểm')) {
-      return {
-        icon: <FaRobot size={13} />,
-        sqClass: 'notif-drawer-icon-sq--ai',
-        tagClass: 'notif-drawer-tag-inline--app',
-        tag: 'TRỢ LÝ AI',
-      };
-    }
-    return {
-      icon: <FaBell size={13} />,
-      sqClass: 'notif-drawer-icon-sq--sys',
-      tagClass: 'notif-drawer-tag-inline--sys',
-      tag: 'HỆ THỐNG',
-    };
+
+    return (
+      <>
+        {p.jobTitle && (
+          <p className="nd-job nd-clamp-2" title={p.jobTitle}>
+            {p.jobTitle}
+          </p>
+        )}
+
+        {p.interview && (
+          <div className="nd-interview">
+            {(p.interview.time || p.interview.date) && (
+              <span className="nd-chip">
+                <FaClock size={11} />
+                <strong>{p.interview.time}</strong>
+                {p.interview.date && <span>· {p.interview.date}</span>}
+              </span>
+            )}
+            {p.interview.mode === 'OFFLINE' ? (
+              <span className="nd-chip nd-chip--wrap">
+                <FaMapMarkerAlt size={11} />
+                <span>{p.interview.address || 'Trực tiếp tại văn phòng'}</span>
+              </span>
+            ) : (
+              p.interview.link && (
+                <a
+                  href={p.interview.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nd-join-btn"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <FaVideo size={11} />
+                  <span>Vào phòng họp</span>
+                  <FaExternalLinkAlt size={9} />
+                </a>
+              )
+            )}
+          </div>
+        )}
+
+        {p.message && (
+          <div className="nd-message">
+            <p className={isOpenMsg ? '' : 'nd-clamp-2'}>“{p.message}”</p>
+            {p.message.length > 90 && (
+              <button
+                type="button"
+                className="nd-more"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setExpanded((prev) => ({ ...prev, [item.id]: !prev[item.id] }));
+                }}
+              >
+                {isOpenMsg ? 'Thu gọn' : 'Xem thêm'}
+              </button>
+            )}
+          </div>
+        )}
+      </>
+    );
   };
 
   return createPortal(
     <>
-      {/* Backdrop */}
       <div
         className={`notif-drawer-backdrop ${active ? 'notif-drawer-backdrop--active' : ''} ${closing ? 'notif-drawer-backdrop--closing' : ''}`}
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      {/* Slide-over Right Panel */}
       <aside
         className={`notif-drawer-panel ${active ? 'notif-drawer-panel--active' : ''} ${closing ? 'notif-drawer-panel--closing' : ''}`}
         role="dialog"
         aria-modal="true"
+        aria-label="Thông báo"
       >
         {/* Header */}
-        <div className="notif-drawer-header">
-          <div className="notif-drawer-eyebrow">
-            <span className="notif-drawer-tag">
-              <span className="notif-drawer-tag-dot" />
-              <span>[ TRUNG TÂM THÔNG BÁO ]</span>
+        <div className="nd-header">
+          <div className="nd-header-left">
+            <span className="nd-header-icon">
+              <FaBell size={15} />
             </span>
-
-            <button
-              type="button"
-              className="notif-drawer-close"
-              onClick={handleClose}
-              aria-label="Đóng"
-            >
-              <FaTimes size={12} />
-            </button>
-          </div>
-
-          <div className="notif-drawer-title-row">
-            <h2 className="notif-drawer-title">Thông báo của bạn</h2>
-            {unreadCount > 0 && (
-              <span className="badge rounded-0 bg-warning text-dark font-monospace fw-bold" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                {unreadCount} MỚI
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Filter Controls Bar */}
-        <div className="notif-drawer-filter-bar">
-          <div className="notif-drawer-tabs">
-            <button
-              type="button"
-              className={`notif-drawer-tab-btn ${filter === 'ALL' ? 'notif-drawer-tab-btn--active' : ''}`}
-              onClick={() => setFilter('ALL')}
-            >
-              Tất cả ({notifications.length})
-            </button>
-            <button
-              type="button"
-              className={`notif-drawer-tab-btn ${filter === 'UNREAD' ? 'notif-drawer-tab-btn--active' : ''}`}
-              onClick={() => setFilter('UNREAD')}
-            >
-              Chưa đọc ({unreadCount})
-            </button>
-            <button
-              type="button"
-              className={`notif-drawer-tab-btn ${filter === 'APPLICATION' ? 'notif-drawer-tab-btn--active' : ''}`}
-              onClick={() => setFilter('APPLICATION')}
-            >
-              Ứng tuyển
-            </button>
-          </div>
-
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              className="notif-drawer-read-all"
-              onClick={handleMarkAll}
-              title="Đọc tất cả"
-            >
-              <FaCheckDouble size={11} />
-              <span>Đọc hết</span>
-            </button>
-          )}
-        </div>
-
-        {/* Body Items List */}
-        <div className="notif-drawer-body">
-          {filteredList.length === 0 ? (
-            <div className="notif-drawer-empty">
-              <div className="notif-drawer-empty-sq">
-                <FaInbox size={22} />
-              </div>
-              <p className="fw-bold mb-1 text-dark" style={{ fontSize: '15px' }}>
-                Không có thông báo nào
-              </p>
-              <p className="small text-muted mb-0">
-                Các cập nhật ứng tuyển và hệ thống sẽ xuất hiện tại đây.
+            <div>
+              <h2 className="nd-title">Thông báo</h2>
+              <p className="nd-subtitle">
+                {unreadCount > 0 ? (
+                  <>
+                    Bạn có <strong>{unreadCount}</strong> thông báo chưa đọc
+                  </>
+                ) : (
+                  'Bạn đã xem hết thông báo'
+                )}
               </p>
             </div>
+          </div>
+          <div className="nd-header-actions">
+            {unreadCount > 0 && (
+              <button type="button" className="nd-read-all" onClick={handleMarkAll} title="Đánh dấu đã đọc tất cả">
+                <FaCheckDouble size={11} />
+                <span>Đọc hết</span>
+              </button>
+            )}
+            <button type="button" className="nd-close" onClick={handleClose} aria-label="Đóng">
+              <FaTimes size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="nd-toolbar">
+          <div className="nd-tabs" role="tablist">
+            {tabs.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === t.key}
+                className={`nd-tab ${filter === t.key ? 'is-active' : ''}`}
+                onClick={() => setFilter(t.key)}
+              >
+                {t.label}
+                <span className="nd-tab-count">{t.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* List */}
+        <div className="notif-drawer-body nd-body">
+          {groupedList.length === 0 ? (
+            <div className="nd-empty">
+              <div className="nd-empty-icon">
+                <FaInbox size={22} />
+              </div>
+              <p className="nd-empty-title">Không có thông báo nào</p>
+              <p className="nd-empty-desc">Lời mời phỏng vấn và cập nhật hồ sơ sẽ xuất hiện tại đây.</p>
+            </div>
           ) : (
-            filteredList.map((item) => {
-              const meta = getIconInfo(item.content);
-
-              return (
-                <div
-                  key={item.id}
-                  className={`notif-drawer-item ${!item.isRead ? 'notif-drawer-item--unread' : ''}`}
-                  onClick={() => !item.isRead && handleMarkAsRead(item.id)}
-                >
-                  <div className={`notif-drawer-icon-sq ${meta.sqClass}`}>
-                    {meta.icon}
-                  </div>
-
-                  <div className="notif-drawer-content">
-                    <span className={`notif-drawer-tag-inline ${meta.tagClass}`}>
-                      {meta.tag}
-                    </span>
-                    <div className="notif-drawer-text">
-                      {item.content}
-                    </div>
-                    <div className="notif-drawer-time">
-                      {formatTime(item.createdAt)}
-                    </div>
-                  </div>
-
-                  <div className="notif-drawer-actions">
-                    {!item.isRead && (
-                      <button
-                        type="button"
-                        className="notif-drawer-action-sq"
-                        onClick={(e) => handleMarkAsRead(item.id, e)}
-                        title="Đã đọc"
-                      >
-                        <FaCheck size={10} />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="notif-drawer-action-sq notif-drawer-action-sq--del"
-                      onClick={(e) => handleDelete(item.id, e)}
-                      title="Xóa"
+            groupedList.map((group) => (
+              <section key={group.label} className="nd-group">
+                <div className="nd-group-label">{group.label}</div>
+                {group.items.map((item) => {
+                  const meta = KIND_META[item.parsed.kind] || KIND_META.SYSTEM;
+                  return (
+                    <article
+                      key={item.id}
+                      className={`nd-card nd-tone-${meta.tone} ${!item.isRead ? 'is-unread' : ''}`}
+                      onClick={() => !item.isRead && handleMarkAsRead(item.id)}
                     >
-                      <FaTrashAlt size={10} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+                      <div className="nd-avatar">{meta.icon}</div>
+
+                      <div className="nd-content">
+                        <div className="nd-card-head">
+                          <span className="nd-card-title">{item.parsed.title}</span>
+                          {!item.isRead && <span className="nd-unread-dot" aria-label="Chưa đọc" />}
+                        </div>
+                        {renderBody(item)}
+                        <div className="nd-meta">
+                          <span className="nd-badge">{meta.label}</span>
+                          <span>{formatRelativeTime(item.createdAt)}</span>
+                        </div>
+                      </div>
+
+                      <div className="nd-actions">
+                        {!item.isRead && (
+                          <button
+                            type="button"
+                            className="nd-action"
+                            onClick={(e) => handleMarkAsRead(item.id, e)}
+                            title="Đánh dấu đã đọc"
+                          >
+                            <FaCheck size={10} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="nd-action nd-action--del"
+                          onClick={(e) => handleDelete(item.id, e)}
+                          title="Xóa thông báo"
+                        >
+                          <FaTrashAlt size={10} />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </section>
+            ))
           )}
         </div>
       </aside>

@@ -36,6 +36,7 @@ import { showToast } from '../common/ToastHost.jsx';
 import notificationApi from '../../api/notificationApi.js';
 import jobApi from '../../api/jobApi.js';
 import NotificationDrawer from './NotificationDrawer.jsx';
+import { parseNotification } from '../../utils/notificationUtils.js';
 import SavedJobsDrawer from './SavedJobsDrawer.jsx';
 import '../../styles/navbar-two-tier.css';
 
@@ -64,11 +65,11 @@ function NotificationBell({ isAuth, userId }) {
         if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
           sessionStorage.setItem(sessionKey, 'true');
           const latest = unread[0];
-          const rawText = String(latest.content || '').trim();
-          const compactText = rawText.length > 110 ? `${rawText.slice(0, 107).trim()}...` : rawText;
-          const tag = rawText.toLowerCase().includes('ứng tuyển')
-            ? 'HỒ SƠ ỨNG TUYỂN'
-            : 'THÔNG BÁO MỚI';
+          const parsed = parseNotification(latest.content);
+          const compactText = parsed.jobTitle
+            ? `${parsed.title}: ${parsed.jobTitle.length > 70 ? `${parsed.jobTitle.slice(0, 67).trim()}...` : parsed.jobTitle}`
+            : String(latest.content || '').trim().slice(0, 110);
+          const tag = parsed.kind === 'INTERVIEW' ? 'LỜI MỜI PHỎNG VẤN' : 'THÔNG BÁO MỚI';
           showToast('info', compactText, tag, 4000);
         }
       })
@@ -95,56 +96,16 @@ function NotificationBell({ isAuth, userId }) {
 
   return (
     <>
-      <Dropdown align="end">
-        <Dropdown.Toggle as="button" className="jobnest-btn-notif" aria-label="Thông báo" title="Thông báo tuyển dụng">
-          <FaBell size={15} />
-          {unreadCount > 0 && <span className="jobnest-notif-dot" aria-label={`${unreadCount} thông báo chưa đọc`} />}
-        </Dropdown.Toggle>
-
-        <Dropdown.Menu className="notif-menu shadow-lg border-0 py-2">
-          <div className="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-            <span className="fw-bold" style={{ fontSize: '15px' }}>
-              Thông báo
-            </span>
-            {unreadCount > 0 && (
-              <span className="badge rounded-pill bg-warning text-dark font-monospace" style={{ fontSize: '11px' }}>
-                {unreadCount} mới
-              </span>
-            )}
-          </div>
-          <div className="notif-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-            {notifications.length === 0 ? (
-              <div className="px-3 py-4 text-center text-muted small">
-                Chưa có thông báo nào cho tài khoản này.
-              </div>
-            ) : (
-              notifications.slice(0, 5).map((item) => (
-                <Dropdown.Item
-                  key={item.id}
-                  onClick={() => setIsDrawerOpen(true)}
-                  className={`px-3 py-2 text-wrap ${!item.isRead ? 'notif-unread' : ''}`}
-                  style={{ fontSize: '13.5px', borderBottom: '1px solid #f3f4f6' }}
-                >
-                  <div className="text-dark mb-1">{item.content}</div>
-                  <small className="text-muted" style={{ fontSize: '11px' }}>
-                    {item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : (item.time || 'Gần đây')}
-                  </small>
-                </Dropdown.Item>
-              ))
-            )}
-          </div>
-          <div className="px-3 pt-2 text-center">
-            <button
-              type="button"
-              onClick={() => setIsDrawerOpen(true)}
-              className="btn btn-link p-0 text-decoration-none fw-semibold"
-              style={{ fontSize: '13px', color: 'var(--color-primary-dark)' }}
-            >
-              Xem tất cả ({notifications.length}) →
-            </button>
-          </div>
-        </Dropdown.Menu>
-      </Dropdown>
+      <button
+        type="button"
+        className="jobnest-btn-notif"
+        aria-label="Thông báo"
+        title="Thông báo tuyển dụng"
+        onClick={() => setIsDrawerOpen(true)}
+      >
+        <FaBell size={15} />
+        {unreadCount > 0 && <span className="jobnest-notif-dot" aria-label={`${unreadCount} thông báo chưa đọc`} />}
+      </button>
 
       {/* Right-Side Slide-Over Notification Drawer */}
       <NotificationDrawer

@@ -17,6 +17,7 @@ import { showToast } from '../components/common/ToastHost.jsx';
 import { Spinner } from '../components/common/Loading.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/notifications.css';
+import { parseServerDate } from '../utils/notificationUtils.js';
 
 export default function Notifications() {
   const navigate = useNavigate();
@@ -103,8 +104,8 @@ export default function Notifications() {
   const formatTime = (timeStr) => {
     if (!timeStr) return 'Gần đây';
     try {
-      const d = new Date(timeStr);
-      if (isNaN(d.getTime())) return timeStr;
+      const d = parseServerDate(timeStr);
+      if (!d) return timeStr;
       const now = new Date();
       const diffMs = now - d;
       const diffMins = Math.floor(diffMs / (1000 * 60));
