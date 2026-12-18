@@ -1,4 +1,4 @@
-// Tiện ích hiển thị thông báo: chuẩn hóa thời gian + tách nội dung thành dữ liệu có cấu trúc
+// Tiện ích hiển thị Trung tâm thông báo: chuẩn hóa thời gian + tách nội dung thành dữ liệu có cấu trúc cho mọi vai trò
 
 // Backend trả LocalDateTime không kèm múi giờ (máy chủ chạy UTC) -> coi chuỗi không có offset là UTC
 export function parseServerDate(value) {
@@ -24,7 +24,14 @@ export function formatRelativeTime(value) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
-// Nhóm theo ngày: Hôm nay / Hôm qua / Trước đó
+export function formatFullDateTime(value) {
+  const d = parseServerDate(value);
+  if (!d) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+// Nhóm theo mốc thời gian: Hôm nay / Hôm qua / Tuần này / Trước đó
 export function dayGroupLabel(value) {
   const d = parseServerDate(value);
   if (!d) return 'Trước đó';
@@ -33,6 +40,7 @@ export function dayGroupLabel(value) {
   const t = d.getTime();
   if (t >= start.getTime()) return 'Hôm nay';
   if (t >= start.getTime() - 86400000) return 'Hôm qua';
+  if (t >= start.getTime() - 7 * 86400000) return 'Tuần này';
   return 'Trước đó';
 }
 
@@ -43,9 +51,10 @@ function normalizeDate(raw) {
 }
 
 /**
- * Tách nội dung thông báo thành:
- * kind: INTERVIEW | ACCEPTED | REJECTED | VIEWED | APPLIED | AI | SYSTEM
- * title, jobTitle, interview { time, date, mode, link, address }, message, text
+ * Tách nội dung thông báo thành cấu trúc chuẩn:
+ * kind: INTERVIEW | NEW_APPLICANT | ACCEPTED | REJECTED | VIEWED | APPLIED |
+ *       JOB_APPROVED | JOB_REJECTED | JOB_MODERATION | AI | SYSTEM
+ * title, jobTitle, applicantName, reason, interview { time, date, mode, link, address }, message, text
  */
 export function parseNotification(content = '') {
   const text = String(content || '').trim();
@@ -53,16 +62,36 @@ export function parseNotification(content = '') {
 
   const jobMatch = text.match(/"([^"]+)"/);
   const jobTitle = jobMatch ? jobMatch[1] : '';
+
   const msgMatch = text.match(/Lời nhắn:\s*"([\s\S]*?)"\s*\.?\s*$/);
   const message = msgMatch ? msgMatch[1].trim() : '';
 
+  const applicantMatch = text.match(/^Ứng viên\s+(.+?)\s+vừa nộp hồ sơ/i);
+  const applicantName = applicantMatch ? applicantMatch[1].trim() : '';
+
+  const reasonMatch = text.match(/Lý do:\s*(.+?)(?:\.\s*Bạn có thể|$)/i);
+  const reason = reasonMatch ? reasonMatch[1].trim() : '';
+
   let kind = 'SYSTEM';
-  if (lower.includes('phỏng vấn')) kind = 'INTERVIEW';
-  else if (lower.includes('chưa phù hợp') || lower.includes('từ chối')) kind = 'REJECTED';
-  else if (lower.includes('chấp nhận') || lower.includes('trúng tuyển')) kind = 'ACCEPTED';
-  else if (lower.includes('nhà tuyển dụng xem')) kind = 'VIEWED';
-  else if (lower.includes('gửi thành công') || lower.includes('ứng tuyển')) kind = 'APPLIED';
-  else if (/\bai\b/i.test(text) || lower.includes('chấm điểm')) kind = 'AI';
+  if (lower.includes('phỏng vấn')) {
+    kind = 'INTERVIEW';
+  } else if (applicantName || lower.includes('vừa nộp hồ sơ ứng tuyển')) {
+    kind = 'NEW_APPLICANT';
+  } else if (lower.includes('tin tuyển dụng')) {
+    if (lower.includes('phê duyệt')) kind = 'JOB_APPROVED';
+    else if (lower.includes('từ chối')) kind = 'JOB_REJECTED';
+    else kind = 'JOB_MODERATION';
+  } else if (lower.includes('chưa phù hợp') || lower.includes('từ chối')) {
+    kind = 'REJECTED';
+  } else if (lower.includes('chấp nhận') || lower.includes('trúng tuyển')) {
+    kind = 'ACCEPTED';
+  } else if (lower.includes('nhà tuyển dụng xem') || lower.includes('trạng thái đã xem')) {
+    kind = 'VIEWED';
+  } else if (lower.includes('gửi thành công') || lower.includes('ứng tuyển')) {
+    kind = 'APPLIED';
+  } else if (/\bai\b/i.test(text) || lower.includes('chấm điểm')) {
+    kind = 'AI';
+  }
 
   let interview = null;
   if (kind === 'INTERVIEW') {
@@ -88,13 +117,50 @@ export function parseNotification(content = '') {
       : interview
       ? 'Lời mời phỏng vấn'
       : 'Hồ sơ được mời phỏng vấn',
+    NEW_APPLICANT: 'Ứng viên mới nộp hồ sơ',
     ACCEPTED: 'Hồ sơ được chấp nhận',
     REJECTED: 'Hồ sơ chưa phù hợp lần này',
     VIEWED: 'Nhà tuyển dụng đã xem hồ sơ',
     APPLIED: 'Nộp hồ sơ thành công',
-    AI: 'Trợ lý AI',
+    JOB_APPROVED: 'Tin tuyển dụng đã được duyệt',
+    JOB_REJECTED: 'Tin tuyển dụng bị từ chối',
+    JOB_MODERATION: 'Cập nhật trạng thái tin đăng',
+    AI: 'Trợ lý AI JobNest',
     SYSTEM: 'Thông báo hệ thống',
   };
 
-  return { kind, title: titles[kind], jobTitle, interview, message, text };
+  return {
+    kind,
+    title: titles[kind],
+    jobTitle,
+    applicantName,
+    reason,
+    interview,
+    message,
+    text,
+  };
+}
+
+export function getNotificationActionLink(parsed, userRole = 'CANDIDATE') {
+  const role = String(userRole || 'CANDIDATE').toUpperCase();
+  if (!parsed) return null;
+  if (parsed.kind === 'NEW_APPLICANT') {
+    return { to: '/employer/applications', label: 'Xem hồ sơ ứng viên' };
+  }
+  if (parsed.kind === 'JOB_APPROVED' || parsed.kind === 'JOB_REJECTED' || parsed.kind === 'JOB_MODERATION') {
+    return { to: '/employer/jobs', label: parsed.kind === 'JOB_REJECTED' ? 'Chỉnh sửa tin đăng' : 'Quản lý tin đăng' };
+  }
+  if (['INTERVIEW', 'ACCEPTED', 'REJECTED', 'VIEWED', 'APPLIED'].includes(parsed.kind)) {
+    if (role === 'EMPLOYER') {
+      return { to: '/employer/applications', label: 'Xem hồ sơ' };
+    }
+    return { to: '/candidate/applied-jobs', label: 'Xem hồ sơ đã nộp' };
+  }
+  return null;
+}
+
+export function emitNotificationsSync(list) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('jn:notifications-updated', { detail: list }));
+  }
 }

@@ -1,52 +1,80 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  FaTimes,
-  FaCheck,
-  FaCheckDouble,
-  FaTrashAlt,
-  FaFileAlt,
-  FaBell,
-  FaRobot,
-  FaInbox,
-  FaCalendarCheck,
-  FaClock,
-  FaVideo,
-  FaMapMarkerAlt,
-  FaCheckCircle,
-  FaTimesCircle,
-  FaEye,
-  FaExternalLinkAlt,
-} from 'react-icons/fa';
+  Bell,
+  X,
+  Check,
+  CheckCheck,
+  Trash2,
+  FileText,
+  Sparkles,
+  Inbox,
+  CalendarCheck2,
+  Clock,
+  Video,
+  MapPin,
+  CircleCheck,
+  CircleX,
+  Eye,
+  ExternalLink,
+  UserPlus,
+  ShieldCheck,
+  ShieldAlert,
+  Shield,
+  ArrowUpRight,
+} from 'lucide-react';
 import notificationApi from '../../api/notificationApi.js';
 import { showToast } from '../common/ToastHost.jsx';
 import {
   parseNotification,
   formatRelativeTime,
+  formatFullDateTime,
   dayGroupLabel,
+  getNotificationActionLink,
+  emitNotificationsSync,
 } from '../../utils/notificationUtils.js';
 import '../../styles/notification-drawer.css';
 
 const KIND_META = {
-  INTERVIEW: { icon: <FaCalendarCheck size={15} />, tone: 'interview', label: 'Phỏng vấn' },
-  ACCEPTED: { icon: <FaCheckCircle size={15} />, tone: 'success', label: 'Kết quả' },
-  REJECTED: { icon: <FaTimesCircle size={15} />, tone: 'danger', label: 'Kết quả' },
-  VIEWED: { icon: <FaEye size={15} />, tone: 'info', label: 'Hồ sơ' },
-  APPLIED: { icon: <FaFileAlt size={14} />, tone: 'info', label: 'Ứng tuyển' },
-  AI: { icon: <FaRobot size={15} />, tone: 'ai', label: 'Trợ lý AI' },
-  SYSTEM: { icon: <FaBell size={14} />, tone: 'neutral', label: 'Hệ thống' },
+  INTERVIEW: { icon: <CalendarCheck2 size={17} />, tone: 'interview', label: 'Phỏng vấn' },
+  NEW_APPLICANT: { icon: <UserPlus size={17} />, tone: 'applicant', label: 'Ứng viên mới' },
+  ACCEPTED: { icon: <CircleCheck size={17} />, tone: 'success', label: 'Kết quả' },
+  REJECTED: { icon: <CircleX size={17} />, tone: 'danger', label: 'Kết quả' },
+  VIEWED: { icon: <Eye size={17} />, tone: 'info', label: 'Hồ sơ' },
+  APPLIED: { icon: <FileText size={16} />, tone: 'info', label: 'Ứng tuyển' },
+  JOB_APPROVED: { icon: <ShieldCheck size={17} />, tone: 'success', label: 'Tin đã duyệt' },
+  JOB_REJECTED: { icon: <ShieldAlert size={17} />, tone: 'danger', label: 'Tin bị từ chối' },
+  JOB_MODERATION: { icon: <Shield size={16} />, tone: 'neutral', label: 'Kiểm duyệt' },
+  AI: { icon: <Sparkles size={17} />, tone: 'ai', label: 'Trợ lý AI' },
+  SYSTEM: { icon: <Bell size={16} />, tone: 'neutral', label: 'Hệ thống' },
 };
 
-const APPLICATION_KINDS = ['APPLIED', 'VIEWED', 'ACCEPTED', 'REJECTED'];
+const APPLICATION_KINDS = [
+  'APPLIED',
+  'VIEWED',
+  'ACCEPTED',
+  'REJECTED',
+  'NEW_APPLICANT',
+  'JOB_APPROVED',
+  'JOB_REJECTED',
+  'JOB_MODERATION',
+];
 
-export default function NotificationDrawer({ isOpen, onClose, notifications = [], onUpdateList }) {
+export default function NotificationDrawer({
+  isOpen,
+  onClose,
+  notifications = [],
+  onUpdateList,
+  userRole = 'CANDIDATE',
+}) {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('ALL'); // ALL | UNREAD | INTERVIEW | APPLICATION
   const [expanded, setExpanded] = useState({});
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
   const [closing, setClosing] = useState(false);
 
-  // Smooth GPU enter & exit transitions
   useEffect(() => {
     if (isOpen) {
       setMounted(true);
@@ -76,6 +104,12 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
       onClose();
     }, 220);
   }, [onClose]);
+
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
 
   useEffect(() => {
     if (!mounted) return;
@@ -123,11 +157,15 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
 
   if (!mounted) return null;
 
+  const syncList = (updated) => {
+    if (onUpdateList) onUpdateList(updated);
+    emitNotificationsSync(updated);
+  };
+
   const handleMarkAsRead = async (id, e) => {
     if (e) e.stopPropagation();
-    if (onUpdateList) {
-      onUpdateList(notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
-    }
+    const updated = notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n));
+    syncList(updated);
     try {
       await notificationApi.markAsRead(id);
     } catch {
@@ -137,9 +175,8 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
 
   const handleMarkAll = async () => {
     if (unreadCount === 0) return;
-    if (onUpdateList) {
-      onUpdateList(notifications.map((n) => ({ ...n, isRead: true })));
-    }
+    const updated = notifications.map((n) => ({ ...n, isRead: true }));
+    syncList(updated);
     showToast('success', 'Đã đánh dấu đã đọc tất cả thông báo.', 'HOÀN TẤT');
     try {
       await notificationApi.markAllAsRead();
@@ -150,53 +187,70 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
 
   const handleDelete = async (id, e) => {
     if (e) e.stopPropagation();
-    if (onUpdateList) {
-      onUpdateList(notifications.filter((n) => n.id !== id));
-    }
+    const updated = notifications.filter((n) => n.id !== id);
+    syncList(updated);
     try {
       await notificationApi.deleteNotification(id);
-      showToast('info', 'Đã xóa thông báo.', 'XÓA BỎ');
+      showToast('info', 'Đã xóa thông báo.', 'ĐÃ XÓA');
     } catch {
       showToast('error', 'Không thể xóa thông báo.');
     }
+  };
+
+  const handleNavigateTo = (to, item, e) => {
+    if (e) e.stopPropagation();
+    if (item && !item.isRead) {
+      handleMarkAsRead(item.id);
+    }
+    document.body.style.overflow = '';
+    handleClose();
+    navigate(to);
   };
 
   const tabs = [
     { key: 'ALL', label: 'Tất cả', count: notifications.length },
     { key: 'UNREAD', label: 'Chưa đọc', count: unreadCount },
     { key: 'INTERVIEW', label: 'Phỏng vấn', count: interviewCount },
-    { key: 'APPLICATION', label: 'Ứng tuyển', count: applicationCount },
+    { key: 'APPLICATION', label: 'Hồ sơ', count: applicationCount },
   ];
 
   const renderBody = (item) => {
     const p = item.parsed;
     const isOpenMsg = !!expanded[item.id];
 
-    // Thông báo không nhận diện được -> hiển thị nguyên văn, gọn 3 dòng
     if (p.kind === 'SYSTEM' || p.kind === 'AI') {
       return <p className="nd-text nd-clamp-3">{p.text}</p>;
     }
 
     return (
       <>
-        {p.jobTitle && (
+        {p.applicantName && (
+          <div className="nd-applicant-pill">
+            <UserPlus size={12} />
+            <span>{p.applicantName}</span>
+          </div>
+        )}
+
+        {p.jobTitle ? (
           <p className="nd-job nd-clamp-2" title={p.jobTitle}>
             {p.jobTitle}
           </p>
+        ) : (
+          <p className="nd-text nd-clamp-3">{p.text}</p>
         )}
 
         {p.interview && (
           <div className="nd-interview">
             {(p.interview.time || p.interview.date) && (
               <span className="nd-chip">
-                <FaClock size={11} />
+                <Clock size={12} />
                 <strong>{p.interview.time}</strong>
                 {p.interview.date && <span>· {p.interview.date}</span>}
               </span>
             )}
             {p.interview.mode === 'OFFLINE' ? (
               <span className="nd-chip nd-chip--wrap">
-                <FaMapMarkerAlt size={11} />
+                <MapPin size={12} />
                 <span>{p.interview.address || 'Trực tiếp tại văn phòng'}</span>
               </span>
             ) : (
@@ -208,12 +262,19 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                   className="nd-join-btn"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <FaVideo size={11} />
+                  <Video size={12} />
                   <span>Vào phòng họp</span>
-                  <FaExternalLinkAlt size={9} />
+                  <ExternalLink size={10} />
                 </a>
               )
             )}
+          </div>
+        )}
+
+        {p.reason && (
+          <div className="nd-reason">
+            <strong>Lý do: </strong>
+            {p.reason}
           </div>
         )}
 
@@ -250,36 +311,42 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
         className={`notif-drawer-panel ${active ? 'notif-drawer-panel--active' : ''} ${closing ? 'notif-drawer-panel--closing' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Thông báo"
+        aria-label="Trung tâm thông báo"
       >
+        <div className="nd-top-accent" aria-hidden="true" />
+
         {/* Header */}
         <div className="nd-header">
           <div className="nd-header-left">
             <span className="nd-header-icon">
-              <FaBell size={15} />
+              <Bell size={18} />
             </span>
             <div>
-              <h2 className="nd-title">Thông báo</h2>
-              <p className="nd-subtitle">
-                {unreadCount > 0 ? (
-                  <>
-                    Bạn có <strong>{unreadCount}</strong> thông báo chưa đọc
-                  </>
-                ) : (
-                  'Bạn đã xem hết thông báo'
-                )}
-              </p>
+              <div className="nd-eyebrow">
+                <span className="nd-eyebrow-dot" />
+                <span>Trung tâm thông báo</span>
+              </div>
+              <div className="nd-title-row">
+                <h2 className="nd-title">Thông báo của bạn</h2>
+                {unreadCount > 0 && <span className="nd-unread-pill">{unreadCount} mới</span>}
+              </div>
             </div>
           </div>
+
           <div className="nd-header-actions">
             {unreadCount > 0 && (
-              <button type="button" className="nd-read-all" onClick={handleMarkAll} title="Đánh dấu đã đọc tất cả">
-                <FaCheckDouble size={11} />
+              <button
+                type="button"
+                className="nd-read-all"
+                onClick={handleMarkAll}
+                title="Đánh dấu đã đọc tất cả"
+              >
+                <CheckCheck size={13} />
                 <span>Đọc hết</span>
               </button>
             )}
             <button type="button" className="nd-close" onClick={handleClose} aria-label="Đóng">
-              <FaTimes size={13} />
+              <X size={15} />
             </button>
           </div>
         </div>
@@ -296,22 +363,26 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                 className={`nd-tab ${filter === t.key ? 'is-active' : ''}`}
                 onClick={() => setFilter(t.key)}
               >
-                {t.label}
+                <span>{t.label}</span>
                 <span className="nd-tab-count">{t.count}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* List */}
-        <div className="notif-drawer-body nd-body">
+        {/* Scrollable Feed */}
+        <div className="nd-body">
           {groupedList.length === 0 ? (
             <div className="nd-empty">
               <div className="nd-empty-icon">
-                <FaInbox size={22} />
+                <Inbox size={24} />
               </div>
-              <p className="nd-empty-title">Không có thông báo nào</p>
-              <p className="nd-empty-desc">Lời mời phỏng vấn và cập nhật hồ sơ sẽ xuất hiện tại đây.</p>
+              <p className="nd-empty-title">
+                {filter === 'UNREAD' ? 'Bạn đã đọc hết thông báo' : 'Không có thông báo nào'}
+              </p>
+              <p className="nd-empty-desc">
+                Lời mời phỏng vấn, kết quả xét duyệt CV và cập nhật mới nhất sẽ xuất hiện tại đây.
+              </p>
             </div>
           ) : (
             groupedList.map((group) => (
@@ -319,6 +390,8 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                 <div className="nd-group-label">{group.label}</div>
                 {group.items.map((item) => {
                   const meta = KIND_META[item.parsed.kind] || KIND_META.SYSTEM;
+                  const actionLink = getNotificationActionLink(item.parsed, userRole);
+
                   return (
                     <article
                       key={item.id}
@@ -332,10 +405,26 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                           <span className="nd-card-title">{item.parsed.title}</span>
                           {!item.isRead && <span className="nd-unread-dot" aria-label="Chưa đọc" />}
                         </div>
+
                         {renderBody(item)}
+
                         <div className="nd-meta">
-                          <span className="nd-badge">{meta.label}</span>
-                          <span>{formatRelativeTime(item.createdAt)}</span>
+                          <div className="nd-meta-left">
+                            <span className="nd-badge">{meta.label}</span>
+                            <span title={formatFullDateTime(item.createdAt)}>
+                              {formatRelativeTime(item.createdAt)}
+                            </span>
+                          </div>
+                          {actionLink && (
+                            <button
+                              type="button"
+                              className="nd-link-inline"
+                              onClick={(e) => handleNavigateTo(actionLink.to, item, e)}
+                            >
+                              <span>{actionLink.label}</span>
+                              <ArrowUpRight size={12} />
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -347,7 +436,7 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                             onClick={(e) => handleMarkAsRead(item.id, e)}
                             title="Đánh dấu đã đọc"
                           >
-                            <FaCheck size={10} />
+                            <Check size={13} />
                           </button>
                         )}
                         <button
@@ -356,7 +445,7 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
                           onClick={(e) => handleDelete(item.id, e)}
                           title="Xóa thông báo"
                         >
-                          <FaTrashAlt size={10} />
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     </article>
@@ -365,6 +454,18 @@ export default function NotificationDrawer({ isOpen, onClose, notifications = []
               </section>
             ))
           )}
+        </div>
+
+        {/* Sticky Footer */}
+        <div className="nd-footer">
+          <button
+            type="button"
+            className="nd-footer-btn"
+            onClick={(e) => handleNavigateTo('/notifications', null, e)}
+          >
+            <span>Mở toàn trang Trung tâm thông báo</span>
+            <ArrowUpRight size={15} />
+          </button>
         </div>
       </aside>
     </>,

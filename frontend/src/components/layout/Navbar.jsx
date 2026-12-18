@@ -40,45 +40,57 @@ import { parseNotification } from '../../utils/notificationUtils.js';
 import SavedJobsDrawer from './SavedJobsDrawer.jsx';
 import '../../styles/navbar-two-tier.css';
 
-function NotificationBell({ isAuth, userId }) {
+function NotificationBell({ isAuth, userId, userRole }) {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const fetchNotifications = useCallback((showInitialToast = false) => {
+    if (!isAuth || !userId) return;
+    notificationApi
+      .getNotifications()
+      .then((data) => {
+        if (!Array.isArray(data)) return;
+        setNotifications(data);
+        const unread = data.filter((n) => !n.isRead);
+        setUnreadCount(unread.length);
+
+        if (showInitialToast) {
+          const sessionKey = `jn_notif_alert_shown_${userId}`;
+          if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
+            sessionStorage.setItem(sessionKey, 'true');
+            const latest = unread[0];
+            const parsed = parseNotification(latest.content);
+            const compactText = parsed.jobTitle
+              ? `${parsed.title}: ${parsed.jobTitle.length > 70 ? `${parsed.jobTitle.slice(0, 67).trim()}...` : parsed.jobTitle}`
+              : String(latest.content || '').trim().slice(0, 110);
+            const tag = parsed.kind === 'INTERVIEW' ? 'LỜI MỜI PHỎNG VẤN' : 'THÔNG BÁO MỚI';
+            showToast('info', compactText, tag, 4000);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [isAuth, userId]);
 
   useEffect(() => {
     setNotifications([]);
     setUnreadCount(0);
     setIsDrawerOpen(false);
     if (!isAuth || !userId) return;
+    fetchNotifications(true);
+  }, [isAuth, userId, fetchNotifications]);
 
-    let cancelled = false;
-    notificationApi
-      .getNotifications()
-      .then((data) => {
-        if (cancelled || !Array.isArray(data)) return;
-        setNotifications(data);
-        const unread = data.filter((n) => !n.isRead);
-        setUnreadCount(unread.length);
-
-        const sessionKey = `jn_notif_alert_shown_${userId}`;
-        if (unread.length > 0 && !sessionStorage.getItem(sessionKey)) {
-          sessionStorage.setItem(sessionKey, 'true');
-          const latest = unread[0];
-          const parsed = parseNotification(latest.content);
-          const compactText = parsed.jobTitle
-            ? `${parsed.title}: ${parsed.jobTitle.length > 70 ? `${parsed.jobTitle.slice(0, 67).trim()}...` : parsed.jobTitle}`
-            : String(latest.content || '').trim().slice(0, 110);
-          const tag = parsed.kind === 'INTERVIEW' ? 'LỜI MỜI PHỎNG VẤN' : 'THÔNG BÁO MỚI';
-          showToast('info', compactText, tag, 4000);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
+  useEffect(() => {
+    const handleSync = (e) => {
+      if (Array.isArray(e.detail)) {
+        setNotifications(e.detail);
+        setUnreadCount(e.detail.filter((n) => !n.isRead).length);
+      }
     };
-  }, [isAuth, userId]);
+    window.addEventListener('jn:notifications-updated', handleSync);
+    return () => window.removeEventListener('jn:notifications-updated', handleSync);
+  }, []);
 
   if (!isAuth) {
     return (
@@ -101,7 +113,10 @@ function NotificationBell({ isAuth, userId }) {
         className="jobnest-btn-notif"
         aria-label="Thông báo"
         title="Thông báo tuyển dụng"
-        onClick={() => setIsDrawerOpen(true)}
+        onClick={() => {
+          setIsDrawerOpen(true);
+          fetchNotifications(false);
+        }}
       >
         <FaBell size={15} />
         {unreadCount > 0 && <span className="jobnest-notif-dot" aria-label={`${unreadCount} thông báo chưa đọc`} />}
@@ -112,6 +127,7 @@ function NotificationBell({ isAuth, userId }) {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         notifications={notifications}
+        userRole={userRole}
         onUpdateList={(updated) => {
           setNotifications(updated);
           setUnreadCount(updated.filter((n) => !n.isRead).length);
@@ -432,7 +448,7 @@ export default function Navbar() {
             </button>
 
             {/* Nút thông báo */}
-            <NotificationBell isAuth={isAuth} userId={user?.id} />
+            <NotificationBell isAuth={isAuth} userId={user?.id} userRole={user?.role} />
 
             {/* Nút Đăng nhập / Đăng ký nếu chưa đăng nhập */}
             {!isAuth ? (
@@ -472,7 +488,7 @@ export default function Navbar() {
               <FaBookmark size={14} />
               {savedCount > 0 && <span className="jobnest-saved-counter">{savedCount}</span>}
             </button>
-            <NotificationBell isAuth={isAuth} userId={user?.id} />
+            <NotificationBell isAuth={isAuth} userId={user?.id} userRole={user?.role} />
             {isAuth && <UserMenu user={user} isAuth={isAuth} onLogout={logout} />}
             <button
               type="button"
