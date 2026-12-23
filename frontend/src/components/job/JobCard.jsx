@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaCheckCircle, FaUsers, FaMapMarkerAlt } from 'react-icons/fa';
 import SaveButton from './SaveButton.jsx';
 import { resolveCompanyLogo } from '../../utils/companyLogo.js';
+import { formatRelativeTimeVN } from '../../utils/textUtils.js';
 
 export { resolveCompanyLogo };
 
@@ -20,7 +21,9 @@ const DEFAULT_CANDIDATE_SKILLS = ['ReactJS', 'JavaScript', 'TypeScript', 'Java',
 
 const getCandidateSkills = () => {
   try {
-    const saved = localStorage.getItem('jn_job_preferences');
+    const storedUser = JSON.parse(localStorage.getItem('jn_user') || 'null');
+    const scopedKey = storedUser?.id ? `jn_job_preferences_u_${storedUser.id}` : null;
+    const saved = (scopedKey && localStorage.getItem(scopedKey)) || localStorage.getItem('jn_job_preferences');
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed.skills) && parsed.skills.length > 0) return parsed.skills;
@@ -61,7 +64,7 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
   // Layout danh sách dạng hàng ngang chuẩn phong cách Himalayas (dành cho trang Tìm việc làm /jobs)
   if (variant === 'search-item') {
     const companySize = getCompanySize(company);
-    const timeAgo = job.timeAgo || '2 ngày trước';
+    const timeAgo = job.createdAt ? formatRelativeTimeVN(job.createdAt, 'Mới đăng') : (job.timeAgo || 'Mới đăng');
     const jobTypeLabel =
       job.jobType === 'FULL_TIME'
         ? 'Toàn thời gian'
@@ -127,22 +130,24 @@ export default function JobCard({ job, variant = 'card', extra, onToggleSave }) 
           <div className="himalayas-card__meta">
             <span className="himalayas-card__company">{companyName}</span>
 
-            {/* Blue scalloped verified badge */}
-            <span className="himalayas-verified-badge" title="Doanh nghiệp đã xác thực">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 2L14.4 4.8L18.1 4.5L19.2 8L22.6 9.6L21.7 13.3L23.4 16.7L20 18.4L19.4 22.1L15.7 22.3L13.7 25.4L12 23L10.3 25.4L8.3 22.3L4.6 22.1L4 18.4L0.6 16.7L2.3 13.3L1.4 9.6L4.8 8L5.9 4.5L9.6 4.8L12 2Z"
-                  fill="#2563EB"
-                />
-                <path
-                  d="M9 12L11 14L15 9"
-                  stroke="#FFFFFF"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+            {/* Verified badge synced with real company.verified flag */}
+            {company.verified !== false && (
+              <span className="himalayas-verified-badge" title="Doanh nghiệp đã xác thực">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2L14.4 4.8L18.1 4.5L19.2 8L22.6 9.6L21.7 13.3L23.4 16.7L20 18.4L19.4 22.1L15.7 22.3L13.7 25.4L12 23L10.3 25.4L8.3 22.3L4.6 22.1L4 18.4L0.6 16.7L2.3 13.3L1.4 9.6L4.8 8L5.9 4.5L9.6 4.8L12 2Z"
+                    fill="#16A34A"
+                  />
+                  <path
+                    d="M9 12L11 14L15 9"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
 
             {/* Company Size */}
             <span className="himalayas-meta-pill" title="Quy mô công ty">

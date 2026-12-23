@@ -16,6 +16,8 @@ import {
   LuGlobe,
   LuLogOut,
   LuBriefcase,
+  LuCalendarClock,
+  LuTrash2,
 } from 'react-icons/lu';
 import { useAuth } from '../../context/AuthContext.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
@@ -73,6 +75,10 @@ export default function CandidateLayout() {
     { to: '/candidate/resumes', label: 'Kho CV (1-Click)', icon: LuFileText },
     { to: '/candidate/saved-jobs', label: 'Mục quan tâm', icon: LuBookmark },
     { to: '/profile/job-preferences', label: 'Nguyện vọng', icon: LuSlidersHorizontal },
+    { to: '/candidate/trash', label: 'Thùng rác', icon: LuTrash2 },
+    ...(user?.role === 'INTERVIEWER' || user?.isInterviewer
+      ? [{ to: '/interviewer/dashboard', label: 'Cổng Phỏng vấn', icon: LuCalendarClock }]
+      : []),
   ];
 
   const isExpandedView = railExpanded || mobileOpen;

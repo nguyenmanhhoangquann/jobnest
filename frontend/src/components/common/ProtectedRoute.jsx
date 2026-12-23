@@ -31,8 +31,16 @@ export default function ProtectedRoute({ allowedRole, children }) {
     if (user?.role === 'ADMIN') {
       return children;
     }
-    if (user && !roles.includes(user.role)) {
-      const fallback = user.role === 'EMPLOYER' ? '/employer/dashboard' : '/';
+    const isAllowed =
+      roles.includes(user?.role) ||
+      (roles.includes('INTERVIEWER') && Boolean(user?.isInterviewer));
+    if (user && !isAllowed) {
+      const fallback =
+        user.role === 'EMPLOYER'
+          ? '/employer/dashboard'
+          : user.role === 'INTERVIEWER'
+          ? '/interviewer/dashboard'
+          : '/';
       return (
         <AccessDeniedRedirect
           message="Bạn không có quyền truy cập trang này!"

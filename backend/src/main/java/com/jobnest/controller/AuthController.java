@@ -236,8 +236,7 @@ public class AuthController {
             ));
         }
 
-        boolean valid = emailService.verifyOtp("REGISTER:" + cleanEmail, otp)
-                || emailService.verifyOtp(cleanEmail, otp);
+        boolean valid = emailService.verifyOtp("REGISTER:" + cleanEmail, otp);
         if (!valid) {
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false,

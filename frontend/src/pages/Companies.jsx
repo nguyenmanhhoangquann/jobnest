@@ -1418,36 +1418,23 @@ export default function Companies() {
       (selectedCompany.id != null ? `/images/companies/covers/company-${selectedCompany.id}-cover.jpg` : null) ||
       '/images/companies/covers/fpt-cover.jpg';
 
-    // Địa chỉ Google Maps chuẩn xác: ưu tiên address cụ thể > location chi tiết của việc làm > location công ty
+    // Địa chỉ Google Maps chuẩn xác (tính toán sau khi officeSites đã khởi tạo để tránh lỗi TDZ ReferenceError)
     const jobSpecificLocation =
       jobsList && jobsList[0] && jobsList[0].location ? jobsList[0].location : null;
 
-    const preciseQueryLocation =
-      selectedCompany.address ||
-      companyTheme.address ||
-      (officeSites[0] && officeSites[0].address) ||
-      (jobSpecificLocation ? `${jobSpecificLocation}, Việt Nam` : null) ||
-      (selectedCompany.location ? `${selectedCompany.location}, Việt Nam` : 'Hà Nội, Việt Nam');
-
-    const preciseDisplayAddress =
-      selectedCompany.address ||
-      companyTheme.address ||
-      (officeSites[0] && officeSites[0].address) ||
-      jobSpecificLocation ||
-      selectedCompany.location ||
-      'Trụ sở chính làm việc';
-
-    // Danh sách phòng ban tuyển dụng tính toán trực tiếp từ jobsList thực tế 100%
-    const deptCounts = {};
-    jobsList.forEach((j) => {
-      const dName = j.department || (
+    // Danh sách phòng ban tuyển dụng tính toán trực tiếp từ jobsList thực tế 100% (không mutate state trong lúc render)
+    const resolveJobDepartment = (j) =>
+      j.department || (
         (j.title || '').toLowerCase().includes('qa') || (j.title || '').toLowerCase().includes('test')
           ? 'Kiểm thử & Đảm bảo chất lượng'
           : (j.title || '').toLowerCase().includes('brse') || (j.title || '').toLowerCase().includes('quản lý')
           ? 'Quản lý dự án & Cầu nối'
           : 'Kỹ thuật & Phát triển phần mềm'
       );
-      j.department = dName;
+
+    const deptCounts = {};
+    jobsList.forEach((j) => {
+      const dName = resolveJobDepartment(j);
       deptCounts[dName] = (deptCounts[dName] || 0) + 1;
     });
     const departmentsList = Object.entries(deptCounts).map(([name, count]) => ({
@@ -1457,7 +1444,7 @@ export default function Companies() {
 
     // Lọc danh sách việc làm hiển thị theo phòng ban đang chọn
     const displayedJobs = selectedDept
-      ? jobsList.filter((j) => (j.department || 'Kỹ thuật & Phát triển phần mềm') === selectedDept.name)
+      ? jobsList.filter((j) => resolveJobDepartment(j) === selectedDept.name)
       : jobsList;
 
     // Danh sách cơ sở văn phòng thực tế thích ứng chuẩn từng công ty
@@ -1744,6 +1731,21 @@ export default function Companies() {
             features: 'Trang thiết bị hiện đại kết nối trực tuyến, tối ưu hóa phối hợp liên phòng ban',
           },
         ];
+
+    const preciseQueryLocation =
+      selectedCompany.address ||
+      companyTheme.address ||
+      (officeSites[0] && officeSites[0].address) ||
+      (jobSpecificLocation ? `${jobSpecificLocation}, Việt Nam` : null) ||
+      (selectedCompany.location ? `${selectedCompany.location}, Việt Nam` : 'Hà Nội, Việt Nam');
+
+    const preciseDisplayAddress =
+      selectedCompany.address ||
+      companyTheme.address ||
+      (officeSites[0] && officeSites[0].address) ||
+      jobSpecificLocation ||
+      selectedCompany.location ||
+      'Trụ sở chính làm việc';
 
     const hexToRgbStr = (hex) => {
       if (!hex || !hex.startsWith('#')) return '0, 86, 179';

@@ -31,6 +31,6 @@ public class SavedJob {
 
     @PrePersist
     public void prePersist() {
-        if (savedAt == null) savedAt = LocalDateTime.now();
+        if (savedAt == null) savedAt = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 }

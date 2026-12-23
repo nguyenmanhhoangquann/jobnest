@@ -178,12 +178,20 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
             <div className="col-12 col-sm-6">
               <label className="form-label small fw-semibold">Số điện thoại *</label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 className={`form-control ${errors.phone ? 'is-invalid' : ''}`}
-                placeholder="0912345678"
+                placeholder="0978399177"
                 {...register('phone', {
                   required: 'Vui lòng nhập số điện thoại',
-                  pattern: { value: /^[0-9]{9,11}$/, message: 'Số điện thoại không hợp lệ' },
+                  validate: (value) => {
+                    const digits = String(value || '').replace(/[\s.-]+/g, '');
+                    return (
+                      /^0[0-9]{9}$/.test(digits) ||
+                      'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177)'
+                    );
+                  },
                 })}
               />
               {errors.phone && <div className="invalid-feedback">{errors.phone.message}</div>}
@@ -254,7 +262,12 @@ export default function ApplyModal({ job, show, onHide, onSuccess }) {
                   <button
                     type="button"
                     className="btn btn-sm btn-link text-danger p-0 ms-2"
-                    onClick={() => setSelectedFile(null)}
+                    onClick={() => {
+                      setSelectedFile(null);
+                      setSelectedResumeId('');
+                      const inp = document.getElementById('cv-file-input');
+                      if (inp) inp.value = '';
+                    }}
                     title="Xóa file đã chọn"
                   >
                     <FaTimes />

@@ -58,13 +58,77 @@ export function sanitizeApplication(app) {
   return copy;
 }
 
-const VI_WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const VI_WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+// Parse LocalDateTime từ Backend (luôn chạy múi giờ Asia/Ho_Chi_Minh +07:00) thành Date chính xác
+export function parseVnDateTime(value) {
+  if (!value) return null;
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+  const s = String(value).trim();
+  if (!s) return null;
+  // Nếu chuỗi dạng yyyy-MM-dd (chỉ ngày) -> tạo ngày theo giờ địa phương
+  const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnly) {
+    return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+  }
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(s);
+  const normalized = !hasZone && s.includes('T') ? `${s}+07:00` : s;
+  const d = new Date(normalized);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// Định dạng đầy đủ giờ phút & ngày tháng năm: "10:05 · 20/12/2026"
+export function formatDateTimeVN(value, fallback = '') {
+  if (!value) return fallback;
+  const d = parseVnDateTime(value);
+  if (!d) return String(value);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${pad(d.getDate())}/${pad(
+    d.getMonth() + 1
+  )}/${d.getFullYear()}`;
+}
+
+// Định dạng ngày tháng năm chuẩn Việt Nam: "20/12/2026"
+export function formatDateVN(value, fallback = '') {
+  if (!value) return fallback;
+  const raw = String(value).trim();
+  const ddmm = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (ddmm) {
+    return `${ddmm[1].padStart(2, '0')}/${ddmm[2].padStart(2, '0')}/${ddmm[3]}`;
+  }
+  const d = parseVnDateTime(raw);
+  if (!d) return raw;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+// Định dạng thời gian tương đối theo giờ thực (dùng cho JobCard, hoạt động...)
+export function formatRelativeTimeVN(value, fallback = 'Mới đăng') {
+  const d = parseVnDateTime(value);
+  if (!d) return fallback;
+  const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (diffMins < 1) return 'Vừa xong';
+  if (diffMins < 60) return `${diffMins} phút trước`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours} giờ trước`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `${diffDays} ngày trước`;
+  return formatDateVN(d);
+}
+
+// Đồng hồ thời gian thực chuẩn Việt Nam: "Chủ Nhật, 20/12/2026 · 10:05"
+export function formatLiveClockVN(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${VI_WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(
+    date.getMonth() + 1
+  )}/${date.getFullYear()} · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 // Định dạng thời gian phỏng vấn: "09:30 · Thứ Sáu, 19/12/2026"
 export function formatInterviewTime(value) {
   if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value);
+  const d = parseVnDateTime(value);
+  if (!d) return String(value);
   const pad = (n) => String(n).padStart(2, '0');
   return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${VI_WEEKDAYS[d.getDay()]}, ${pad(d.getDate())}/${pad(
     d.getMonth() + 1

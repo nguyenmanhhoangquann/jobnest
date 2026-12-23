@@ -324,15 +324,18 @@ export default function Register() {
                   <input
                     type="tel"
                     inputMode="numeric"
-                    maxLength={15}
+                    maxLength={10}
                     className="ind-auth-input"
-                    placeholder="VD: 0912345678"
+                    placeholder="VD: 0978399177"
                     disabled={loading}
                     {...register('phone', {
                       required: 'Vui lòng nhập số điện thoại',
                       validate: (value) => {
                         const digits = String(value || '').replace(/[\s.-]+/g, '');
-                        return /^[0-9]{9,11}$/.test(digits) || 'Số điện thoại phải gồm 9–11 chữ số';
+                        return (
+                          /^0[0-9]{9}$/.test(digits) ||
+                          'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177)'
+                        );
                       },
                     })}
                   />

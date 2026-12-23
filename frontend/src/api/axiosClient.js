@@ -29,10 +29,14 @@ axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const reqUrl = error.config?.url || '';
-    const isAuthCall = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    const isAuthCall =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/register') ||
+      reqUrl.includes('/invitations/');
     if (error.response && error.response.status === 401 && !isAuthCall) {
       localStorage.removeItem('jn_token');
       localStorage.removeItem('jn_user');
+      window.dispatchEvent(new Event('auth-user-changed'));
     }
     return Promise.reject(error);
   }

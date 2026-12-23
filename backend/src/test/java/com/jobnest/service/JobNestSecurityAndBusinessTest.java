@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobnest.controller.AdminController;
 import com.jobnest.controller.CompanyController;
 import com.jobnest.dto.AuthRequest;
+import com.jobnest.dto.ApplicationResponse;
 import com.jobnest.dto.AuthResponse;
 import com.jobnest.dto.JobCreateRequest;
 import com.jobnest.dto.RegisterRequest;
@@ -784,7 +785,7 @@ class JobNestSecurityAndBusinessTest {
     }
 
     @Test
-    @DisplayName("TC36: Đăng ký tài khoản Ứng viên bắt buộc số điện thoại hợp lệ 9–11 chữ số (thiếu hoặc sai trả 400)")
+    @DisplayName("TC36: Đăng ký tài khoản bắt buộc số điện thoại đúng 10 chữ số bắt đầu bằng 0 (VD: 0978399177)")
     void tc36_registerCandidateRequiresValidPhone_throws400WhenMissingOrInvalid() {
         RegisterRequest missingPhone = new RegisterRequest();
         missingPhone.setUsername("cand_nophone");
@@ -800,25 +801,13 @@ class JobNestSecurityAndBusinessTest {
                 () -> authService.register(missingPhone));
         assertEquals(HttpStatus.BAD_REQUEST, exMissing.getStatusCode());
 
-        RegisterRequest shortPhone = new RegisterRequest();
-        shortPhone.setUsername("cand_shortphone");
-        shortPhone.setEmail("shortphone@gmail.com");
-        shortPhone.setPassword("123456");
-        shortPhone.setFullName("Nguyen Short");
-        shortPhone.setPhone("09123456");
-        shortPhone.setRole("CANDIDATE");
+        for (String badPhone : java.util.List.of("09123456", "091234567", "09123456789", "1978399177", "0912abc789")) {
+            ResponseStatusException exBad = assertThrows(ResponseStatusException.class,
+                    () -> authService.normalizeAndValidatePhone(badPhone));
+            assertEquals(HttpStatus.BAD_REQUEST, exBad.getStatusCode());
+        }
 
-        when(userRepository.existsByUsername("cand_shortphone")).thenReturn(false);
-        when(userRepository.existsByEmail("shortphone@gmail.com")).thenReturn(false);
-
-        ResponseStatusException exShort = assertThrows(ResponseStatusException.class,
-                () -> authService.register(shortPhone));
-        assertEquals(HttpStatus.BAD_REQUEST, exShort.getStatusCode());
-
-        ResponseStatusException exPreOtp = assertThrows(ResponseStatusException.class,
-                () -> authService.validatePreRegisterOtp("shortphone@gmail.com", "cand_shortphone", "CANDIDATE", null, "0912abc789"));
-        assertEquals(HttpStatus.BAD_REQUEST, exPreOtp.getStatusCode());
-
+        assertEquals("0978399177", authService.normalizeAndValidatePhone("0978 399 177"));
         verify(userRepository, never()).save(any());
     }
 
@@ -907,5 +896,59 @@ class JobNestSecurityAndBusinessTest {
                 () -> notificationService.createNotification(77L, "Spam", employer));
         assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
         verify(notificationRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TC40: Ứng viên sửa đơn PENDING, ẩn đơn REJECTED, và NTD xóa hàng loạt hồ sơ theo checkbox")
+    void tc40_candidateEditAndBulkDeleteFlows_enforceBusinessRules() {
+        User employer = User.builder().id(20L).username("tuyendung").role(Role.EMPLOYER).companyName("FPT").build();
+        User candidate = User.builder().id(5L).username("ungvien").role(Role.CANDIDATE).build();
+        Company company = Company.builder().id(1L).name("FPT").build();
+        Job job = Job.builder().id(95L).title("Java Dev").employer(employer).company(company).build();
+
+        Application pending = Application.builder().id(201L).job(job).candidate(candidate).status("PENDING")
+                .applicantName("Old Name").applicantEmail("old@gmail.com").applicantPhone("0912345678").build();
+        Application rejected = Application.builder().id(202L).job(job).candidate(candidate).status("REJECTED").build();
+        Application interview = Application.builder().id(203L).job(job).candidate(candidate).status("INTERVIEW").build();
+
+        when(applicationRepository.findById(201L)).thenReturn(Optional.of(pending));
+        when(applicationRepository.findById(202L)).thenReturn(Optional.of(rejected));
+        when(applicationRepository.findById(203L)).thenReturn(Optional.of(interview));
+        when(applicationRepository.save(any(Application.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // 1. Sửa đơn PENDING với SĐT đúng 10 số bắt đầu bằng 0 -> thành công
+        ApplicationResponse updated = applicationService.updateMyApplication(
+                201L, "Nguyễn Văn A", "new@gmail.com", "0978399177", "Lời nhắn mới", null, candidate);
+        assertEquals("Nguyễn Văn A", updated.getCandidate().getFullName());
+        assertEquals("0978399177", updated.getCandidate().getPhone());
+
+        // 2. Sửa đơn PENDING với SĐT sai (9 số / không bắt đầu 0) -> 400
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class, () ->
+                applicationService.updateMyApplication(201L, null, null, "1978399177", null, null, candidate)
+        ).getStatusCode());
+
+        // 3. Sửa đơn REJECTED -> bị chặn 400
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class, () ->
+                applicationService.updateMyApplication(202L, "Test", null, null, null, null, candidate)
+        ).getStatusCode());
+
+        // 4. Ứng viên xóa hàng loạt: PENDING chuyển vào thùng rác (soft delete), REJECTED ẩn khỏi ứng viên, INTERVIEW bỏ qua
+        var candRes = applicationService.bulkDeleteApplications(java.util.List.of(201L, 202L, 203L), candidate);
+        assertEquals(1, candRes.get("deletedCount"));
+        assertEquals(1, candRes.get("hiddenCount"));
+        assertEquals(1, candRes.get("skippedCount"));
+        assertTrue(Boolean.TRUE.equals(pending.getIsDeleted()));
+        assertTrue(Boolean.TRUE.equals(rejected.getCandidateHidden()));
+        verify(applicationRepository, never()).delete(pending);
+        verify(applicationRepository, never()).delete(rejected);
+
+        // 5. NTD xóa hàng loạt các hồ sơ thuộc doanh nghiệp mình -> chuyển vào thùng rác (soft delete) cả 2
+        var empRes = applicationService.bulkDeleteApplications(java.util.List.of(202L, 203L), employer);
+        assertEquals(2, empRes.get("deletedCount"));
+        assertEquals(0, empRes.get("skippedCount"));
+        assertTrue(Boolean.TRUE.equals(rejected.getIsDeleted()));
+        assertTrue(Boolean.TRUE.equals(interview.getIsDeleted()));
+        verify(applicationRepository, never()).delete(rejected);
+        verify(applicationRepository, never()).delete(interview);
     }
 }

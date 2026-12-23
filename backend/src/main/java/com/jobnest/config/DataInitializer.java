@@ -28,6 +28,7 @@ public class DataInitializer implements CommandLineRunner {
     private final CompanyRepository companyRepository;
     private final JobRepository jobRepository;
     private final ApplicationRepository applicationRepository;
+    private final InterviewRepository interviewRepository;
     private final NotificationRepository notificationRepository;
     private final ReportRepository reportRepository;
     private final PasswordEncoder passwordEncoder;
@@ -257,14 +258,14 @@ public class DataInitializer implements CommandLineRunner {
                     .user(candidate)
                     .content("Chào mừng bạn đến với JobNest - Nền tảng kết nối cơ hội việc làm chuyên nghiệp!")
                     .isRead(false)
-                    .createdAt(LocalDateTime.now().minusHours(3))
+                    .createdAt(LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).minusHours(3))
                     .build());
 
             notificationRepository.save(Notification.builder()
                     .user(candidate)
                     .content("Hồ sơ ứng tuyển của bạn tại Tập đoàn Công nghệ Hoàng Quân đã được chuyển sang trạng thái Đã xem.")
                     .isRead(false)
-                    .createdAt(LocalDateTime.now().minusHours(1))
+                    .createdAt(LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).minusHours(1))
                     .build());
         }
 
@@ -423,6 +424,58 @@ public class DataInitializer implements CommandLineRunner {
                         .aiWeaknessesJson(objectMapper.writeValueAsString(weaknesses))
                         .build());
             }
+        }
+
+        // Đồng bộ các hồ sơ ứng tuyển cũ đã có lịch phỏng vấn (status = INTERVIEW & interviewAt != null)
+        // nhưng chưa có bản ghi tương ứng trong bảng `interviews`
+        try {
+            int syncedLegacyCount = 0;
+            for (Application app : applicationRepository.findAll()) {
+                if (app.getInterviewAt() == null || app.getJob() == null || app.getJob().getCompany() == null || app.getCandidate() == null) {
+                    continue;
+                }
+                if (!"INTERVIEW".equalsIgnoreCase(app.getStatus())) {
+                    continue;
+                }
+                if (!interviewRepository.findByApplicationIdOrderByCreatedAtDesc(app.getId()).isEmpty()) {
+                    continue;
+                }
+                java.time.LocalDateTime ivAt = app.getInterviewAt();
+                java.time.LocalTime st = ivAt.toLocalTime();
+                java.time.LocalTime et = st.isAfter(java.time.LocalTime.of(22, 59))
+                        ? java.time.LocalTime.of(23, 59)
+                        : st.plusHours(1);
+                String normType = "ONLINE".equalsIgnoreCase(app.getInterviewType()) ? "ONLINE" : "ONSITE";
+                String loc = app.getInterviewLocation() != null ? app.getInterviewLocation().trim() : "";
+                User creator = app.getJob().getEmployer() != null ? app.getJob().getEmployer() : employer;
+                interviewRepository.save(Interview.builder()
+                        .company(app.getJob().getCompany())
+                        .application(app)
+                        .job(app.getJob())
+                        .candidate(app.getCandidate())
+                        .createdBy(creator)
+                        .roundNumber(1)
+                        .interviewDate(ivAt.toLocalDate())
+                        .startTime(st)
+                        .endTime(et)
+                        .interviewType(normType)
+                        .status("PENDING")
+                        .address("ONSITE".equals(normType) ? (loc.isEmpty() ? app.getJob().getCompany().getLocation() : loc) : null)
+                        .meetingLink("ONLINE".equals(normType) ? loc : null)
+                        .meetingPlatform("ONLINE".equals(normType)
+                                ? (loc.toLowerCase().contains("zoom") ? "ZOOM"
+                                : loc.toLowerCase().contains("meet.google") ? "GOOGLE_MEET"
+                                : loc.toLowerCase().contains("teams") ? "TEAMS" : "OTHER")
+                                : null)
+                        .notes(app.getInterviewMessage())
+                        .build());
+                syncedLegacyCount++;
+            }
+            if (syncedLegacyCount > 0) {
+                log.info("Synced {} legacy scheduled application(s) into interviews table.", syncedLegacyCount);
+            }
+        } catch (Exception e) {
+            log.warn("Could not backfill legacy interviews: {}", e.getMessage());
         }
 
         log.info("Database initialization completed successfully!");

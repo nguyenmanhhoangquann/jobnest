@@ -66,9 +66,10 @@ public class UserController {
         }
 
         if (body.containsKey("phone")) {
-            String phone = body.get("phone") != null ? body.get("phone").trim() : "";
-            if (!phone.isEmpty() && !phone.matches("^[0-9+\\-\\s]{8,15}$")) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại không hợp lệ");
+            String rawPhone = body.get("phone") != null ? body.get("phone") : "";
+            String phone = rawPhone.replaceAll("[\\s.-]+", "").trim();
+            if (!phone.isEmpty() && !phone.matches("^0[0-9]{9}$")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177)");
             }
             user.setPhone(phone.isEmpty() ? null : phone);
         }

@@ -144,6 +144,65 @@ public class EmailService {
                 "Chưa cấu hình SMTP/Email API hoặc kết nối SMTP bị chặn");
     }
 
+    public record EmailDeliveryResult(boolean sent, String channel, String note) {}
+
+    /**
+     * Gửi email HTML tổng quát (lời mời nhân viên, lịch phỏng vấn, thông báo kết quả) qua pipeline email hiện có.
+     */
+    public EmailDeliveryResult sendHtmlEmail(String toEmail, String subject, String htmlContent) {
+        boolean hasRecipientEmail = toEmail != null && toEmail.contains("@");
+        if (!hasRecipientEmail) {
+            return new EmailDeliveryResult(false, "SKIPPED", "Thiếu địa chỉ email người nhận hợp lệ");
+        }
+        String target = toEmail.trim();
+
+        if (webhookUrl != null && !webhookUrl.isBlank()) {
+            try {
+                sendViaWebhook(target, subject, htmlContent);
+                log.info("Đã gửi email [{}] qua Gmail Webhook tới {}", subject, target);
+                return new EmailDeliveryResult(true, "GMAIL_WEBHOOK", "Đã gửi email qua Gmail Webhook");
+            } catch (Exception e) {
+                log.warn("Gửi email qua Gmail Webhook thất bại cho {}: {}", target, e.getMessage());
+            }
+        }
+
+        if (brevoApiKey != null && !brevoApiKey.isBlank()) {
+            String senderEmail = (brevoSenderEmail != null && !brevoSenderEmail.isBlank())
+                    ? brevoSenderEmail.trim()
+                    : fromEmail;
+            try {
+                sendViaBrevoApi(senderEmail, target, subject, htmlContent);
+                log.info("Đã gửi email [{}] qua Brevo API tới {}", subject, target);
+                return new EmailDeliveryResult(true, "BREVO_API", "Đã gửi email qua Brevo API");
+            } catch (Exception e) {
+                log.warn("Gửi email qua Brevo API thất bại cho {}: {}", target, e.getMessage());
+            }
+        }
+
+        if (resendApiKey != null && !resendApiKey.isBlank()) {
+            try {
+                sendViaResendApi(target, subject, htmlContent);
+                log.info("Đã gửi email [{}] qua Resend API tới {}", subject, target);
+                return new EmailDeliveryResult(true, "RESEND_API", "Đã gửi email qua Resend API");
+            } catch (Exception e) {
+                log.warn("Gửi email qua Resend API thất bại cho {}: {}", target, e.getMessage());
+            }
+        }
+
+        if (mailPassword != null && !mailPassword.isBlank()) {
+            try {
+                sendOtpEmail(target, subject, htmlContent);
+                log.info("Đã gửi email [{}] qua SMTP tới {}", subject, target);
+                return new EmailDeliveryResult(true, "SMTP", "Đã gửi email qua SMTP");
+            } catch (Exception e) {
+                log.warn("Gửi email qua SMTP thất bại cho {}: {}", target, e.getMessage());
+            }
+        }
+
+        log.warn("Chưa gửi được email thật [{}] tới {} (chưa cấu hình kênh email).", subject, target);
+        return new EmailDeliveryResult(false, "NOT_CONFIGURED", "Chưa cấu hình kênh gửi email thực tế trên máy chủ");
+    }
+
     /**
      * Tương thích ngược cho các caller cũ chỉ cần tạo & gửi OTP theo email.
      */

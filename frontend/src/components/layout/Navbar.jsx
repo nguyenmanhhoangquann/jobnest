@@ -140,6 +140,8 @@ function NotificationBell({ isAuth, userId, userRole }) {
 function UserMenu({ user, isAuth, onLogout }) {
   const isAdmin = user?.role === 'ADMIN';
   const isEmployer = user?.role === 'EMPLOYER';
+  const isInterviewerOnly = user?.role === 'INTERVIEWER';
+  const hasInterviewerAccess = isInterviewerOnly || Boolean(user?.isInterviewer);
 
   return (
     <Dropdown align="end">
@@ -162,7 +164,15 @@ function UserMenu({ user, isAuth, onLogout }) {
                 {user?.displayName || user?.fullName || user?.username || 'Tài khoản'}
               </div>
               <div className="jn-ind-user-role">
-                {isAdmin ? 'Tài khoản Quản trị viên' : isEmployer ? 'Tài khoản Nhà tuyển dụng' : 'Tài khoản Ứng viên'}
+                {isAdmin
+                  ? 'Tài khoản Quản trị viên'
+                  : isEmployer
+                  ? 'Tài khoản Nhà tuyển dụng'
+                  : isInterviewerOnly
+                  ? 'Tài khoản Người phỏng vấn'
+                  : hasInterviewerAccess
+                  ? 'Ứng viên & Người phỏng vấn'
+                  : 'Tài khoản Ứng viên'}
               </div>
             </div>
 
@@ -200,6 +210,14 @@ function UserMenu({ user, isAuth, onLogout }) {
                   <LuUsers size={15} />
                   <span>Hồ sơ ứng tuyển (CV)</span>
                 </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/interviews" className="jn-ind-user-item">
+                  <LuFileText size={15} />
+                  <span>Quản lý phỏng vấn</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/employer/employees" className="jn-ind-user-item">
+                  <LuShieldCheck size={15} />
+                  <span>Quản lý nhân viên</span>
+                </Dropdown.Item>
                 <Dropdown.Item as={Link} to="/employer/post-job" className="jn-ind-user-item is-accent">
                   <LuPlus size={15} />
                   <span>Đăng bài tuyển dụng</span>
@@ -218,8 +236,30 @@ function UserMenu({ user, isAuth, onLogout }) {
                   <span>Xem việc làm phía Ứng viên</span>
                 </Dropdown.Item>
               </>
+            ) : isInterviewerOnly ? (
+              <>
+                <Dropdown.Item as={Link} to="/interviewer/dashboard" className="jn-ind-user-item is-accent">
+                  <LuChartBar size={15} />
+                  <span>Cổng Phỏng vấn (Interviewer)</span>
+                </Dropdown.Item>
+                <Dropdown.Item as={Link} to="/profile" className="jn-ind-user-item">
+                  <LuUser size={15} />
+                  <span>Thông tin cá nhân &amp; Mật khẩu</span>
+                </Dropdown.Item>
+                <div className="jn-ind-user-sep" />
+                <Dropdown.Item as={Link} to="/jobs" className="jn-ind-user-item is-muted">
+                  <LuGlobe size={14} />
+                  <span>Xem trang chủ JobNest</span>
+                </Dropdown.Item>
+              </>
             ) : (
               <>
+                {hasInterviewerAccess && (
+                  <Dropdown.Item as={Link} to="/interviewer/dashboard" className="jn-ind-user-item is-accent">
+                    <LuShieldCheck size={15} />
+                    <span>Cổng Phỏng vấn (Interviewer)</span>
+                  </Dropdown.Item>
+                )}
                 <Dropdown.Item as={Link} to="/profile" className="jn-ind-user-item">
                   <LuUser size={15} />
                   <span>Thông tin cá nhân &amp; Mật khẩu</span>
@@ -401,6 +441,18 @@ export default function Navbar() {
     { label: 'Về chúng tôi', to: '/about' },
   ];
 
+  const isInterviewerPortal =
+    user?.role === 'INTERVIEWER' ||
+    (Boolean(user?.isInterviewer) && user?.role !== 'EMPLOYER' && user?.role !== 'ADMIN');
+  const portalLink = isInterviewerPortal
+    ? '/interviewer/dashboard'
+    : user?.role === 'EMPLOYER'
+    ? '/employer/dashboard'
+    : user?.role === 'ADMIN'
+    ? '/admin/dashboard'
+    : '/register?role=employer';
+  const portalLabel = isInterviewerPortal ? 'Kênh Người Phỏng Vấn' : 'Kênh Nhà Tuyển Dụng';
+
   return (
     <header className={`jobnest-two-tier-header ${isScrolled ? "scrolled" : ""}`}>
 
@@ -418,13 +470,13 @@ export default function Navbar() {
 
           {/* Cụm hành động bên phải tầng trên */}
           <div className="jobnest-top-actions d-none d-md-flex">
-            {/* Nút Kênh Nhà Tuyển Dụng */}
+            {/* Nút chuyển sang trang làm việc (Kênh Người Phỏng Vấn / Kênh Nhà Tuyển Dụng) */}
             <Link
-              to={user?.role === 'EMPLOYER' ? '/employer/dashboard' : '/register?role=employer'}
+              to={portalLink}
               className="jobnest-btn-recruiter"
             >
               <FaBriefcase className="jobnest-recruiter-icon" size={13} />
-              <span>Kênh Nhà Tuyển Dụng</span>
+              <span>{portalLabel}</span>
               <FaExternalLinkAlt className="jobnest-recruiter-arrow" size={10} />
             </Link>
 
@@ -570,14 +622,34 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <div className="pt-2 border-top">
+          <div className="pt-2 border-top d-flex flex-column gap-2">
+            {!isAuth && (
+              <div className="d-flex gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn btn-sm btn-outline-secondary flex-fill fw-semibold py-2"
+                  style={{ borderRadius: '8px', fontSize: '13px' }}
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn btn-sm btn-brand flex-fill fw-semibold py-2"
+                  style={{ borderRadius: '8px', fontSize: '13px' }}
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
             <Link
-              to={user?.role === 'EMPLOYER' ? '/employer/dashboard' : '/register?role=employer'}
+              to={portalLink}
               onClick={() => setMobileMenuOpen(false)}
               className="jobnest-btn-recruiter w-100 justify-content-center"
             >
               <FaBriefcase className="jobnest-recruiter-icon" size={13} />
-              <span>Kênh Nhà Tuyển Dụng</span>
+              <span>{portalLabel}</span>
             </Link>
           </div>
         </div>

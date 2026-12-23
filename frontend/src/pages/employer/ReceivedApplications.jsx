@@ -16,6 +16,7 @@ import {
   FaClock,
   FaChevronDown,
   FaChevronUp,
+  FaTrashAlt,
 } from 'react-icons/fa';
 import applicationApi from '../../api/applicationApi.js';
 import aiApi from '../../api/aiApi.js';
@@ -24,7 +25,7 @@ import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import AiReviewModal from '../../components/common/AiReviewModal.jsx';
 import { Modal } from 'react-bootstrap';
-import { sanitizeApplication, formatInterviewTime, toLocalDateInput } from '../../utils/textUtils.js';
+import { sanitizeApplication, formatInterviewTime, toLocalDateInput, formatDateTimeVN } from '../../utils/textUtils.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import '../../styles/figma-applications.css';
 
@@ -51,7 +52,52 @@ export default function ReceivedApplications() {
   const [candidateNotes, setCandidateNotes] = useState({});
   const [savingNoteId, setSavingNoteId] = useState(null);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deletingIds, setDeletingIds] = useState(false);
   const initialLoadDoneRef = useRef(false);
+
+  const handleToggleSelectApp = (appId) => {
+    setSelectedIds((prev) => (prev.includes(appId) ? prev.filter((id) => id !== appId) : [...prev, appId]));
+  };
+
+  const handleDeleteSingleApp = async (app) => {
+    const candidateName = app?.candidate?.fullName || 'ứng viên';
+    if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ #${app.id} của "${candidateName}" khỏi vị trí "${app.jobTitle}" không?`)) {
+      return;
+    }
+    setDeletingIds(true);
+    try {
+      await applicationApi.deleteApplication(app.id);
+      setApplications((prev) => prev.filter((a) => a.id !== app.id));
+      setSelectedIds((prev) => prev.filter((id) => id !== app.id));
+      setExpandedIds((prev) => prev.filter((id) => id !== app.id));
+      showToast('success', `Đã xóa hồ sơ ứng tuyển #${app.id} thành công.`);
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hồ sơ lúc này.');
+    } finally {
+      setDeletingIds(false);
+    }
+  };
+
+  const handleBulkDeleteApps = async () => {
+    if (selectedIds.length === 0) return;
+    if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn ${selectedIds.length} hồ sơ ứng tuyển đã tick chọn không?`)) {
+      return;
+    }
+    setDeletingIds(true);
+    try {
+      const res = await applicationApi.bulkDeleteApplications(selectedIds);
+      const skipped = new Set((res?.skippedIds || []).map(String));
+      setApplications((prev) => prev.filter((a) => !selectedIds.includes(a.id) || skipped.has(String(a.id))));
+      setExpandedIds((prev) => prev.filter((id) => !selectedIds.includes(id) || skipped.has(String(id))));
+      setSelectedIds([]);
+      showToast('success', `Đã xóa ${res?.deletedCount || 0} hồ sơ ứng tuyển thành công.`);
+    } catch (err) {
+      showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hàng loạt hồ sơ lúc này.');
+    } finally {
+      setDeletingIds(false);
+    }
+  };
 
   const handleSaveNote = async (appId) => {
     const noteText = candidateNotes[appId] || '';
@@ -573,14 +619,7 @@ export default function ReceivedApplications() {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
-  const formatShortDate = (dateStr) => {
-    if (!dateStr) return 'Hôm nay';
-    if (dateStr.includes('T')) {
-      const d = dateStr.split('T')[0].split('-');
-      return `${d[2]}/${d[1]}/${d[0]}`;
-    }
-    return dateStr;
-  };
+  const formatShortDate = (dateStr) => formatDateTimeVN(dateStr, 'Hôm nay');
 
   return (
     <div className="figma-app-workspace">
@@ -802,10 +841,56 @@ export default function ReceivedApplications() {
           </div>
         ) : (
           <div className="figma-candidates-vertical-list">
-            <div className="d-flex justify-content-between align-items-center py-2 mb-1">
-              <span className="small text-muted fw-bold">{filtered.length} ứng viên trong danh sách</span>
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 mb-1">
+              <div className="d-flex align-items-center gap-3 flex-wrap">
+                <label className="d-inline-flex align-items-center gap-2 mb-0 small fw-bold text-dark" style={{ cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    className="form-check-input mt-0"
+                    checked={filtered.length > 0 && filtered.every((a) => selectedIds.includes(a.id))}
+                    onChange={() => {
+                      const fIds = filtered.map((a) => a.id);
+                      const allSelected = fIds.length > 0 && fIds.every((id) => selectedIds.includes(id));
+                      if (allSelected) {
+                        setSelectedIds((prev) => prev.filter((id) => !fIds.includes(id)));
+                      } else {
+                        setSelectedIds((prev) => Array.from(new Set([...prev, ...fIds])));
+                      }
+                    }}
+                  />
+                  <span>Chọn tất cả ({filtered.length})</span>
+                </label>
+                {selectedIds.length > 0 && (
+                  <div
+                    className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded border"
+                    style={{ background: '#FFF7ED', borderColor: '#FDBA74' }}
+                  >
+                    <span className="small fw-semibold" style={{ color: '#9A3412' }}>
+                      Đã tick {selectedIds.length} hồ sơ
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger d-inline-flex align-items-center gap-1 fw-semibold py-1 px-2.5"
+                      style={{ fontSize: '12px', borderRadius: '4px' }}
+                      disabled={deletingIds}
+                      onClick={handleBulkDeleteApps}
+                    >
+                      <FaTrashAlt size={11} />
+                      <span>{deletingIds ? 'Đang xóa...' : `Xóa đã chọn (${selectedIds.length})`}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-link text-secondary p-0 text-decoration-none"
+                      style={{ fontSize: '12px' }}
+                      onClick={() => setSelectedIds([])}
+                    >
+                      Bỏ chọn
+                    </button>
+                  </div>
+                )}
+              </div>
               <span className="small text-muted" style={{ fontSize: '12px' }}>
-                Nhấn vào từng thanh để xem hoặc thu gọn trang mini chi tiết
+                Tick để xóa nhiều hồ sơ hoặc nhấn vào thanh để xem chi tiết
               </span>
             </div>
 
@@ -835,14 +920,30 @@ export default function ReceivedApplications() {
                 <div
                   key={app.id}
                   className={`figma-candidate-card-vertical ${isExpanded ? 'is-expanded' : ''}`}
+                  style={selectedIds.includes(app.id) ? { borderColor: '#EA580C', boxShadow: '0 0 0 1px #FDBA74' } : undefined}
                 >
-                  {/* Thanh ứng viên nằm ngang (Header Bar tóm tắt: Tên ngành apply, Mail, SĐT, Xem CV, Chi tiết) */}
+                  {/* Thanh ứng viên nằm ngang (Header Bar tóm tắt: Checkbox, Tên ngành apply, Mail, SĐT, Xem CV, Chi tiết) */}
                   <div
                     className="figma-candidate-summary-bar"
                     onClick={() => toggleExpand(app.id)}
                     role="button"
                     tabIndex={0}
                   >
+                    {/* 0. Tick chọn xóa */}
+                    <div
+                      className="d-flex align-items-center justify-content-center flex-shrink-0 pe-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        className="form-check-input mt-0"
+                        style={{ width: '17px', height: '17px', cursor: 'pointer' }}
+                        checked={selectedIds.includes(app.id)}
+                        onChange={() => handleToggleSelectApp(app.id)}
+                        aria-label={`Chọn hồ sơ #${app.id} của ${candidate.fullName || 'ứng viên'}`}
+                      />
+                    </div>
+
                     {/* 1. Tên ngành apply & Tên ứng viên */}
                     <div className="figma-col-job min-w-0">
                       <div className="figma-job-badge-label">VỊ TRÍ ỨNG TUYỂN</div>
@@ -1056,6 +1157,18 @@ export default function ReceivedApplications() {
                           >
                             <FaCalendarAlt size={13} className="me-2" />{' '}
                             {app.status === 'INTERVIEW' && app.interviewAt ? 'Đổi lịch phỏng vấn' : 'Chuyển phỏng vấn'}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 fw-semibold py-2 px-3"
+                            style={{ fontSize: '13px', borderRadius: '4px' }}
+                            disabled={deletingIds}
+                            onClick={() => handleDeleteSingleApp(app)}
+                            title="Xóa hồ sơ ứng tuyển này"
+                          >
+                            <FaTrashAlt size={12} />
+                            <span>Xóa hồ sơ</span>
                           </button>
 
                           <button

@@ -496,6 +496,14 @@ img {
   backdrop-filter: blur(4px);
 }
 
+.app-footer .small,
+.app-footer .text-white,
+.app-footer .footer-bottom,
+.app-footer .footer-contact li,
+.app-footer .footer-sublink {
+  color: #FFFFFF !important;
+}
+
 /* ==========================================================================
    JobCard Styles (Section 8.1 - JobNest Optimized Compact Card)
    ========================================================================== */

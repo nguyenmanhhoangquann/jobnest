@@ -12,10 +12,12 @@ import com.jobnest.repository.ReportRepository;
 import com.jobnest.repository.UserRepository;
 import com.jobnest.service.AuthService;
 import com.jobnest.service.JobService;
-import lombok.RequiredArgsConstructor;
+import com.jobnest.service.TrashService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,7 +30,6 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
-@RequiredArgsConstructor
 public class AdminController {
 
     private final UserRepository userRepository;
@@ -42,22 +43,78 @@ public class AdminController {
     private final AuthService authService;
     private final JobService jobService;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final TrashService trashService;
+
+    // Backwards-compatible constructor for existing unit tests
+    public AdminController(
+            UserRepository userRepository,
+            JobRepository jobRepository,
+            CompanyRepository companyRepository,
+            ApplicationRepository applicationRepository,
+            NotificationRepository notificationRepository,
+            com.jobnest.repository.SavedJobRepository savedJobRepository,
+            com.jobnest.repository.CandidateResumeRepository candidateResumeRepository,
+            ReportRepository reportRepository,
+            AuthService authService,
+            JobService jobService,
+            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder
+    ) {
+        this(userRepository, jobRepository, companyRepository, applicationRepository,
+                notificationRepository, savedJobRepository, candidateResumeRepository,
+                reportRepository, authService, jobService, passwordEncoder, null);
+    }
+
+    @Autowired
+    public AdminController(
+            UserRepository userRepository,
+            JobRepository jobRepository,
+            CompanyRepository companyRepository,
+            ApplicationRepository applicationRepository,
+            NotificationRepository notificationRepository,
+            com.jobnest.repository.SavedJobRepository savedJobRepository,
+            com.jobnest.repository.CandidateResumeRepository candidateResumeRepository,
+            ReportRepository reportRepository,
+            AuthService authService,
+            JobService jobService,
+            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
+            TrashService trashService
+    ) {
+        this.userRepository = userRepository;
+        this.jobRepository = jobRepository;
+        this.companyRepository = companyRepository;
+        this.applicationRepository = applicationRepository;
+        this.notificationRepository = notificationRepository;
+        this.savedJobRepository = savedJobRepository;
+        this.candidateResumeRepository = candidateResumeRepository;
+        this.reportRepository = reportRepository;
+        this.authService = authService;
+        this.jobService = jobService;
+        this.passwordEncoder = passwordEncoder;
+        this.trashService = trashService;
+    }
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getStats() {
-        List<User> allUsers = userRepository.findAll();
+        List<User> allUsers = userRepository.findAll().stream()
+                .filter(u -> !Boolean.TRUE.equals(u.getIsDeleted()))
+                .toList();
         long totalUsers = allUsers.size();
         long totalEmployers = allUsers.stream().filter(u -> u.getRole() == Role.EMPLOYER).count();
         long totalCandidates = allUsers.stream().filter(u -> u.getRole() == Role.CANDIDATE).count();
         long activeJobs = jobRepository.findAll().stream()
-                .filter(j -> j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .filter(j -> !Boolean.TRUE.equals(j.getIsDeleted()) && (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus())))
                 .count();
-        long totalApplications = applicationRepository.count();
+        long totalApplications = applicationRepository.findAll().stream()
+                .filter(a -> !Boolean.TRUE.equals(a.getIsDeleted()))
+                .count();
         long pendingReports = reportRepository.findAll().stream()
-                .filter(r -> "PENDING".equalsIgnoreCase(r.getStatus()))
+                .filter(r -> !Boolean.TRUE.equals(r.getIsDeleted()) && "PENDING".equalsIgnoreCase(r.getStatus()))
                 .count();
         long pendingCompanies = companyRepository.findAll().stream()
-                .filter(c -> "PENDING".equalsIgnoreCase(c.getStatus()) || Boolean.FALSE.equals(c.getVerified()))
+                .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()) && ("PENDING".equalsIgnoreCase(c.getStatus()) || Boolean.FALSE.equals(c.getVerified())))
+                .count();
+        long totalCompanies = companyRepository.findAll().stream()
+                .filter(c -> !Boolean.TRUE.equals(c.getIsDeleted()))
                 .count();
 
         Map<String, Object> stats = new HashMap<>();
@@ -68,7 +125,7 @@ public class AdminController {
         stats.put("totalApplications", totalApplications);
         stats.put("pendingReports", pendingReports);
         stats.put("pendingCompanies", pendingCompanies);
-        stats.put("totalCompanies", companyRepository.count());
+        stats.put("totalCompanies", totalCompanies);
 
         return ResponseEntity.ok(stats);
     }
@@ -160,6 +217,7 @@ public class AdminController {
     public ResponseEntity<List<UserDto>> getAllUsers() {
         List<UserDto> users = userRepository.findAll()
                 .stream()
+                .filter(u -> !Boolean.TRUE.equals(u.getIsDeleted()))
                 .map(authService::mapToDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(users);
@@ -167,7 +225,11 @@ public class AdminController {
 
     @DeleteMapping("/users/{id}")
     @Transactional
-    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> deleteUser(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @AuthenticationPrincipal User admin
+    ) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng"));
 
@@ -175,28 +237,24 @@ public class AdminController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể xóa tài khoản Quản trị viên");
         }
 
-        notificationRepository.deleteByUserId(id);
-        savedJobRepository.deleteByUserId(id);
-        candidateResumeRepository.deleteByUserId(id);
-        applicationRepository.deleteByCandidateId(id);
-        List<com.jobnest.entity.Job> employerJobs = jobRepository.findAll().stream()
-                .filter(j -> j.getEmployer() != null && id.equals(j.getEmployer().getId()))
-                .collect(Collectors.toList());
-        for (com.jobnest.entity.Job j : employerJobs) {
-            j.setEmployer(null);
+        if (trashService != null) {
+            trashService.softDeleteUser(user, admin, reason != null && !reason.isBlank() ? reason : "Admin vô hiệu hóa và chuyển vào thùng rác");
+        } else {
+            user.setEnabled(false);
+            user.setIsDeleted(true);
+            userRepository.save(user);
         }
-        if (!employerJobs.isEmpty()) {
-            jobRepository.saveAll(employerJobs);
-        }
-
-        userRepository.delete(user);
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tài khoản người dùng thành công"));
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã vô hiệu hóa và chuyển tài khoản vào Thùng rác (lịch sử tuyển dụng được bảo toàn)"
+        ));
     }
 
     @GetMapping("/jobs")
     public ResponseEntity<List<JobDto>> getAdminJobs() {
         List<JobDto> jobs = jobRepository.findAll()
                 .stream()
+                .filter(j -> !Boolean.TRUE.equals(j.getIsDeleted()))
                 .map(j -> jobService.mapToDto(j, null))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(jobs);
@@ -204,14 +262,23 @@ public class AdminController {
 
     @DeleteMapping("/jobs/{id}")
     @Transactional
-    public ResponseEntity<Map<String, Object>> deleteJob(@PathVariable Long id) {
-        if (!jobRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng");
+    public ResponseEntity<Map<String, Object>> deleteJob(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @AuthenticationPrincipal User admin
+    ) {
+        com.jobnest.entity.Job job = jobRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng"));
+        if (trashService != null) {
+            trashService.softDeleteJob(job, admin, reason != null && !reason.isBlank() ? reason : "Admin chuyển tin vào thùng rác");
+        } else {
+            job.setIsDeleted(true);
+            jobRepository.save(job);
         }
-        savedJobRepository.deleteByJobId(id);
-        applicationRepository.deleteByJobId(id);
-        jobRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tin tuyển dụng thành công"));
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã chuyển tin tuyển dụng vào Thùng rác (có thể khôi phục trong 30 ngày)"
+        ));
     }
 
     @PatchMapping("/jobs/{id}/toggle-hot")
@@ -245,20 +312,24 @@ public class AdminController {
 
     @DeleteMapping("/companies/{id}")
     @Transactional
-    public ResponseEntity<Map<String, Object>> deleteCompany(@PathVariable Long id) {
-        if (!companyRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp");
+    public ResponseEntity<Map<String, Object>> deleteCompany(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @AuthenticationPrincipal User admin
+    ) {
+        com.jobnest.entity.Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy doanh nghiệp"));
+        if (trashService != null) {
+            trashService.softDeleteCompany(company, admin, reason != null && !reason.isBlank() ? reason : "Admin chuyển doanh nghiệp vào thùng rác");
+        } else {
+            company.setIsDeleted(true);
+            company.setStatus("SUSPENDED");
+            companyRepository.save(company);
         }
-        List<com.jobnest.entity.Job> companyJobs = jobRepository.findByCompanyId(id);
-        for (com.jobnest.entity.Job j : companyJobs) {
-            savedJobRepository.deleteByJobId(j.getId());
-            applicationRepository.deleteByJobId(j.getId());
-        }
-        if (!companyJobs.isEmpty()) {
-            jobRepository.deleteAll(companyJobs);
-        }
-        companyRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa doanh nghiệp thành công"));
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã tạm khóa và chuyển doanh nghiệp vào Thùng rác (lịch sử tuyển dụng được bảo toàn)"
+        ));
     }
 
     @PatchMapping("/users/{id}/toggle-lock")
@@ -519,11 +590,22 @@ public class AdminController {
 
     @DeleteMapping("/reports/{id}")
     @Transactional
-    public ResponseEntity<Map<String, Object>> deleteReport(@PathVariable Long id) {
-        if (!reportRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo #" + id);
+    public ResponseEntity<Map<String, Object>> deleteReport(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @AuthenticationPrincipal User admin
+    ) {
+        com.jobnest.entity.Report report = reportRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy báo cáo #" + id));
+        if (trashService != null) {
+            trashService.softDeleteReport(report, admin, reason != null && !reason.isBlank() ? reason : "Admin chuyển báo cáo vào thùng rác");
+        } else {
+            report.setIsDeleted(true);
+            reportRepository.save(report);
         }
-        reportRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa báo cáo vi phạm thành công"));
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã chuyển báo cáo vi phạm vào Thùng rác (có thể khôi phục trong 30 ngày)"
+        ));
     }
 }

@@ -16,6 +16,7 @@ public class ApplicationResponse {
     private Long id;
     private Long jobId;
     private String jobTitle;
+    private String jobLocation;
     private String companyName;
     private CandidateDto candidate;
     private LocalDateTime appliedAt;

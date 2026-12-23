@@ -55,6 +55,7 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
                     THEN CONCAT('/api/companies/', c.id, '/cover?v=', LENGTH(c.coverUrl))
                     ELSE c.coverUrl END AS coverUrl
         FROM Company c
+        WHERE c.isDeleted IS NULL OR c.isDeleted = false
         """)
     List<CompanySummaryProjection> findAllSummaries();
 

@@ -1,6 +1,8 @@
 package com.jobnest.security;
 
+import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
+import com.jobnest.repository.CompanyMemberRepository;
 import com.jobnest.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -16,7 +18,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -25,6 +27,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final CompanyMemberRepository companyMemberRepository;
 
     @Override
     protected void doFilterInternal(
@@ -47,9 +50,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 User user = userRepository.findByUsername(username).orElse(null);
                 if (user != null && !Boolean.FALSE.equals(user.getEnabled()) && jwtService.isTokenValid(jwt, user.getUsername())) {
-                    List<SimpleGrantedAuthority> authorities = Collections.singletonList(
-                            new SimpleGrantedAuthority("ROLE_" + user.getRole().name())
-                    );
+                    boolean hasActiveInterviewerMembership = companyMemberRepository
+                            .existsByUserIdAndRoleAndStatus(user.getId(), "INTERVIEWER", "ACTIVE");
+
+                    // Nếu là tài khoản INTERVIEWER thuần nhưng toàn bộ tư cách thành viên đã bị vô hiệu hóa / thu hồi
+                    if (user.getRole() == Role.INTERVIEWER && !hasActiveInterviewerMembership) {
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+
+                    List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+                    if (hasActiveInterviewerMembership && user.getRole() != Role.INTERVIEWER) {
+                        authorities.add(new SimpleGrantedAuthority("ROLE_INTERVIEWER"));
+                    }
+
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             user,
                             null,

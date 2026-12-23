@@ -692,7 +692,8 @@
   border: 1px solid var(--ind-border-strong);
   border-radius: 8px;
   background: #ffffff;
-  min-width: 220px;
+  min-width: 300px;
+  max-width: 100%;
   transition: border-color 0.14s ease;
 }
 

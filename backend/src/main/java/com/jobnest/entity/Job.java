@@ -104,17 +104,32 @@ public class Job {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    // Soft Delete / Trash metadata
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+    private LocalDateTime deletedAt;
+    private Long deletedById;
+    @Column(length = 150)
+    private String deletedByName;
+    @Column(columnDefinition = "TEXT")
+    private String deletedReason;
+    private LocalDateTime scheduledPurgeAt;
+    @Column(length = 30)
+    private String previousStatus;
+
     @PrePersist
     public void prePersist() {
-        if (createdAt == null) createdAt = LocalDateTime.now();
-        if (updatedAt == null) updatedAt = LocalDateTime.now();
+        LocalDateTime nowVn = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        if (createdAt == null) createdAt = nowVn;
+        if (updatedAt == null) updatedAt = nowVn;
         if (isHot == null) isHot = false;
         if (isUrgent == null) isUrgent = false;
         if (isTop == null) isTop = false;
+        if (isDeleted == null) isDeleted = false;
     }
 
     @PreUpdate
     public void preUpdate() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
     }
 }

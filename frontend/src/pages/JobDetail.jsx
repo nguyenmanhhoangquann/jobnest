@@ -386,7 +386,9 @@ export default function JobDetail() {
   // Phân tích độ tương thích Tech Stack & Khoảng trống kỹ năng (Himalayas & Wellfound)
   const candidateSkills = (() => {
     try {
-      const saved = localStorage.getItem('jn_job_preferences');
+      const storedUser = JSON.parse(localStorage.getItem('jn_user') || 'null');
+      const scopedKey = storedUser?.id ? `jn_job_preferences_u_${storedUser.id}` : null;
+      const saved = (scopedKey && localStorage.getItem(scopedKey)) || localStorage.getItem('jn_job_preferences');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.skills) && parsed.skills.length > 0) return parsed.skills;

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import DashboardLayout from './components/layout/DashboardLayout.jsx';
 import CandidateLayout from './components/layout/CandidateLayout.jsx';
+import InterviewerLayout from './components/layout/InterviewerLayout.jsx';
 import Home from './pages/Home.jsx';
 import JobList from './pages/JobList.jsx';
 import JobDetail from './pages/JobDetail.jsx';
@@ -18,6 +19,11 @@ import PostJob from './pages/employer/PostJob.jsx';
 import ReceivedApplications from './pages/employer/ReceivedApplications.jsx';
 import EmployerJobs from './pages/employer/EmployerJobs.jsx';
 import CompanyProfile from './pages/employer/CompanyProfile.jsx';
+import EmployeeManagement from './pages/employer/EmployeeManagement.jsx';
+import InterviewManagement from './pages/employer/InterviewManagement.jsx';
+import InterviewerDashboard from './pages/interviewer/InterviewerDashboard.jsx';
+import AcceptInvitation from './pages/AcceptInvitation.jsx';
+import TrashPage from './pages/TrashPage.jsx';
 import CandidateResumes from './pages/candidate/CandidateResumes.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import Companies from './pages/Companies.jsx';
@@ -35,6 +41,9 @@ function RoleAwareProfileLayout() {
   const { user } = useAuth();
   if (user?.role === 'EMPLOYER' || user?.role === 'ADMIN') {
     return <DashboardLayout />;
+  }
+  if (user?.role === 'INTERVIEWER') {
+    return <InterviewerLayout />;
   }
   return <CandidateLayout />;
 }
@@ -57,6 +66,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/accept-invitation" element={<AcceptInvitation />} />
 
           {/* Tuyến đường Layout Nhà tuyển dụng (EMPLOYER & ADMIN) */}
           <Route
@@ -73,9 +83,25 @@ export default function App() {
             <Route path="edit-job/:id" element={<PostJob />} />
             <Route path="applications" element={<ReceivedApplications />} />
             <Route path="jobs" element={<EmployerJobs />} />
+            <Route path="employees" element={<EmployeeManagement />} />
+            <Route path="interviews" element={<InterviewManagement />} />
+            <Route path="trash" element={<TrashPage />} />
             <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
           <Route path="/applications" element={<Navigate to="/employer/applications" replace />} />
+
+          {/* Tuyến đường Cổng Người phỏng vấn (INTERVIEWER & Dual-role Candidate+Interviewer & ADMIN) */}
+          <Route
+            path="/interviewer"
+            element={
+              <ProtectedRoute allowedRole="INTERVIEWER">
+                <InterviewerLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/interviewer/dashboard" replace />} />
+            <Route path="dashboard" element={<InterviewerDashboard />} />
+          </Route>
 
           {/* Tuyến đường Quản trị viên (ADMIN) - Bố cục Control Room độc lập, KHÔNG lồng trong MainLayout */}
           <Route
@@ -127,6 +153,7 @@ export default function App() {
             <Route path="/candidate/saved-jobs" element={<SavedJobs />} />
             <Route path="/saved-jobs" element={<SavedJobs />} />
             <Route path="/candidate/resumes" element={<CandidateResumes />} />
+            <Route path="/candidate/trash" element={<TrashPage />} />
           </Route>
 
           {/* Tuyến đường giao diện chính (Mở tự do như các trang web bình thường) */}

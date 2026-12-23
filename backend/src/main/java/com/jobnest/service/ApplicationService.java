@@ -4,15 +4,19 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobnest.dto.ApplicationResponse;
 import com.jobnest.entity.Application;
+import com.jobnest.entity.Interview;
+import com.jobnest.entity.InterviewAuditLog;
 import com.jobnest.entity.Job;
 import com.jobnest.entity.Notification;
 import com.jobnest.entity.User;
 import com.jobnest.repository.ApplicationRepository;
+import com.jobnest.repository.InterviewAuditLogRepository;
+import com.jobnest.repository.InterviewRepository;
 import com.jobnest.repository.JobRepository;
 import com.jobnest.repository.NotificationRepository;
 import com.jobnest.repository.UserRepository;
 import jakarta.persistence.criteria.Predicate;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class ApplicationService {
 
     private final ApplicationRepository applicationRepository;
@@ -41,9 +44,73 @@ public class ApplicationService {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final InterviewRepository interviewRepository;
+    private final InterviewAuditLogRepository interviewAuditLogRepository;
+    private final TrashService trashService;
+
+    // Backwards-compatible constructors for existing unit tests
+    public ApplicationService(
+            ApplicationRepository applicationRepository,
+            JobRepository jobRepository,
+            NotificationRepository notificationRepository,
+            UserRepository userRepository,
+            ObjectMapper objectMapper
+    ) {
+        this(applicationRepository, jobRepository, notificationRepository, userRepository, objectMapper, null, null, null);
+    }
+
+    public ApplicationService(
+            ApplicationRepository applicationRepository,
+            JobRepository jobRepository,
+            NotificationRepository notificationRepository,
+            UserRepository userRepository,
+            ObjectMapper objectMapper,
+            InterviewRepository interviewRepository,
+            InterviewAuditLogRepository interviewAuditLogRepository
+    ) {
+        this(applicationRepository, jobRepository, notificationRepository, userRepository, objectMapper,
+                interviewRepository, interviewAuditLogRepository, null);
+    }
+
+    @Autowired
+    public ApplicationService(
+            ApplicationRepository applicationRepository,
+            JobRepository jobRepository,
+            NotificationRepository notificationRepository,
+            UserRepository userRepository,
+            ObjectMapper objectMapper,
+            InterviewRepository interviewRepository,
+            InterviewAuditLogRepository interviewAuditLogRepository,
+            TrashService trashService
+    ) {
+        this.applicationRepository = applicationRepository;
+        this.jobRepository = jobRepository;
+        this.notificationRepository = notificationRepository;
+        this.userRepository = userRepository;
+        this.objectMapper = objectMapper;
+        this.interviewRepository = interviewRepository;
+        this.interviewAuditLogRepository = interviewAuditLogRepository;
+        this.trashService = trashService;
+    }
 
     @Value("${app.upload-dir:./uploads}")
     private String uploadDir;
+
+    private static final java.util.regex.Pattern VN_PHONE_PATTERN = java.util.regex.Pattern.compile("^0[0-9]{9}$");
+
+    private String normalizeOptionalPhone(String rawPhone, boolean required) {
+        String normalized = rawPhone != null ? rawPhone.replaceAll("[\\s.-]+", "").trim() : "";
+        if (normalized.isEmpty()) {
+            if (required) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số điện thoại");
+            }
+            return "";
+        }
+        if (!VN_PHONE_PATTERN.matcher(normalized).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177)");
+        }
+        return normalized;
+    }
 
     @Transactional
     public ApplicationResponse applyJob(Long jobId, String fullName, String email, String phone,
@@ -93,22 +160,19 @@ public class ApplicationService {
                 cvData = cvFile.getBytes();
                 cvContentType = cvFile.getContentType() != null ? cvFile.getContentType() : "application/pdf";
                 cvFileName = cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename() : "cv.pdf";
-
-                File dir = new File(uploadDir);
-                if (!dir.exists()) dir.mkdirs();
-
-                String safeName = System.currentTimeMillis() + "_" + cvFileName.replaceAll("[^a-zA-Z0-9._-]", "_");
-                Path targetPath = Paths.get(uploadDir, safeName);
-                Files.write(targetPath, cvData);
-                cvUrl = "/files/" + safeName;
+                // Lưu nhị phân CV bảo mật trong MySQL (LONGBLOB), KHÔNG ghi bản sao ra thư mục công khai
+                cvUrl = "/api/applications/pending/cv";
             } catch (IOException e) {
-                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể lưu file CV: " + e.getMessage());
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể đọc dữ liệu file CV: " + e.getMessage());
             }
         }
 
         String cleanName = (fullName != null && !fullName.isBlank()) ? fullName.trim() : candidate.getFullName();
         String cleanEmail = (email != null && !email.isBlank()) ? email.trim() : candidate.getEmail();
-        String cleanPhone = (phone != null && !phone.isBlank()) ? phone.trim() : candidate.getPhone();
+        String cleanPhoneInput = (phone != null && !phone.isBlank()) ? phone : candidate.getPhone();
+        String cleanPhone = (cleanPhoneInput != null && !cleanPhoneInput.isBlank())
+                ? normalizeOptionalPhone(cleanPhoneInput, false)
+                : "";
 
         // Cập nhật hồ sơ ứng viên nếu trước đó chưa có SĐT/email/tên
         boolean candidateUpdated = false;
@@ -171,7 +235,15 @@ public class ApplicationService {
     public Page<ApplicationResponse> getMyApplications(String status, Pageable pageable, User candidate) {
         Specification<Application> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.or(
+                    cb.isNull(root.get("isDeleted")),
+                    cb.isFalse(root.get("isDeleted"))
+            ));
             predicates.add(cb.equal(root.get("candidate").get("id"), candidate.getId()));
+            predicates.add(cb.or(
+                    cb.isNull(root.get("candidateHidden")),
+                    cb.isFalse(root.get("candidateHidden"))
+            ));
             if (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status)) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
@@ -187,6 +259,10 @@ public class ApplicationService {
 
         Specification<Application> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.or(
+                    cb.isNull(root.get("isDeleted")),
+                    cb.isFalse(root.get("isDeleted"))
+            ));
 
             // Nếu employer không phải là ADMIN, lọc theo employer_id hoặc companyName
             if (employer.getRole() != com.jobnest.entity.Role.ADMIN) {
@@ -344,6 +420,9 @@ public class ApplicationService {
         app.setInterviewMessage(cleanMessage.isEmpty() ? null : cleanMessage);
         Application saved = applicationRepository.save(app);
 
+        // Đồng bộ trực tiếp sang bảng `interviews` để xuất hiện ngay tại Quản lý phỏng vấn & Điều phối nhân viên
+        syncToInterviewsTable(saved, employer, interviewAt, cleanType, cleanLocation, cleanMessage, isReschedule);
+
         String jobTitle = app.getJob() != null ? app.getJob().getTitle() : "";
         StringBuilder content = new StringBuilder();
         content.append(isReschedule ? "Lịch phỏng vấn vị trí \"" : "Chúc mừng! Bạn được mời phỏng vấn vị trí \"")
@@ -364,6 +443,77 @@ public class ApplicationService {
         return mapToResponse(saved);
     }
 
+    private void syncToInterviewsTable(
+            Application app,
+            User actor,
+            java.time.LocalDateTime interviewAt,
+            String cleanType,
+            String cleanLocation,
+            String cleanMessage,
+            boolean isReschedule
+    ) {
+        if (interviewRepository == null || app.getJob() == null || app.getJob().getCompany() == null || app.getCandidate() == null) {
+            return;
+        }
+        String normalizedType = "ONLINE".equalsIgnoreCase(cleanType) ? "ONLINE" : "ONSITE";
+        java.time.LocalDate date = interviewAt.toLocalDate();
+        java.time.LocalTime startTime = interviewAt.toLocalTime();
+        java.time.LocalTime endTime = startTime.isAfter(java.time.LocalTime.of(22, 59))
+                ? java.time.LocalTime.of(23, 59)
+                : startTime.plusHours(1);
+        java.time.LocalDateTime now = java.time.LocalDateTime.now(VN_ZONE);
+
+        List<Interview> existingList = interviewRepository.findByApplicationIdOrderByCreatedAtDesc(app.getId());
+        Interview target = existingList.stream()
+                .filter(iv -> !"CANCELLED".equals(iv.getStatus()) && !"COMPLETED".equals(iv.getStatus()) && !"NO_SHOW".equals(iv.getStatus()))
+                .findFirst()
+                .orElse(null);
+
+        boolean created = (target == null);
+        if (created) {
+            target = Interview.builder()
+                    .company(app.getJob().getCompany())
+                    .application(app)
+                    .job(app.getJob())
+                    .candidate(app.getCandidate())
+                    .createdBy(actor)
+                    .roundNumber(existingList.size() + 1)
+                    .status("PENDING")
+                    .createdAt(now)
+                    .build();
+        } else if (isReschedule) {
+            target.setStatus("RESCHEDULED");
+        }
+
+        target.setInterviewDate(date);
+        target.setStartTime(startTime);
+        target.setEndTime(endTime);
+        target.setInterviewType(normalizedType);
+        if ("ONLINE".equals(normalizedType)) {
+            target.setMeetingLink(cleanLocation);
+            target.setMeetingPlatform(cleanLocation.toLowerCase().contains("zoom") ? "ZOOM"
+                    : cleanLocation.toLowerCase().contains("meet.google") ? "GOOGLE_MEET"
+                    : cleanLocation.toLowerCase().contains("teams") ? "TEAMS" : "OTHER");
+        } else {
+            target.setAddress(cleanLocation);
+        }
+        target.setNotes(cleanMessage.isEmpty() ? null : cleanMessage);
+        target.setUpdatedAt(now);
+
+        Interview savedIv = interviewRepository.save(target);
+        if (interviewAuditLogRepository != null) {
+            interviewAuditLogRepository.save(InterviewAuditLog.builder()
+                    .interview(savedIv)
+                    .actor(actor)
+                    .actorName(actor.getDisplayName() != null ? actor.getDisplayName() : actor.getFullName())
+                    .action(created ? "SYNCED_FROM_APPLICATION" : "RESCHEDULED_FROM_APPLICATION")
+                    .newValue((created ? "Tạo" : "Cập nhật") + " lịch từ Hồ sơ ứng viên #" + app.getId()
+                            + ": " + interviewAt.format(INTERVIEW_FMT) + " (" + normalizedType + ")")
+                    .createdAt(now)
+                    .build());
+        }
+    }
+
     @Transactional
     public void updateNote(Long id, String note, User user) {
         Application app = applicationRepository.findById(id)
@@ -376,19 +526,162 @@ public class ApplicationService {
     }
 
     @Transactional
+    public ApplicationResponse updateMyApplication(Long id, String fullName, String email, String phone,
+                                                   String coverLetter, MultipartFile cvFile, User candidate) {
+        if (candidate == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập");
+        }
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ ứng tuyển"));
+        if (app.getCandidate() == null || !app.getCandidate().getId().equals(candidate.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền chỉnh sửa hồ sơ của người khác");
+        }
+        String currentStatus = app.getStatus() != null ? app.getStatus().trim().toUpperCase() : "PENDING";
+        if (!"PENDING".equals(currentStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Chỉ có thể chỉnh sửa đơn ứng tuyển khi đang ở trạng thái Chờ duyệt (PENDING)");
+        }
+
+        if (fullName != null) {
+            String trimmed = fullName.trim();
+            if (trimmed.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Họ và tên không được để trống");
+            }
+            app.setApplicantName(trimmed);
+        }
+        if (email != null) {
+            String trimmedEmail = email.trim();
+            if (trimmedEmail.isEmpty() || !trimmedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email liên hệ không hợp lệ");
+            }
+            app.setApplicantEmail(trimmedEmail);
+        }
+        if (phone != null) {
+            app.setApplicantPhone(normalizeOptionalPhone(phone, true));
+        }
+        if (coverLetter != null) {
+            app.setCoverLetter(coverLetter.trim());
+        }
+
+        if (cvFile != null && !cvFile.isEmpty()) {
+            if (cvFile.getSize() > 10L * 1024 * 1024) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dung lượng file CV không được vượt quá 10MB");
+            }
+            String orig = cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename().toLowerCase() : "";
+            if (!orig.isEmpty() && !(orig.endsWith(".pdf") || orig.endsWith(".doc") || orig.endsWith(".docx")
+                    || orig.endsWith(".png") || orig.endsWith(".jpg") || orig.endsWith(".jpeg"))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ chấp nhận CV định dạng PDF, DOC, DOCX hoặc ảnh PNG/JPG");
+            }
+            try {
+                app.setCvData(cvFile.getBytes());
+                app.setCvContentType(cvFile.getContentType() != null ? cvFile.getContentType() : "application/pdf");
+                app.setCvFileName(cvFile.getOriginalFilename() != null ? cvFile.getOriginalFilename() : "cv.pdf");
+                app.setCvUrl("/api/applications/" + app.getId() + "/cv");
+            } catch (IOException e) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể cập nhật file CV: " + e.getMessage());
+            }
+        }
+
+        return mapToResponse(applicationRepository.save(app));
+    }
+
+    @Transactional
     public void deleteApplication(Long id, User user) {
         Application app = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
 
-        boolean isCandidateOwner = user != null && app.getCandidate() != null
-                && app.getCandidate().getId().equals(user.getId())
-                && "PENDING".equalsIgnoreCase(app.getStatus());
+        if (canManageApplication(app, user)) {
+            softDeleteAppSafe(app, user, "Chuyển vào thùng rác bởi Nhà tuyển dụng");
+            return;
+        }
 
-        if (!canManageApplication(app, user) && !isCandidateOwner) {
+        boolean isCandidateOwner = user != null && app.getCandidate() != null
+                && app.getCandidate().getId().equals(user.getId());
+        if (!isCandidateOwner) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa hồ sơ này");
         }
 
-        applicationRepository.delete(app);
+        String status = app.getStatus() != null ? app.getStatus().trim().toUpperCase() : "PENDING";
+        if ("PENDING".equals(status)) {
+            // Rút đơn khi NTD chưa xem -> chuyển vào Thùng rác (có thể khôi phục)
+            softDeleteAppSafe(app, user, "Ứng viên rút đơn ứng tuyển");
+            return;
+        }
+        if ("ACCEPTED".equals(status) || "REJECTED".equals(status)) {
+            // Hồ sơ đã có kết quả -> ẩn khỏi danh sách ứng viên, giữ lịch sử bên NTD
+            app.setCandidateHidden(true);
+            applicationRepository.save(app);
+            return;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Hồ sơ đang được Nhà tuyển dụng xem xét hoặc phỏng vấn, không thể tự xóa lúc này");
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> bulkDeleteApplications(List<Long> ids, User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập");
+        }
+        if (ids == null || ids.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ít nhất 1 hồ sơ để xóa");
+        }
+        int deletedCount = 0;
+        int hiddenCount = 0;
+        List<Long> skippedIds = new ArrayList<>();
+
+        for (Long id : ids) {
+            if (id == null) continue;
+            Application app = applicationRepository.findById(id).orElse(null);
+            if (app == null) {
+                skippedIds.add(id);
+                continue;
+            }
+            if (canManageApplication(app, user)) {
+                softDeleteAppSafe(app, user, "Chuyển hàng loạt vào thùng rác bởi Nhà tuyển dụng");
+                deletedCount++;
+                continue;
+            }
+            boolean isCandidateOwner = app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
+            if (!isCandidateOwner) {
+                skippedIds.add(id);
+                continue;
+            }
+            String status = app.getStatus() != null ? app.getStatus().trim().toUpperCase() : "PENDING";
+            if ("PENDING".equals(status)) {
+                softDeleteAppSafe(app, user, "Ứng viên rút đơn hàng loạt");
+                deletedCount++;
+            } else if ("ACCEPTED".equals(status) || "REJECTED".equals(status)) {
+                app.setCandidateHidden(true);
+                applicationRepository.save(app);
+                hiddenCount++;
+            } else {
+                skippedIds.add(id);
+            }
+        }
+
+        return java.util.Map.of(
+                "success", true,
+                "deletedCount", deletedCount,
+                "hiddenCount", hiddenCount,
+                "skippedCount", skippedIds.size(),
+                "skippedIds", skippedIds
+        );
+    }
+
+    private void softDeleteAppSafe(Application app, User actor, String reason) {
+        if (trashService != null) {
+            trashService.softDeleteApplication(app, actor, reason);
+        } else {
+            java.time.LocalDateTime now = java.time.LocalDateTime.now(VN_ZONE);
+            app.setPreviousStatus(app.getStatus());
+            app.setIsDeleted(true);
+            app.setDeletedAt(now);
+            app.setDeletedById(actor != null ? actor.getId() : null);
+            app.setDeletedByName(actor != null ? (actor.getDisplayName() != null ? actor.getDisplayName() : actor.getFullName()) : "Hệ thống");
+            app.setDeletedReason(reason);
+            app.setScheduledPurgeAt(now.plusDays(30));
+            applicationRepository.save(app);
+        }
     }
 
     public ApplicationResponse mapToResponse(Application app) {
@@ -418,10 +711,20 @@ public class ApplicationService {
                     .build();
         }
 
+        String jobLoc = "";
+        if (app.getJob() != null) {
+            if (app.getJob().getLocation() != null && !app.getJob().getLocation().isBlank()) {
+                jobLoc = app.getJob().getLocation();
+            } else if (app.getJob().getArea() != null && !app.getJob().getArea().isBlank()) {
+                jobLoc = app.getJob().getArea();
+            }
+        }
+
         return ApplicationResponse.builder()
                 .id(app.getId())
                 .jobId(app.getJob() != null ? app.getJob().getId() : null)
                 .jobTitle(app.getJob() != null ? app.getJob().getTitle() : "")
+                .jobLocation(jobLoc)
                 .companyName(app.getJob() != null && app.getJob().getCompany() != null ? app.getJob().getCompany().getName() : "")
                 .candidate(ApplicationResponse.CandidateDto.builder()
                         .id(app.getCandidate().getId())

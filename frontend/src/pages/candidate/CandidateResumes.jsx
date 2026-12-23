@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import userApi from '../../api/userApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
+import { formatDateTimeVN } from '../../utils/textUtils.js';
 
 export default function CandidateResumes() {
   const [resumes, setResumes] = useState([]);
@@ -99,11 +100,7 @@ export default function CandidateResumes() {
     }
   };
 
-  const formatUpdatedDate = (dt) => {
-    if (!dt) return 'Hôm nay';
-    const d = new Date(dt);
-    return Number.isNaN(d.getTime()) ? String(dt) : d.toLocaleDateString('vi-VN');
-  };
+  const formatUpdatedDate = (dt) => formatDateTimeVN(dt, 'Hôm nay');
 
   return (
     <div>

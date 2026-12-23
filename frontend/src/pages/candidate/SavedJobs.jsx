@@ -17,6 +17,7 @@ import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 
 function formatSalaryText(job) {
+  if (job?.salaryText) return job.salaryText;
   if (job?.salary) return job.salary;
   if (job?.salaryMin && job?.salaryMax) return `${job.salaryMin} - ${job.salaryMax} triệu`;
   if (job?.salaryMin) return `Từ ${job.salaryMin} triệu`;
