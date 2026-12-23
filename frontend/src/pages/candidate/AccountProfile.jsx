@@ -70,9 +70,14 @@ export default function AccountProfile() {
       showToast('error', 'Họ và tên không được để trống.');
       return;
     }
+    const cleanPhone = String(profileForm.phone || '').replace(/[\s.-]+/g, '').trim();
+    if (cleanPhone && !/^0[0-9]{9}$/.test(cleanPhone)) {
+      showToast('error', 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177).');
+      return;
+    }
     setSaving(true);
     try {
-      const res = await userApi.updateMe(profileForm);
+      const res = await userApi.updateMe({ ...profileForm, phone: cleanPhone });
       if (res?.user) {
         updateUser(res.user);
       }
@@ -234,8 +239,10 @@ export default function AccountProfile() {
                 <label className="ind-label">Số điện thoại</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
                   className="ind-input"
-                  placeholder="VD: 0912345678"
+                  placeholder="VD: 0978399177"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                 />

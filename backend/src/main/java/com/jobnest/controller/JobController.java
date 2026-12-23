@@ -108,11 +108,15 @@ public class JobController {
     @DeleteMapping("/jobs/{id}")
     public ResponseEntity<Map<String, Object>> deleteJob(
             @PathVariable Long id,
+            @RequestParam(required = false) String reason,
             @AuthenticationPrincipal User employer,
             org.springframework.security.core.Authentication auth
     ) {
-        jobService.deleteJob(id, resolveUser(auth, employer));
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã xóa tin tuyển dụng"));
+        jobService.deleteJob(id, resolveUser(auth, employer), reason);
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã chuyển tin tuyển dụng vào Thùng rác (có thể khôi phục trong 30 ngày)"
+        ));
     }
 
     @GetMapping("/jobs/mine")

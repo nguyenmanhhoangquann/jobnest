@@ -1,12 +1,12 @@
 // Tiện ích hiển thị Trung tâm thông báo: chuẩn hóa thời gian + tách nội dung thành dữ liệu có cấu trúc cho mọi vai trò
 
-// Backend trả LocalDateTime không kèm múi giờ (máy chủ chạy UTC) -> coi chuỗi không có offset là UTC
+// Backend luôn chạy múi giờ Asia/Ho_Chi_Minh (+07:00) -> chuỗi LocalDateTime không có offset là giờ Việt Nam (+07:00)
 export function parseServerDate(value) {
   if (!value) return null;
   if (value instanceof Date) return value;
   const s = String(value).trim();
   const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(s);
-  const d = new Date(hasZone || !s.includes('T') ? s : `${s}Z`);
+  const d = new Date(hasZone || !s.includes('T') ? s : `${s}+07:00`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 

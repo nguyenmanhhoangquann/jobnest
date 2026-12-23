@@ -7,7 +7,7 @@ import {
 import jobApi from '../../api/jobApi.js';
 import applicationApi from '../../api/applicationApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { sanitizeApplication, formatInterviewTime } from '../../utils/textUtils.js';
+import { sanitizeApplication, formatInterviewTime, formatDateVN, formatLiveClockVN } from '../../utils/textUtils.js';
 import '../../styles/figma-applications.css';
 
 function getDashCacheKey(userId) {
@@ -49,6 +49,12 @@ export default function EmployerDashboard() {
   const [loadingJobs, setLoadingJobs] = useState(!initialCache);
   const [loadingApps, setLoadingApps] = useState(!initialCache);
   const [activeDetailTab, setActiveDetailTab] = useState('jobs');
+  const [nowTick, setNowTick] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Tải song song độc lập từng nguồn (không block lẫn nhau) + cập nhật cache theo user.id
   useEffect(() => {
@@ -113,7 +119,7 @@ export default function EmployerDashboard() {
   const reviewedTotal = totalApps - pendingAppsCount;
 
   const pct = (n) => (totalApps > 0 ? Math.round((n / totalApps) * 100) : 0);
-  const todayLabel = useMemo(() => formatVietnameseToday(), []);
+  const todayLabel = useMemo(() => formatLiveClockVN(nowTick), [nowTick]);
 
   const appCountByJobId = useMemo(() => {
     const map = new Map();
@@ -368,7 +374,7 @@ export default function EmployerDashboard() {
                   <tbody>
                     {jobs.slice(0, 5).map((job, idx) => {
                       const candCount = appCountByJobId.get(String(job.id)) || 0;
-                      const deadlineStr = job.deadline ? String(job.deadline).split('T')[0] : 'Đang mở';
+                      const deadlineStr = job.deadline ? formatDateVN(job.deadline, 'Đang mở') : 'Đang mở';
                       const st = String(job.status || 'ACTIVE').toUpperCase();
                       const dotClass =
                         st === 'PENDING' ? 'is-amber' : st === 'REJECTED' ? 'is-red' : st === 'PAUSED' ? 'is-gray' : 'is-green';

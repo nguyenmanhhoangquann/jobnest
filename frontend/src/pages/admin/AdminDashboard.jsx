@@ -28,7 +28,9 @@ import { showToast } from '../../components/common/ToastHost.jsx';
 import adminApi from '../../api/adminApi.js';
 import reportApi from '../../api/reportApi.js';
 import aiApi from '../../api/aiApi.js';
+import TrashPage from '../TrashPage.jsx';
 import { resolveCompanyLogo } from '../../utils/companyLogo.js';
+import { formatDateTimeVN, formatLiveClockVN, toLocalDateInput } from '../../utils/textUtils.js';
 import '../../styles/admin-control-room.css';
 import '../../styles/swiss-workspace.css';
 import '../../styles/indeed-workspace.css';
@@ -42,6 +44,7 @@ const sectionDetails = {
   jobs: { title: 'Tin tuyển dụng', description: 'Quản lý nội dung, trạng thái và quy trình kiểm duyệt tin.' },
   companies: { title: 'Doanh nghiệp', description: 'Xác minh hồ sơ nhà tuyển dụng và quản lý trạng thái hoạt động.' },
   users: { title: 'Thành viên', description: 'Theo dõi tài khoản ứng viên và nhà tuyển dụng trên JobNest.' },
+  trash: { title: 'Thùng rác', description: 'Quản lý dữ liệu đã xóa mềm, khôi phục và nhật ký kiểm toán.' },
   reports: { title: 'Báo cáo vi phạm', description: 'Tiếp nhận báo cáo và xử lý nội dung cần kiểm tra.' },
 };
 
@@ -124,9 +127,11 @@ function getStatusSelectTone(label) {
 }
 
 function getStatusBadgeClass(status) {
-  if (pendingStatuses.has(status)) return 'jn-badge jn-badge-pending';
-  if (status === 'Đã khóa' || status === 'Tạm ẩn' || status === 'Tạm dừng' || status === 'Bác bỏ' || status === 'Từ chối') return 'jn-badge jn-badge-locked';
+  if (status === 'Đã khóa' || status === 'Tạm khóa' || status === 'Tạm ẩn' || status === 'Tạm dừng' || status === 'Bác bỏ' || status === 'Từ chối') {
+    return 'jn-badge jn-badge-locked';
+  }
   if (status === 'Mới') return 'jn-badge jn-badge-new';
+  if (pendingStatuses.has(status)) return 'jn-badge jn-badge-pending';
   return 'jn-badge jn-badge-success';
 }
 
@@ -246,7 +251,7 @@ export default function AdminDashboard() {
               primary: j.title || 'Vị trí tuyển dụng',
               secondary: j.companyName || j.company?.name || 'Doanh nghiệp JobNest',
               category: `${j.category?.name || 'Toàn thời gian'} · ${j.location || 'Toàn quốc'}`,
-              date: j.createdAt ? new Date(j.createdAt).toLocaleDateString('vi-VN') : 'Hôm nay',
+              date: j.createdAt ? formatDateTimeVN(j.createdAt, 'Hôm nay') : 'Hôm nay',
               status: realStatus,
               raw: j,
             };
@@ -276,7 +281,7 @@ export default function AdminDashboard() {
               primary: co.name || 'Doanh nghiệp',
               secondary: co.email || 'contact@jobnest.vn',
               category: co.industry || co.field || 'Công nghệ & Dịch vụ',
-              date: co.createdAt ? new Date(co.createdAt).toLocaleDateString('vi-VN') : getDeterministicDate(co.id, '2026-01-10'),
+              date: co.createdAt ? formatDateTimeVN(co.createdAt) : getDeterministicDate(co.id, '2026-01-10'),
               status: label,
               raw: co,
             };
@@ -290,7 +295,7 @@ export default function AdminDashboard() {
             primary: u.fullName || u.username || 'Thành viên JobNest',
             secondary: u.email || 'user@jobnest.vn',
             category: u.role === 'EMPLOYER' ? 'Nhà tuyển dụng' : (u.role === 'ADMIN' ? 'Ban Quản Trị' : 'Ứng viên'),
-            date: u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : getDeterministicDate(u.id, '2026-03-01'),
+            date: u.createdAt ? formatDateTimeVN(u.createdAt) : getDeterministicDate(u.id, '2026-03-01'),
             status: u.enabled === false ? 'Đã khóa' : 'Đang hoạt động',
             raw: u,
           }));
@@ -426,6 +431,7 @@ export default function AdminDashboard() {
       icon: LuBuilding2,
     },
     { id: 'users', label: 'Thành viên', count: String(records.users.length), urgent: false, icon: LuUsers },
+    { id: 'trash', label: 'Thùng rác', urgent: false, icon: LuTrash2 },
   ];
 
   const currentSection = sectionDetails[section] || sectionDetails.overview;
@@ -545,7 +551,7 @@ export default function AdminDashboard() {
   }, [moderationQueue, allReportModerationItems, moderationFilter, search]);
 
   // Lọc danh sách hiện tại (hỗ trợ tất cả, cần xử lý, và từng nhãn trạng thái chi tiết)
-  const currentRecords = section === 'overview' || section === 'moderation' ? [] : (records[section] || []);
+  const currentRecords = section === 'overview' || section === 'moderation' || section === 'trash' ? [] : (records[section] || []);
   const filteredRecords = useMemo(() => {
     if (section === 'overview') return [];
     return currentRecords.filter((rec) => {
@@ -793,7 +799,7 @@ export default function AdminDashboard() {
         primary: created.name || newTitle.trim(),
         secondary: created.employerUser?.email || 'contact@jobnest.vn',
         category: created.industry || 'Công nghệ & Dịch vụ',
-        date: new Date().toLocaleDateString('vi-VN'),
+        date: formatDateTimeVN(new Date()),
         status: created.verified === false ? 'Chờ xác minh' : 'Đã xác minh',
         raw: created,
       };
@@ -805,7 +811,7 @@ export default function AdminDashboard() {
                 primary: created.employerUser.fullName || created.employerUser.username,
                 secondary: created.employerUser.email || `${created.employerUsername}@jobnest.vn`,
                 category: 'Nhà tuyển dụng',
-                date: new Date().toLocaleDateString('vi-VN'),
+                date: formatDateTimeVN(new Date()),
                 status: 'Đang hoạt động',
                 raw: created.employerUser,
               },
@@ -855,7 +861,7 @@ export default function AdminDashboard() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `jobnest-kiem-duyet-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `jobnest-kiem-duyet-${toLocalDateInput(new Date())}.csv`;
       link.click();
       URL.revokeObjectURL(url);
       showToast('success', 'Đã xuất file CSV thành công!');
@@ -870,7 +876,7 @@ export default function AdminDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `jobnest-${section}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `jobnest-${section}-${toLocalDateInput(new Date())}.csv`;
     link.click();
     URL.revokeObjectURL(url);
     showToast('success', 'Đã xuất file CSV thành công!');
@@ -1218,10 +1224,13 @@ export default function AdminDashboard() {
     );
   };
 
-  const todayFormatted = useMemo(() => {
-    const d = new Date();
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  const [clockTick, setClockTick] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setClockTick(new Date()), 30000);
+    return () => clearInterval(t);
   }, []);
+
+  const todayFormatted = useMemo(() => formatLiveClockVN(clockTick), [clockTick]);
 
   const isExpandedView = railExpanded || mobileMenuOpen;
   const adminAccountLabel = user?.email || user?.username || user?.fullName || 'admin@jobnest.vn';
@@ -1610,6 +1619,7 @@ export default function AdminDashboard() {
         {/* Main Pure White Workspace */}
         <main className="ind-content">
           {/* Page Title Bar (Indeed Header) */}
+          {section !== 'trash' && (
           <div className="ind-page-head">
             <h1 className="ind-page-title">
               {section === 'overview' ? 'Tổng quan hệ thống' : currentSection.title}
@@ -1649,6 +1659,10 @@ export default function AdminDashboard() {
               </button>
             )}
           </div>
+          )}
+
+          {/* TRASH SECTION */}
+          {section === 'trash' && <TrashPage />}
 
           {/* OVERVIEW SECTION */}
           {section === 'overview' && (() => {
@@ -2465,7 +2479,7 @@ export default function AdminDashboard() {
           )}
 
           {/* MANAGEMENT SECTION (Jobs, Companies, Users, Reports) */}
-          {section !== 'overview' && section !== 'moderation' && (
+          {section !== 'overview' && section !== 'moderation' && section !== 'trash' && (
             <div>
               {/* Secondary Status Pipeline Sub-Tabs (Exact Indeed Pattern: Label · count) */}
               <div className="ind-status-tabs" role="tablist">

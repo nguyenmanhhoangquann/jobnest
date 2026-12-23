@@ -22,6 +22,10 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
   servlet:
     multipart:
       max-file-size: 15MB
@@ -45,7 +49,7 @@ spring:
 
 app:
   jwt:
-    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    secret: ${APP_JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
     expiration-ms: 86400000 # 24 hours
   upload-dir: ./uploads
   gemini:
@@ -59,4 +63,4 @@ app:
     brevo-sender-name: ${BREVO_SENDER_NAME:JobNest}
     resend-api-key: ${RESEND_API_KEY:}
     resend-from: ${RESEND_FROM_EMAIL:JobNest <onboarding@resend.dev>}
-    allow-demo-otp-fallback: ${APP_MAIL_ALLOW_DEMO_FALLBACK:true}
+    allow-demo-otp-fallback: ${APP_MAIL_ALLOW_DEMO_FALLBACK:false}

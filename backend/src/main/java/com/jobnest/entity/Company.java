@@ -62,4 +62,17 @@ public class Company {
 
     @Column(length = 30)
     private String status;
+
+    // Soft Delete / Trash metadata
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+    private java.time.LocalDateTime deletedAt;
+    private Long deletedById;
+    @Column(length = 150)
+    private String deletedByName;
+    @Column(columnDefinition = "TEXT")
+    private String deletedReason;
+    private java.time.LocalDateTime scheduledPurgeAt;
+    @Column(length = 30)
+    private String previousStatus;
 }

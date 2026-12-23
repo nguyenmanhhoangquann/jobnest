@@ -253,8 +253,9 @@ public class AiService {
             java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder()
                     .connectTimeout(java.time.Duration.ofSeconds(8))
                     .build();
+            String modelName = (geminiModel != null && !geminiModel.isBlank()) ? geminiModel.trim() : "gemini-2.5-flash";
             java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + geminiApiKey.trim()))
+                    .uri(java.net.URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + geminiApiKey.trim()))
                     .timeout(java.time.Duration.ofSeconds(15))
                     .header("Content-Type", "application/json")
                     .POST(java.net.http.HttpRequest.BodyPublishers.ofString(jsonBody))
@@ -610,6 +611,14 @@ public class AiService {
         }
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy tin tuyển dụng #" + jobId));
+        if (user.getRole() != com.jobnest.entity.Role.ADMIN) {
+            boolean isOwner = job.getEmployer() != null && job.getEmployer().getId().equals(user.getId());
+            boolean sameCompany = user.getCompanyName() != null && !user.getCompanyName().isBlank()
+                    && job.getCompany() != null && user.getCompanyName().equalsIgnoreCase(job.getCompany().getName());
+            if (!isOwner && !sameCompany) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền quét kiểm duyệt tin của doanh nghiệp khác");
+            }
+        }
         AiJobModerationResponse res = analyzeJobContent(
                 job.getTitle(),
                 job.getDescription(),

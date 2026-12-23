@@ -449,6 +449,7 @@ public class CompanyController {
             } else if (logoValue.isEmpty()) {
                 c.setLogoUrl(null);
             } else if (logoValue.startsWith("data:image/")) {
+                if (logoValue.toLowerCase().startsWith("data:image/svg")) return ResponseEntity.badRequest().build();
                 if (logoValue.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();
                 c.setLogoUrl(logoValue);
             } else if (logoValue.startsWith("/files/") || logoValue.startsWith("/images/")
@@ -468,6 +469,7 @@ public class CompanyController {
             } else if (value.isEmpty()) {
                 c.setCoverUrl(null);
             } else if (value.startsWith("data:image/")) {
+                if (value.toLowerCase().startsWith("data:image/svg")) return ResponseEntity.badRequest().build();
                 if (value.length() > 7 * 1024 * 1024) return ResponseEntity.status(413).build();
                 c.setCoverUrl(value);
             } else if (value.startsWith("/files/") || value.startsWith("/images/")

@@ -69,5 +69,6 @@ public class JobDto {
         private String name;
         private String logoUrl;
         private String location;
+        private Boolean verified;
     }
 }

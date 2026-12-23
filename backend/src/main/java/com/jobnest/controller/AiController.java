@@ -7,6 +7,7 @@ import com.jobnest.dto.ChatDtos;
 import com.jobnest.service.AiService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +31,7 @@ public class AiController {
     }
 
     @PostMapping("/ai/moderate-job")
+    @PreAuthorize("hasAnyRole('EMPLOYER', 'ADMIN')")
     public ResponseEntity<AiJobModerationResponse> moderateJob(
             @RequestBody Map<String, Object> body,
             @AuthenticationPrincipal com.jobnest.entity.User user
@@ -57,6 +59,7 @@ public class AiController {
     }
 
     @PostMapping("/ai/generate-jd")
+    @PreAuthorize("hasAnyRole('EMPLOYER', 'ADMIN')")
     public ResponseEntity<AiJdResponse> generateJd(@RequestBody Map<String, String> body) {
         String title = body.get("title");
         String keywords = body.get("keywords");

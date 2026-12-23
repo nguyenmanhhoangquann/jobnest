@@ -52,13 +52,27 @@ public class User {
 
     private LocalDateTime createdAt;
 
+    // Soft Delete / Archive metadata (accounts linked to recruitment data are deactivated, not hard-deleted)
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+    private LocalDateTime deletedAt;
+    private Long deletedById;
+    @Column(length = 150)
+    private String deletedByName;
+    @Column(columnDefinition = "TEXT")
+    private String deletedReason;
+    private LocalDateTime scheduledPurgeAt;
+
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
         }
         if (enabled == null) {
             enabled = true;
+        }
+        if (isDeleted == null) {
+            isDeleted = false;
         }
         if (displayName == null || displayName.isBlank()) {
             displayName = (role == Role.EMPLOYER && companyName != null && !companyName.isBlank()) 

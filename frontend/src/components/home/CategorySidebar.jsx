@@ -8,26 +8,16 @@ export default function CategorySidebar({ activeCategory, onHoverCategory }) {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
     categoryApi.getCategories({ top: 8 }).then((data) => {
-      if (Array.isArray(data) && data.length > 0) {
-        setCategories(data);
-        if (onHoverCategory) onHoverCategory(data[0]);
-      }
-    }).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (!activeCategory && onHoverCategory && categories.length > 0) {
-      onHoverCategory(categories[0]);
-    }
-    categoryApi.getCategories({ top: 8 }).then((data) => {
-      if (Array.isArray(data) && data.length > 0) {
+      if (active && Array.isArray(data) && data.length > 0) {
         setCategories(data);
         if (!activeCategory && onHoverCategory) {
           onHoverCategory(data[0]);
         }
       }
-    });
+    }).catch(() => {});
+    return () => { active = false; };
   }, []);
 
   return (

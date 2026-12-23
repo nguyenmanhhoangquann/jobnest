@@ -4,6 +4,8 @@ import com.jobnest.dto.ApplicationResponse;
 import com.jobnest.entity.Application;
 import com.jobnest.entity.User;
 import com.jobnest.repository.ApplicationRepository;
+import com.jobnest.repository.CompanyMemberRepository;
+import com.jobnest.repository.InterviewAssignmentRepository;
 import com.jobnest.service.ApplicationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +34,8 @@ public class ApplicationController {
 
     private final ApplicationService applicationService;
     private final ApplicationRepository applicationRepository;
+    private final InterviewAssignmentRepository interviewAssignmentRepository;
+    private final CompanyMemberRepository companyMemberRepository;
 
     @Value("${app.upload-dir:./uploads}")
     private String uploadDir;
@@ -146,8 +150,15 @@ public class ApplicationController {
         boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
                 && app.getJob() != null && app.getJob().getCompany() != null
                 && user.getCompanyName().equalsIgnoreCase(app.getJob().getCompany().getName());
+        boolean isAssignedInterviewer = app.getJob() != null && app.getJob().getCompany() != null
+                && companyMemberRepository.existsByCompanyIdAndUserIdAndRoleAndStatus(
+                        app.getJob().getCompany().getId(), user.getId(), "INTERVIEWER", "ACTIVE"
+                )
+                && interviewAssignmentRepository.existsByInterview_Application_IdAndInterviewerId(
+                        app.getId(), user.getId()
+                );
 
-        if (!isAdmin && !isCandidateOwner && !isEmployerOwner && !isCompanyMatch) {
+        if (!isAdmin && !isCandidateOwner && !isEmployerOwner && !isCompanyMatch && !isAssignedInterviewer) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
@@ -158,10 +169,11 @@ public class ApplicationController {
         if ((data == null || data.length == 0) && app.getCvUrl() != null && app.getCvUrl().startsWith("/files/")) {
             try {
                 String diskFileName = app.getCvUrl().substring("/files/".length());
-                Path filePath = Paths.get(uploadDir).toAbsolutePath().normalize().resolve(diskFileName).normalize();
-                if (Files.exists(filePath)) {
+                Path uploadRoot = Paths.get(uploadDir).toAbsolutePath().normalize();
+                Path filePath = uploadRoot.resolve(diskFileName).normalize();
+                if (filePath.startsWith(uploadRoot) && Files.exists(filePath)) {
                     data = Files.readAllBytes(filePath);
-                    fileName = diskFileName;
+                    fileName = filePath.getFileName().toString();
                 }
             } catch (Exception ignored) {}
         }
@@ -170,21 +182,58 @@ public class ApplicationController {
             return ResponseEntity.notFound().build();
         }
 
-        MediaType mediaType = MediaType.APPLICATION_PDF;
-        try {
-            if (fileName.toLowerCase().endsWith(".pdf")) {
-                mediaType = MediaType.APPLICATION_PDF;
-            } else if (contentType != null && !contentType.isBlank() && !contentType.equalsIgnoreCase("application/octet-stream")) {
-                mediaType = MediaType.parseMediaType(contentType);
-            }
-        } catch (Exception ignored) {
+        String lowerName = fileName.toLowerCase();
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        String disposition = "attachment";
+        if (lowerName.endsWith(".pdf")) {
             mediaType = MediaType.APPLICATION_PDF;
+            disposition = "inline";
+        } else if (lowerName.endsWith(".png")) {
+            mediaType = MediaType.IMAGE_PNG;
+            disposition = "inline";
+        } else if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")) {
+            mediaType = MediaType.IMAGE_JPEG;
+            disposition = "inline";
+        } else if (lowerName.endsWith(".docx")) {
+            mediaType = MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        } else if (lowerName.endsWith(".doc")) {
+            mediaType = MediaType.parseMediaType("application/msword");
         }
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName.replace("\"", "") + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + fileName.replaceAll("[^a-zA-Z0-9._-]", "_") + "\"")
+                .header("X-Content-Type-Options", "nosniff")
                 .contentType(mediaType)
                 .body(data);
+    }
+
+    @PutMapping(value = "/{id}", consumes = {"multipart/form-data"})
+    public ResponseEntity<Map<String, Object>> updateMyApplication(
+            @PathVariable Long id,
+            @RequestParam(value = "fullName", required = false) String fullName,
+            @RequestParam(value = "email", required = false) String email,
+            @RequestParam(value = "phone", required = false) String phone,
+            @RequestParam(value = "coverLetter", required = false) String coverLetter,
+            @RequestParam(value = "cvFile", required = false) MultipartFile cvFile,
+            @AuthenticationPrincipal User candidate
+    ) {
+        ApplicationResponse updated = applicationService.updateMyApplication(
+                id, fullName, email, phone, coverLetter, cvFile, candidate
+        );
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Đã cập nhật đơn ứng tuyển thành công",
+                "application", updated
+        ));
+    }
+
+    @PostMapping("/bulk-delete")
+    public ResponseEntity<Map<String, Object>> bulkDeleteApplications(
+            @RequestBody Map<String, java.util.List<Long>> body,
+            @AuthenticationPrincipal User user
+    ) {
+        java.util.List<Long> ids = body != null ? body.get("ids") : java.util.List.of();
+        return ResponseEntity.ok(applicationService.bulkDeleteApplications(ids, user));
     }
 
     @DeleteMapping("/{id}")

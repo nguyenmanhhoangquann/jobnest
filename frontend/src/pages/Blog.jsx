@@ -164,7 +164,7 @@ export default function Blog() {
                     <blockquote
                       key={idx}
                       className="p-3.5 my-3.5 border-start border-4 rounded-end bg-light text-secondary fst-italic"
-                      style={{ borderColor: '#111827 !important' }}
+                      style={{ borderColor: '#ea580c' }}
                     >
                       {text.replace('> ', '')}
                     </blockquote>
@@ -269,7 +269,10 @@ export default function Blog() {
             <button
               type="button"
               className="awwwards-search-btn"
-              onClick={() => {}}
+              onClick={() => {
+                const target = document.getElementById('blog-posts-section');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
             >
               Tìm kiếm
             </button>
@@ -278,7 +281,7 @@ export default function Blog() {
       </section>
 
       {/* 2. CATEGORY PILL FILTER & POSTS */}
-      <div className="container py-4" style={{ maxWidth: '1280px' }}>
+      <div id="blog-posts-section" className="container py-4" style={{ maxWidth: '1280px' }}>
         {/* Category Filter Pills */}
         <div className="awwwards-filters-bar mb-4">
           {BLOG_CATEGORIES.map((cat) => {

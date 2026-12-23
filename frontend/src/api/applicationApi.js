@@ -201,7 +201,29 @@ export const applicationApi = {
     return { success: true };
   },
 
-  // Nhà tuyển dụng gỡ bỏ hồ sơ ứng tuyển
+  // Ứng viên chỉnh sửa đơn ứng tuyển đang chờ duyệt (PENDING)
+  updateMyApplication: async (id, formData) => {
+    if (USE_MOCK) {
+      await new Promise((r) => setTimeout(r, 300));
+      return { success: true };
+    }
+    return axiosClient.put(`/applications/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
+  // Xóa / ẩn hàng loạt hồ sơ theo danh sách ID được tick
+  bulkDeleteApplications: async (ids = []) => {
+    if (USE_MOCK) {
+      await new Promise((r) => setTimeout(r, 300));
+      const idSet = new Set(ids.map(String));
+      applicationsState = applicationsState.filter((a) => !idSet.has(String(a.id)));
+      return { success: true, deletedCount: ids.length, hiddenCount: 0, skippedCount: 0 };
+    }
+    return axiosClient.post('/applications/bulk-delete', { ids });
+  },
+
+  // Nhà tuyển dụng gỡ bỏ hồ sơ ứng tuyển (hoặc ứng viên hủy/ẩn)
   deleteApplication: async (id) => {
     if (USE_MOCK) {
       await new Promise((r) => setTimeout(r, 300));

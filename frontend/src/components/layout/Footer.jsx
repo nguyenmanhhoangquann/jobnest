@@ -47,7 +47,7 @@ export default function Footer() {
               >
                 {CONTACT_INFO.hotline}
               </a>
-              <div className="small mt-1" style={{ fontSize: '11.5px', color: 'rgba(255, 255, 255, 0.75)' }}>
+              <div className="small mt-1" style={{ fontSize: '12px', color: '#FFF7ED' }}>
                 Thứ 2 - Thứ 6 (08:00 - 18:00) | Thứ 7 (08:00 - 12:00)
               </div>
             </div>
@@ -114,8 +114,8 @@ export default function Footer() {
               <li><Link to="/jobs">Cơ hội việc làm</Link></li>
               <li><Link to="/blog">Cẩm nang nghề nghiệp</Link></li>
               <li><Link to="/support">Trung tâm hỗ trợ</Link></li>
-              <li><a href="#privacy">Chính sách bảo mật</a></li>
-              <li><a href="#terms">Quy chế hoạt động</a></li>
+              <li><Link to="/about">Chính sách bảo mật</Link></li>
+              <li><Link to="/about">Quy chế hoạt động</Link></li>
             </ul>
           </div>
 
@@ -143,9 +143,9 @@ export default function Footer() {
 
             <h5 className="footer-heading fs-6 mb-2">Trụ sở làm việc</h5>
             <ul className="footer-contact list-unstyled small mb-0">
-              <li className="d-flex align-items-start gap-2 mb-2">
+              <li className="d-flex align-items-start gap-2 mb-2 text-white">
                 <FaMapMarkerAlt className="mt-1 shrink-0" style={{ color: '#FEF08A' }} size={13} />
-                <span>{CONTACT_INFO.address}</span>
+                <span className="text-white">{CONTACT_INFO.address}</span>
               </li>
               <li className="d-flex align-items-center gap-2">
                 <FaEnvelope className="shrink-0" style={{ color: '#FEF08A' }} size={13} />
@@ -158,22 +158,22 @@ export default function Footer() {
         </div>
 
         {/* Thanh bản quyền & Chứng nhận dưới cùng */}
-        <div className="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center py-3 border-top">
-          <div className="d-flex align-items-center gap-2 mb-2 mb-md-0">
+        <div className="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center py-3 border-top text-white">
+          <div className="d-flex align-items-center gap-2 mb-2 mb-md-0 text-white">
             <FaShieldAlt style={{ color: '#FEF08A' }} size={14} />
-            <span>
+            <span className="text-white">
               © 2026 {APP_NAME}. Bản quyền thuộc về Đồ án tốt nghiệp Công nghệ thông tin.
             </span>
           </div>
-          <div className="d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center gap-3 flex-wrap justify-content-center" style={{ paddingRight: '56px' }}>
             <span className="text-white d-inline-flex align-items-center gap-1.5 fw-medium small">
               <FaCheckCircle style={{ color: '#FEF08A' }} size={13} /> Đã kiểm duyệt an toàn
             </span>
-            <a href="#terms" className="footer-sublink">Điều khoản sử dụng</a>
+            <Link to="/about" className="footer-sublink text-white">Điều khoản sử dụng</Link>
             <span>·</span>
-            <a href="#privacy" className="footer-sublink">Bảo mật thông tin</a>
+            <Link to="/about" className="footer-sublink text-white">Bảo mật thông tin</Link>
             <span>·</span>
-            <Link to="/admin/dashboard" className="footer-sublink">Quản trị Admin</Link>
+            <Link to="/admin/dashboard" className="footer-sublink text-white">Quản trị Admin</Link>
           </div>
         </div>
       </div>

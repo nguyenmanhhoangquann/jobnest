@@ -23,13 +23,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class JobService {
 
     private final JobRepository jobRepository;
@@ -38,6 +38,38 @@ public class JobService {
     private final SavedJobRepository savedJobRepository;
     private final com.jobnest.repository.ApplicationRepository applicationRepository;
     private final AiService aiService;
+    private final TrashService trashService;
+
+    // Backwards-compatible constructor for existing unit tests
+    public JobService(
+            JobRepository jobRepository,
+            CategoryRepository categoryRepository,
+            CompanyRepository companyRepository,
+            SavedJobRepository savedJobRepository,
+            com.jobnest.repository.ApplicationRepository applicationRepository,
+            AiService aiService
+    ) {
+        this(jobRepository, categoryRepository, companyRepository, savedJobRepository, applicationRepository, aiService, null);
+    }
+
+    @Autowired
+    public JobService(
+            JobRepository jobRepository,
+            CategoryRepository categoryRepository,
+            CompanyRepository companyRepository,
+            SavedJobRepository savedJobRepository,
+            com.jobnest.repository.ApplicationRepository applicationRepository,
+            AiService aiService,
+            TrashService trashService
+    ) {
+        this.jobRepository = jobRepository;
+        this.categoryRepository = categoryRepository;
+        this.companyRepository = companyRepository;
+        this.savedJobRepository = savedJobRepository;
+        this.applicationRepository = applicationRepository;
+        this.aiService = aiService;
+        this.trashService = trashService;
+    }
 
     public Page<JobDto> getJobs(String keyword, String category, String area, String jobType,
                                String experience, String position, Integer salaryMin, Integer salaryMax,
@@ -45,6 +77,9 @@ public class JobService {
 
         Specification<Job> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            // Loại trừ tin đã đưa vào Thùng rác (soft-deleted)
+            predicates.add(cb.or(cb.isNull(root.get("isDeleted")), cb.isFalse(root.get("isDeleted"))));
+
             // Chỉ hiển thị tin đang tuyển (ACTIVE hoặc null) ra sàn công khai
             predicates.add(cb.or(cb.isNull(root.get("status")), cb.equal(cb.upper(root.get("status")), "ACTIVE")));
 
@@ -56,7 +91,7 @@ public class JobService {
             ));
 
             // Ẩn tin đã quá hạn nộp hồ sơ (định dạng ISO yyyy-MM-dd)
-            String todayIso = java.time.LocalDate.now().toString();
+            String todayIso = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toString();
             predicates.add(cb.or(
                     cb.isNull(root.get("deadline")),
                     cb.notLike(root.get("deadline"), "____-__-__%"),
@@ -185,13 +220,16 @@ public class JobService {
         } catch (Exception ignored) {
             return false;
         }
-        return parsed != null && parsed.isBefore(java.time.LocalDate.now());
+        return parsed != null && parsed.isBefore(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
     }
 
     public JobDto getJobDetail(Long id, User currentUser) {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy công việc"));
 
+        if (Boolean.TRUE.equals(job.getIsDeleted())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tin tuyển dụng đã được chuyển vào Thùng rác");
+        }
         boolean isActiveStatus = job.getStatus() == null || "ACTIVE".equalsIgnoreCase(job.getStatus());
         boolean isCompanySuspended = job.getCompany() != null && "SUSPENDED".equalsIgnoreCase(job.getCompany().getStatus());
         if (!isActiveStatus || isCompanySuspended) {
@@ -215,7 +253,8 @@ public class JobService {
 
     public List<java.util.Map<String, Object>> getSalaryStats() {
         List<Job> activeJobs = jobRepository.findAll().stream()
-                .filter(j -> (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
+                .filter(j -> !Boolean.TRUE.equals(j.getIsDeleted())
+                        && (j.getStatus() == null || "ACTIVE".equalsIgnoreCase(j.getStatus()))
                         && (j.getCompany() == null || !"SUSPENDED".equalsIgnoreCase(j.getCompany().getStatus())))
                 .collect(Collectors.toList());
 
@@ -272,7 +311,10 @@ public class JobService {
                         .collect(Collectors.toList());
             }
         }
-        return jobs.stream().map(j -> mapToDto(j, employer)).collect(Collectors.toList());
+        return jobs.stream()
+                .filter(j -> !Boolean.TRUE.equals(j.getIsDeleted()))
+                .map(j -> mapToDto(j, employer))
+                .collect(Collectors.toList());
     }
 
     private String deriveAreaFromLocation(String location, String explicitArea) {
@@ -503,6 +545,11 @@ public class JobService {
 
     @Transactional
     public void deleteJob(Long id, User employer) {
+        deleteJob(id, employer, null);
+    }
+
+    @Transactional
+    public void deleteJob(Long id, User employer, String reason) {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy công việc"));
 
@@ -519,9 +566,19 @@ public class JobService {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa tin của công ty khác");
             }
         }
-        savedJobRepository.deleteByJobId(id);
-        applicationRepository.deleteByJobId(id);
-        jobRepository.delete(job);
+        if (trashService != null) {
+            trashService.softDeleteJob(job, employer, reason);
+        } else {
+            // Fallback an toàn trong unit test cũ không inject TrashService
+            job.setPreviousStatus(job.getStatus());
+            job.setIsDeleted(true);
+            job.setDeletedAt(java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")));
+            job.setDeletedById(employer.getId());
+            job.setDeletedByName(employer.getDisplayName() != null ? employer.getDisplayName() : employer.getFullName());
+            job.setDeletedReason(reason);
+            job.setScheduledPurgeAt(java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(30));
+            jobRepository.save(job);
+        }
     }
 
     @Transactional
@@ -577,6 +634,7 @@ public class JobService {
                     .name(job.getCompany().getName())
                     .logoUrl(lightLogo)
                     .location(job.getCompany().getLocation())
+                    .verified(Boolean.TRUE.equals(job.getCompany().getVerified()))
                     .build();
         }
 

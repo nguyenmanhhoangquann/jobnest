@@ -8,6 +8,13 @@ import aiApi from '../../api/aiApi.js';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { toLocalDateInput } from '../../utils/textUtils.js';
+
+function getDefaultDeadlineIso() {
+  const d = new Date();
+  d.setDate(d.getDate() + 30);
+  return toLocalDateInput(d);
+}
 
 export default function PostJob() {
   const { user } = useAuth();
@@ -41,7 +48,7 @@ export default function PostJob() {
       position: 'staff',
       jobType: 'FULL_TIME',
       experience: '1-year',
-      deadline: '2026-12-31',
+      deadline: getDefaultDeadlineIso(),
       description: '',
       requirements: '',
       benefits: '',
@@ -75,7 +82,7 @@ export default function PostJob() {
             position: job.position || 'staff',
             jobType: job.jobType || 'FULL_TIME',
             experience: expVal,
-            deadline: job.deadline ? String(job.deadline).split('T')[0] : '2026-12-31',
+            deadline: job.deadline ? String(job.deadline).split('T')[0] : getDefaultDeadlineIso(),
             description: job.description || '',
             requirements: job.requirements || '',
             benefits: job.benefits || '',

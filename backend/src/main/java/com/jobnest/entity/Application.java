@@ -85,9 +85,27 @@ public class Application {
     @Column(columnDefinition = "TEXT")
     private String interviewMessage;
 
+    @Column(name = "candidate_hidden")
+    private Boolean candidateHidden;
+
+    // Soft Delete / Trash metadata
+    @Column(name = "is_deleted")
+    private Boolean isDeleted;
+    private LocalDateTime deletedAt;
+    private Long deletedById;
+    @Column(length = 150)
+    private String deletedByName;
+    @Column(columnDefinition = "TEXT")
+    private String deletedReason;
+    private LocalDateTime scheduledPurgeAt;
+    @Column(length = 30)
+    private String previousStatus;
+
     @PrePersist
     public void prePersist() {
-        if (appliedAt == null) appliedAt = LocalDateTime.now();
+        if (appliedAt == null) appliedAt = LocalDateTime.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
         if (status == null || status.isBlank()) status = "PENDING";
+        if (candidateHidden == null) candidateHidden = false;
+        if (isDeleted == null) isDeleted = false;
     }
 }

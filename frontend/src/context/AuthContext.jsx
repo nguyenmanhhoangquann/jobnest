@@ -104,6 +104,18 @@ export function AuthProvider({ children }) {
     notifyAuthChange();
   };
 
+  const applyAuthSession = (newToken, newUser) => {
+    if (newToken) {
+      localStorage.setItem('jn_token', newToken);
+      setToken(newToken);
+    }
+    if (newUser) {
+      localStorage.setItem('jn_user', JSON.stringify(newUser));
+      setUser(newUser);
+    }
+    notifyAuthChange();
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -114,10 +126,12 @@ export function AuthProvider({ children }) {
         isCandidate: user?.role === 'CANDIDATE',
         isEmployer: user?.role === 'EMPLOYER',
         isAdmin: user?.role === 'ADMIN',
+        isInterviewer: user?.role === 'INTERVIEWER' || Boolean(user?.isInterviewer),
         login,
         register,
         loginWithGoogle,
         updateUser,
+        applyAuthSession,
         logout,
       }}
     >
@@ -136,10 +150,12 @@ export function useAuth() {
       isCandidate: false,
       isEmployer: false,
       isAdmin: false,
+      isInterviewer: false,
       login: async () => {},
       register: async () => {},
       loginWithGoogle: async () => {},
       updateUser: () => {},
+      applyAuthSession: () => {},
       logout: () => {},
     };
   }

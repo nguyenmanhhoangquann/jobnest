@@ -16,6 +16,7 @@ import applicationApi from '../../api/applicationApi.js';
 import { Spinner } from '../../components/common/Loading.jsx';
 import { showToast } from '../../components/common/ToastHost.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
+import { formatDateVN } from '../../utils/textUtils.js';
 
 export default function EmployerJobs() {
   const [jobs, setJobs] = useState([]);
@@ -65,15 +66,15 @@ export default function EmployerJobs() {
   }, [retryKey]);
 
   const handleRemoveJob = async (jobId, jobTitle) => {
-    if (!window.confirm(`Bạn có chắc muốn gỡ tin tuyển dụng "${jobTitle}" khỏi cộng đồng không?`)) {
+    if (!window.confirm(`Chuyển tin tuyển dụng "${jobTitle}" vào Thùng rác? (Bạn có thể khôi phục trong 30 ngày; toàn bộ hồ sơ ứng tuyển vẫn được giữ nguyên)`)) {
       return;
     }
     try {
       await jobApi.deleteJob(jobId);
       setJobs((prev) => prev.filter((j) => j.id !== jobId));
-      showToast('success', `Đã gỡ tin tuyển dụng #${jobId} khỏi cộng đồng.`);
+      showToast('success', `Đã chuyển tin #${jobId} vào Thùng rác (có thể khôi phục trong 30 ngày).`);
     } catch (err) {
-      const msg = err?.response?.data?.message || err?.message || 'Không thể gỡ bài đăng lúc này.';
+      const msg = err?.response?.data?.message || err?.message || 'Không thể xóa bài đăng lúc này.';
       showToast('error', msg);
     }
   };
@@ -285,7 +286,7 @@ export default function EmployerJobs() {
                       <td className="text-muted small text-nowrap">
                         <span className="d-inline-flex align-items-center gap-1">
                           <FaCalendarAlt size={11} className="text-muted" />
-                          {job.deadline ? (job.deadline.includes('T') ? job.deadline.split('T')[0] : job.deadline) : 'Không giới hạn'}
+                          {job.deadline ? formatDateVN(job.deadline, 'Không giới hạn') : 'Không giới hạn'}
                         </span>
                       </td>
 

@@ -5,25 +5,54 @@ import com.jobnest.dto.AuthResponse;
 import com.jobnest.dto.RegisterRequest;
 import com.jobnest.dto.UserDto;
 import com.jobnest.entity.Company;
+import com.jobnest.entity.CompanyMember;
 import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
+import com.jobnest.repository.CompanyMemberRepository;
 import com.jobnest.repository.CompanyRepository;
 import com.jobnest.repository.UserRepository;
 import com.jobnest.security.JwtService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collections;
+import java.util.List;
+
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
     private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final CompanyMemberRepository companyMemberRepository;
+
+    public AuthService(
+            UserRepository userRepository,
+            CompanyRepository companyRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
+        this(userRepository, companyRepository, passwordEncoder, jwtService, null);
+    }
+
+    @Autowired
+    public AuthService(
+            UserRepository userRepository,
+            CompanyRepository companyRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            CompanyMemberRepository companyMemberRepository
+    ) {
+        this.userRepository = userRepository;
+        this.companyRepository = companyRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+        this.companyMemberRepository = companyMemberRepository;
+    }
 
     public AuthResponse login(AuthRequest request) {
         String identifier = request.getUsername() != null ? request.getUsername().trim() : "";
@@ -38,6 +67,18 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tài khoản của bạn đã bị khóa bởi Quản trị viên");
         }
 
+        if (user.getRole() == Role.INTERVIEWER && companyMemberRepository != null) {
+            boolean hasActiveInterviewer = companyMemberRepository.existsByUserIdAndRoleAndStatus(
+                    user.getId(), "INTERVIEWER", "ACTIVE"
+            );
+            if (!hasActiveInterviewer) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Tài khoản Người phỏng vấn của bạn hiện đã bị vô hiệu hóa hoặc thu hồi quyền bởi Doanh nghiệp"
+                );
+            }
+        }
+
         String token = jwtService.generateToken(user);
         return AuthResponse.builder()
                 .token(token)
@@ -49,7 +90,7 @@ public class AuthService {
             java.util.regex.Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private static final java.util.regex.Pattern PHONE_PATTERN =
-            java.util.regex.Pattern.compile("^[0-9]{9,11}$");
+            java.util.regex.Pattern.compile("^0[0-9]{9}$");
 
     public boolean isValidEmail(String email) {
         return email != null && EMAIL_PATTERN.matcher(email.trim()).matches();
@@ -61,7 +102,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập số điện thoại");
         }
         if (!PHONE_PATTERN.matcher(normalized).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại phải gồm 9–11 chữ số (VD: 0912345678)");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0 (VD: 0978399177)");
         }
         return normalized;
     }
@@ -89,6 +130,9 @@ public class AuthService {
             String requestedRole = roleStr.trim().toUpperCase();
             if ("ADMIN".equals(requestedRole)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không được phép tự đăng ký tài khoản Quản trị viên");
+            }
+            if ("INTERVIEWER".equals(requestedRole)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vai trò Người phỏng vấn (INTERVIEWER) chỉ được cấp qua lời mời chính thức từ Doanh nghiệp");
             }
             if ("EMPLOYER".equals(requestedRole)) {
                 String cleanCompany = companyName != null ? companyName.trim() : "";
@@ -132,6 +176,9 @@ public class AuthService {
             String requestedRole = request.getRole().trim().toUpperCase();
             if ("ADMIN".equals(requestedRole)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không được phép tự đăng ký tài khoản Quản trị viên");
+            }
+            if ("INTERVIEWER".equals(requestedRole)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vai trò Người phỏng vấn (INTERVIEWER) chỉ được cấp qua lời mời chính thức từ Doanh nghiệp");
             }
             if ("EMPLOYER".equals(requestedRole)) {
                 role = Role.EMPLOYER;
@@ -342,6 +389,24 @@ public class AuthService {
     }
 
     public UserDto mapToDto(User user) {
+        List<UserDto.InterviewerMembershipDto> activeMemberships = Collections.emptyList();
+        boolean isInterviewer = false;
+        if (companyMemberRepository != null && user.getId() != null) {
+            List<CompanyMember> members = companyMemberRepository.findByUserIdAndStatus(user.getId(), "ACTIVE");
+            activeMemberships = members.stream()
+                    .map(m -> UserDto.InterviewerMembershipDto.builder()
+                            .memberId(m.getId())
+                            .companyId(m.getCompany() != null ? m.getCompany().getId() : null)
+                            .companyName(m.getCompany() != null ? m.getCompany().getName() : null)
+                            .role(m.getRole())
+                            .status(m.getStatus())
+                            .build())
+                    .toList();
+            isInterviewer = members.stream().anyMatch(m -> "INTERVIEWER".equalsIgnoreCase(m.getRole()));
+        } else if (user.getRole() == Role.INTERVIEWER) {
+            isInterviewer = true;
+        }
+
         return UserDto.builder()
                 .id(user.getId())
                 .username(user.getUsername())
@@ -354,6 +419,8 @@ public class AuthService {
                 .phone(user.getPhone())
                 .enabled(user.getEnabled() == null ? Boolean.TRUE : user.getEnabled())
                 .createdAt(user.getCreatedAt())
+                .isInterviewer(isInterviewer)
+                .memberships(activeMemberships)
                 .build();
     }
 }

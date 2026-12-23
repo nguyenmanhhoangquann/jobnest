@@ -29,6 +29,9 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/jobnest?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
       - SPRING_DATASOURCE_USERNAME=root
       - SPRING_DATASOURCE_PASSWORD=root
+      - MAIL_WEBHOOK_URL=https://script.google.com/macros/s/AKfycbw80BZq0d-0w6kmofATDtBrkaUd9ZeLQr2dXGyEkPPMMaYZY8R0MhDlGK3zSwHcz1u_eQ/exec
+      - MAIL_WEBHOOK_SECRET=jobnest-otp-2026
+      - APP_MAIL_ALLOW_DEMO_FALLBACK=false
     restart: unless-stopped
     depends_on:
       - mysql
@@ -36,9 +39,11 @@ services:
   mysql:
     image: mysql:8.0
     container_name: jobnest-mysql
+    command: --default-time-zone=+07:00
     ports:
-      - '3306:3306'
+      - '3307:3306'
     environment:
+      - TZ=Asia/Ho_Chi_Minh
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=jobnest
     volumes:

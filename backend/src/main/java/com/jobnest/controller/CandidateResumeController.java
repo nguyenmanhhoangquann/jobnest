@@ -4,6 +4,7 @@ import com.jobnest.entity.CandidateResume;
 import com.jobnest.entity.Role;
 import com.jobnest.entity.User;
 import com.jobnest.repository.CandidateResumeRepository;
+import com.jobnest.service.TrashService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,7 @@ public class CandidateResumeController {
 
     private static final long MAX_CV_BYTES = 5L * 1024 * 1024; // 5MB
     private final CandidateResumeRepository resumeRepository;
+    private final TrashService trashService;
 
     private Map<String, Object> toDto(CandidateResume r) {
         Map<String, Object> dto = new LinkedHashMap<>();
@@ -61,6 +63,7 @@ public class CandidateResumeController {
         List<Map<String, Object>> result = resumeRepository
                 .findByUserIdOrderByIsDefaultDescUpdatedAtDesc(user.getId())
                 .stream()
+                .filter(r -> !Boolean.TRUE.equals(r.getIsDeleted()))
                 .map(this::toDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(result);
@@ -95,7 +98,8 @@ public class CandidateResumeController {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Không thể đọc dữ liệu file CV");
         }
 
-        List<CandidateResume> existing = resumeRepository.findByUserIdOrderByIsDefaultDescUpdatedAtDesc(user.getId());
+        List<CandidateResume> existing = resumeRepository.findByUserIdOrderByIsDefaultDescUpdatedAtDesc(user.getId())
+                .stream().filter(r -> !Boolean.TRUE.equals(r.getIsDeleted())).toList();
         String displayName = (name != null && !name.isBlank())
                 ? name.trim()
                 : origName.replaceFirst("\\.[^.]+$", "");
@@ -123,6 +127,9 @@ public class CandidateResumeController {
         }
         CandidateResume resume = resumeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ CV"));
+        if (Boolean.TRUE.equals(resume.getIsDeleted())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CV đã được chuyển vào Thùng rác");
+        }
         boolean isOwner = resume.getUser() != null && resume.getUser().getId().equals(user.getId());
         if (!isOwner && user.getRole() != Role.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập file CV này");
@@ -130,18 +137,22 @@ public class CandidateResumeController {
         if (resume.getFileData() == null || resume.getFileData().length == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không có dữ liệu tệp CV");
         }
-        MediaType mediaType;
-        try {
-            mediaType = resume.getContentType() != null
-                    ? MediaType.parseMediaType(resume.getContentType())
-                    : MediaType.APPLICATION_PDF;
-        } catch (Exception e) {
-            mediaType = MediaType.APPLICATION_PDF;
-        }
         String safeFile = resume.getFileName().replaceAll("[^a-zA-Z0-9._-]", "_");
+        String lowerFile = safeFile.toLowerCase(Locale.ROOT);
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        String disposition = "attachment";
+        if (lowerFile.endsWith(".pdf")) {
+            mediaType = MediaType.APPLICATION_PDF;
+            disposition = "inline";
+        } else if (lowerFile.endsWith(".docx")) {
+            mediaType = MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        } else if (lowerFile.endsWith(".doc")) {
+            mediaType = MediaType.parseMediaType("application/msword");
+        }
         return ResponseEntity.ok()
                 .contentType(mediaType)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + safeFile + "\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + safeFile + "\"")
                 .body(resume.getFileData());
     }
 
@@ -171,6 +182,7 @@ public class CandidateResumeController {
     @Transactional
     public ResponseEntity<Map<String, Object>> deleteResume(
             @PathVariable Long id,
+            @RequestParam(required = false) String reason,
             @AuthenticationPrincipal User user
     ) {
         if (user == null) {
@@ -181,16 +193,7 @@ public class CandidateResumeController {
         if (target.getUser() == null || (!target.getUser().getId().equals(user.getId()) && user.getRole() != Role.ADMIN)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa CV này");
         }
-        boolean wasDefault = Boolean.TRUE.equals(target.getIsDefault());
-        resumeRepository.delete(target);
-
-        if (wasDefault) {
-            List<CandidateResume> remaining = resumeRepository.findByUserIdOrderByIsDefaultDescUpdatedAtDesc(user.getId());
-            if (!remaining.isEmpty()) {
-                remaining.get(0).setIsDefault(true);
-                resumeRepository.save(remaining.get(0));
-            }
-        }
-        return ResponseEntity.ok(Map.of("success", true, "message", "Đã gỡ CV khỏi kho hồ sơ"));
+        trashService.softDeleteResume(target, user, reason != null && !reason.isBlank() ? reason : "Ứng viên xóa CV khỏi kho");
+        return ResponseEntity.ok(Map.of("success", true, "message", "Đã chuyển CV vào Thùng rác (có thể khôi phục trong 30 ngày)"));
     }
 }
