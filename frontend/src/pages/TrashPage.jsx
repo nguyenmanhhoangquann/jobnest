@@ -101,17 +101,17 @@ export default function TrashPage() {
 
   const availableTypeTabs = useMemo(() => {
     const tabs = [{ key: 'ALL', label: 'Tất cả', count: counts.ALL ?? 0 }];
-    if (isAdmin || isEmployer) {
+    if (isAdmin) {
+      tabs.push({ key: 'JOB', label: 'Tin tuyển dụng', count: counts.JOB ?? 0 });
+      tabs.push({ key: 'COMPANY', label: 'Doanh nghiệp', count: counts.COMPANY ?? 0 });
+      tabs.push({ key: 'USER', label: 'Tài khoản', count: counts.USER ?? 0 });
+      tabs.push({ key: 'REPORT', label: 'Báo cáo', count: counts.REPORT ?? 0 });
+    } else if (isEmployer) {
       tabs.push({ key: 'JOB', label: 'Tin tuyển dụng', count: counts.JOB ?? 0 });
       tabs.push({ key: 'APPLICATION', label: 'Hồ sơ ứng tuyển', count: counts.APPLICATION ?? 0 });
     } else {
       tabs.push({ key: 'RESUME', label: 'CV cá nhân', count: counts.RESUME ?? 0 });
       tabs.push({ key: 'APPLICATION', label: 'Đơn đã rút', count: counts.APPLICATION ?? 0 });
-    }
-    if (isAdmin) {
-      tabs.push({ key: 'COMPANY', label: 'Doanh nghiệp', count: counts.COMPANY ?? 0 });
-      tabs.push({ key: 'USER', label: 'Tài khoản', count: counts.USER ?? 0 });
-      tabs.push({ key: 'REPORT', label: 'Báo cáo', count: counts.REPORT ?? 0 });
     }
     return tabs;
   }, [isAdmin, isEmployer, counts]);

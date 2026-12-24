@@ -90,11 +90,23 @@ export default function CandidateResumes() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa "${name}" khỏi hệ thống?`)) return;
+    if (
+      !window.confirm(
+        `Chuyển CV "${name}" vào Thùng rác?\n• Nơi lưu: Tài khoản ứng viên → Thùng rác (lưu 30 ngày).\n• Không ảnh hưởng bản sao CV đã nộp trước đó và có thể khôi phục lại.`
+      )
+    ) {
+      return;
+    }
     try {
       await userApi.deleteResume(id);
       await loadResumes();
-      showToast('success', 'Đã gỡ CV khỏi kho hồ sơ.');
+      showToast(
+        'success',
+        `Đã chuyển CV "${name}" vào Thùng rác cá nhân (lưu 30 ngày, có thể khôi phục).`,
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/candidate/trash' }
+      );
     } catch (err) {
       showToast('error', err?.response?.data?.message || 'Không thể xóa CV lúc này.');
     }

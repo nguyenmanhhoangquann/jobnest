@@ -108,8 +108,8 @@ public class TrashService {
             counts.put("JOB", c);
         }
 
-        // 2. APPLICATIONS (ADMIN + EMPLOYER scoped to own company + CANDIDATE scoped to own withdrawn apps)
-        if (isAdmin || isEmployer || isCandidate) {
+        // 2. APPLICATIONS (EMPLOYER scoped to own company + CANDIDATE scoped to own withdrawn apps; ADMIN excluded for privacy)
+        if (isEmployer || isCandidate) {
             long c = 0;
             for (Application a : applicationRepository.findAll()) {
                 if (!Boolean.TRUE.equals(a.getIsDeleted())) continue;
@@ -131,12 +131,12 @@ public class TrashService {
             counts.put("APPLICATION", c);
         }
 
-        // 3. RESUMES / CV (ADMIN + CANDIDATE scoped to own CVs)
-        if (isAdmin || isCandidate) {
+        // 3. RESUMES / CV (CANDIDATE scoped to own CVs only; ADMIN excluded for privacy)
+        if (isCandidate) {
             long c = 0;
             for (CandidateResume r : resumeRepository.findAll()) {
                 if (!Boolean.TRUE.equals(r.getIsDeleted())) continue;
-                if (!isAdmin && (r.getUser() == null || !r.getUser().getId().equals(user.getId()))) continue;
+                if (r.getUser() == null || !r.getUser().getId().equals(user.getId())) continue;
                 c++;
                 allItems.add(mapTrashItem(
                         "RESUME", r.getId(), r.getName() + " (" + r.getFileName() + ")",
@@ -427,8 +427,8 @@ public class TrashService {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hồ sơ này không nằm trong thùng rác");
                 }
                 boolean isOwnerCand = app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
-                if (!isAdmin && !employerOwnsApplication(user, app) && !isOwnerCand) {
-                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền khôi phục hồ sơ này");
+                if (!employerOwnsApplication(user, app) && !isOwnerCand) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Quản trị viên hoặc người dùng khác không có quyền truy cập/khôi phục hồ sơ CV cá nhân này");
                 }
                 if (app.getJob() == null) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Tin tuyển dụng gốc không còn tồn tại, không thể khôi phục hồ sơ");
@@ -457,8 +457,8 @@ public class TrashService {
                 if (!Boolean.TRUE.equals(resume.getIsDeleted())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CV này không nằm trong thùng rác");
                 }
-                if (!isAdmin && (resume.getUser() == null || !resume.getUser().getId().equals(user.getId()))) {
-                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền khôi phục CV này");
+                if (resume.getUser() == null || !resume.getUser().getId().equals(user.getId())) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ chủ sở hữu CV mới được khôi phục CV cá nhân này");
                 }
                 boolean hasOtherActive = resume.getUser() != null && resumeRepository
                         .findByUserIdOrderByIsDefaultDescUpdatedAtDesc(resume.getUser().getId())
@@ -586,9 +586,10 @@ public class TrashService {
                 if (!Boolean.TRUE.equals(app.getIsDeleted())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ được xóa vĩnh viễn hồ sơ đang nằm trong thùng rác");
                 }
-                boolean isOwnerCand = user != null && app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
-                if (!isAdmin && !employerOwnsApplication(user, app) && !isOwnerCand) {
-                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa vĩnh viễn hồ sơ này");
+                boolean isScheduledPurge = user == null;
+                boolean isOwnerCand = !isScheduledPurge && app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
+                if (!isScheduledPurge && !employerOwnsApplication(user, app) && !isOwnerCand) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Quản trị viên hoặc người dùng khác không có quyền xóa vĩnh viễn hồ sơ CV cá nhân này");
                 }
                 if (hasSubmittedInterviewFeedback(app.getId()) || !interviewRepository.findByApplicationIdOrderByCreatedAtDesc(app.getId()).isEmpty()) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -607,8 +608,9 @@ public class TrashService {
                 if (!Boolean.TRUE.equals(resume.getIsDeleted())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ được xóa vĩnh viễn CV đang nằm trong thùng rác");
                 }
-                if (!isAdmin && (resume.getUser() == null || !resume.getUser().getId().equals(user.getId()))) {
-                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xóa vĩnh viễn CV này");
+                boolean isScheduledResumePurge = user == null;
+                if (!isScheduledResumePurge && (resume.getUser() == null || !resume.getUser().getId().equals(user.getId()))) {
+                    throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ chủ sở hữu CV mới được xóa vĩnh viễn CV cá nhân này");
                 }
                 String title = resume.getName() + " (" + resume.getFileName() + ")";
                 resumeRepository.delete(resume);

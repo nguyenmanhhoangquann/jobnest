@@ -81,20 +81,34 @@ export default function App() {
             <Route path="dashboard" element={<EmployerDashboard />} />
             <Route path="post-job" element={<PostJob />} />
             <Route path="edit-job/:id" element={<PostJob />} />
-            <Route path="applications" element={<ReceivedApplications />} />
+            <Route
+              path="applications"
+              element={
+                <ProtectedRoute allowedRole="EMPLOYER" denyRoles={['ADMIN']}>
+                  <ReceivedApplications />
+                </ProtectedRoute>
+              }
+            />
             <Route path="jobs" element={<EmployerJobs />} />
             <Route path="employees" element={<EmployeeManagement />} />
-            <Route path="interviews" element={<InterviewManagement />} />
+            <Route
+              path="interviews"
+              element={
+                <ProtectedRoute allowedRole="EMPLOYER" denyRoles={['ADMIN']}>
+                  <InterviewManagement />
+                </ProtectedRoute>
+              }
+            />
             <Route path="trash" element={<TrashPage />} />
             <Route path="company-profile" element={<CompanyProfile />} />
           </Route>
           <Route path="/applications" element={<Navigate to="/employer/applications" replace />} />
 
-          {/* Tuyến đường Cổng Người phỏng vấn (INTERVIEWER & Dual-role Candidate+Interviewer & ADMIN) */}
+          {/* Tuyến đường Cổng Người phỏng vấn (Chỉ INTERVIEWER & Dual-role Candidate+Interviewer; chặn ADMIN) */}
           <Route
             path="/interviewer"
             element={
-              <ProtectedRoute allowedRole="INTERVIEWER">
+              <ProtectedRoute allowedRole="INTERVIEWER" denyRoles={['ADMIN']}>
                 <InterviewerLayout />
               </ProtectedRoute>
             }
@@ -180,8 +194,8 @@ export default function App() {
             <Route path="*" element={<NotFoundPlaceholder />} />
           </Route>
         </Routes>
-      </BrowserRouter>
       <ToastHost />
+      </BrowserRouter>
     </AuthProvider>
   );
 }

@@ -62,7 +62,11 @@ export default function ReceivedApplications() {
 
   const handleDeleteSingleApp = async (app) => {
     const candidateName = app?.candidate?.fullName || 'ứng viên';
-    if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ #${app.id} của "${candidateName}" khỏi vị trí "${app.jobTitle}" không?`)) {
+    if (
+      !window.confirm(
+        `Chuyển hồ sơ #${app.id} của "${candidateName}" (${app.jobTitle}) vào Thùng rác?\n• Nơi lưu: Nhà tuyển dụng → Thùng rác (lưu 30 ngày).\n• Không bị xóa mất ngay và có thể khôi phục lại bất kỳ lúc nào.`
+      )
+    ) {
       return;
     }
     setDeletingIds(true);
@@ -71,7 +75,13 @@ export default function ReceivedApplications() {
       setApplications((prev) => prev.filter((a) => a.id !== app.id));
       setSelectedIds((prev) => prev.filter((id) => id !== app.id));
       setExpandedIds((prev) => prev.filter((id) => id !== app.id));
-      showToast('success', `Đã xóa hồ sơ ứng tuyển #${app.id} thành công.`);
+      showToast(
+        'success',
+        `Đã chuyển hồ sơ ứng tuyển #${app.id} vào Thùng rác NTD (lưu 30 ngày, có thể khôi phục).`,
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/employer/trash' }
+      );
     } catch (err) {
       showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hồ sơ lúc này.');
     } finally {
@@ -81,7 +91,11 @@ export default function ReceivedApplications() {
 
   const handleBulkDeleteApps = async () => {
     if (selectedIds.length === 0) return;
-    if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn ${selectedIds.length} hồ sơ ứng tuyển đã tick chọn không?`)) {
+    if (
+      !window.confirm(
+        `Chuyển ${selectedIds.length} hồ sơ ứng tuyển đã chọn vào Thùng rác?\n• Nơi lưu: Nhà tuyển dụng → Thùng rác (lưu 30 ngày).\n• Bạn có thể khôi phục lại nếu xóa nhầm.`
+      )
+    ) {
       return;
     }
     setDeletingIds(true);
@@ -91,7 +105,13 @@ export default function ReceivedApplications() {
       setApplications((prev) => prev.filter((a) => !selectedIds.includes(a.id) || skipped.has(String(a.id))));
       setExpandedIds((prev) => prev.filter((id) => !selectedIds.includes(id) || skipped.has(String(id))));
       setSelectedIds([]);
-      showToast('success', `Đã xóa ${res?.deletedCount || 0} hồ sơ ứng tuyển thành công.`);
+      showToast(
+        'success',
+        `Đã chuyển ${res?.deletedCount || 0} hồ sơ vào Thùng rác NTD (lưu 30 ngày, có thể khôi phục).`,
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/employer/trash' }
+      );
     } catch (err) {
       showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hàng loạt hồ sơ lúc này.');
     } finally {

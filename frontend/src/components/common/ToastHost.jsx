@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FaBell,
   FaCheckCircle,
@@ -42,8 +43,9 @@ const TYPE_META = {
  * @param {string} message - Nội dung thông báo
  * @param {string} [title] - Tiêu đề phụ (tùy chọn)
  * @param {number} [duration=4000] - Thời gian hiển thị (ms)
+ * @param {{label: string, to?: string, onClick?: Function}} [action] - Nút thao tác nhanh (ví dụ: Mở Thùng rác)
  */
-export const showToast = (type, message, title = '', duration = 4000) => {
+export const showToast = (type, message, title = '', duration = 4000, action = null) => {
   if (toastSubscriber) {
     toastSubscriber({
       id: Date.now() + Math.random().toString(36).substring(2, 6),
@@ -51,6 +53,7 @@ export const showToast = (type, message, title = '', duration = 4000) => {
       message,
       title,
       duration,
+      action,
       closing: false,
     });
   }
@@ -97,6 +100,7 @@ export default function ToastHost() {
 }
 
 function ToastItem({ item, onClose }) {
+  const navigate = useNavigate();
   const duration = Math.max(Number(item.duration) || 4000, 1200);
   const [paused, setPaused] = useState(false);
   const remainingRef = useRef(duration);
@@ -155,6 +159,22 @@ function ToastItem({ item, onClose }) {
           <span className={`jn-toast-title jn-toast-title--${item.type}`}>{titleText}</span>
         </div>
         <div className="jn-toast-message">{item.message}</div>
+        {item.action?.label && (
+          <button
+            type="button"
+            className={`jn-toast-action-btn jn-toast-action-btn--${item.type}`}
+            onClick={() => {
+              if (typeof item.action.onClick === 'function') {
+                item.action.onClick();
+              } else if (item.action.to) {
+                navigate(item.action.to);
+              }
+              onClose(item.id);
+            }}
+          >
+            {item.action.label}
+          </button>
+        )}
       </div>
 
       <button

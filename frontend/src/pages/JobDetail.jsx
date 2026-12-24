@@ -1067,11 +1067,22 @@ export default function JobDetail() {
                       type="button"
                       className="btn btn-sm btn-outline-danger"
                       onClick={async () => {
-                        if (window.confirm('Bạn có chắc muốn gỡ tin tuyển dụng này?')) {
+                        if (
+                          window.confirm(
+                            `Chuyển tin tuyển dụng "${job.title}" vào Thùng rác?\n• Nơi lưu: ${user?.role === 'ADMIN' ? 'Quản trị → Thùng rác' : 'Nhà tuyển dụng → Thùng rác'} (lưu 30 ngày).\n• Hồ sơ ứng tuyển liên quan vẫn được giữ nguyên và có thể khôi phục tin.`
+                          )
+                        ) {
                           try {
                             await jobApi.deleteJob(job.id);
-                            showToast('success', 'Đã gỡ tin tuyển dụng.');
-                            navigate('/employer/jobs');
+                            const trashPath = user?.role === 'ADMIN' ? '/admin/dashboard?tab=trash' : '/employer/trash';
+                            showToast(
+                              'success',
+                              `Đã chuyển tin "${job.title}" vào Thùng rác (lưu 30 ngày, có thể khôi phục).`,
+                              'Đã chuyển vào Thùng rác',
+                              6000,
+                              { label: 'Mở Thùng rác →', to: trashPath }
+                            );
+                            navigate(user?.role === 'ADMIN' ? '/admin/dashboard?tab=jobs' : '/employer/jobs');
                           } catch (err) {
                             showToast('error', err?.response?.data?.message || err?.message || 'Không có quyền gỡ tin này.');
                           }

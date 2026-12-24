@@ -77,8 +77,12 @@ export default function DashboardLayout() {
     { to: '/employer/dashboard', label: 'Tổng quan', icon: LuChartNoAxesColumn },
     ...(isAdmin ? [{ to: '/admin?tab=moderation', label: 'Kiểm duyệt (Admin)', icon: LuShieldCheck }] : []),
     { to: '/employer/jobs', label: 'Tin tuyển dụng', icon: LuBriefcase },
-    { to: '/employer/applications', label: 'Ứng viên', icon: LuUsers },
-    { to: '/employer/interviews', label: 'Quản lý phỏng vấn', icon: LuCalendarClock },
+    ...(!isAdmin
+      ? [
+          { to: '/employer/applications', label: 'Ứng viên', icon: LuUsers },
+          { to: '/employer/interviews', label: 'Quản lý phỏng vấn', icon: LuCalendarClock },
+        ]
+      : []),
     { to: '/employer/employees', label: 'Quản lý nhân viên', icon: LuUserCheck },
     { to: '/employer/trash', label: 'Thùng rác', icon: LuTrash2 },
     { to: '/employer/company-profile', label: 'Hồ sơ công ty', icon: LuBuilding2 },

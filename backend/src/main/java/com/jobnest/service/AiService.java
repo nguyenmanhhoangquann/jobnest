@@ -84,15 +84,16 @@ public class AiService {
         Application application = applicationRepository.findById(applicationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ"));
 
-        if (user.getRole() != com.jobnest.entity.Role.ADMIN) {
-            boolean isOwner = application.getJob() != null && application.getJob().getEmployer() != null
-                    && application.getJob().getEmployer().getId().equals(user.getId());
-            boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
-                    && application.getJob() != null && application.getJob().getCompany() != null
-                    && user.getCompanyName().equalsIgnoreCase(application.getJob().getCompany().getName());
-            if (!isOwner && !isCompanyMatch) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền phân tích hồ sơ của doanh nghiệp khác");
-            }
+        if (user.getRole() == com.jobnest.entity.Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Quản trị viên không có quyền xem hoặc phân tích nội dung CV ứng viên");
+        }
+        boolean isOwner = application.getJob() != null && application.getJob().getEmployer() != null
+                && application.getJob().getEmployer().getId().equals(user.getId());
+        boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()
+                && application.getJob() != null && application.getJob().getCompany() != null
+                && user.getCompanyName().equalsIgnoreCase(application.getJob().getCompany().getName());
+        if (!isOwner && !isCompanyMatch) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền phân tích hồ sơ của doanh nghiệp khác");
         }
 
         String jobTitle = application.getJob() != null ? application.getJob().getTitle() : "Vị trí tuyển dụng";

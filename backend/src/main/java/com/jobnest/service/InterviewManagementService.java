@@ -821,14 +821,14 @@ public class InterviewManagementService {
                 .map(m -> m.getCompany().getId())
                 .collect(Collectors.toSet());
 
-        if (activeCompanyIds.isEmpty() && interviewer.getRole() != Role.ADMIN) {
+        if (activeCompanyIds.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có tư cách Người phỏng vấn đang hoạt động tại doanh nghiệp nào");
         }
 
         List<InterviewAssignment> myAssignments = assignmentRepository
                 .findByInterviewerIdOrderByInterview_InterviewDateDescInterview_StartTimeDesc(interviewer.getId())
                 .stream()
-                .filter(a -> interviewer.getRole() == Role.ADMIN || activeCompanyIds.contains(a.getInterview().getCompany().getId()))
+                .filter(a -> activeCompanyIds.contains(a.getInterview().getCompany().getId()))
                 .toList();
 
         LocalDate today = LocalDate.now(VN_ZONE);
@@ -1185,8 +1185,8 @@ public class InterviewManagementService {
         InterviewAssignment assignment = assignmentRepository.findByInterviewIdAndInterviewerId(interviewId, interviewer.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không được phân công vào buổi phỏng vấn này"));
         Long companyId = assignment.getInterview().getCompany().getId();
-        boolean activeMember = interviewer.getRole() == Role.ADMIN
-                || companyMemberRepository.existsByCompanyIdAndUserIdAndRoleAndStatus(companyId, interviewer.getId(), "INTERVIEWER", "ACTIVE");
+        boolean activeMember = companyMemberRepository.existsByCompanyIdAndUserIdAndRoleAndStatus(
+                companyId, interviewer.getId(), "INTERVIEWER", "ACTIVE");
         if (!activeMember) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Quyền Người phỏng vấn của bạn tại doanh nghiệp này đã bị tạm khóa hoặc thu hồi");
         }
@@ -1198,7 +1198,7 @@ public class InterviewManagementService {
                 && app.getJob().getCompany().getId().equals(company.getId());
         boolean matchEmployer = app.getJob() != null && app.getJob().getEmployer() != null
                 && app.getJob().getEmployer().getId().equals(employer.getId());
-        if (!matchCompanyId && !matchEmployer && employer.getRole() != Role.ADMIN) {
+        if (!matchCompanyId && !matchEmployer) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hồ sơ ứng tuyển này không thuộc doanh nghiệp của bạn");
         }
     }

@@ -256,6 +256,10 @@ public class ApplicationService {
 
     public Page<ApplicationResponse> getReceivedApplications(Long jobId, String status, String keyword,
                                                              Pageable pageable, User employer) {
+        if (employer == null || employer.getRole() == com.jobnest.entity.Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Quản trị viên không có quyền xem hồ sơ CV ứng viên hoặc lịch phỏng vấn của nhà tuyển dụng.");
+        }
 
         Specification<Application> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -264,15 +268,13 @@ public class ApplicationService {
                     cb.isFalse(root.get("isDeleted"))
             ));
 
-            // Nếu employer không phải là ADMIN, lọc theo employer_id hoặc companyName
-            if (employer.getRole() != com.jobnest.entity.Role.ADMIN) {
-                Predicate byEmployerId = cb.equal(root.get("job").get("employer").get("id"), employer.getId());
-                if (employer.getCompanyName() != null && !employer.getCompanyName().isBlank()) {
-                    Predicate byCompanyName = cb.equal(root.get("job").get("company").get("name"), employer.getCompanyName());
-                    predicates.add(cb.or(byEmployerId, byCompanyName));
-                } else {
-                    predicates.add(byEmployerId);
-                }
+            // Chỉ cho phép nhà tuyển dụng xem hồ sơ thuộc tin / công ty của mình
+            Predicate byEmployerId = cb.equal(root.get("job").get("employer").get("id"), employer.getId());
+            if (employer.getCompanyName() != null && !employer.getCompanyName().isBlank()) {
+                Predicate byCompanyName = cb.equal(root.get("job").get("company").get("name"), employer.getCompanyName());
+                predicates.add(cb.or(byEmployerId, byCompanyName));
+            } else {
+                predicates.add(byEmployerId);
             }
 
             if (jobId != null) {
@@ -301,8 +303,7 @@ public class ApplicationService {
     }
 
     private boolean canManageApplication(Application app, User user) {
-        if (user == null) return false;
-        if (user.getRole() == com.jobnest.entity.Role.ADMIN) return true;
+        if (user == null || user.getRole() == com.jobnest.entity.Role.ADMIN) return false;
         boolean isOwner = app.getJob() != null && app.getJob().getEmployer() != null
                 && app.getJob().getEmployer().getId().equals(user.getId());
         boolean isCompanyMatch = user.getCompanyName() != null && !user.getCompanyName().isBlank()

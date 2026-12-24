@@ -55,8 +55,12 @@ export default function Login() {
     if (!path || typeof path !== 'string') return false;
     if (path.startsWith('/login') || path.startsWith('/register')) return false;
     if (path.startsWith('/admin')) return role === 'ADMIN';
+    if (path.startsWith('/employer/applications') || path.startsWith('/employer/interviews')) {
+      return role === 'EMPLOYER';
+    }
     if (path.startsWith('/employer')) return role === 'EMPLOYER' || role === 'ADMIN';
-    if (path.startsWith('/interviewer')) return isInterviewer || role === 'ADMIN';
+    if (path.startsWith('/interviewer')) return isInterviewer;
+    if (path.startsWith('/candidate/resumes')) return role === 'CANDIDATE';
     if (path.startsWith('/candidate') || path.startsWith('/saved-jobs')) {
       return role === 'CANDIDATE' || role === 'ADMIN';
     }

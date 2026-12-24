@@ -143,7 +143,7 @@ public class ApplicationController {
             return ResponseEntity.notFound().build();
         }
 
-        boolean isAdmin = user.getRole() == com.jobnest.entity.Role.ADMIN;
+        // Quản trị viên (ADMIN) không được phép xem/tải CV cá nhân của ứng viên để đảm bảo quyền riêng tư
         boolean isCandidateOwner = app.getCandidate() != null && app.getCandidate().getId().equals(user.getId());
         boolean isEmployerOwner = app.getJob() != null && app.getJob().getEmployer() != null
                 && app.getJob().getEmployer().getId().equals(user.getId());
@@ -158,7 +158,7 @@ public class ApplicationController {
                         app.getId(), user.getId()
                 );
 
-        if (!isAdmin && !isCandidateOwner && !isEmployerOwner && !isCompanyMatch && !isAssignedInterviewer) {
+        if (!isCandidateOwner && !isEmployerOwner && !isCompanyMatch && !isAssignedInterviewer) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
