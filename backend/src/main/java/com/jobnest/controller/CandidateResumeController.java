@@ -131,8 +131,8 @@ public class CandidateResumeController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CV đã được chuyển vào Thùng rác");
         }
         boolean isOwner = resume.getUser() != null && resume.getUser().getId().equals(user.getId());
-        if (!isOwner && user.getRole() != Role.ADMIN) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập file CV này");
+        if (!isOwner) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập file CV cá nhân này");
         }
         if (resume.getFileData() == null || resume.getFileData().length == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không có dữ liệu tệp CV");

@@ -191,10 +191,6 @@ function UserMenu({ user, isAuth, onLogout }) {
                   <span>Kiểm duyệt &amp; Báo cáo</span>
                 </Dropdown.Item>
                 <div className="jn-ind-user-sep" />
-                <Dropdown.Item as={Link} to="/employer/dashboard" className="jn-ind-user-item is-muted">
-                  <LuBuilding2 size={14} />
-                  <span>Xem Kênh Nhà Tuyển Dụng</span>
-                </Dropdown.Item>
                 <Dropdown.Item as={Link} to="/jobs" className="jn-ind-user-item is-muted">
                   <LuGlobe size={14} />
                   <span>Xem Giao diện Tìm việc</span>

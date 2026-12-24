@@ -715,7 +715,11 @@ export default function AdminDashboard() {
     if (action === 'delete') {
       const targetItem = (records[section] || []).find((item) => item.id === id);
       const itemName = targetItem?.primary || `#${rawId}`;
-      if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn ${copy.singular} "${itemName}"? Thao tác này không thể hoàn tác.`)) {
+      if (
+        !window.confirm(
+          `Chuyển ${copy.singular} "${itemName}" vào Thùng rác Admin?\n• Nơi lưu: Quản trị → Thùng rác (lưu 30 ngày).\n• Có thể khôi phục bất kỳ lúc nào (lịch sử tuyển dụng được bảo toàn).`
+        )
+      ) {
         return;
       }
       try {
@@ -729,9 +733,14 @@ export default function AdminDashboard() {
           ...prev,
           [section]: prev[section].filter((item) => item.id !== id),
         }));
-        const okMsg = res?.message || 'Đã xóa mục thành công trên máy chủ.';
+        const okMsg =
+          res?.message ||
+          `Đã chuyển ${copy.singular} "${itemName}" vào Thùng rác Admin (lưu 30 ngày, có thể khôi phục).`;
         setNotice(okMsg);
-        showToast('success', okMsg);
+        showToast('success', okMsg, 'Đã chuyển vào Thùng rác', 6000, {
+          label: 'Mở Thùng rác Admin →',
+          onClick: () => setTab('trash'),
+        });
       } catch (e) {
         const msg = extractErrorMessage(e, 'Không thể xóa mục này trên máy chủ.');
         setErrorNotice(`Lỗi xóa ${copy.singular}: ${msg}`);
@@ -1002,7 +1011,11 @@ export default function AdminDashboard() {
   const handleDeleteReportFromModeration = async (item) => {
     setErrorNotice('');
     setNotice('');
-    if (!window.confirm(`Bạn có chắc muốn xóa vĩnh viễn báo cáo "${item.title}"? Thao tác này không thể hoàn tác.`)) {
+    if (
+      !window.confirm(
+        `Chuyển báo cáo "${item.title}" vào Thùng rác Admin?\n• Nơi lưu: Quản trị → Thùng rác (lưu 30 ngày).\n• Có thể khôi phục lại nếu cần.`
+      )
+    ) {
       return;
     }
     try {
@@ -1011,9 +1024,13 @@ export default function AdminDashboard() {
         ...prev,
         reports: prev.reports.filter((r) => r.id !== item.id),
       }));
-      const okMsg = res?.message || 'Đã xóa báo cáo thành công trên máy chủ.';
+      const okMsg =
+        res?.message || 'Đã chuyển báo cáo vào Thùng rác Admin (lưu 30 ngày, có thể khôi phục).';
       setNotice(okMsg);
-      showToast('success', okMsg);
+      showToast('success', okMsg, 'Đã chuyển vào Thùng rác', 6000, {
+        label: 'Mở Thùng rác Admin →',
+        onClick: () => setTab('trash'),
+      });
     } catch (e) {
       const msg = extractErrorMessage(e, 'Không thể xóa báo cáo này trên máy chủ.');
       setErrorNotice(`Lỗi xóa báo cáo: ${msg}`);

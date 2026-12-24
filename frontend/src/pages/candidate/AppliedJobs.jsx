@@ -130,14 +130,22 @@ export default function AppliedJobs() {
     const st = String(app.status || 'PENDING').toUpperCase();
     const isPending = st === 'PENDING';
     const promptMsg = isPending
-      ? `Bạn có chắc muốn hủy đơn ứng tuyển vị trí "${app.jobTitle}" không? (Bạn có thể nộp lại sau)`
-      : `Ẩn hồ sơ "${app.jobTitle}" khỏi danh sách của bạn? (Kết quả lịch sử phía Nhà tuyển dụng vẫn được lưu giữ)`;
+      ? `Chuyển đơn ứng tuyển vị trí "${app.jobTitle}" vào Thùng rác?\n• Nơi lưu: Tài khoản ứng viên → Thùng rác (lưu 30 ngày).\n• Bạn có thể khôi phục hoặc nộp lại sau.`
+      : `Chuyển hồ sơ "${app.jobTitle}" vào Thùng rác của bạn?\n• Nơi lưu: Tài khoản ứng viên → Thùng rác (lưu 30 ngày).\n• Kết quả lịch sử phía Nhà tuyển dụng vẫn được giữ nguyên.`;
     if (!window.confirm(promptMsg)) return;
     try {
       await applicationApi.deleteApplication(app.id);
       setApplications((prev) => prev.filter((a) => a.id !== app.id));
       setSelectedIds((prev) => prev.filter((id) => id !== app.id));
-      showToast('success', isPending ? 'Đã hủy đơn ứng tuyển thành công.' : 'Đã xóa hồ sơ khỏi danh sách của bạn.');
+      showToast(
+        'success',
+        isPending
+          ? 'Đã chuyển đơn ứng tuyển vào Thùng rác (lưu 30 ngày, có thể khôi phục).'
+          : 'Đã chuyển hồ sơ vào Thùng rác của bạn (lưu 30 ngày, có thể khôi phục).',
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/candidate/trash' }
+      );
     } catch (err) {
       showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hồ sơ lúc này.');
     }
@@ -150,7 +158,7 @@ export default function AppliedJobs() {
   const handleBulkDelete = async () => {
     if (selectedIds.length === 0) return;
     const confirmed = window.confirm(
-      `Bạn có chắc muốn xóa ${selectedIds.length} hồ sơ đã chọn? (Đơn Chờ duyệt sẽ bị hủy hẳn; đơn Đã có kết quả sẽ được ẩn khỏi danh sách của bạn)`
+      `Chuyển ${selectedIds.length} hồ sơ đã chọn vào Thùng rác?\n• Nơi lưu: Tài khoản ứng viên → Thùng rác (lưu 30 ngày).\n• Bạn có thể khôi phục lại nếu thao tác nhầm.`
     );
     if (!confirmed) return;
     setBulkDeleting(true);
@@ -162,8 +170,11 @@ export default function AppliedJobs() {
       const totalRemoved = (res?.deletedCount || 0) + (res?.hiddenCount || 0);
       showToast(
         'success',
-        `Đã xử lý ${totalRemoved} hồ sơ (${res?.deletedCount || 0} hủy đơn, ${res?.hiddenCount || 0} ẩn khỏi lịch sử)` +
-          (res?.skippedCount ? ` · Bỏ qua ${res.skippedCount} hồ sơ đang xét duyệt.` : '.')
+        `Đã chuyển ${totalRemoved} hồ sơ vào Thùng rác (lưu 30 ngày)` +
+          (res?.skippedCount ? ` · Bỏ qua ${res.skippedCount} hồ sơ đang xét duyệt.` : '.'),
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/candidate/trash' }
       );
     } catch (err) {
       showToast('error', err?.response?.data?.message || err?.message || 'Không thể xóa hàng loạt lúc này.');

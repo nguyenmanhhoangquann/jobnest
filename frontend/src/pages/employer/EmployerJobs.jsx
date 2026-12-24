@@ -66,13 +66,23 @@ export default function EmployerJobs() {
   }, [retryKey]);
 
   const handleRemoveJob = async (jobId, jobTitle) => {
-    if (!window.confirm(`Chuyển tin tuyển dụng "${jobTitle}" vào Thùng rác? (Bạn có thể khôi phục trong 30 ngày; toàn bộ hồ sơ ứng tuyển vẫn được giữ nguyên)`)) {
+    if (
+      !window.confirm(
+        `Chuyển tin tuyển dụng "${jobTitle}" vào Thùng rác?\n• Nơi lưu: Nhà tuyển dụng → Thùng rác (lưu 30 ngày).\n• Toàn bộ hồ sơ ứng tuyển vẫn được giữ nguyên và có thể khôi phục tin bất kỳ lúc nào.`
+      )
+    ) {
       return;
     }
     try {
       await jobApi.deleteJob(jobId);
       setJobs((prev) => prev.filter((j) => j.id !== jobId));
-      showToast('success', `Đã chuyển tin #${jobId} vào Thùng rác (có thể khôi phục trong 30 ngày).`);
+      showToast(
+        'success',
+        `Đã chuyển tin #${jobId} vào Thùng rác NTD (lưu 30 ngày, có thể khôi phục).`,
+        'Đã chuyển vào Thùng rác',
+        6000,
+        { label: 'Mở Thùng rác →', to: '/employer/trash' }
+      );
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'Không thể xóa bài đăng lúc này.';
       showToast('error', msg);

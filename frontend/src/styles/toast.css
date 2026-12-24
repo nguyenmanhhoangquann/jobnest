@@ -201,6 +201,46 @@
   overflow: hidden;
 }
 
+.jn-toast-action-btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.jn-toast-action-btn--success {
+  border-color: #86efac;
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.jn-toast-action-btn--success:hover {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+
+.jn-toast-action-btn--info,
+.jn-toast-action-btn--warning {
+  border-color: #fdba74;
+  color: #c2410c;
+  background: #fff7ed;
+}
+
+.jn-toast-action-btn--info:hover,
+.jn-toast-action-btn--warning:hover {
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
 /* Nút đóng */
 .jn-toast-close {
   background: transparent;

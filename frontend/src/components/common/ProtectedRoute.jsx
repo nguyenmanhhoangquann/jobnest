@@ -18,12 +18,29 @@ function AccessDeniedRedirect({ message, fallbackPath }) {
   return null;
 }
 
-export default function ProtectedRoute({ allowedRole, children }) {
+export default function ProtectedRoute({ allowedRole, denyRoles = [], children }) {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  if (user && Array.isArray(denyRoles) && denyRoles.includes(user.role)) {
+    const fallback =
+      user.role === 'ADMIN'
+        ? '/admin/dashboard'
+        : user.role === 'EMPLOYER'
+        ? '/employer/dashboard'
+        : user.role === 'INTERVIEWER'
+        ? '/interviewer/dashboard'
+        : '/';
+    return (
+      <AccessDeniedRedirect
+        message="Quản trị viên không có quyền xem CV ứng viên hoặc lịch phỏng vấn của nhà tuyển dụng!"
+        fallbackPath={fallback}
+      />
+    );
   }
 
   if (allowedRole) {
